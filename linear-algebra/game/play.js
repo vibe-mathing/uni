@@ -1,0 +1,291 @@
+// The play screen: a claim | reason table that is checked row by row as the student types.
+import { parseClaim, show, ParseError } from './expr.js';
+import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
+import { QUESTIONS } from './questions.js';
+import { L, esc, md, lang } from '../../assets/js/shell.js';
+
+const T = {
+  play: { he: 'משחק ההוכחות', en: 'The proof game' },
+  course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
+  pilot: { he: 'פיילוט: הוכחות מאקסיומות השדה', en: 'Pilot: proofs from the field axioms' },
+  lede: {
+    he: 'בונים הוכחה בטבלת טענה ונימוק. כל שורה היא צעד אחד: אקסיומה, הגדרה או טענה שכבר הוכחה, מופעלת פעם אחת, או כלל היסק כמו טרנזיטיביות. כל שורה נבדקת מיד, לפי אותם כללים שבהם Lean בודק את ההוכחה.',
+    en: 'Build a proof in a claim | reason table. Each row is one step: an axiom, a definition or a claim already proved, applied once, or a rule of inference such as transitivity. Every row is checked at once, by the same rules Lean uses to check the proof.',
+  },
+  given: { he: 'נתון', en: 'Given' },
+  nothingGiven: { he: 'אין נתונים מעבר לאקסיומות.', en: 'Nothing is given beyond the axioms.' },
+  prove: { he: 'צריך להוכיח', en: 'To prove' },
+  hint: { he: 'רמז', en: 'Hint' },
+  claim: { he: 'טענה', en: 'Claim' },
+  reason: { he: 'נימוק', en: 'Reason' },
+  rows: { he: 'שורות', en: 'Rows' },
+  pick: { he: 'בחרו נימוק…', en: 'Choose a reason…' },
+  addRow: { he: '+ שורה', en: '+ Row' },
+  reset: { he: 'התחלה מחדש', en: 'Start over' },
+  resetAsk: { he: 'למחוק את כל השורות בשאלה הזאת?', en: 'Delete all rows of this question?' },
+  del: { he: 'מחיקת השורה', en: 'Delete the row' },
+  solved: { he: 'ההוכחה הושלמה!', en: 'Proof complete!' },
+  solvedText: { he: 'כל השורות נכונות, והשורה האחרונה היא מה שצריך להוכיח.',
+    en: 'Every row is right, and the last one is what you had to prove.' },
+  leanProof: { he: 'ההוכחה שלך ב-Lean', en: 'Your proof in Lean' },
+  leanNote: {
+    he: 'כל שורה בטבלה הופכת לשורה אחת בהוכחה ב-Lean. פתרונות הדוגמה של כל השאלות כאן עברו קומפילציה ב-Lean.',
+    en: 'Each row of the table becomes one line of the Lean proof. The model solutions of all questions here compile in Lean.',
+  },
+  model: { he: 'פתרון לדוגמה', en: 'Model solution' },
+  loadModel: { he: 'טעינת הפתרון לטבלה', en: 'Load it into the table' },
+  allowed: { he: 'הנימוקים שמותר להשתמש בהם כאן', en: 'The reasons allowed here' },
+  groups: { logic: { he: 'כללי היסק', en: 'Rules of inference' }, axiom: { he: 'אקסיומות השדה', en: 'Field axioms' },
+    theorem: { he: 'טענות שכבר הוכחו', en: 'Claims already proved' } },
+  typing: { he: 'איך כותבים', en: 'How to type' },
+  typingText: {
+    he: 'מינוס: ‎-‎ · כפל: ‎*‎ או נקודה, או בלי סימן (ab) · הפכי: ‎^-1‎ · ריבוע: ‎^2‎ · שונה: ‎!=‎ · או: ‎או‎ או ‎or‎ · שורות: מספרים מופרדים בפסיק, למשל ‎2, 5‎',
+    en: 'minus: - · times: * or a dot, or nothing (ab) · inverse: ^-1 · square: ^2 · not equal: != · or: or · rows: numbers separated by commas, e.g. 2, 5',
+  },
+  ok: { he: 'נכון', en: 'Right' },
+  badCite: { he: 'מספר שורה לא תקין', en: 'Not a valid row number' },
+  citeLater: { he: 'אפשר לציין רק שורות קודמות', en: 'Only earlier rows can be cited' },
+  citeWrong: { he: 'שורה שצוינה עוד לא נכונה', en: 'A cited row is not right yet' },
+  parseErr: { he: 'לא הצלחתי לקרוא את הטענה', en: 'Could not read the claim' },
+  rowsN: { he: 'שורות', en: 'rows' },
+  solvedBadge: { he: 'נפתר', en: 'Solved' },
+  open: { he: 'לשאלה', en: 'Open' },
+  next: { he: 'לשאלה הבאה', en: 'Next question' },
+  back: { he: 'כל השאלות', en: 'All questions' },
+};
+
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+};
+const rowsKey = (id) => `uni.la.play.${id}`;
+const solvedKey = (id) => `uni.la.solved.${id}`;
+
+export const gameForPart = (sheet, part) => QUESTIONS.find((q) => q.sheet === sheet && q.part === part);
+
+const mathSpan = (claim) => `<span class="mathx" dir="ltr">${esc(show(claim))}</span>`;
+const tryParse = (s) => { try { return parseClaim(s); } catch { return null; } };
+
+// ---------- list ----------
+
+export function viewPlayList() {
+  return `
+  <section class="hero" style="padding-bottom:10px"><div class="wrap">
+    <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.play))}</p>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(T.play))}</h1>
+    <p class="eyebrow" style="margin-top:10px">${esc(L(T.pilot))}</p>
+    <p class="lede">${esc(L(T.lede))}</p>
+  </div></section>
+  <section class="section" style="padding-top:6px"><div class="wrap"><div class="grid">
+    ${QUESTIONS.map((q, i) => {
+      const goal = tryParse(q.goal);
+      const done = store.get(solvedKey(q.id), false);
+      return `<a class="card" href="#/play/${q.id}">
+        <span class="num">${i + 1} · ${esc(L(q.source))}</span>
+        <h3>${esc(L(q.title))}</h3>
+        <p>${goal ? mathSpan(goal) : ''}</p>
+        <div class="meta">${done ? `<span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}</div>
+      </a>`;
+    }).join('')}
+  </div></div></section>`;
+}
+
+// ---------- one question ----------
+
+export function viewPlay(id) {
+  const q = QUESTIONS.find((x) => x.id === id);
+  if (!q) return null;
+  const i = QUESTIONS.indexOf(q);
+  const givens = q.givens.map(parseClaim);
+  const goal = parseClaim(q.goal);
+  const groups = ['logic', 'axiom', 'theorem'];
+  return `<div id="play-root">
+  <section class="hero" style="padding-bottom:6px"><div class="wrap">
+    <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · <a href="#/play">${esc(L(T.play))}</a> · ${esc(L(q.source))}</p>
+    <h1 style="font-size:clamp(1.7rem,4vw,2.4rem)">${i + 1}. ${esc(L(q.title))}</h1>
+    <p class="lede">${md(L(q.text))}</p>
+  </div></section>
+  <section class="section" style="padding-top:4px"><div class="wrap">
+    <div class="task">
+      <div><b>${esc(L(T.given))}</b> ${givens.length ? givens.map(mathSpan).join(' , ') : `<span class="count">${esc(L(T.nothingGiven))}</span>`}</div>
+      <div><b>${esc(L(T.prove))}</b> ${mathSpan(goal)}</div>
+    </div>
+    <details class="aside"><summary>${esc(L(T.hint))}</summary><p>${md(L(q.hint))}</p></details>
+    <details class="aside"><summary>${esc(L(T.typing))}</summary><p>${esc(L(T.typingText))}</p></details>
+    <details class="aside"><summary>${esc(L(T.allowed))}</summary>
+      ${groups.map((g) => {
+        const rs = q.allowed.map((r) => REASON[r]).filter((r) => r.group === g);
+        return rs.length ? `<h4>${esc(L(T.groups[g]))}</h4><ul class="rlist">${rs.map((r) =>
+          `<li><b>${esc(lang() === 'he' ? r.he : r.en)}:</b> <span dir="auto">${esc(L(r.st))}</span></li>`).join('')}</ul>` : '';
+      }).join('')}
+    </details>
+    <div class="game" id="game" data-q="${esc(q.id)}">
+      <div class="g-head" aria-hidden="true"><span>#</span><span>${esc(L(T.claim))}</span><span>${esc(L(T.reason))}</span><span>${esc(L(T.rows))}</span><span></span></div>
+      <div id="g-rows"></div>
+      <div class="g-actions">
+        <button type="button" class="btn-ghost" data-act="add">${esc(L(T.addRow))}</button>
+        <button type="button" class="btn-ghost" data-act="reset">${esc(L(T.reset))}</button>
+      </div>
+      <div id="g-done" hidden></div>
+    </div>
+    <details class="aside" style="margin-top:18px"><summary>${esc(L(T.model))}</summary>
+      <ol class="model">${q.model.map(([c, r, cited]) => `<li>${mathSpan(parseClaim(c))} — ${esc(lang() === 'he' ? REASON[r].he : REASON[r].en)}${cited.length ? ` (${cited.join(', ')})` : ''}</li>`).join('')}</ol>
+      <button type="button" class="btn-ghost" data-act="model">${esc(L(T.loadModel))}</button>
+    </details>
+    <div class="pager">
+      <a href="#/play">${esc(L(T.back))}</a>
+      ${QUESTIONS[i + 1] ? `<a href="#/play/${QUESTIONS[i + 1].id}">${esc(L(T.next))} ←</a>` : '<span></span>'}
+    </div>
+  </div></section></div>`;
+}
+
+/** Attach the table to a rendered question page. */
+export function bindPlay(root, id) {
+  const q = QUESTIONS.find((x) => x.id === id);
+  if (!q) return;
+  const givens = q.givens.map((g, i) => ({ name: `g${i + 1}`, claim: parseClaim(g) }));
+  const goal = parseClaim(q.goal);
+  let rows = store.get(rowsKey(id), null) || [{ claim: '', reason: '', cited: '' }];
+  const box = root.querySelector('#g-rows');
+  const done = root.querySelector('#g-done');
+
+  const options = () => {
+    const groups = ['logic', 'axiom', 'theorem'];
+    return `<option value="">${esc(L(T.pick))}</option>` + groups.map((g) => {
+      const rs = q.allowed.map((r) => REASON[r]).filter((r) => r.group === g);
+      return `<optgroup label="${esc(L(T.groups[g]))}">${rs.map((r) =>
+        `<option value="${r.id}" title="${esc(L(r.st))}">${esc(lang() === 'he' ? r.he : r.en)}</option>`).join('')}</optgroup>`;
+    }).join('');
+  };
+
+  function drawRows(focusIndex) {
+    box.innerHTML = rows.map((r, i) => `
+      <div class="g-row" data-i="${i}">
+        <span class="g-n">${i + 1}</span>
+        <div class="g-claim">
+          <input type="text" dir="ltr" spellcheck="false" autocomplete="off" aria-label="${esc(L(T.claim))} ${i + 1}" value="${esc(r.claim)}" data-f="claim">
+          <div class="g-preview" dir="ltr"></div>
+        </div>
+        <select aria-label="${esc(L(T.reason))} ${i + 1}" data-f="reason">${options()}</select>
+        <input type="text" dir="ltr" class="g-cite" inputmode="numeric" aria-label="${esc(L(T.rows))} ${i + 1}" value="${esc(r.cited)}" data-f="cited" placeholder="—">
+        <div class="g-status-wrap"><span class="g-status" aria-live="polite"></span>
+          <button type="button" class="g-del" data-act="del" aria-label="${esc(L(T.del))} ${i + 1}" title="${esc(L(T.del))}">×</button></div>
+        <div class="g-msg"></div>
+      </div>`).join('');
+    box.querySelectorAll('.g-row').forEach((el, i) => { el.querySelector('select').value = rows[i].reason; });
+    evaluate();
+    if (focusIndex != null) box.querySelectorAll('.g-row')[focusIndex]?.querySelector('[data-f="claim"]').focus();
+  }
+
+  function evaluate() {
+    const results = [];
+    let finish = null;
+    let finishRow = -1;
+    rows.forEach((r, i) => {
+      const el = box.children[i];
+      const preview = el.querySelector('.g-preview');
+      const status = el.querySelector('.g-status');
+      const msg = el.querySelector('.g-msg');
+      let res = { state: 'empty' };
+      let claim = null;
+      if (r.claim.trim()) {
+        try {
+          claim = parseClaim(r.claim);
+          preview.textContent = show(claim);
+          preview.classList.remove('err');
+        } catch (e) {
+          preview.textContent = `${L(T.parseErr)}${e instanceof ParseError ? ` (${e.message})` : ''}`;
+          preview.classList.add('err');
+          res = { state: 'bad', msg: L(T.parseErr) };
+        }
+      } else preview.textContent = '';
+      if (claim && r.reason) {
+        const nums = r.cited.split(/[\s,;]+/).filter(Boolean);
+        const cited = [];
+        let citeErr = null;
+        for (const s of nums) {
+          const n = Number(s);
+          if (!Number.isInteger(n) || n < 1) { citeErr = L(T.badCite); break; }
+          if (n > i) { citeErr = L(T.citeLater); break; }
+          if (!results[n - 1] || results[n - 1].state !== 'ok') { citeErr = `${L(T.citeWrong)} (${n})`; break; }
+          cited.push({ name: `r${n}`, claim: results[n - 1].claim });
+        }
+        if (citeErr) res = { state: 'bad', msg: citeErr };
+        else {
+          const c = checkStep(claim, r.reason, cited, givens);
+          res = c.ok ? { state: 'ok', claim, lean: c.lean } : { state: 'bad', msg: L(c.msg) };
+        }
+      } else if (claim) res = { state: 'pending' };
+      results.push(res);
+      el.dataset.state = res.state;
+      status.textContent = res.state === 'ok' ? '✓' : res.state === 'bad' ? '✗' : '';
+      status.title = res.state === 'ok' ? L(T.ok) : res.msg || '';
+      msg.textContent = res.state === 'bad' ? res.msg : '';
+      if (!finish && res.state === 'ok') {
+        finish = closesGoal(res.claim, goal, `r${i + 1}`);
+        if (finish) finishRow = i;
+      }
+    });
+    if (finish) {
+      const steps = results.slice(0, finishRow + 1).map((x) => ({ claim: x.claim, lean: x.lean }));
+      const allOk = steps.every((s) => s.claim);
+      if (allOk) {
+        store.set(solvedKey(id), true);
+        const code = exportLean(`my_proof`, givens, goal, steps, finish);
+        done.hidden = false;
+        done.innerHTML = `<div class="g-solved"><b>✓ ${esc(L(T.solved))}</b> ${esc(L(T.solvedText))}</div>
+          <details class="aside"><summary>${esc(L(T.leanProof))}</summary><p class="count">${esc(L(T.leanNote))}</p>
+          <pre class="lean" dir="ltr">${esc(code)}</pre></details>`;
+        return;
+      }
+    }
+    done.hidden = true;
+    done.innerHTML = '';
+  }
+
+  const save = () => store.set(rowsKey(id), rows);
+
+  box.addEventListener('input', (e) => {
+    const rowEl = e.target.closest('.g-row');
+    if (!rowEl) return;
+    rows[+rowEl.dataset.i][e.target.dataset.f] = e.target.value;
+    save();
+    evaluate();
+  });
+  box.addEventListener('change', (e) => {
+    if (e.target.tagName !== 'SELECT') return;
+    const rowEl = e.target.closest('.g-row');
+    rows[+rowEl.dataset.i].reason = e.target.value;
+    save();
+    evaluate();
+  });
+  box.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    const i = +e.target.closest('.g-row').dataset.i;
+    if (i === rows.length - 1) { rows.push({ claim: '', reason: '', cited: '' }); save(); drawRows(i + 1); }
+    else box.children[i + 1].querySelector('[data-f="claim"]').focus();
+  });
+  root.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'add') { rows.push({ claim: '', reason: '', cited: '' }); save(); drawRows(rows.length - 1); }
+    if (act === 'del') {
+      const i = +e.target.closest('.g-row').dataset.i;
+      rows.splice(i, 1);
+      if (!rows.length) rows.push({ claim: '', reason: '', cited: '' });
+      save(); drawRows();
+    }
+    if (act === 'reset' && window.confirm(L(T.resetAsk))) {
+      rows = [{ claim: '', reason: '', cited: '' }];
+      store.set(solvedKey(id), false);
+      save(); drawRows(0);
+    }
+    if (act === 'model') {
+      rows = q.model.map(([c, r, cited]) => ({ claim: show(parseClaim(c)), reason: r, cited: cited.join(', ') }));
+      save(); drawRows();
+      root.querySelector('#game').scrollIntoView({ block: 'start' });
+    }
+  });
+
+  drawRows();
+}

@@ -1,0 +1,364 @@
+// The reasons a student may cite in the claim | reason table, and the step checker.
+//
+// One row = one step. A law (an axiom or a proved identity) may be applied once, at one place,
+// either to get the right side of the claim from its left side, or to get the claim from one
+// cited row. A theorem with premises needs its premises as cited rows. Logic rules chain or
+// combine rows. Every accepted step also gets an exact Lean proof term, so a finished table
+// becomes a Lean proof (`exportLean`).
+//
+// Lean context: `(h : LinAlg.FieldAxioms F) (hneg : ∀ x, x + -x = 0)
+// (hinv : ∀ x, x ≠ 0 → x * x⁻¹ = 1)`, as in Questions/Ex1.lean. Rows are `r1, r2, …`.
+
+import {
+  parseLaw, show, lean, same, positions, setAt, match, inst, diffPositions, abstractAt, vars,
+} from './expr.js';
+
+const L = (s) => parseLaw(s);
+const law = (l, r, leanFn, cond) => ({ l: L(l), r: L(r), lean: leanFn, cond });
+const thm = (premises, concl, leanFn) => ({ premises: premises.map(L), concl: L(concl), lean: leanFn });
+
+// σ is a Map of pattern variables to terms; `s.x` is the Lean text of the term bound to x.
+const S = (σ) => Object.fromEntries([...σ].map(([k, v]) => [k, lean(v)]));
+
+export const REASONS = [
+  // ---------- logic ----------
+  { id: 'given', group: 'logic', kind: 'given', he: 'נתון', en: 'Given',
+    st: { he: 'הטענה היא אחד הנתונים.', en: 'The claim is one of the givens.' } },
+  { id: 'trans', group: 'logic', kind: 'trans', he: 'טרנזיטיביות', en: 'Transitivity',
+    st: { he: 'אם x = y ו-y = z, אז x = z (שרשרת של שורות).', en: 'If x = y and y = z, then x = z (a chain of rows).' } },
+  { id: 'symm', group: 'logic', kind: 'symm', he: 'סימטריה', en: 'Symmetry',
+    st: { he: 'אם x = y, אז y = x.', en: 'If x = y, then y = x.' } },
+  { id: 'subst', group: 'logic', kind: 'subst', he: 'הצבה', en: 'Substitution',
+    st: { he: 'אם s = t, מחליפים את s ב-t בשורה אחרת.', en: 'If s = t, replace s by t in another row.' } },
+  { id: 'addBoth', group: 'logic', kind: 'both', op: '+', he: 'הוספה לשני האגפים', en: 'Adding to both sides',
+    st: { he: 'אם x = y, אז x + t = y + t ו-t + x = t + y.', en: 'If x = y, then x + t = y + t and t + x = t + y.' } },
+  { id: 'mulBoth', group: 'logic', kind: 'both', op: '*', he: 'כפל שני האגפים', en: 'Multiplying both sides',
+    st: { he: 'אם x = y, אז x·t = y·t ו-t·x = t·y.', en: 'If x = y, then x·t = y·t and t·x = t·y.' } },
+
+  // ---------- the field axioms (course numbering) ----------
+  { id: 'ax1', group: 'axiom', kind: 'law', catalog: 'field_add_comm', he: 'חוק החילוף לחיבור (1)', en: 'Commutativity of addition (1)',
+    st: { he: 'a + b = b + a', en: 'a + b = b + a' },
+    laws: [law('x + y', 'y + x', (s) => `h.add_comm ${s.x} ${s.y}`)] },
+  { id: 'ax2', group: 'axiom', kind: 'law', catalog: 'field_add_assoc', he: 'חוק הקיבוץ לחיבור (2)', en: 'Associativity of addition (2)',
+    st: { he: '(a + b) + c = a + (b + c)', en: '(a + b) + c = a + (b + c)' },
+    laws: [law('(x + y) + z', 'x + (y + z)', (s) => `h.add_assoc ${s.x} ${s.y} ${s.z}`)] },
+  { id: 'ax3', group: 'axiom', kind: 'law', catalog: 'field_add_zero', he: 'קיום ניטרלי לחיבור (3)', en: 'Additive identity (3)',
+    st: { he: 'a + 0 = a', en: 'a + 0 = a' },
+    laws: [law('x + 0', 'x', (s) => `h.add_zero ${s.x}`)] },
+  { id: 'ax4', group: 'axiom', kind: 'law', catalog: 'field_exists_neg', he: 'קיום נגדי (4)', en: 'Additive inverse (4)',
+    st: { he: 'a + (−a) = 0', en: 'a + (−a) = 0' },
+    laws: [law('x + (-x)', '0', (s) => `hneg ${s.x}`)] },
+  { id: 'ax5', group: 'axiom', kind: 'law', catalog: 'field_mul_comm', he: 'חוק החילוף לכפל (5)', en: 'Commutativity of multiplication (5)',
+    st: { he: 'a·b = b·a', en: 'a·b = b·a' },
+    laws: [law('x·y', 'y·x', (s) => `h.mul_comm ${s.x} ${s.y}`)] },
+  { id: 'ax6', group: 'axiom', kind: 'law', catalog: 'field_mul_assoc', he: 'חוק הקיבוץ לכפל (6)', en: 'Associativity of multiplication (6)',
+    st: { he: '(a·b)·c = a·(b·c)', en: '(a·b)·c = a·(b·c)' },
+    laws: [law('(x·y)·z', 'x·(y·z)', (s) => `h.mul_assoc ${s.x} ${s.y} ${s.z}`)] },
+  { id: 'ax7', group: 'axiom', kind: 'law', catalog: 'field_one_mul', he: 'קיום ניטרלי לכפל (7)', en: 'Multiplicative identity (7)',
+    st: { he: '1·a = a', en: '1·a = a' },
+    laws: [law('1·x', 'x', (s) => `h.one_mul ${s.x}`)] },
+  { id: 'ax8', group: 'axiom', kind: 'law', catalog: 'field_exists_inv', he: 'קיום הפכי (8)', en: 'Multiplicative inverse (8)',
+    st: { he: 'אם a ≠ 0, אז a·a⁻¹ = 1 (מציינים את השורה a ≠ 0).', en: 'If a ≠ 0, then a·a⁻¹ = 1 (cite the row a ≠ 0).' },
+    laws: [law('x·x⁻¹', '1', (s, hx) => `hinv ${s.x} ${hx}`, 'x')] },
+  { id: 'ax9', group: 'axiom', kind: 'law', catalog: 'field_mul_add', he: 'חוק הפילוג (9)', en: 'Distributivity (9)',
+    st: { he: 'a·(b + c) = a·b + a·c', en: 'a·(b + c) = a·b + a·c' },
+    laws: [law('x·(y + z)', 'x·y + x·z', (s) => `h.mul_add ${s.x} ${s.y} ${s.z}`)] },
+
+  // ---------- proved claims ----------
+  { id: 'cancelAdd', group: 'theorem', kind: 'thm', catalog: 'field_add_cancel', he: 'צמצום בחיבור', en: 'Cancellation for addition',
+    st: { he: 'אם a + b = a + c, אז b = c.', en: 'If a + b = a + c, then b = c.' },
+    thm: thm(['x + y = x + z'], 'y = z', (s, [r]) => `h.add_left_cancel ${r}`) },
+  { id: 'zeroAdd', group: 'theorem', kind: 'law', catalog: 'field_zero_add', he: 'ניטרלי משמאל לחיבור', en: 'Zero on the left',
+    st: { he: '0 + a = a', en: '0 + a = a' },
+    laws: [law('0 + x', 'x', (s) => `h.zero_add ${s.x}`)] },
+  { id: 'mulOne', group: 'theorem', kind: 'law', catalog: 'field_mul_one', he: 'ניטרלי מימין לכפל', en: 'One on the right',
+    st: { he: 'a·1 = a', en: 'a·1 = a' },
+    laws: [law('x·1', 'x', (s) => `h.mul_one ${s.x}`)] },
+  { id: 'addMul', group: 'theorem', kind: 'law', catalog: 'field_add_mul', he: 'חוק הפילוג מימין', en: 'Distributivity from the right',
+    st: { he: '(a + b)·c = a·c + b·c', en: '(a + b)·c = a·c + b·c' },
+    laws: [law('(x + y)·z', 'x·z + y·z', (s) => `h.add_mul ${s.x} ${s.y} ${s.z}`)] },
+  { id: 'mulZero', group: 'theorem', kind: 'law', catalog: 'field_mul_zero', he: 'כפל באפס', en: 'Multiplying by zero',
+    st: { he: 'a·0 = 0 ו-0·a = 0', en: 'a·0 = 0 and 0·a = 0' },
+    laws: [law('x·0', '0', (s) => `h.mul_zero ${s.x}`), law('0·x', '0', (s) => `h.zero_mul ${s.x}`)] },
+  { id: 'negDef', group: 'theorem', kind: 'thm', catalog: 'field_neg_unique', he: 'הגדרת הנגדי', en: 'Definition of the negative',
+    st: { he: 'אם a + b = 0, אז b = −a (הנגדי יחיד).', en: 'If a + b = 0, then b = −a (the negative is unique).' },
+    thm: thm(['x + y = 0'], 'y = -x', (s, [r]) => `h.neg_unique ${r} (hneg ${s.x})`) },
+  { id: 'negNeg', group: 'theorem', kind: 'law', catalog: 'ex1_neg_neg', he: 'הנגדי של הנגדי', en: 'The negative of the negative',
+    st: { he: '−(−a) = a', en: '−(−a) = a' },
+    laws: [law('-(-x)', 'x', (s) => `LinAlg.Ex1.q1_b h hneg ${s.x}`)] },
+  { id: 'signs', group: 'theorem', kind: 'law', catalog: 'sign_rules', he: 'כללי הסימנים', en: 'Sign rules',
+    st: { he: '(−a)·b = −(a·b), ‏a·(−b) = −(a·b), ‏(−1)·a = −a', en: '(−a)·b = −(a·b), a·(−b) = −(a·b), (−1)·a = −a' },
+    laws: [
+      law('(-x)·y', '-(x·y)', (s) => `LinAlg.Ex1.neg_mul_eq h hneg ${s.x} ${s.y}`),
+      law('x·(-y)', '-(x·y)', (s) => `LinAlg.Ex1.mul_neg_eq h hneg ${s.x} ${s.y}`),
+      law('(-1)·x', '-x', (s) => `LinAlg.Ex1.neg_one_mul_eq h hneg ${s.x}`),
+    ] },
+  { id: 'cancelMul', group: 'theorem', kind: 'thm', catalog: 'field_mul_cancel', he: 'צמצום בכפל', en: 'Cancellation for multiplication',
+    st: { he: 'אם a ≠ 0 ו-a·b = a·c, אז b = c.', en: 'If a ≠ 0 and a·b = a·c, then b = c.' },
+    thm: thm(['x ≠ 0', 'x·y = x·z'], 'y = z', (s, [r1, r2]) => `h.mul_left_cancel ${r1} ${r2}`) },
+  { id: 'invDef', group: 'theorem', kind: 'thm', catalog: 'field_inv_unique', he: 'הגדרת ההפכי', en: 'Definition of the inverse',
+    st: { he: 'אם a ≠ 0 ו-a·b = 1, אז b = a⁻¹ (ההפכי יחיד).', en: 'If a ≠ 0 and a·b = 1, then b = a⁻¹ (the inverse is unique).' },
+    thm: thm(['x ≠ 0', 'x·y = 1'], 'y = x⁻¹', (s, [r1, r2]) => `h.inv_unique ${r2} (hinv ${s.x} ${r1})`) },
+  { id: 'noZeroDiv', group: 'theorem', kind: 'thm', catalog: 'field_no_zero_div', he: 'אין מחלקי אפס', en: 'No zero divisors',
+    st: { he: 'אם a·b = 0, אז a = 0 או b = 0.', en: 'If a·b = 0, then a = 0 or b = 0.' },
+    thm: thm(['x·y = 0'], 'x = 0 ∨ y = 0', (s, [r]) => `h.eq_zero_or_eq_zero_of_mul_eq_zero ${r}`) },
+  { id: 'subZero', group: 'theorem', kind: 'thm', catalog: 'ex1_sub_eq_zero', he: 'הפרש אפס', en: 'Zero difference',
+    st: { he: 'אם a − b = 0, אז a = b.', en: 'If a − b = 0, then a = b.' },
+    thm: thm(['x + (-y) = 0'], 'x = y', (s, [r]) => `LinAlg.Ex1.eq_of_add_neg_eq_zero h hneg ${r}`) },
+];
+
+export const REASON = Object.fromEntries(REASONS.map((r) => [r.id, r]));
+
+// ---------- results ----------
+
+const ok = (leanTerm) => ({ ok: true, lean: leanTerm });
+const no = (he, en) => ({ ok: false, msg: { he, en } });
+const name = (r) => r.name;
+
+// The proof that M(from) = M(to) as a Lean term, given `e : from = to` (terms), for the motive
+// obtained from `whole` by abstracting `paths`. Used for rewriting inside claims.
+const motive = (whole, paths) => `fun (ξ : F) => ${lean(abstractAt(whole, paths))}`;
+
+// ---------- laws ----------
+
+function checkLaw(reason, claim, rows) {
+  const neRows = rows.filter((r) => r.claim.k === '≠');
+  const main = rows.filter((r) => r.claim.k !== '≠');
+  if (main.length > 1) {
+    return no('חוק מופעל על שורה אחת לכל היותר.', 'A law applies to at most one row.');
+  }
+  let missingCond = null;
+  for (const lw of reason.laws) {
+    for (const fwd of [true, false]) {
+      const from = fwd ? lw.l : lw.r;
+      const to = fwd ? lw.r : lw.l;
+      const tryAt = (whole, path, sub, target, build) => {
+        const σ = match(from, sub);
+        if (!σ) return null;
+        let res;
+        try { res = setAt(whole, path, inst(to, σ)); } catch { return null; }
+        if (!same(res, target)) return null;
+        let hx = null;
+        if (lw.cond) {
+          const t = σ.get(lw.cond);
+          const row = neRows.find((r) => same(r.claim.a, t) && r.claim.b.k === '0');
+          if (!row) { missingCond = show(t); return null; }
+          hx = row.name;
+        }
+        return ok(build(lw.lean(S(σ), hx), fwd));
+      };
+      if (main.length === 0) {
+        if (claim.k !== '=') continue;
+        for (const [side, other] of [['a', 'b'], ['b', 'a']]) {
+          for (const [path, sub] of positions(claim[side])) {
+            const r = tryAt(claim[side], path, sub, claim[other], (e, f) => {
+              // congrArg M e : M(l) = M(r). M(l) is claim[side] when going forward.
+              const t = path.length ? `congrArg (${motive(claim[side], [path])}) (${e})` : `(${e})`;
+              const lhsIsSide = f; // M(l) = claim[side] iff forward
+              const lhsIsA = lhsIsSide ? side === 'a' : side === 'b';
+              return lhsIsA ? t : `(${t}).symm`;
+            });
+            if (r) return r;
+          }
+        }
+      } else {
+        const P = main[0];
+        for (const [path, sub] of positions(P.claim)) {
+          const r = tryAt(P.claim, path, sub, claim, (e, f) =>
+            `${f ? 'Eq.mp' : 'Eq.mpr'} (congrArg (${motive(P.claim, [path])}) (${e})) ${P.name}`);
+          if (r) return r;
+        }
+      }
+    }
+  }
+  if (missingCond) {
+    return no(`כדי להשתמש ב${reason.he} צריך לציין שורה שבה ${missingCond} ≠ 0.`,
+      `To use ${reason.en}, cite a row with ${missingCond} ≠ 0.`);
+  }
+  return main.length
+    ? no(`הטענה לא מתקבלת מהשורה שצוינה בהפעלה אחת של ${reason.he}.`,
+      `The claim does not follow from the cited row by one application of ${reason.en}.`)
+    : no(`הטענה אינה הפעלה אחת של ${reason.he} (צד אחד של השוויון צריך להתקבל מהצד השני).`,
+      `The claim is not one application of ${reason.en} (one side must turn into the other).`);
+}
+
+// ---------- theorems with premises ----------
+
+function permutations(xs) {
+  if (xs.length <= 1) return [xs];
+  return xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p]));
+}
+
+function checkThmPlain(reason, claim, rows) {
+  const { premises, concl } = reason.thm;
+  if (rows.length !== premises.length) return null;
+  for (const perm of permutations(rows)) {
+    let σ = new Map();
+    for (let i = 0; i < premises.length && σ; i++) σ = match(premises[i], perm[i].claim, σ);
+    if (!σ) continue;
+    let c;
+    try { c = inst(concl, σ); } catch { continue; }
+    if (same(c, claim)) return ok(reason.thm.lean(S(σ), perm.map(name)));
+  }
+  return null;
+}
+
+function checkThm(reason, claim, rows) {
+  const direct = checkThmPlain(reason, claim, rows);
+  if (direct) return direct;
+  // Case by case: apply the theorem to one side of a cited "or" row.
+  if (claim.k === 'or') {
+    for (const row of rows.filter((r) => r.claim.k === 'or')) {
+      for (const [side, other] of [['a', 'b'], ['b', 'a']]) {
+        if (!same(row.claim[other], claim[other])) continue;
+        const sub = rows.map((r) => (r === row ? { name: 'hp', claim: row.claim[side] } : r));
+        const res = checkThmPlain(reason, claim[side], sub);
+        if (res) {
+          const f = `fun hp => ${res.lean}`;
+          return ok(side === 'a' ? `${row.name}.imp (${f}) id` : `${row.name}.imp id (${f})`);
+        }
+      }
+    }
+  }
+  const need = reason.thm.premises.length;
+  if (rows.length !== need) {
+    return no(`${reason.he} צריך ${need === 1 ? 'שורה אחת' : `${need} שורות`} מצוינות.`,
+      `${reason.en} needs ${need} cited row${need === 1 ? '' : 's'}.`);
+  }
+  return no(`הטענה לא נובעת מהשורות שצוינו לפי ${reason.he}.`,
+    `The claim does not follow from the cited rows by ${reason.en}.`);
+}
+
+// ---------- logic ----------
+
+const key = (e) => JSON.stringify(e);
+
+function checkTrans(claim, rows) {
+  if (claim.k !== '=') return no('טרנזיטיביות נותנת שוויון.', 'Transitivity gives an equation.');
+  if (!rows.length || rows.some((r) => r.claim.k !== '=')) {
+    return no('בטרנזיטיביות מציינים שורות של שוויונות.', 'Transitivity cites rows that are equations.');
+  }
+  // Breadth-first search from the left side to the right side; each row is an edge.
+  const start = key(claim.a);
+  const goal = key(claim.b);
+  const prev = new Map([[start, null]]);
+  const queue = [start];
+  while (queue.length) {
+    const u = queue.shift();
+    if (u === goal) break;
+    for (const r of rows) {
+      for (const [x, y, sym] of [[r.claim.a, r.claim.b, false], [r.claim.b, r.claim.a, true]]) {
+        if (key(x) !== u || prev.has(key(y))) continue;
+        prev.set(key(y), { from: u, step: sym ? `${r.name}.symm` : r.name });
+        queue.push(key(y));
+      }
+    }
+  }
+  if (!prev.has(goal)) {
+    return no('השורות שצוינו לא יוצרות שרשרת מהאגף השמאלי של הטענה לאגף הימני שלה.',
+      'The cited rows do not form a chain from the left side of the claim to its right side.');
+  }
+  if (start === goal) return ok('rfl');
+  const steps = [];
+  for (let v = goal; prev.get(v); v = prev.get(v).from) steps.unshift(prev.get(v).step);
+  return ok(steps.slice(1).reduce((acc, s) => `(${acc}).trans ${s}`, steps[0]));
+}
+
+function checkSymm(claim, rows) {
+  if (rows.length !== 1 || rows[0].claim.k !== '=' || claim.k !== '=') {
+    return no('בסימטריה מציינים שורה אחת של שוויון.', 'Symmetry cites one row that is an equation.');
+  }
+  const r = rows[0];
+  if (same(r.claim.a, claim.b) && same(r.claim.b, claim.a)) return ok(`${r.name}.symm`);
+  return no('הטענה אינה השורה שצוינה בהיפוך האגפים.', 'The claim is not the cited row with its sides swapped.');
+}
+
+function checkSubst(claim, rows) {
+  if (rows.length !== 2) {
+    return no('בהצבה מציינים שתי שורות: שוויון s = t, ושורה שבה מחליפים את s ב-t.',
+      'Substitution cites two rows: an equation s = t, and a row where s is replaced by t.');
+  }
+  for (const [E, P] of [[rows[0], rows[1]], [rows[1], rows[0]]]) {
+    if (E.claim.k !== '=') continue;
+    for (const [s, t, eq] of [[E.claim.a, E.claim.b, E.name], [E.claim.b, E.claim.a, `${E.name}.symm`]]) {
+      const paths = diffPositions(P.claim, claim, s, t);
+      if (paths && paths.length) {
+        return ok(`Eq.mp (congrArg (${motive(P.claim, paths)}) ${eq}) ${P.name}`);
+      }
+    }
+  }
+  return no('הטענה אינה אחת השורות שבה ביטוי הוחלף בביטוי השווה לו לפי השורה האחרת.',
+    'The claim is not one of the rows with an expression replaced by its equal from the other row.');
+}
+
+function checkBoth(op, claim, rows) {
+  const word = op === '+' ? { he: 'הוספה', en: 'adding' } : { he: 'כפל', en: 'multiplying' };
+  if (rows.length !== 1 || rows[0].claim.k !== '=' || claim.k !== '=') {
+    return no(`ב${word.he} לשני האגפים מציינים שורה אחת של שוויון.`,
+      `When ${word.en} both sides, cite one row that is an equation.`);
+  }
+  const r = rows[0];
+  const { a: x, b: y } = r.claim;
+  const A = claim.a;
+  const B = claim.b;
+  if (A.k === op && B.k === op) {
+    if (same(A.a, x) && same(B.a, y) && same(A.b, B.b)) {
+      return ok(`congrArg (fun (ξ : F) => ${op === '+' ? `ξ + ${lean(A.b)}` : `ξ * ${lean(A.b)}`}) ${r.name}`);
+    }
+    if (same(A.b, x) && same(B.b, y) && same(A.a, B.a)) {
+      return ok(`congrArg (fun (ξ : F) => ${op === '+' ? `${lean(A.a)} + ξ` : `${lean(A.a)} * ξ`}) ${r.name}`);
+    }
+  }
+  return no(`הטענה אינה השורה שצוינה, כשבשני האגפים ${op === '+' ? 'מוסיפים' : 'כופלים ב'}אותו איבר באותו צד.`,
+    `The claim is not the cited row with the same element ${op === '+' ? 'added' : 'multiplied'} on the same side of both sides.`);
+}
+
+// ---------- entry points ----------
+
+/**
+ * Check one row. `claim` is parsed; `reasonId` one of REASONS; `rows` the cited earlier rows as
+ * `{ name, claim }`; `givens` the question's givens as `{ name, claim }`.
+ */
+export function checkStep(claim, reasonId, rows, givens) {
+  const reason = REASON[reasonId];
+  if (!reason) return no('בחרו נימוק.', 'Choose a reason.');
+  switch (reason.kind) {
+    case 'given': {
+      if (rows.length) return no('לנתון לא מציינים שורות.', 'A given cites no rows.');
+      const g = givens.find((x) => same(x.claim, claim));
+      return g ? ok(g.name) : no('הטענה אינה אחד הנתונים.', 'The claim is not one of the givens.');
+    }
+    case 'trans': return checkTrans(claim, rows);
+    case 'symm': return checkSymm(claim, rows);
+    case 'subst': return checkSubst(claim, rows);
+    case 'both': return checkBoth(reason.op, claim, rows);
+    case 'law': return checkLaw(reason, claim, rows);
+    case 'thm': return checkThm(reason, claim, rows);
+    default: return no('נימוק לא מוכר.', 'Unknown reason.');
+  }
+}
+
+/** Does the row `claim` finish the proof of `goal`? Returns the Lean term or null. */
+export function closesGoal(claim, goal, rowName) {
+  if (same(claim, goal)) return rowName;
+  if (claim.k === '=' && goal.k === '=' && same(claim.a, goal.b) && same(claim.b, goal.a)) return `${rowName}.symm`;
+  return null;
+}
+
+/** A finished table as a Lean theorem. `steps` are `{ claim, lean }`; `finish` closes the goal. */
+export function exportLean(thmName, givens, goal, steps, finish) {
+  const vs = new Set();
+  for (const g of givens) vars(g.claim, vs);
+  vars(goal, vs);
+  const varList = [...vs].sort().join(' ');
+  const hyps = givens.map((g) => `(${g.name} : ${lean(g.claim)})`).join(' ');
+  const lines = steps.map((s, i) => `  have r${i + 1} : ${lean(s.claim)} := ${s.lean}`);
+  return [
+    `theorem ${thmName} {F : Type*} [Add F] [Mul F] [Zero F] [One F] [Neg F] [Inv F]`,
+    `    (h : LinAlg.FieldAxioms F) (hneg : ∀ x : F, x + -x = 0) (hinv : ∀ x : F, x ≠ 0 → x * x⁻¹ = 1)`,
+    `    ${varList ? `(${varList} : F)` : ''} ${hyps} :`,
+    `    ${lean(goal)} := by`,
+    ...lines,
+    `  exact ${finish}`,
+  ].join('\n');
+}

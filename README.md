@@ -39,7 +39,27 @@ It reads, on this machine:
 
 Run it again after any of these change, and commit the JSON.
 
+## The proof game (pilot)
+
+`linear-algebra/#/play`: seven proofs from the field axioms (lesson 1 and exercise sheet 1),
+solved in a claim | reason table that is checked row by row as the student types.
+
+- `game/expr.js` reads and prints claims (`a + (−a) = 0`, `a·b = a·c`, `a = 1 ∨ a = −1`; the
+  course's `a − b`, `a²`, `ab` are accepted).
+- `game/rules.js` holds the reasons and the checker. One row is one step: a law (an axiom or a
+  proved identity) applied once at one place, a theorem with its premises cited, or a rule of
+  inference (given, transitivity, symmetry, substitution, adding to / multiplying both sides).
+  Each accepted row also gets an exact Lean proof term, so a finished table is a Lean proof.
+- `game/questions.js` lists the questions: givens, goal, the reasons allowed (logic, axioms and
+  the claims proved so far), a hint and a model solution.
+- `game/play.js` is the screen.
+
+`node tests/game.mjs` checks every model solution, checks that wrong steps are rejected, and
+writes `tests/out/GamePilot.lean`. Compile that file in WSL (it imports
+`LeanGame.University.LinearAlgebra.Questions.Ex1`) to confirm that Lean accepts what the browser
+accepted.
+
 ## Next
 
-Solving the questions in the game itself (claim | reason tables checked by Lean), as on the
-high-school site.
+More questions in the game: the calculations (complex numbers, ℤₙ, matrices, row reduction)
+and the proofs with cases, contradiction or "there exists".

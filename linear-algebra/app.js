@@ -1,6 +1,7 @@
 // Linear Algebra 1: the course home, the lessons, the question sheets and the reason catalog.
 // Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
+import { viewPlayList, viewPlay, bindPlay, gameForPart } from './game/play.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -8,6 +9,14 @@ const T = {
   lessons: { he: 'שיעורים', en: 'Lessons' },
   sheets: { he: 'תרגילים ובחנים', en: 'Exercises and quizzes' },
   reasons: { he: 'נימוקים', en: 'Reasons' },
+  play: { he: 'משחק', en: 'Play' },
+  playTitle: { he: 'משחק ההוכחות', en: 'The proof game' },
+  playText: {
+    he: 'פיילוט: שבע הוכחות מאקסיומות השדה (שיעור 1 ותרגיל 1). בונים טבלת טענה ונימוק, וכל שורה נבדקת מיד.',
+    en: 'Pilot: seven proofs from the field axioms (lesson 1 and sheet 1). Build a claim | reason table; every row is checked at once.',
+  },
+  playStart: { he: 'למשחק ←', en: 'Play →' },
+  solveInGame: { he: 'פתרון במשחק ▶', en: 'Solve it in the game ▶' },
   uni: { he: 'אוניברסיטה', en: 'University' },
   lede: {
     he: 'כל הגדרה, משפט, טענה ומסקנה בשיעורים מנוסחים ב-Lean, וכל סעיף בתרגילים ובבחנים מוכח ב-Lean. שני המשפטים הגדולים, קיום הצורה המדורגת הקנונית ויחידותה, הוכחו במלואם.',
@@ -21,8 +30,8 @@ const T = {
   items: { he: 'פריטים', en: 'items' },
   parts: { he: 'סעיפים', en: 'parts' },
   soonNote: {
-    he: 'בשלב הבא: פתרון השאלות במשחק עצמו, בטבלת טענה ונימוק, כש-Lean בודק כל שורה. בינתיים אפשר לעיין בשאלות, בניסוח שלהן ב-Lean ובמתווה הפתרון.',
-    en: 'Next: solving the questions in the game itself, in a claim | reason table, with Lean checking every line. For now you can browse the questions, their Lean statements and the solution outlines.',
+    he: 'המשחק התחיל: שאלות ההוכחה של תרגיל 1 כבר פתירות בטבלת טענה ונימוק (כפתור "פתרון במשחק"). שאר השאלות יתווספו בהדרגה. בינתיים אפשר לעיין בהן, בניסוח שלהן ב-Lean ובמתווה הפתרון.',
+    en: 'The game has started: the proof questions of sheet 1 can already be solved in a claim | reason table ("Solve it in the game"). The others will follow. Meanwhile you can browse them, their Lean statements and the solution outlines.',
   },
   filterAll: { he: 'הכול', en: 'All' },
   filterDefs: { he: 'הגדרות ואקסיומות', en: 'Definitions and axioms' },
@@ -102,6 +111,7 @@ function nav(active) {
     { href: '#/lesson/1', label: T.lessons, active: active === 'lesson' },
     { href: '#/sheet/ex1', label: T.sheets, active: active === 'sheet' },
     { href: '#/reasons', label: T.reasons, active: active === 'reasons' },
+    { href: '#/play', label: T.play, active: active === 'play' },
   ], onChange: render });
 }
 
@@ -120,6 +130,12 @@ function viewHome() {
     <h1>${esc(L(T.course))}</h1>
     <p class="lede">${esc(L(T.lede))}</p>
     <div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(L(l))}</span></div>`).join('')}</div>
+    <a class="card play-card" href="#/play">
+      <span class="badge stage">${esc(L(T.play))}</span>
+      <h3>${esc(L(T.playTitle))}</h3>
+      <p>${esc(L(T.playText))}</p>
+      <span class="play-go">${esc(L(T.playStart))}</span>
+    </a>
   </div></section>
   <section class="section"><div class="wrap">
     <div class="section-head"><h2>${esc(L(T.lessons))}</h2></div>
@@ -237,6 +253,7 @@ function viewSheet(id, params) {
       ${p.bullets.claim ? `<div class="field claim"><b>${esc(L(T.claim))}</b><div class="v">${m(p.bullets.claim)}</div></div>` : ''}
       ${p.bullets.reasons ? `<div class="field"><b>${esc(L(T.mainReasons))}</b><div class="v">${reasonChips(p.bullets.reasons)}</div></div>` : ''}
       ${p.bullets.grading ? `<div class="field"><b>${esc(L(T.grading))}</b><div class="v" lang="he" dir="rtl">${m(p.bullets.grading)}</div></div>` : ''}
+      ${gameForPart(s.id, p.id) ? `<p style="margin:12px 0 0"><a class="btn-ghost play-btn" href="#/play/${gameForPart(s.id, p.id).id}">${esc(L(T.solveInGame))}</a></p>` : ''}
       ${p.bullets.outline ? `<details class="outline"${params.get('part') === p.id ? ' open' : ''}><summary>${esc(L(T.outline))}${lang() === 'en' ? esc(T.outlineHe.en) : ''}</summary>
         <div lang="he" dir="rtl">${m(p.bullets.outline)}</div></details>` : ''}
     </article>`).join('')}
@@ -295,11 +312,14 @@ function render({ keepScroll = false } = {}) {
   else if (seg[0] === 'lesson') { active = 'lesson'; html = viewLesson(Number(seg[1]) || 1); }
   else if (seg[0] === 'sheet') { active = 'sheet'; html = viewSheet(seg[1] || 'ex1', params); }
   else if (seg[0] === 'reasons') { active = 'reasons'; html = viewReasons(params); }
+  else if (seg[0] === 'play') { active = 'play'; html = seg[1] ? viewPlay(seg[1]) || viewNotFound() : viewPlayList(); }
   else html = viewNotFound();
   nav(active);
   document.title = `${L(T.course)} · vibe-mathing`;
   app.innerHTML = html;
   footer(document.getElementById('footer'));
+  const playRoot = document.getElementById('play-root');
+  if (playRoot) bindPlay(playRoot, seg[1]);
 
   app.querySelectorAll('[data-filter]').forEach((b) => {
     b.onclick = () => { ui.lessonFilter = b.dataset.filter; render({ keepScroll: true }); };
