@@ -103,6 +103,47 @@ accept('−(−a) = a in the order the student wrote it', 'neg-neg', [
   ['-(-a) = a', 'symm', [4]],
 ]);
 
+// Equations may be written either way round. These partial tables are also exported to Lean,
+// with their last row as the goal, to check the `.symm` the checker adds.
+function acceptSteps(label, qid, rows) {
+  const q = Q[qid];
+  const givens = givensOf(q);
+  const steps = [];
+  try {
+    rows.forEach(([src, reason, cited], i) => {
+      const claim = parseClaim(src);
+      const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens);
+      if (!res.ok) throw new Error(`row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
+      steps.push({ claim, lean: res.lean });
+    });
+    const last = steps[steps.length - 1].claim;
+    leanThms.push(exportLean(`reversed_${leanThms.length}`, givens, last, steps, `r${steps.length}`));
+    console.log(`ok   accepted: ${label}`);
+  } catch (e) { fail(`${label}: ${e.message}`); }
+}
+
+acceptSteps('multiplying both sides, written right to left (as reported)', 'zero-mul', [
+  ['(0+0)=0', 'ax3', []],
+  ['0*b = (0+0)*b', 'mulBoth', [1]],
+]);
+acceptSteps('adding to both sides, written right to left', 'cancel-add', [
+  ['a + b = a + c', 'given', []],
+  ['(a + c) + (-a) = (a + b) + (-a)', 'addBoth', [1]],
+]);
+acceptSteps('a theorem conclusion written right to left', 'neg-neg', [
+  ['a + (-a) = 0', 'ax4', []],
+  ['(-a) + a = a + (-a)', 'ax1', []],
+  ['(-a) + a = 0', 'trans', [2, 1]],
+  ['-(-a) = a', 'negDef', [3]],
+]);
+acceptSteps('a given written right to left', 'cancel-add', [['a + c = a + b', 'given', []]]);
+acceptSteps('a substitution written right to left', 'sq-self', [
+  ['a·a = a', 'given', []],
+  ['a·(a + (-1)) = a·a + a·(-1)', 'ax9', []],
+  ['a + a·(-1) = a·(a + (-1))', 'subst', [1, 2]],
+]);
+reject('still one step: multiplying a different element', 'zero-mul', [['0 + 0 = 0', 'ax3', []], ['0·b = (0 + 0)·c', 'mulBoth', [1]]]);
+
 // ---------- 3. Lean ----------
 
 const out = fileURLToPath(new URL('./out/', import.meta.url));

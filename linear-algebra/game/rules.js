@@ -322,6 +322,16 @@ function checkBoth(op, claim, rows) {
 export function checkStep(claim, reasonId, rows, givens) {
   const reason = REASON[reasonId];
   if (!reason) return no('בחרו נימוק.', 'Choose a reason.');
+  const res = checkOriented(reason, claim, rows, givens);
+  // An equation may be written either way round: x = y and y = x are the same statement.
+  if (!res.ok && claim.k === '=' && reason.kind !== 'symm') {
+    const swapped = checkOriented(reason, { k: '=', a: claim.b, b: claim.a }, rows, givens);
+    if (swapped.ok) return ok(`(${swapped.lean}).symm`);
+  }
+  return res;
+}
+
+function checkOriented(reason, claim, rows, givens) {
   switch (reason.kind) {
     case 'given': {
       if (rows.length) return no('לנתון לא מציינים שורות.', 'A given cites no rows.');
