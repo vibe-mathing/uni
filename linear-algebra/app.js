@@ -1,0 +1,338 @@
+// Linear Algebra 1: the course home, the lessons, the question sheets and the reason catalog.
+// Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
+import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
+
+const T = {
+  course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
+  home: { he: 'הקורס', en: 'Course' },
+  lessons: { he: 'שיעורים', en: 'Lessons' },
+  sheets: { he: 'תרגילים ובחנים', en: 'Exercises and quizzes' },
+  reasons: { he: 'נימוקים', en: 'Reasons' },
+  uni: { he: 'אוניברסיטה', en: 'University' },
+  lede: {
+    he: 'כל הגדרה, משפט, טענה ומסקנה בשיעורים מנוסחים ב-Lean, וכל סעיף בתרגילים ובבחנים מוכח ב-Lean. שני המשפטים הגדולים, קיום הצורה המדורגת הקנונית ויחידותה, הוכחו במלואם.',
+    en: 'Every definition, theorem, claim and corollary of the lessons is written in Lean, and every part of the exercises and quizzes is proved in Lean. The two big theorems, existence and uniqueness of the reduced echelon form, are fully proved.',
+  },
+  statLessons: { he: 'שיעורים', en: 'lessons' },
+  statItems: { he: 'פריטים בשיעורים', en: 'lesson items' },
+  statParts: { he: 'סעיפי שאלות', en: 'question parts' },
+  statReasons: { he: 'נימוקים', en: 'reasons' },
+  lesson: { he: 'שיעור', en: 'Lesson' },
+  items: { he: 'פריטים', en: 'items' },
+  parts: { he: 'סעיפים', en: 'parts' },
+  soonNote: {
+    he: 'בשלב הבא: פתרון השאלות במשחק עצמו, בטבלת טענה ונימוק, כש-Lean בודק כל שורה. בינתיים אפשר לעיין בשאלות, בניסוח שלהן ב-Lean ובמתווה הפתרון.',
+    en: 'Next: solving the questions in the game itself, in a claim | reason table, with Lean checking every line. For now you can browse the questions, their Lean statements and the solution outlines.',
+  },
+  filterAll: { he: 'הכול', en: 'All' },
+  filterDefs: { he: 'הגדרות ואקסיומות', en: 'Definitions and axioms' },
+  filterThms: { he: 'משפטים וטענות', en: 'Theorems and claims' },
+  filterEx: { he: 'דוגמאות ותרגילים', en: 'Examples and exercises' },
+  filterNotes: { he: 'הוכחות והערות', en: 'Proofs and remarks' },
+  wordingNote: { he: '', en: 'The course wording is in Hebrew.' },
+  unlocks: { he: 'נימוקים שנפתחים בשיעור הזה', en: 'Reasons that unlock in this lesson' },
+  practice: { he: 'שאלות על השיעור הזה', en: 'Questions on this lesson' },
+  claim: { he: 'הטענה ב-Lean', en: 'The statement in Lean' },
+  mainReasons: { he: 'נימוקים עיקריים', en: 'Main reasons' },
+  outline: { he: 'מתווה פתרון', en: 'Solution outline' },
+  outlineHe: { he: '', en: ' (in Hebrew)' },
+  grading: { he: 'דירוג', en: 'Grading' },
+  points: { he: 'נקודות', en: 'points' },
+  search: { he: 'חיפוש נימוק: שם, משפט או מזהה', en: 'Search a reason: name, statement or id' },
+  shown: { he: 'מוצגים', en: 'shown' },
+  none: { he: 'לא נמצאו נימוקים.', en: 'No reasons found.' },
+  reasonsLede: {
+    he: 'הנימוקים שאפשר לצטט בטבלת טענה ונימוק. כל נימוק מפנה למשפט Lean, ונפתח בשיעור שבו לומדים אותו.',
+    en: 'The reasons a student can cite in the claim | reason table. Each one points to a Lean theorem and unlocks in the lesson where it is taught.',
+  },
+  later: { he: 'בהמשך הקורס', en: 'Later in the course' },
+  prev: { he: '→ הקודם', en: '← Previous' },
+  next: { he: 'הבא ←', en: 'Next →' },
+  notFound: { he: 'הדף לא נמצא.', en: 'Page not found.' },
+};
+
+const KIND = {
+  def: { he: 'הגדרה', en: 'Definition' }, axiom: { he: 'אקסיומה', en: 'Axiom' },
+  thm: { he: 'משפט', en: 'Theorem' }, claim: { he: 'טענה', en: 'Claim' },
+  cor: { he: 'מסקנה', en: 'Corollary' }, fact: { he: 'עובדה', en: 'Fact' },
+  example: { he: 'דוגמה', en: 'Example' }, exercise: { he: 'תרגיל', en: 'Exercise' },
+  proof: { he: 'הוכחה', en: 'Proof' }, note: { he: 'הערה', en: 'Remark' },
+};
+const RKIND = {
+  given: { he: 'נתון', en: 'Given' }, definition: { he: 'הגדרה', en: 'Definition' },
+  axiom: { he: 'אקסיומה', en: 'Axiom' }, proved: { he: 'משפט', en: 'Theorem' },
+  algebra: { he: 'חשבון', en: 'Computation' },
+};
+const RKIND_CLASS = { given: 'k-note', definition: 'k-def', axiom: 'k-axiom', proved: 'k-thm', algebra: 'k-note' };
+const FILTERS = [
+  { id: 'all', label: T.filterAll, kinds: null },
+  { id: 'defs', label: T.filterDefs, kinds: ['def', 'axiom'] },
+  { id: 'thms', label: T.filterThms, kinds: ['thm', 'claim', 'cor', 'fact'] },
+  { id: 'ex', label: T.filterEx, kinds: ['example', 'exercise'] },
+  { id: 'notes', label: T.filterNotes, kinds: ['proof', 'note'] },
+];
+const STAGES = ['les1', 'les2', 'les3', 'les4', 'les5', 'les6', 'later'];
+const stageName = (s) => (s === 'later' ? L(T.later) : `${L(T.lesson)} ${s.replace('les', '')}`);
+
+let data = null;
+let reasonIds = new Set();
+const ui = { lessonFilter: 'all' };
+
+async function load() {
+  const get = (f) => fetch(`data/${f}.json`).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
+  const [lessons, sheets, reasons] = await Promise.all([get('lessons'), get('sheets'), get('reasons')]);
+  data = { lessons, sheets, reasons };
+  reasonIds = new Set(reasons.map((r) => r.id));
+}
+
+const reasonLink = (c) => (reasonIds.has(c) ? `#/reasons?id=${encodeURIComponent(c)}` : null);
+const m = (s) => md(s, reasonLink);
+
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, query = ''] = h.split('?');
+  const seg = path.split('/').filter(Boolean);
+  const params = new URLSearchParams(query);
+  return { seg, params };
+}
+
+function nav(active) {
+  topbar(document.getElementById('topbar'), { root: '../', nav: [
+    { href: '#/', label: T.home, active: active === 'home' },
+    { href: '#/lesson/1', label: T.lessons, active: active === 'lesson' },
+    { href: '#/sheet/ex1', label: T.sheets, active: active === 'sheet' },
+    { href: '#/reasons', label: T.reasons, active: active === 'reasons' },
+  ], onChange: render });
+}
+
+// ---------- home ----------
+
+function viewHome() {
+  const nItems = data.lessons.reduce((a, l) => a + l.items.length, 0);
+  const nParts = data.sheets.reduce((a, s) => a + s.parts.length, 0);
+  const stats = [
+    [data.lessons.length, T.statLessons], [nItems, T.statItems],
+    [nParts, T.statParts], [data.reasons.length, T.statReasons],
+  ];
+  return `
+  <section class="hero"><div class="wrap">
+    <p class="eyebrow"><a href="../">${esc(L(T.uni))}</a> · vibe-mathing</p>
+    <h1>${esc(L(T.course))}</h1>
+    <p class="lede">${esc(L(T.lede))}</p>
+    <div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(L(l))}</span></div>`).join('')}</div>
+  </div></section>
+  <section class="section"><div class="wrap">
+    <div class="section-head"><h2>${esc(L(T.lessons))}</h2></div>
+    <div class="grid">${data.lessons.map((l) => `
+      <a class="card" href="#/lesson/${l.n}">
+        <span class="num">${esc(L(T.lesson))} ${l.n}</span>
+        <h3>${esc(L(l.title))}</h3>
+        <div class="meta"><span class="badge">${l.items.length} ${esc(L(T.items))}</span>
+          <span class="badge stage">${data.reasons.filter((r) => r.stage === `les${l.n}`).length} ${esc(L(T.reasons))}</span></div>
+      </a>`).join('')}</div>
+  </div></section>
+  <section class="section"><div class="wrap">
+    <div class="section-head"><h2>${esc(L(T.sheets))}</h2></div>
+    <div class="grid">${data.sheets.map((s) => `
+      <a class="card" href="#/sheet/${s.id}">
+        <h3>${esc(L(s.name))}</h3>
+        <p>${md(L(s.topic))}</p>
+        <div class="meta"><span class="badge">${s.parts.length} ${esc(L(T.parts))}</span></div>
+      </a>`).join('')}</div>
+    <p class="note">${esc(L(T.soonNote))}</p>
+  </div></section>`;
+}
+
+// ---------- lesson ----------
+
+function reasonCard(r, hit) {
+  return `<div class="reason${hit ? ' hit' : ''}" id="r-${esc(r.id)}">
+    <div class="top"><span class="name">${md(lang() === 'he' ? r.he : r.en)}</span>
+      <span class="badge ${RKIND_CLASS[r.kind] || 'k-note'}">${esc(L(RKIND[r.kind]))}</span>
+      <a class="badge stage" href="${r.stage === 'later' ? '#/reasons?stage=later' : `#/lesson/${r.stage.replace('les', '')}`}">${esc(stageName(r.stage))}</a></div>
+    <p class="st">${md(lang() === 'he' ? r.heStatement : r.enStatement)}</p>
+    <div class="ln">${r.lean.length ? r.lean.map((n) => `<code>${esc(n.replace(/^LinAlg\./, ''))}</code>`).join(' ') : '<code>—</code>'}
+      · <code>${esc(r.id)}</code></div>
+  </div>`;
+}
+
+function viewLesson(n) {
+  const l = data.lessons.find((x) => x.n === n);
+  if (!l) return viewNotFound();
+  const f = FILTERS.find((x) => x.id === ui.lessonFilter) || FILTERS[0];
+  const items = l.items.filter((it) => !f.kinds || f.kinds.includes(it.kind));
+  const unlocks = data.reasons.filter((r) => r.stage === `les${n}`);
+  const practice = data.sheets.flatMap((s) => s.parts.filter((p) => p.stage === `les${n}`)
+    .map((p) => ({ s, p })));
+  const prev = data.lessons.find((x) => x.n === n - 1);
+  const next = data.lessons.find((x) => x.n === n + 1);
+  return `
+  <section class="hero" style="padding-bottom:10px"><div class="wrap">
+    <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.lesson))} ${n}</p>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(T.lesson))} ${n}: ${esc(L(l.title))}</h1>
+  </div></section>
+  <section class="section" style="padding-top:6px"><div class="wrap">
+    <div class="chips" role="group">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>
+    ${lang() === 'en' ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
+    <div class="items">${items.map((it) => `
+      <div class="item">
+        <div class="lbl"><span class="badge k-${it.kind}">${esc(L(KIND[it.kind]))}</span>
+          <span class="raw">${esc(it.label)}</span></div>
+        <div class="words" lang="he" dir="rtl">${m(it.wording)}</div>
+        <div class="lean">${m(it.lean)}</div>
+      </div>`).join('')}</div>
+  </div></section>
+  <section class="section"><div class="wrap">
+    <div class="section-head"><h2>${esc(L(T.unlocks))}</h2><p>${unlocks.length}</p></div>
+    <div class="reasons">${unlocks.map((r) => reasonCard(r)).join('')}</div>
+  </div></section>
+  ${practice.length ? `<section class="section"><div class="wrap">
+    <div class="section-head"><h2>${esc(L(T.practice))}</h2><p>${practice.length}</p></div>
+    <div class="grid">${practice.map(({ s, p }) => `
+      <a class="card" href="#/sheet/${s.id}?part=${encodeURIComponent(p.id)}">
+        <span class="num">${esc(L(s.name))} · ${esc(p.id)}</span>
+        <h3 style="font-size:1.05rem">${esc(L(p.title))}</h3></a>`).join('')}</div>
+  </div></section>` : ''}
+  <div class="wrap pager">
+    ${prev ? `<a href="#/lesson/${prev.n}">${esc(L(T.prev))} · ${esc(L(T.lesson))} ${prev.n}</a>` : '<span></span>'}
+    ${next ? `<a href="#/lesson/${next.n}">${esc(L(T.lesson))} ${next.n} · ${esc(L(T.next))}</a>` : '<span></span>'}
+  </div>`;
+}
+
+// ---------- question sheets ----------
+
+function reasonChips(text) {
+  const ids = [...String(text).matchAll(/`([^`]+)`/g)].map((x) => x[1]).filter((c) => reasonIds.has(c));
+  if (!ids.length || lang() === 'he') return m(text);
+  const byId = new Map(data.reasons.map((r) => [r.id, r]));
+  return [...new Set(ids)].map((id) => `<a class="badge" href="#/reasons?id=${encodeURIComponent(id)}">${esc(byId.get(id).en)}</a>`).join(' ');
+}
+
+function viewSheet(id, params) {
+  const s = data.sheets.find((x) => x.id === id);
+  if (!s) return viewNotFound();
+  const i = data.sheets.indexOf(s);
+  const prev = data.sheets[i - 1];
+  const next = data.sheets[i + 1];
+  const pts = (p) => {
+    if (!p.points) return '';
+    const n = p.points.match(/\d+/);
+    return `<span class="badge pts">${esc(lang() === 'he' || !n ? p.points : `${n[0]} ${L(T.points)}`)}</span>`;
+  };
+  return `
+  <section class="hero" style="padding-bottom:10px"><div class="wrap">
+    <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.sheets))}</p>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(s.name))}</h1>
+    <p class="lede">${md(L(s.topic))}</p>
+    <div class="chips" style="margin-top:16px">${data.sheets.map((x) => `<a class="chip" href="#/sheet/${x.id}"${x.id === s.id ? ' aria-current="page"' : ''}>${esc(L(x.name))}</a>`).join('')}</div>
+  </div></section>
+  <section class="section" style="padding-top:6px"><div class="wrap"><div class="parts">
+    ${s.parts.map((p) => `
+    <article class="part" id="p-${esc(p.id)}">
+      <div class="part-head"><span class="part-id">${esc(p.id)}</span>
+        <h3>${esc(L(p.title))}</h3>
+        <a class="badge stage" href="#/lesson/${esc(p.stage.replace('les', ''))}">${esc(stageName(p.stage))}</a>${pts(p)}</div>
+      ${p.source ? `<p class="source" lang="he" dir="rtl">${esc(p.source)}</p>` : ''}
+      ${(lang() === 'he' ? p.text.he : p.text.en).map((t) => `<p class="q"${lang() === 'he' ? '' : ' dir="ltr"'}>${m(t)}</p>`).join('')}
+      ${p.bullets.claim ? `<div class="field claim"><b>${esc(L(T.claim))}</b><div class="v">${m(p.bullets.claim)}</div></div>` : ''}
+      ${p.bullets.reasons ? `<div class="field"><b>${esc(L(T.mainReasons))}</b><div class="v">${reasonChips(p.bullets.reasons)}</div></div>` : ''}
+      ${p.bullets.grading ? `<div class="field"><b>${esc(L(T.grading))}</b><div class="v" lang="he" dir="rtl">${m(p.bullets.grading)}</div></div>` : ''}
+      ${p.bullets.outline ? `<details class="outline"${params.get('part') === p.id ? ' open' : ''}><summary>${esc(L(T.outline))}${lang() === 'en' ? esc(T.outlineHe.en) : ''}</summary>
+        <div lang="he" dir="rtl">${m(p.bullets.outline)}</div></details>` : ''}
+    </article>`).join('')}
+  </div></div></section>
+  <div class="wrap pager">
+    ${prev ? `<a href="#/sheet/${prev.id}">${esc(L(T.prev))} · ${esc(L(prev.name))}</a>` : '<span></span>'}
+    ${next ? `<a href="#/sheet/${next.id}">${esc(L(next.name))} · ${esc(L(T.next))}</a>` : '<span></span>'}
+  </div>`;
+}
+
+// ---------- reasons ----------
+
+function viewReasons(params) {
+  const id = params.get('id');
+  const stage = id ? 'all' : params.get('stage') || 'all';
+  const q = (params.get('q') || '').trim().toLowerCase();
+  const list = data.reasons.filter((r) => (stage === 'all' || r.stage === stage) && (!q ||
+    [r.id, r.he, r.en, r.heStatement, r.enStatement, ...r.lean].some((x) => String(x).toLowerCase().includes(q))));
+  const groups = STAGES.map((st) => [st, list.filter((r) => r.stage === st)]).filter(([, rs]) => rs.length);
+  return `
+  <section class="hero" style="padding-bottom:10px"><div class="wrap">
+    <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.reasons))}</p>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(T.reasons))}</h1>
+    <p class="lede">${esc(L(T.reasonsLede))}</p>
+  </div></section>
+  <section class="section" style="padding-top:6px"><div class="wrap">
+    <div class="toolbar">
+      <input class="search" type="search" id="rq" value="${esc(params.get('q') || '')}" placeholder="${esc(L(T.search))}" aria-label="${esc(L(T.search))}">
+      <span class="count">${list.length} ${esc(L(T.shown))}</span>
+    </div>
+    <div class="chips" role="group">${['all', ...STAGES].map((st) => `<button type="button" class="chip" data-stage="${st}" aria-pressed="${st === stage}">${esc(st === 'all' ? L(T.filterAll) : stageName(st))}</button>`).join('')}</div>
+    ${groups.length ? groups.map(([st, rs]) => `<h3 class="group-title">${esc(stageName(st))} <span class="count">(${rs.length})</span></h3>
+      <div class="reasons">${rs.map((r) => reasonCard(r, r.id === id)).join('')}</div>`).join('') : `<p class="empty">${esc(L(T.none))}</p>`}
+  </div></section>`;
+}
+
+function viewNotFound() {
+  return `<section class="hero"><div class="wrap"><h1>${esc(L(T.notFound))}</h1>
+    <p class="lede"><a href="#/">${esc(L(T.course))}</a></p></div></section>`;
+}
+
+// ---------- render ----------
+
+function setHash(path, params) {
+  const qs = params.toString();
+  history.replaceState(null, '', `#/${path}${qs ? `?${qs}` : ''}`);
+  render({ keepScroll: true });
+}
+
+function render({ keepScroll = false } = {}) {
+  const { seg, params } = route();
+  const app = document.getElementById('app');
+  let active = 'home';
+  let html;
+  if (!seg.length) html = viewHome();
+  else if (seg[0] === 'lesson') { active = 'lesson'; html = viewLesson(Number(seg[1]) || 1); }
+  else if (seg[0] === 'sheet') { active = 'sheet'; html = viewSheet(seg[1] || 'ex1', params); }
+  else if (seg[0] === 'reasons') { active = 'reasons'; html = viewReasons(params); }
+  else html = viewNotFound();
+  nav(active);
+  document.title = `${L(T.course)} · vibe-mathing`;
+  app.innerHTML = html;
+  footer(document.getElementById('footer'));
+
+  app.querySelectorAll('[data-filter]').forEach((b) => {
+    b.onclick = () => { ui.lessonFilter = b.dataset.filter; render({ keepScroll: true }); };
+  });
+  app.querySelectorAll('[data-stage]').forEach((b) => {
+    b.onclick = () => {
+      const p = new URLSearchParams(params);
+      p.delete('id');
+      if (b.dataset.stage === 'all') p.delete('stage'); else p.set('stage', b.dataset.stage);
+      setHash('reasons', p);
+    };
+  });
+  const rq = app.querySelector('#rq');
+  if (rq) {
+    rq.oninput = () => {
+      const p = new URLSearchParams(params);
+      p.delete('id');
+      if (rq.value) p.set('q', rq.value); else p.delete('q');
+      const pos = rq.selectionStart;
+      setHash('reasons', p);
+      const again = document.getElementById('rq');
+      again.focus();
+      again.setSelectionRange(pos, pos);
+    };
+  }
+  const target = params.get('id') ? document.getElementById(`r-${params.get('id')}`)
+    : params.get('part') ? document.getElementById(`p-${params.get('part')}`) : null;
+  if (target) target.scrollIntoView({ block: 'center' });
+  else if (!keepScroll) window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', () => { ui.lessonFilter = 'all'; render(); });
+
+load().then(render).catch((e) => {
+  document.getElementById('app').innerHTML = `<section class="hero"><div class="wrap"><p>Could not load the course data (${esc(e.message)}).</p></div></section>`;
+});

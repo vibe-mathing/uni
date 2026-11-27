@@ -1,0 +1,5848 @@
+[
+ {
+  "stage": "les1",
+  "lean": [],
+  "kind": "given",
+  "id": "given",
+  "heStatement": "הטענה היא אחד הנתונים של השאלה.",
+  "he": "נתון",
+  "enStatement": "The claim is one of the question's givens.",
+  "en": "Given"
+ },
+ {
+  "stage": "les1",
+  "lean": [],
+  "kind": "algebra",
+  "id": "algebra",
+  "heStatement": "חישוב במספרים, בווקטורים או במטריצות מפורשים, או העברת אגפים והצבה בשוויונות מהשורות שצוינו.",
+  "he": "חשבון",
+  "enStatement": "A computation with explicit numbers, vectors or matrices, or rearranging and substituting equations from the cited rows.",
+  "en": "Computation"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.add_comm"
+  ],
+  "kind": "axiom",
+  "id": "field_add_comm",
+  "heStatement": "a + b = b + a",
+  "he": "חוק החילוף לחיבור (1)",
+  "enStatement": "a + b = b + a",
+  "en": "Commutativity of addition"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.add_assoc"
+  ],
+  "kind": "axiom",
+  "id": "field_add_assoc",
+  "heStatement": "(a + b) + c = a + (b + c)",
+  "he": "חוק הקיבוץ לחיבור (2)",
+  "enStatement": "(a + b) + c = a + (b + c)",
+  "en": "Associativity of addition"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.add_zero"
+  ],
+  "kind": "axiom",
+  "id": "field_add_zero",
+  "heStatement": "a + 0 = a",
+  "he": "קיום ניטרלי לחיבור (3)",
+  "enStatement": "a + 0 = a",
+  "en": "Additive identity"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.exists_neg"
+  ],
+  "kind": "axiom",
+  "id": "field_exists_neg",
+  "heStatement": "לכל a קיים b כך ש-a + b = 0.",
+  "he": "קיום נגדי (4)",
+  "enStatement": "Every a has some b with a + b = 0.",
+  "en": "Additive inverse"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.mul_comm"
+  ],
+  "kind": "axiom",
+  "id": "field_mul_comm",
+  "heStatement": "a · b = b · a",
+  "he": "חוק החילוף לכפל (5)",
+  "enStatement": "a · b = b · a",
+  "en": "Commutativity of multiplication"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.mul_assoc"
+  ],
+  "kind": "axiom",
+  "id": "field_mul_assoc",
+  "heStatement": "(a · b) · c = a · (b · c)",
+  "he": "חוק הקיבוץ לכפל (6)",
+  "enStatement": "(a · b) · c = a · (b · c)",
+  "en": "Associativity of multiplication"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.one_mul"
+  ],
+  "kind": "axiom",
+  "id": "field_one_mul",
+  "heStatement": "1 · a = a",
+  "he": "קיום ניטרלי לכפל (7)",
+  "enStatement": "1 · a = a",
+  "en": "Multiplicative identity"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.exists_inv"
+  ],
+  "kind": "axiom",
+  "id": "field_exists_inv",
+  "heStatement": "לכל a ≠ 0 קיים b כך ש-a · b = 1.",
+  "he": "קיום הפכי (8)",
+  "enStatement": "Every a ≠ 0 has some b with a · b = 1.",
+  "en": "Multiplicative inverse"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.mul_add"
+  ],
+  "kind": "axiom",
+  "id": "field_mul_add",
+  "heStatement": "a · (b + c) = a · b + a · c",
+  "he": "חוק הפילוג (9)",
+  "enStatement": "a · (b + c) = a · b + a · c",
+  "en": "Distributivity"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.zero_ne_one"
+  ],
+  "kind": "axiom",
+  "id": "field_zero_ne_one",
+  "heStatement": "איבר האפס שונה מאיבר היחידה.",
+  "he": "0 ≠ 1 (השלמה לאקסיומה 7)",
+  "enStatement": "Zero is not one.",
+  "en": "0 ≠ 1 (part of axiom 7)"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.zero_add"
+  ],
+  "kind": "proved",
+  "id": "field_zero_add",
+  "heStatement": "0 + a = a",
+  "he": "אפס משמאל",
+  "enStatement": "0 + a = a",
+  "en": "Zero on the left"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.mul_one"
+  ],
+  "kind": "proved",
+  "id": "field_mul_one",
+  "heStatement": "a · 1 = a",
+  "he": "יחידה מימין",
+  "enStatement": "a · 1 = a",
+  "en": "One on the right"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.add_mul"
+  ],
+  "kind": "proved",
+  "id": "field_add_mul",
+  "heStatement": "(a + b) · c = a · c + b · c",
+  "he": "חוק הפילוג מימין",
+  "enStatement": "(a + b) · c = a · c + b · c",
+  "en": "Distributivity from the right"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.add_left_cancel",
+   "LinAlg.FieldAxioms.add_right_cancel"
+  ],
+  "kind": "proved",
+  "id": "field_add_cancel",
+  "heStatement": "אם a + b = a + c, אז b = c.",
+  "he": "צמצום בחיבור",
+  "enStatement": "If a + b = a + c, then b = c.",
+  "en": "Cancellation for addition"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.zero_unique"
+  ],
+  "kind": "proved",
+  "id": "field_zero_unique",
+  "heStatement": "אם a + z = a, אז z = 0.",
+  "he": "יחידות האפס",
+  "enStatement": "If a + z = a, then z = 0.",
+  "en": "Zero is unique"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.neg_unique"
+  ],
+  "kind": "proved",
+  "id": "field_neg_unique",
+  "heStatement": "אם a + b = 0 ו-a + c = 0, אז b = c.",
+  "he": "יחידות הנגדי",
+  "enStatement": "If a + b = 0 and a + c = 0, then b = c.",
+  "en": "The negative is unique"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.mul_zero",
+   "LinAlg.FieldAxioms.zero_mul"
+  ],
+  "kind": "proved",
+  "id": "field_mul_zero",
+  "heStatement": "a · 0 = 0 ו-0 · a = 0",
+  "he": "כפל באפס",
+  "enStatement": "a · 0 = 0 and 0 · a = 0",
+  "en": "Multiplying by zero"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.one_unique"
+  ],
+  "kind": "proved",
+  "id": "field_one_unique",
+  "heStatement": "אם a ≠ 0 ו-a · e = a, אז e = 1.",
+  "he": "יחידות היחידה",
+  "enStatement": "If a ≠ 0 and a · e = a, then e = 1.",
+  "en": "One is unique"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.inv_unique"
+  ],
+  "kind": "proved",
+  "id": "field_inv_unique",
+  "heStatement": "אם a · b = 1 ו-a · c = 1, אז b = c.",
+  "he": "יחידות ההפכי",
+  "enStatement": "If a · b = 1 and a · c = 1, then b = c.",
+  "en": "The inverse is unique"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.mul_left_cancel"
+  ],
+  "kind": "proved",
+  "id": "field_mul_cancel",
+  "heStatement": "אם a ≠ 0 ו-a · b = a · c, אז b = c.",
+  "he": "צמצום בכפל",
+  "enStatement": "If a ≠ 0 and a · b = a · c, then b = c.",
+  "en": "Cancellation for multiplication"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.mul_eq_zero_iff",
+   "LinAlg.FieldAxioms.eq_zero_or_eq_zero_of_mul_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "field_no_zero_div",
+  "heStatement": "אם a · b = 0, אז a = 0 או b = 0.",
+  "he": "אין מחלקי אפס",
+  "enStatement": "If a · b = 0, then a = 0 or b = 0.",
+  "en": "No zero divisors"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.add_neg_one_mul"
+  ],
+  "kind": "proved",
+  "id": "field_neg_one_mul",
+  "heStatement": "אם 1 + n = 0, אז a + n · a = 0. כלומר (-1) · a הוא הנגדי של a.",
+  "he": "כפל במינוס אחד",
+  "enStatement": "If 1 + n = 0, then a + n · a = 0: (-1) · a is the negative of a.",
+  "en": "Multiplying by minus one"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.add_comm"
+  ],
+  "kind": "axiom",
+  "id": "vs_add_comm",
+  "heStatement": "u + v = v + u",
+  "he": "חוק החילוף",
+  "enStatement": "u + v = v + u",
+  "en": "Commutativity"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.add_assoc"
+  ],
+  "kind": "axiom",
+  "id": "vs_add_assoc",
+  "heStatement": "(u + v) + w = u + (v + w)",
+  "he": "חוק הקיבוץ",
+  "enStatement": "(u + v) + w = u + (v + w)",
+  "en": "Associativity"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.add_zero"
+  ],
+  "kind": "axiom",
+  "id": "vs_add_zero",
+  "heStatement": "v + 0 = v",
+  "he": "וקטור האפס",
+  "enStatement": "v + 0 = v",
+  "en": "Zero vector"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.exists_neg"
+  ],
+  "kind": "axiom",
+  "id": "vs_exists_neg",
+  "heStatement": "לכל v קיים w כך ש-v + w = 0.",
+  "he": "קיום וקטור נגדי",
+  "enStatement": "Every v has some w with v + w = 0.",
+  "en": "Negative vector"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.one_smul"
+  ],
+  "kind": "axiom",
+  "id": "vs_one_smul",
+  "heStatement": "1 · v = v",
+  "he": "כפל ביחידה",
+  "enStatement": "1 · v = v",
+  "en": "Multiplying by one"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.mul_smul"
+  ],
+  "kind": "axiom",
+  "id": "vs_mul_smul",
+  "heStatement": "(a · b) · v = a · (b · v)",
+  "he": "קיבוץ בכפל בסקלר",
+  "enStatement": "(a · b) · v = a · (b · v)",
+  "en": "Associativity of scalars"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.smul_add"
+  ],
+  "kind": "axiom",
+  "id": "vs_smul_add",
+  "heStatement": "a · (u + v) = a · u + a · v",
+  "he": "פילוג ביחס לחיבור וקטורים",
+  "enStatement": "a · (u + v) = a · u + a · v",
+  "en": "Distributivity over vectors"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.add_smul"
+  ],
+  "kind": "axiom",
+  "id": "vs_add_smul",
+  "heStatement": "(a + b) · v = a · v + b · v",
+  "he": "פילוג ביחס לחיבור סקלרים",
+  "enStatement": "(a + b) · v = a · v + b · v",
+  "en": "Distributivity over scalars"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.zero_add"
+  ],
+  "kind": "proved",
+  "id": "vs_zero_add",
+  "heStatement": "0 + v = v",
+  "he": "אפס משמאל",
+  "enStatement": "0 + v = v",
+  "en": "Zero on the left"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.add_left_cancel"
+  ],
+  "kind": "proved",
+  "id": "vs_add_cancel",
+  "heStatement": "אם u + v = u + w, אז v = w.",
+  "he": "צמצום בחיבור",
+  "enStatement": "If u + v = u + w, then v = w.",
+  "en": "Cancellation"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.zero_unique"
+  ],
+  "kind": "proved",
+  "id": "vs_zero_unique",
+  "heStatement": "אם u + z = u, אז z = 0.",
+  "he": "יחידות וקטור האפס",
+  "enStatement": "If u + z = u, then z = 0.",
+  "en": "The zero vector is unique"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.neg_unique"
+  ],
+  "kind": "proved",
+  "id": "vs_neg_unique",
+  "heStatement": "אם v + w = 0 ו-v + w' = 0, אז w = w'.",
+  "he": "יחידות הנגדי",
+  "enStatement": "If v + w = 0 and v + w' = 0, then w = w'.",
+  "en": "The negative is unique"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.zero_smul"
+  ],
+  "kind": "proved",
+  "id": "vs_zero_smul",
+  "heStatement": "0 · v = 0",
+  "he": "הסקלר אפס",
+  "enStatement": "0 · v = 0",
+  "en": "The zero scalar"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.smul_zero"
+  ],
+  "kind": "proved",
+  "id": "vs_smul_zero",
+  "heStatement": "a · 0 = 0",
+  "he": "סקלר כפול וקטור האפס",
+  "enStatement": "a · 0 = 0",
+  "en": "A scalar times the zero vector"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.add_neg_one_smul"
+  ],
+  "kind": "proved",
+  "id": "vs_neg_one_smul",
+  "heStatement": "v + (-1) · v = 0, כלומר (-1) · v הוא הנגדי של v.",
+  "he": "כפל במינוס אחד",
+  "enStatement": "v + (-1) · v = 0: (-1) · v is the negative of v.",
+  "en": "Multiplying by minus one"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.smul_add_neg_smul"
+  ],
+  "kind": "proved",
+  "id": "vs_neg_smul",
+  "heStatement": "a · v + (-a) · v = 0",
+  "he": "הנגדי של a · v",
+  "enStatement": "a · v + (-a) · v = 0",
+  "en": "The negative of a · v"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.eq_zero_or_eq_zero_of_smul_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "vs_smul_eq_zero",
+  "heStatement": "אם a · v = 0, אז a = 0 או v = 0.",
+  "he": "מכפלה שווה לאפס",
+  "enStatement": "If a · v = 0, then a = 0 or v = 0.",
+  "en": "A product equal to zero"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.VectorSpaceAxioms.smul_left_cancel"
+  ],
+  "kind": "proved",
+  "id": "vs_smul_cancel",
+  "heStatement": "אם a ≠ 0 ו-a · u = a · v, אז u = v.",
+  "he": "צמצום בסקלר",
+  "enStatement": "If a ≠ 0 and a · u = a · v, then u = v.",
+  "en": "Cancelling a scalar"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.vec_ext"
+  ],
+  "kind": "definition",
+  "id": "vec_ext",
+  "heStatement": "שני וקטורים שווים אם כל הרכיבים שלהם שווים.",
+  "he": "שוויון וקטורים",
+  "enStatement": "Two vectors are equal when all their coordinates are equal.",
+  "en": "Equal vectors"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.vec_add_apply"
+  ],
+  "kind": "definition",
+  "id": "vec_add_def",
+  "heStatement": "(u + v)ᵢ = uᵢ + vᵢ",
+  "he": "חיבור וקטורים",
+  "enStatement": "(u + v)ᵢ = uᵢ + vᵢ",
+  "en": "Adding vectors"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.vec_smul_apply"
+  ],
+  "kind": "definition",
+  "id": "vec_smul_def",
+  "heStatement": "(a · v)ᵢ = a · vᵢ",
+  "he": "כפל וקטור בסקלר",
+  "enStatement": "(a · v)ᵢ = a · vᵢ",
+  "en": "A scalar times a vector"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.vec_zero_apply",
+   "LinAlg.vec_neg_apply"
+  ],
+  "kind": "definition",
+  "id": "vec_zero_neg_def",
+  "heStatement": "0ᵢ = 0 ו-(-v)ᵢ = -vᵢ",
+  "he": "וקטור האפס והווקטור הנגדי",
+  "enStatement": "0ᵢ = 0 and (-v)ᵢ = -vᵢ",
+  "en": "Zero and negative vectors"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.stdVec_apply"
+  ],
+  "kind": "definition",
+  "id": "std_vec_def",
+  "heStatement": "ב-eᵢ הרכיב ה-i שווה 1 וכל השאר שווים 0.",
+  "he": "הגדרת וקטורי היחידה",
+  "enStatement": "eᵢ has 1 in coordinate i and 0 in the others.",
+  "en": "Definition of the standard basis vectors"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.eq_sum_stdVec"
+  ],
+  "kind": "proved",
+  "id": "eq_sum_std",
+  "heStatement": "v = Σ vᵢ eᵢ",
+  "he": "פירוק לפי הבסיס הסטנדרטי",
+  "enStatement": "v = Σ vᵢ eᵢ",
+  "en": "Expansion in the standard basis"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.dot_def"
+  ],
+  "kind": "definition",
+  "id": "dot_def",
+  "heStatement": "u · v = Σ uᵢ vᵢ",
+  "he": "הגדרת המכפלה הסקלרית",
+  "enStatement": "u · v = Σ uᵢ vᵢ",
+  "en": "Definition of the dot product"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.dot_comm"
+  ],
+  "kind": "proved",
+  "id": "dot_comm",
+  "heStatement": "u · v = v · u",
+  "he": "סימטריה של המכפלה הסקלרית",
+  "enStatement": "u · v = v · u",
+  "en": "The dot product is symmetric"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.add_dot",
+   "LinAlg.smul_dot"
+  ],
+  "kind": "proved",
+  "id": "dot_linear",
+  "heStatement": "(u + v) · w = u · w + v · w ו-(a u) · v = a (u · v)",
+  "he": "לינאריות המכפלה הסקלרית",
+  "enStatement": "(u + v) · w = u · w + v · w and (a u) · v = a (u · v)",
+  "en": "The dot product is linear"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isOrthogonal_def"
+  ],
+  "kind": "definition",
+  "id": "orthogonal_def",
+  "heStatement": "u ו-v ניצבים אם u · v = 0.",
+  "he": "הגדרת ניצבות",
+  "enStatement": "u and v are orthogonal when u · v = 0.",
+  "en": "Definition of orthogonal"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.mat_ext"
+  ],
+  "kind": "definition",
+  "id": "mat_ext",
+  "heStatement": "שתי מטריצות שוות אם כל האיברים שלהן שווים.",
+  "he": "שוויון מטריצות",
+  "enStatement": "Two matrices are equal when all their entries are equal.",
+  "en": "Equal matrices"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.mat_add_apply"
+  ],
+  "kind": "definition",
+  "id": "mat_add_def",
+  "heStatement": "(A + B)ᵢⱼ = Aᵢⱼ + Bᵢⱼ",
+  "he": "חיבור מטריצות",
+  "enStatement": "(A + B)ᵢⱼ = Aᵢⱼ + Bᵢⱼ",
+  "en": "Adding matrices"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.mat_smul_apply"
+  ],
+  "kind": "definition",
+  "id": "mat_smul_def",
+  "heStatement": "(cA)ᵢⱼ = c · Aᵢⱼ",
+  "he": "כפל מטריצה בסקלר",
+  "enStatement": "(cA)ᵢⱼ = c · Aᵢⱼ",
+  "en": "A scalar times a matrix"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_mul_apply",
+   "LinAlg.mat_mul_apply_eq_dot"
+  ],
+  "kind": "definition",
+  "id": "mat_mul_def",
+  "heStatement": "(AB)ᵢⱼ = Σₖ Aᵢₖ Bₖⱼ: שורה i של A כפול עמודה j של B.",
+  "he": "הגדרת כפל מטריצות",
+  "enStatement": "(AB)ᵢⱼ = Σₖ Aᵢₖ Bₖⱼ: row i of A times column j of B.",
+  "en": "Definition of the matrix product"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.transpose_apply"
+  ],
+  "kind": "definition",
+  "id": "transpose_def",
+  "heStatement": "(Aᵀ)ᵢⱼ = Aⱼᵢ",
+  "he": "הגדרת המטריצה המשוחלפת",
+  "enStatement": "(Aᵀ)ᵢⱼ = Aⱼᵢ",
+  "en": "Definition of the transpose"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_one_apply"
+  ],
+  "kind": "definition",
+  "id": "identity_def",
+  "heStatement": "Iᵢⱼ = 1 אם i = j, ו-0 אחרת.",
+  "he": "מטריצת היחידה",
+  "enStatement": "Iᵢⱼ = 1 if i = j, and 0 otherwise.",
+  "en": "The identity matrix"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.row_apply",
+   "LinAlg.col_apply"
+  ],
+  "kind": "definition",
+  "id": "row_col_def",
+  "heStatement": "הרכיב ה-j של שורה i, וגם הרכיב ה-i של עמודה j, הוא Aᵢⱼ.",
+  "he": "שורה ועמודה",
+  "enStatement": "Coordinate j of row i, and coordinate i of column j, is Aᵢⱼ.",
+  "en": "Rows and columns"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.mulVec_apply"
+  ],
+  "kind": "definition",
+  "id": "mulvec_def",
+  "heStatement": "(Ax)ᵢ = Σⱼ Aᵢⱼ xⱼ",
+  "he": "מטריצה כפול וקטור",
+  "enStatement": "(Ax)ᵢ = Σⱼ Aᵢⱼ xⱼ",
+  "en": "A matrix times a vector"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.mulVec_eq_sum_col"
+  ],
+  "kind": "proved",
+  "id": "mulvec_cols",
+  "heStatement": "Ax = Σⱼ xⱼ · (העמודה ה-j של A)",
+  "he": "Ax הוא צירוף של העמודות",
+  "enStatement": "Ax = Σⱼ xⱼ · (column j of A)",
+  "en": "Ax is a combination of the columns"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_mul_assoc"
+  ],
+  "kind": "proved",
+  "id": "mat_mul_assoc",
+  "heStatement": "(AB)C = A(BC)",
+  "he": "חוק הקיבוץ לכפל מטריצות",
+  "enStatement": "(AB)C = A(BC)",
+  "en": "Associativity of the matrix product"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_mul_add",
+   "LinAlg.mat_add_mul"
+  ],
+  "kind": "proved",
+  "id": "mat_distrib",
+  "heStatement": "A(B + C) = AB + AC ו-(A + B)C = AC + BC",
+  "he": "חוק הפילוג לכפל מטריצות",
+  "enStatement": "A(B + C) = AB + AC and (A + B)C = AC + BC",
+  "en": "Distributivity for matrices"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_one_mul",
+   "LinAlg.mat_mul_one"
+  ],
+  "kind": "proved",
+  "id": "mat_mul_identity",
+  "heStatement": "IA = A ו-AI = A",
+  "he": "כפל במטריצת היחידה",
+  "enStatement": "IA = A and AI = A",
+  "en": "Multiplying by the identity"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.transpose_transpose",
+   "LinAlg.transpose_add"
+  ],
+  "kind": "proved",
+  "id": "transpose_rules",
+  "heStatement": "(Aᵀ)ᵀ = A ו-(A + B)ᵀ = Aᵀ + Bᵀ",
+  "he": "חוקי השחלוף",
+  "enStatement": "(Aᵀ)ᵀ = A and (A + B)ᵀ = Aᵀ + Bᵀ",
+  "en": "Rules of the transpose"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.transpose_mul"
+  ],
+  "kind": "proved",
+  "id": "transpose_mul",
+  "heStatement": "(AB)ᵀ = BᵀAᵀ",
+  "he": "שחלוף של מכפלה",
+  "enStatement": "(AB)ᵀ = BᵀAᵀ",
+  "en": "Transpose of a product"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isSymmetric_def"
+  ],
+  "kind": "definition",
+  "id": "symmetric_def",
+  "heStatement": "Aᵀ = A",
+  "he": "הגדרת מטריצה סימטרית",
+  "enStatement": "Aᵀ = A",
+  "en": "Definition of symmetric"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isAntisymmetric_def"
+  ],
+  "kind": "definition",
+  "id": "antisymmetric_def",
+  "heStatement": "Aᵀ = -A",
+  "he": "הגדרת מטריצה אנטי-סימטרית",
+  "enStatement": "Aᵀ = -A",
+  "en": "Definition of antisymmetric"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isDiagonal_def"
+  ],
+  "kind": "definition",
+  "id": "diagonal_def",
+  "heStatement": "Aᵢⱼ = 0 לכל i ≠ j",
+  "he": "הגדרת מטריצה אלכסונית",
+  "enStatement": "Aᵢⱼ = 0 whenever i ≠ j",
+  "en": "Definition of diagonal"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isScalarMatrix_def"
+  ],
+  "kind": "definition",
+  "id": "scalar_matrix_def",
+  "heStatement": "A = cI עבור סקלר c כלשהו.",
+  "he": "הגדרת מטריצה סקלרית",
+  "enStatement": "A = cI for some scalar c.",
+  "en": "Definition of a scalar matrix"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isUpperTriangular_def"
+  ],
+  "kind": "definition",
+  "id": "upper_triangular_def",
+  "heStatement": "Aᵢⱼ = 0 לכל j < i",
+  "he": "הגדרת מטריצה משולשית עליונה",
+  "enStatement": "Aᵢⱼ = 0 whenever j < i",
+  "en": "Definition of upper triangular"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isLowerTriangular_def"
+  ],
+  "kind": "definition",
+  "id": "lower_triangular_def",
+  "heStatement": "Aᵢⱼ = 0 לכל i < j",
+  "he": "הגדרת מטריצה משולשית תחתונה",
+  "enStatement": "Aᵢⱼ = 0 whenever i < j",
+  "en": "Definition of lower triangular"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsDiagonal.isUpperTriangular"
+  ],
+  "kind": "proved",
+  "id": "diagonal_is_triangular",
+  "heStatement": "מטריצה אלכסונית היא משולשית עליונה.",
+  "he": "אלכסונית היא משולשית",
+  "enStatement": "A diagonal matrix is upper triangular.",
+  "en": "Diagonal is triangular"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isUpperTriangular_transpose"
+  ],
+  "kind": "proved",
+  "id": "transpose_triangular",
+  "heStatement": "Aᵀ משולשית עליונה אם ורק אם A משולשית תחתונה.",
+  "he": "שחלוף של מטריצה משולשית",
+  "enStatement": "Aᵀ is upper triangular exactly when A is lower triangular.",
+  "en": "Transpose of a triangular matrix"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.tr_def"
+  ],
+  "kind": "definition",
+  "id": "trace_def",
+  "heStatement": "tr A = Σᵢ Aᵢᵢ",
+  "he": "הגדרת העקבה",
+  "enStatement": "tr A = Σᵢ Aᵢᵢ",
+  "en": "Definition of the trace"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.tr_add",
+   "LinAlg.tr_smul",
+   "LinAlg.tr_transpose"
+  ],
+  "kind": "proved",
+  "id": "trace_rules",
+  "heStatement": "tr(A + B) = tr A + tr B, tr(cA) = c · tr A, tr Aᵀ = tr A",
+  "he": "תכונות העקבה",
+  "enStatement": "tr(A + B) = tr A + tr B, tr(cA) = c · tr A, tr Aᵀ = tr A",
+  "en": "Rules of the trace"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.tr_mul_comm"
+  ],
+  "kind": "proved",
+  "id": "trace_mul_comm",
+  "heStatement": "tr(AB) = tr(BA)",
+  "he": "עקבה של מכפלה",
+  "enStatement": "tr(AB) = tr(BA)",
+  "en": "Trace of a product"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isInvertible_def"
+  ],
+  "kind": "definition",
+  "id": "invertible_def",
+  "heStatement": "קיימת B כך ש-AB = I ו-BA = I.",
+  "he": "הגדרת מטריצה הפיכה",
+  "enStatement": "There is B with AB = I and BA = I.",
+  "en": "Definition of invertible"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.inverse_unique"
+  ],
+  "kind": "proved",
+  "id": "inverse_unique",
+  "heStatement": "אם BA = I ו-AC = I, אז B = C.",
+  "he": "יחידות ההופכית",
+  "enStatement": "If BA = I and AC = I, then B = C.",
+  "en": "The inverse is unique"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mul_eq_one_comm",
+   "LinAlg.isInvertible_of_mul_eq_one"
+  ],
+  "kind": "proved",
+  "id": "one_sided_inverse",
+  "heStatement": "למטריצות ריבועיות, AB = I אם ורק אם BA = I.",
+  "he": "הופכית מצד אחד",
+  "enStatement": "For square matrices, AB = I exactly when BA = I.",
+  "en": "A one-sided inverse"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mul_inv_of_isInvertible",
+   "LinAlg.inv_mul_of_isInvertible"
+  ],
+  "kind": "proved",
+  "id": "inverse_mul",
+  "heStatement": "אם A הפיכה, אז AA⁻¹ = I ו-A⁻¹A = I.",
+  "he": "המטריצה ההופכית",
+  "enStatement": "If A is invertible, then AA⁻¹ = I and A⁻¹A = I.",
+  "en": "The inverse matrix"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.IsInvertible.mul"
+  ],
+  "kind": "proved",
+  "id": "invertible_mul",
+  "heStatement": "מכפלה של מטריצות הפיכות היא הפיכה.",
+  "he": "מכפלה של מטריצות הפיכות",
+  "enStatement": "A product of invertible matrices is invertible.",
+  "en": "A product of invertible matrices"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_mul_inv_rev"
+  ],
+  "kind": "proved",
+  "id": "inverse_of_product",
+  "heStatement": "(AB)⁻¹ = B⁻¹A⁻¹",
+  "he": "ההופכית של מכפלה",
+  "enStatement": "(AB)⁻¹ = B⁻¹A⁻¹",
+  "en": "Inverse of a product"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.transpose_inv"
+  ],
+  "kind": "proved",
+  "id": "inverse_of_transpose",
+  "heStatement": "(Aᵀ)⁻¹ = (A⁻¹)ᵀ",
+  "he": "ההופכית של המשוחלפת",
+  "enStatement": "(Aᵀ)⁻¹ = (A⁻¹)ᵀ",
+  "en": "Inverse of the transpose"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isInvertible_one"
+  ],
+  "kind": "proved",
+  "id": "identity_invertible",
+  "heStatement": "I הפיכה.",
+  "he": "מטריצת היחידה הפיכה",
+  "enStatement": "I is invertible.",
+  "en": "The identity is invertible"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isSolution_def",
+   "LinAlg.mem_solutions"
+  ],
+  "kind": "definition",
+  "id": "solution_def",
+  "heStatement": "x פתרון של Ax = b אם Σⱼ Aᵢⱼ xⱼ = bᵢ בכל שורה i.",
+  "he": "הגדרת פתרון",
+  "enStatement": "x solves Ax = b when Σⱼ Aᵢⱼ xⱼ = bᵢ in every row i.",
+  "en": "Definition of a solution"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isSolution_iff_mulVec"
+  ],
+  "kind": "proved",
+  "id": "solution_matrix_form",
+  "heStatement": "x פתרון של המערכת אם ורק אם Ax = b.",
+  "he": "הצגה מטריציונית",
+  "enStatement": "x solves the system exactly when Ax = b.",
+  "en": "Matrix form"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isConsistent_def"
+  ],
+  "kind": "definition",
+  "id": "consistent_def",
+  "heStatement": "למערכת יש לפחות פתרון אחד.",
+  "he": "הגדרת מערכת פתירה",
+  "enStatement": "The system has at least one solution.",
+  "en": "Definition of consistent"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.augmented_castSucc",
+   "LinAlg.augmented_last"
+  ],
+  "kind": "definition",
+  "id": "augmented_def",
+  "heStatement": "(A | b): העמודות של A, ואחריהן העמודה b.",
+  "he": "המטריצה המורחבת",
+  "enStatement": "(A | b): the columns of A, then the column b.",
+  "en": "The augmented matrix"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.isSolution_zero"
+  ],
+  "kind": "proved",
+  "id": "trivial_solution",
+  "heStatement": "x = 0 פותר כל מערכת הומוגנית Ax = 0.",
+  "he": "הפתרון הטריוויאלי",
+  "enStatement": "x = 0 solves every homogeneous system Ax = 0.",
+  "en": "The trivial solution"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.IsSolution.add_homogeneous",
+   "LinAlg.IsSolution.smul_homogeneous",
+   "LinAlg.Ex4.q1_b_add",
+   "LinAlg.Ex4.q1_b_smul"
+  ],
+  "kind": "proved",
+  "id": "homogeneous_closed",
+  "heStatement": "סכום של שני פתרונות של Ax = 0, וכפולה של פתרון בסקלר, הם פתרונות.",
+  "he": "סגירות הפתרונות של מערכת הומוגנית",
+  "enStatement": "The sum of two solutions of Ax = 0, and a scalar multiple of one, are solutions.",
+  "en": "Solutions of a homogeneous system are closed"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.isSolution_iff_sub"
+  ],
+  "kind": "proved",
+  "id": "general_solution",
+  "heStatement": "אם x₀ פתרון של Ax = b, אז x פתרון אם ורק אם x - x₀ פותר את Ax = 0.",
+  "he": "הפתרון הכללי",
+  "enStatement": "If x₀ solves Ax = b, then x solves it exactly when x - x₀ solves Ax = 0.",
+  "en": "The general solution"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isSolution_iff_of_isInvertible"
+  ],
+  "kind": "proved",
+  "id": "unique_solution",
+  "heStatement": "אם A הפיכה, הפתרון היחיד של Ax = b הוא x = A⁻¹b.",
+  "he": "פתרון יחיד",
+  "enStatement": "If A is invertible, the only solution of Ax = b is x = A⁻¹b.",
+  "en": "A unique solution"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.swapRows_apply",
+   "LinAlg.scaleRow_apply",
+   "LinAlg.addRow_apply"
+  ],
+  "kind": "definition",
+  "id": "row_ops_def",
+  "heStatement": "החלפת שורות Rᵢ ↔ Rⱼ, כפל שורה Rᵢ → cRᵢ, והוספת כפולה Rᵢ → Rᵢ + cRⱼ.",
+  "he": "פעולות שורה אלמנטריות",
+  "enStatement": "Swapping rows Rᵢ ↔ Rⱼ, scaling Rᵢ → cRᵢ, and adding Rᵢ → Rᵢ + cRⱼ.",
+  "en": "Elementary row operations"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isSolution_swapRows",
+   "LinAlg.isSolution_scaleRow",
+   "LinAlg.isSolution_addRow",
+   "LinAlg.SystemEquiv.solutions_eq"
+  ],
+  "kind": "proved",
+  "id": "row_ops_keep_solutions",
+  "heStatement": "פעולות שורה אלמנטריות (כפל שורה בסקלר שונה מ-0, הוספת כפולה של שורה אחרת) לא משנות את קבוצת הפתרונות.",
+  "he": "פעולות שורה שומרות על הפתרונות",
+  "enStatement": "Elementary row operations (scaling a row by a nonzero scalar, adding a multiple of another row) do not change the solution set.",
+  "en": "Row operations keep the solutions"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isZeroRow_def",
+   "LinAlg.isLeading_def"
+  ],
+  "kind": "definition",
+  "id": "leading_entry_def",
+  "heStatement": "האיבר המוביל של שורה הוא האיבר הראשון בה ששונה מ-0.",
+  "he": "שורת אפסים ואיבר מוביל",
+  "enStatement": "The leading entry of a row is its first nonzero entry.",
+  "en": "Zero rows and leading entries"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsRowEchelon.mk",
+   "LinAlg.IsRowEchelon.zero_rows_below",
+   "LinAlg.IsRowEchelon.leading_lt"
+  ],
+  "kind": "definition",
+  "id": "row_echelon_def",
+  "heStatement": "שורות האפסים בתחתית, והאיבר המוביל של כל שורה נמצא מימין לאיבר המוביל של השורה שמעליה.",
+  "he": "הגדרת מטריצה מדורגת",
+  "enStatement": "Zero rows are at the bottom, and each leading entry is to the right of the leading entry of the row above.",
+  "en": "Definition of row echelon form"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsReducedRowEchelon.mk",
+   "LinAlg.IsReducedRowEchelon.isRowEchelon",
+   "LinAlg.IsReducedRowEchelon.leading_eq_one",
+   "LinAlg.IsReducedRowEchelon.leading_col_zero"
+  ],
+  "kind": "definition",
+  "id": "reduced_echelon_def",
+  "heStatement": "מדורגת, כל איבר מוביל הוא 1, והוא האיבר היחיד ששונה מ-0 בעמודה שלו.",
+  "he": "הגדרת מטריצה מדורגת קנונית",
+  "enStatement": "Row echelon, every leading entry is 1, and it is the only nonzero entry in its column.",
+  "en": "Definition of reduced row echelon form"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsSubspace.mk",
+   "LinAlg.IsSubspace.zero_mem",
+   "LinAlg.IsSubspace.add_mem",
+   "LinAlg.IsSubspace.smul_mem"
+  ],
+  "kind": "definition",
+  "id": "subspace_def",
+  "heStatement": "W מכיל את 0, וסגור לחיבור ולכפל בסקלר.",
+  "he": "הגדרת תת-מרחב",
+  "enStatement": "W contains 0 and is closed under addition and scalar multiplication.",
+  "en": "Definition of subspace"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isSubspace_iff_comb"
+  ],
+  "kind": "proved",
+  "id": "subspace_test",
+  "heStatement": "W תת-מרחב אם ורק אם W אינה ריקה ו-au + bv ∈ W לכל u, v ∈ W.",
+  "he": "התנאי המקוצר לתת-מרחב",
+  "enStatement": "W is a subspace exactly when it is nonempty and au + bv ∈ W for all u, v ∈ W.",
+  "en": "The subspace test"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isSubspace_zero",
+   "LinAlg.isSubspace_univ"
+  ],
+  "kind": "proved",
+  "id": "trivial_subspaces",
+  "heStatement": "{0} ו-V הם תת-מרחבים של V.",
+  "he": "תת-המרחבים הטריוויאליים",
+  "enStatement": "{0} and V are subspaces of V.",
+  "en": "The trivial subspaces"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsSubspace.inter"
+  ],
+  "kind": "proved",
+  "id": "subspace_inter",
+  "heStatement": "החיתוך של שני תת-מרחבים הוא תת-מרחב.",
+  "he": "חיתוך תת-מרחבים",
+  "enStatement": "The intersection of two subspaces is a subspace.",
+  "en": "Intersection of subspaces"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.mem_sumSet"
+  ],
+  "kind": "definition",
+  "id": "subspace_sum_def",
+  "heStatement": "W₁ + W₂ = {u + w | u ∈ W₁, w ∈ W₂}",
+  "he": "הגדרת סכום תת-מרחבים",
+  "enStatement": "W₁ + W₂ = {u + w | u ∈ W₁, w ∈ W₂}",
+  "en": "Definition of the sum"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsSubspace.sum"
+  ],
+  "kind": "proved",
+  "id": "subspace_sum",
+  "heStatement": "הסכום של שני תת-מרחבים הוא תת-מרחב.",
+  "he": "סכום תת-מרחבים",
+  "enStatement": "The sum of two subspaces is a subspace.",
+  "en": "Sum of subspaces"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isDirectSum_def"
+  ],
+  "kind": "definition",
+  "id": "direct_sum_def",
+  "heStatement": "W₁ ∩ W₂ = {0}",
+  "he": "הגדרת סכום ישר",
+  "enStatement": "W₁ ∩ W₂ = {0}",
+  "en": "Definition of direct sum"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsDirectSum.unique"
+  ],
+  "kind": "proved",
+  "id": "direct_sum_unique",
+  "heStatement": "בסכום ישר, כל וקטור הוא u + w בדרך אחת בלבד.",
+  "he": "יחידות ההצגה בסכום ישר",
+  "enStatement": "In a direct sum, every vector is u + w in exactly one way.",
+  "en": "Unique form in a direct sum"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isSubspace_solutions"
+  ],
+  "kind": "proved",
+  "id": "solution_space",
+  "heStatement": "הפתרונות של מערכת הומוגנית Ax = 0 הם תת-מרחב של Fⁿ.",
+  "he": "מרחב הפתרונות",
+  "enStatement": "The solutions of a homogeneous system Ax = 0 form a subspace of Fⁿ.",
+  "en": "The solution space"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.not_isSubspace_solutions"
+  ],
+  "kind": "proved",
+  "id": "nonhomogeneous_not_subspace",
+  "heStatement": "אם b ≠ 0, הפתרונות של Ax = b אינם תת-מרחב.",
+  "he": "מערכת לא הומוגנית",
+  "enStatement": "If b ≠ 0, the solutions of Ax = b are not a subspace.",
+  "en": "A non-homogeneous system"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isLinComb_def"
+  ],
+  "kind": "definition",
+  "id": "lin_comb_def",
+  "heStatement": "w = Σ aᵢvᵢ עבור סקלרים aᵢ כלשהם.",
+  "he": "הגדרת צירוף לינארי",
+  "enStatement": "w = Σ aᵢvᵢ for some scalars aᵢ.",
+  "en": "Definition of linear combination"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.mem_span"
+  ],
+  "kind": "definition",
+  "id": "span_def",
+  "heStatement": "Sp(v₁, …, vₙ) הוא אוסף כל הצירופים הלינאריים של v₁, …, vₙ.",
+  "he": "הגדרת המרחב הנפרש",
+  "enStatement": "Sp(v₁, …, vₙ) is the set of all linear combinations of v₁, …, vₙ.",
+  "en": "Definition of span"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isSubspace_span"
+  ],
+  "kind": "proved",
+  "id": "span_subspace",
+  "heStatement": "Sp(v₁, …, vₙ) הוא תת-מרחב.",
+  "he": "המרחב הנפרש הוא תת-מרחב",
+  "enStatement": "Sp(v₁, …, vₙ) is a subspace.",
+  "en": "The span is a subspace"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.mem_span_self"
+  ],
+  "kind": "proved",
+  "id": "span_contains",
+  "heStatement": "vᵢ ∈ Sp(v₁, …, vₙ)",
+  "he": "הווקטורים שייכים למרחב שהם פורשים",
+  "enStatement": "vᵢ ∈ Sp(v₁, …, vₙ)",
+  "en": "The vectors lie in their span"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.span_subset"
+  ],
+  "kind": "proved",
+  "id": "span_smallest",
+  "heStatement": "תת-מרחב שמכיל את v₁, …, vₙ מכיל את Sp(v₁, …, vₙ).",
+  "he": "המרחב הנפרש הוא הקטן ביותר",
+  "enStatement": "A subspace that contains v₁, …, vₙ contains Sp(v₁, …, vₙ).",
+  "en": "The span is the smallest"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.spans_def"
+  ],
+  "kind": "definition",
+  "id": "spans_def",
+  "heStatement": "כל וקטור ב-V הוא צירוף לינארי של v₁, …, vₙ.",
+  "he": "הגדרת קבוצה פורשת",
+  "enStatement": "Every vector of V is a linear combination of v₁, …, vₙ.",
+  "en": "Definition of spanning"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.linIndep_def"
+  ],
+  "kind": "definition",
+  "id": "lin_indep_def",
+  "heStatement": "אם Σ aᵢvᵢ = 0, אז aᵢ = 0 לכל i.",
+  "he": "הגדרת אי-תלות לינארית",
+  "enStatement": "If Σ aᵢvᵢ = 0, then aᵢ = 0 for every i.",
+  "en": "Definition of linear independence"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.linDep_def",
+   "LinAlg.linDep_iff_not_linIndep"
+  ],
+  "kind": "definition",
+  "id": "lin_dep_def",
+  "heStatement": "יש צירוף ששווה ל-0 ואחד המקדמים בו שונה מ-0. כלומר, הווקטורים אינם בלתי תלויים.",
+  "he": "הגדרת תלות לינארית",
+  "enStatement": "Some combination equal to 0 has a nonzero coefficient; that is, the vectors are not independent.",
+  "en": "Definition of linear dependence"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.LinIndep.coeffs_unique"
+  ],
+  "kind": "proved",
+  "id": "coeffs_unique",
+  "heStatement": "אם v₁, …, vₙ בלתי תלויים ו-Σ aᵢvᵢ = Σ bᵢvᵢ, אז aᵢ = bᵢ לכל i.",
+  "he": "יחידות המקדמים",
+  "enStatement": "If v₁, …, vₙ are independent and Σ aᵢvᵢ = Σ bᵢvᵢ, then aᵢ = bᵢ for every i.",
+  "en": "Unique coefficients"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.linDep_iff_exists_comb_of_others"
+  ],
+  "kind": "proved",
+  "id": "dep_iff_comb_of_others",
+  "heStatement": "הווקטורים תלויים אם ורק אם אחד מהם הוא צירוף לינארי של האחרים.",
+  "he": "תלות: וקטור שהוא צירוף של האחרים",
+  "enStatement": "The vectors are dependent exactly when one of them is a linear combination of the others.",
+  "en": "Dependence: one vector is a combination of the others"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.linDep_of_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "dep_of_zero",
+  "heStatement": "רשימה שיש בה את וקטור האפס תלויה לינארית.",
+  "he": "וקטור האפס גורר תלות",
+  "enStatement": "A list that contains the zero vector is linearly dependent.",
+  "en": "The zero vector makes a list dependent"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.linDep_of_eq"
+  ],
+  "kind": "proved",
+  "id": "dep_of_repeat",
+  "heStatement": "רשימה שבה אותו וקטור מופיע פעמיים תלויה לינארית.",
+  "he": "וקטור שחוזר גורר תלות",
+  "enStatement": "A list in which the same vector appears twice is linearly dependent.",
+  "en": "A repeated vector makes a list dependent"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.linIndep_stdVec",
+   "LinAlg.spans_stdVec"
+  ],
+  "kind": "proved",
+  "id": "std_indep_spans",
+  "heStatement": "e₁, …, eₙ בלתי תלויים ופורשים את Fⁿ.",
+  "he": "וקטורי היחידה הסטנדרטיים",
+  "enStatement": "e₁, …, eₙ are independent and span Fⁿ.",
+  "en": "The standard basis vectors"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isBasis_def"
+  ],
+  "kind": "definition",
+  "id": "basis_def",
+  "heStatement": "בסיס הוא קבוצה בלתי תלויה לינארית ופורשת.",
+  "he": "הגדרת בסיס",
+  "enStatement": "A basis is a linearly independent spanning list.",
+  "en": "Definition of basis"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsBasis.existsUnique_coords",
+   "LinAlg.IsBasis.eq_sum_coords",
+   "LinAlg.IsBasis.coords_unique"
+  ],
+  "kind": "proved",
+  "id": "unique_coords",
+  "heStatement": "כל וקטור הוא צירוף לינארי של איברי הבסיס בדרך אחת בלבד.",
+  "he": "קואורדינטות לפי בסיס",
+  "enStatement": "Every vector is a combination of the basis in exactly one way.",
+  "en": "Coordinates in a basis"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isBasis_stdVec"
+  ],
+  "kind": "proved",
+  "id": "std_basis",
+  "heStatement": "e₁, …, eₙ הם בסיס של Fⁿ.",
+  "he": "הבסיס הסטנדרטי",
+  "enStatement": "e₁, …, eₙ are a basis of Fⁿ.",
+  "en": "The standard basis"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isFinDim_def"
+  ],
+  "kind": "definition",
+  "id": "fin_dim_def",
+  "heStatement": "יש רשימה סופית של וקטורים שפורשת את V.",
+  "he": "הגדרת מרחב נוצר סופית",
+  "enStatement": "Some finite list of vectors spans V.",
+  "en": "Definition of finitely generated"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsBasis.dim_eq"
+  ],
+  "kind": "proved",
+  "id": "dim_of_basis",
+  "heStatement": "אם ל-V יש בסיס של n וקטורים, אז dim V = n.",
+  "he": "המימד הוא גודל הבסיס",
+  "enStatement": "If V has a basis of n vectors, then dim V = n.",
+  "en": "The dimension is the size of a basis"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.dim_vec",
+   "LinAlg.dim_mat"
+  ],
+  "kind": "proved",
+  "id": "dim_standard",
+  "heStatement": "dim Fⁿ = n ו-dim M_{m×n}(F) = m · n",
+  "he": "המימד של Fⁿ ושל מרחב המטריצות",
+  "enStatement": "dim Fⁿ = n and dim M_{m×n}(F) = m · n",
+  "en": "Dimension of Fⁿ and of the matrices"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.LinIndep.card_le"
+  ],
+  "kind": "proved",
+  "id": "indep_le_dim",
+  "heStatement": "במרחב ממימד d יש לכל היותר d וקטורים בלתי תלויים.",
+  "he": "מספר הווקטורים הבלתי תלויים",
+  "enStatement": "A space of dimension d has at most d independent vectors.",
+  "en": "How many vectors can be independent"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.Spans.dim_le"
+  ],
+  "kind": "proved",
+  "id": "dim_le_spanning",
+  "heStatement": "רשימה פורשת מכילה לפחות dim V וקטורים.",
+  "he": "מספר הווקטורים הפורשים",
+  "enStatement": "A spanning list has at least dim V vectors.",
+  "en": "How many vectors a spanning list needs"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.LinIndep.isBasis_of_card_eq",
+   "LinAlg.Spans.isBasis_of_card_eq"
+  ],
+  "kind": "proved",
+  "id": "basis_of_card",
+  "heStatement": "dim V וקטורים בלתי תלויים הם בסיס, וגם dim V וקטורים פורשים הם בסיס.",
+  "he": "dim V וקטורים",
+  "enStatement": "dim V independent vectors are a basis, and so are dim V spanning vectors.",
+  "en": "dim V vectors"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.dim_submodule_le"
+  ],
+  "kind": "proved",
+  "id": "dim_subspace",
+  "heStatement": "אם W תת-מרחב של V, אז dim W ≤ dim V.",
+  "he": "המימד של תת-מרחב",
+  "enStatement": "If W is a subspace of V, then dim W ≤ dim V.",
+  "en": "Dimension of a subspace"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.dim_sup_add_dim_inf"
+  ],
+  "kind": "proved",
+  "id": "dim_sum_formula",
+  "heStatement": "dim(W₁ + W₂) + dim(W₁ ∩ W₂) = dim W₁ + dim W₂",
+  "he": "משפט המימדים לסכום",
+  "enStatement": "dim(W₁ + W₂) + dim(W₁ ∩ W₂) = dim W₁ + dim W₂",
+  "en": "The dimension formula for a sum"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.colSpace_def",
+   "LinAlg.rowSpace_def"
+  ],
+  "kind": "definition",
+  "id": "col_row_space_def",
+  "heStatement": "המרחבים הנפרשים על ידי העמודות ועל ידי השורות של A.",
+  "he": "מרחב העמודות ומרחב השורות",
+  "enStatement": "The spans of the columns and of the rows of A.",
+  "en": "Column space and row space"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.rank_def"
+  ],
+  "kind": "definition",
+  "id": "rank_def",
+  "heStatement": "rank A הוא המימד של מרחב העמודות של A.",
+  "he": "הגדרת הדרגה",
+  "enStatement": "rank A is the dimension of the column space of A.",
+  "en": "Definition of rank"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.rank_transpose"
+  ],
+  "kind": "proved",
+  "id": "rank_transpose",
+  "heStatement": "rank Aᵀ = rank A",
+  "he": "דרגת השורות שווה לדרגת העמודות",
+  "enStatement": "rank Aᵀ = rank A",
+  "en": "Row rank equals column rank"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.rank_le_width",
+   "LinAlg.rank_le_height"
+  ],
+  "kind": "proved",
+  "id": "rank_bounds",
+  "heStatement": "rank A ≤ m ו-rank A ≤ n",
+  "he": "חסם על הדרגה",
+  "enStatement": "rank A ≤ m and rank A ≤ n",
+  "en": "Bounds on the rank"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.rank_of_isInvertible"
+  ],
+  "kind": "proved",
+  "id": "rank_invertible",
+  "heStatement": "למטריצה הפיכה מסדר n × n יש דרגה n.",
+  "he": "הדרגה של מטריצה הפיכה",
+  "enStatement": "An invertible n × n matrix has rank n.",
+  "en": "Rank of an invertible matrix"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.rank_add_dim_solutions"
+  ],
+  "kind": "proved",
+  "id": "rank_theorem",
+  "heStatement": "rank A + dim {x | Ax = 0} = n, מספר העמודות של A.",
+  "he": "משפט הדרגה",
+  "enStatement": "rank A + dim {x | Ax = 0} = n, the number of columns of A.",
+  "en": "The rank theorem"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_expand_first_row",
+   "LinAlg.detExp_eq_det"
+  ],
+  "kind": "definition",
+  "id": "det_def",
+  "heStatement": "פיתוח לפי השורה הראשונה: det A = Σⱼ (-1)^(1+j) a₁ⱼ det M₁ⱼ.",
+  "he": "הגדרת הדטרמיננטה",
+  "enStatement": "Expansion along the first row: det A = Σⱼ (-1)^(1+j) a₁ⱼ det M₁ⱼ.",
+  "en": "Definition of the determinant"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.minor_apply"
+  ],
+  "kind": "definition",
+  "id": "minor_def",
+  "heStatement": "Mᵢⱼ היא A בלי השורה ה-i והעמודה ה-j.",
+  "he": "הגדרת המינור",
+  "enStatement": "Mᵢⱼ is A without row i and column j.",
+  "en": "Definition of a minor"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_two"
+  ],
+  "kind": "proved",
+  "id": "det_2x2",
+  "heStatement": "det [a b; c d] = ad - bc",
+  "he": "דטרמיננטה 2 × 2",
+  "enStatement": "det [a b; c d] = ad - bc",
+  "en": "The 2 × 2 determinant"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_three"
+  ],
+  "kind": "proved",
+  "id": "det_3x3",
+  "heStatement": "הנוסחה לדטרמיננטה של מטריצה 3 × 3.",
+  "he": "כלל סרוס",
+  "enStatement": "The formula for the determinant of a 3 × 3 matrix.",
+  "en": "The rule of Sarrus"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_expand_row",
+   "LinAlg.det_expand_col"
+  ],
+  "kind": "proved",
+  "id": "det_expand",
+  "heStatement": "det A = Σⱼ (-1)^(i+j) aᵢⱼ det Mᵢⱼ לכל שורה i, ובאותו אופן לפי עמודה.",
+  "he": "פיתוח לפי שורה או עמודה",
+  "enStatement": "det A = Σⱼ (-1)^(i+j) aᵢⱼ det Mᵢⱼ for any row i, and likewise for a column.",
+  "en": "Expansion along a row or column"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.cofactor_def",
+   "LinAlg.adj_apply"
+  ],
+  "kind": "definition",
+  "id": "cofactor_adj_def",
+  "heStatement": "Cᵢⱼ = (-1)^(i+j) det Mᵢⱼ, ו-(adj A)ᵢⱼ = Cⱼᵢ.",
+  "he": "משלים אלגברי ומטריצה מצורפת",
+  "enStatement": "Cᵢⱼ = (-1)^(i+j) det Mᵢⱼ, and (adj A)ᵢⱼ = Cⱼᵢ.",
+  "en": "Cofactors and the adjoint matrix"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.mul_adj"
+  ],
+  "kind": "proved",
+  "id": "mul_adj",
+  "heStatement": "A · adj A = det A · I",
+  "he": "A כפול המצורפת",
+  "enStatement": "A · adj A = det A · I",
+  "en": "A times its adjoint"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.inv_eq_adj"
+  ],
+  "kind": "proved",
+  "id": "inverse_by_adj",
+  "heStatement": "A⁻¹ = (det A)⁻¹ · adj A",
+  "he": "ההופכית בעזרת המצורפת",
+  "enStatement": "A⁻¹ = (det A)⁻¹ · adj A",
+  "en": "The inverse from the adjoint"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_mul"
+  ],
+  "kind": "proved",
+  "id": "det_mul",
+  "heStatement": "det(AB) = det A · det B",
+  "he": "כפליות הדטרמיננטה",
+  "enStatement": "det(AB) = det A · det B",
+  "en": "The determinant is multiplicative"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_transpose"
+  ],
+  "kind": "proved",
+  "id": "det_transpose",
+  "heStatement": "det Aᵀ = det A",
+  "he": "הדטרמיננטה של המשוחלפת",
+  "enStatement": "det Aᵀ = det A",
+  "en": "Determinant of the transpose"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_one"
+  ],
+  "kind": "proved",
+  "id": "det_identity",
+  "heStatement": "det I = 1",
+  "he": "הדטרמיננטה של מטריצת היחידה",
+  "enStatement": "det I = 1",
+  "en": "Determinant of the identity"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_smul"
+  ],
+  "kind": "proved",
+  "id": "det_smul",
+  "heStatement": "det(cA) = cⁿ det A",
+  "he": "הדטרמיננטה של כפולה בסקלר",
+  "enStatement": "det(cA) = cⁿ det A",
+  "en": "Determinant of a scalar multiple"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_of_isUpperTriangular",
+   "LinAlg.det_of_isLowerTriangular",
+   "LinAlg.det_of_isDiagonal"
+  ],
+  "kind": "proved",
+  "id": "det_triangular",
+  "heStatement": "הדטרמיננטה של מטריצה משולשית (או אלכסונית) היא מכפלת איברי האלכסון.",
+  "he": "הדטרמיננטה של מטריצה משולשית",
+  "enStatement": "The determinant of a triangular (or diagonal) matrix is the product of its diagonal.",
+  "en": "Determinant of a triangular matrix"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_eq_zero_of_isZeroRow"
+  ],
+  "kind": "proved",
+  "id": "det_zero_row",
+  "heStatement": "אם ל-A יש שורת אפסים, אז det A = 0.",
+  "he": "שורת אפסים",
+  "enStatement": "If A has a zero row, then det A = 0.",
+  "en": "A zero row"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_eq_zero_of_row_eq"
+  ],
+  "kind": "proved",
+  "id": "det_equal_rows",
+  "heStatement": "אם שתי שורות של A שוות, אז det A = 0.",
+  "he": "שתי שורות שוות",
+  "enStatement": "If two rows of A are equal, then det A = 0.",
+  "en": "Two equal rows"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_swapRows"
+  ],
+  "kind": "proved",
+  "id": "det_swap_rows",
+  "heStatement": "החלפת שתי שורות הופכת את סימן הדטרמיננטה.",
+  "he": "החלפת שורות",
+  "enStatement": "Swapping two rows changes the sign of the determinant.",
+  "en": "Swapping rows"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_scaleRow"
+  ],
+  "kind": "proved",
+  "id": "det_scale_row",
+  "heStatement": "כפל שורה ב-c כופל את הדטרמיננטה ב-c.",
+  "he": "כפל שורה בסקלר",
+  "enStatement": "Multiplying a row by c multiplies the determinant by c.",
+  "en": "Scaling a row"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_addRow"
+  ],
+  "kind": "proved",
+  "id": "det_add_row",
+  "heStatement": "הוספת כפולה של שורה אחרת לא משנה את הדטרמיננטה.",
+  "he": "הוספת כפולה של שורה",
+  "enStatement": "Adding a multiple of another row does not change the determinant.",
+  "en": "Adding a multiple of a row"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isInvertible_iff_det_ne_zero"
+  ],
+  "kind": "proved",
+  "id": "invertible_iff_det",
+  "heStatement": "A הפיכה אם ורק אם det A ≠ 0.",
+  "he": "הפיכות ודטרמיננטה",
+  "enStatement": "A is invertible exactly when det A ≠ 0.",
+  "en": "Invertibility and the determinant"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.det_inv"
+  ],
+  "kind": "proved",
+  "id": "det_inverse",
+  "heStatement": "det A⁻¹ = (det A)⁻¹",
+  "he": "הדטרמיננטה של ההופכית",
+  "enStatement": "det A⁻¹ = (det A)⁻¹",
+  "en": "Determinant of the inverse"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.exists_nontrivial_solution_iff"
+  ],
+  "kind": "proved",
+  "id": "nontrivial_solution",
+  "heStatement": "ל-Ax = 0 יש פתרון x ≠ 0 אם ורק אם det A = 0.",
+  "he": "פתרון לא טריוויאלי",
+  "enStatement": "Ax = 0 has a solution x ≠ 0 exactly when det A = 0.",
+  "en": "A nontrivial solution"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.cramer_rule"
+  ],
+  "kind": "proved",
+  "id": "cramer",
+  "heStatement": "אם det A ≠ 0 ו-Ax = b, אז xᵢ = det Aᵢ / det A, כאשר Aᵢ היא A שבה העמודה ה-i הוחלפה ב-b.",
+  "he": "כלל קרמר",
+  "enStatement": "If det A ≠ 0 and Ax = b, then xᵢ = det Aᵢ / det A, where Aᵢ is A with column i replaced by b.",
+  "en": "Cramer's rule"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsLinear.mk",
+   "LinAlg.IsLinear.map_add",
+   "LinAlg.IsLinear.map_smul"
+  ],
+  "kind": "definition",
+  "id": "linear_def",
+  "heStatement": "T(u + v) = Tu + Tv ו-T(av) = aTv.",
+  "he": "הגדרת העתקה לינארית",
+  "enStatement": "T(u + v) = Tu + Tv and T(av) = aTv.",
+  "en": "Definition of a linear map"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsLinear.map_zero"
+  ],
+  "kind": "proved",
+  "id": "linear_zero",
+  "heStatement": "T(0) = 0",
+  "he": "העתקה לינארית שולחת 0 ל-0",
+  "enStatement": "T(0) = 0",
+  "en": "A linear map sends 0 to 0"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsLinear.map_sub"
+  ],
+  "kind": "proved",
+  "id": "linear_sub",
+  "heStatement": "T(u - v) = Tu - Tv",
+  "he": "העתקה לינארית וחיסור",
+  "enStatement": "T(u - v) = Tu - Tv",
+  "en": "A linear map and subtraction"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsLinear.map_comb"
+  ],
+  "kind": "proved",
+  "id": "linear_comb",
+  "heStatement": "T(Σ aᵢvᵢ) = Σ aᵢ T(vᵢ)",
+  "he": "העתקה לינארית שומרת על צירופים",
+  "enStatement": "T(Σ aᵢvᵢ) = Σ aᵢ T(vᵢ)",
+  "en": "A linear map keeps combinations"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsLinear.comp"
+  ],
+  "kind": "proved",
+  "id": "linear_comp",
+  "heStatement": "הרכבה של העתקות לינאריות היא העתקה לינארית.",
+  "he": "הרכבת העתקות לינאריות",
+  "enStatement": "A composition of linear maps is linear.",
+  "en": "Composing linear maps"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.mem_ker"
+  ],
+  "kind": "definition",
+  "id": "ker_def",
+  "heStatement": "ker T = {v | Tv = 0}",
+  "he": "הגדרת הגרעין",
+  "enStatement": "ker T = {v | Tv = 0}",
+  "en": "Definition of the kernel"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.mem_im"
+  ],
+  "kind": "definition",
+  "id": "im_def",
+  "heStatement": "im T = {Tv | v ∈ V}",
+  "he": "הגדרת התמונה",
+  "enStatement": "im T = {Tv | v ∈ V}",
+  "en": "Definition of the image"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsLinear.isSubspace_ker",
+   "LinAlg.IsLinear.isSubspace_im"
+  ],
+  "kind": "proved",
+  "id": "ker_im_subspaces",
+  "heStatement": "ker T תת-מרחב של V, ו-im T תת-מרחב של W.",
+  "he": "הגרעין והתמונה הם תת-מרחבים",
+  "enStatement": "ker T is a subspace of V, and im T is a subspace of W.",
+  "en": "Kernel and image are subspaces"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsLinear.injective_iff_ker"
+  ],
+  "kind": "proved",
+  "id": "injective_iff_ker",
+  "heStatement": "T חד-חד-ערכית אם ורק אם ker T = {0}.",
+  "he": "חד-חד-ערכיות והגרעין",
+  "enStatement": "T is one-to-one exactly when ker T = {0}.",
+  "en": "One-to-one and the kernel"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.dim_im_add_dim_ker"
+  ],
+  "kind": "proved",
+  "id": "dimension_theorem",
+  "heStatement": "dim im T + dim ker T = dim V",
+  "he": "משפט המימדים",
+  "enStatement": "dim im T + dim ker T = dim V",
+  "en": "The dimension theorem"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.injective_iff_surjective"
+  ],
+  "kind": "proved",
+  "id": "injective_iff_surjective",
+  "heStatement": "העתקה לינארית מ-V ל-V, כש-V נוצר סופית, היא חד-חד-ערכית אם ורק אם היא על.",
+  "he": "חד-חד-ערכית אם ורק אם על",
+  "enStatement": "A linear map from a finite dimensional V to itself is one-to-one exactly when it is onto.",
+  "en": "One-to-one exactly when onto"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isIso_def",
+   "LinAlg.isomorphic_def"
+  ],
+  "kind": "definition",
+  "id": "iso_def",
+  "heStatement": "העתקה לינארית שהיא חד-חד-ערכית ועל.",
+  "he": "הגדרת איזומורפיזם",
+  "enStatement": "A linear map that is one-to-one and onto.",
+  "en": "Definition of isomorphism"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isomorphic_iff_dim_eq"
+  ],
+  "kind": "proved",
+  "id": "iso_iff_dim",
+  "heStatement": "מרחבים נוצרים סופית איזומורפיים אם ורק אם יש להם אותו מימד.",
+  "he": "איזומורפיזם ומימד",
+  "enStatement": "Finite dimensional spaces are isomorphic exactly when they have the same dimension.",
+  "en": "Isomorphism and dimension"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isomorphic_vec"
+  ],
+  "kind": "proved",
+  "id": "iso_Fn",
+  "heStatement": "מרחב נוצר סופית ממימד n איזומורפי ל-Fⁿ.",
+  "he": "כל מרחב ממימד n איזומורפי ל-Fⁿ",
+  "enStatement": "A finite dimensional space of dimension n is isomorphic to Fⁿ.",
+  "en": "Every n-dimensional space is Fⁿ"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isLinear_mulVec"
+  ],
+  "kind": "proved",
+  "id": "matrix_map_linear",
+  "heStatement": "x ↦ Ax היא העתקה לינארית.",
+  "he": "כפל במטריצה הוא העתקה לינארית",
+  "enStatement": "x ↦ Ax is a linear map.",
+  "en": "Multiplying by a matrix is linear"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.ker_mulVec",
+   "LinAlg.im_mulVec"
+  ],
+  "kind": "proved",
+  "id": "matrix_map_ker_im",
+  "heStatement": "הגרעין של x ↦ Ax הוא מרחב הפתרונות של Ax = 0, והתמונה היא מרחב העמודות.",
+  "he": "הגרעין והתמונה של מטריצה",
+  "enStatement": "The kernel of x ↦ Ax is the solution space of Ax = 0, and its image is the column space.",
+  "en": "Kernel and image of a matrix"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.matrixOf_apply"
+  ],
+  "kind": "definition",
+  "id": "matrix_of_def",
+  "heStatement": "העמודה ה-j של [T]_C^B היא וקטור הקואורדינטות של T(bⱼ) לפי הבסיס C.",
+  "he": "המטריצה המייצגת",
+  "enStatement": "Column j of [T]_C^B holds the coordinates of T(bⱼ) in the basis C.",
+  "en": "The matrix of a linear map"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.matrixOf_mulVec_coords"
+  ],
+  "kind": "proved",
+  "id": "matrix_of_coords",
+  "heStatement": "[Tv]_C = [T]_C^B [v]_B",
+  "he": "קואורדינטות של התמונה",
+  "enStatement": "[Tv]_C = [T]_C^B [v]_B",
+  "en": "Coordinates of the image"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.matrixOf_comp"
+  ],
+  "kind": "proved",
+  "id": "matrix_of_comp",
+  "heStatement": "[S ∘ T] = [S] · [T]",
+  "he": "המטריצה של הרכבה",
+  "enStatement": "[S ∘ T] = [S] · [T]",
+  "en": "Matrix of a composition"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isEigenvector_def",
+   "LinAlg.isEigenvalue_def"
+  ],
+  "kind": "definition",
+  "id": "eigen_def",
+  "heStatement": "v ≠ 0 ו-Av = μv. אז v וקטור עצמי ו-μ ערך עצמי של A.",
+  "he": "הגדרת וקטור עצמי וערך עצמי",
+  "enStatement": "v ≠ 0 and Av = μv. Then v is an eigenvector and μ an eigenvalue of A.",
+  "en": "Definition of eigenvector and eigenvalue"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.mem_eigenspace"
+  ],
+  "kind": "definition",
+  "id": "eigenspace_def",
+  "heStatement": "V_μ = {v | Av = μv}",
+  "he": "הגדרת המרחב העצמי",
+  "enStatement": "V_μ = {v | Av = μv}",
+  "en": "Definition of the eigenspace"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.mulVec_eq_smul_iff",
+   "LinAlg.eigenspace_eq_solutions"
+  ],
+  "kind": "proved",
+  "id": "eigen_as_system",
+  "heStatement": "Av = μv אם ורק אם (μI - A)v = 0.",
+  "he": "Av = μv כמערכת הומוגנית",
+  "enStatement": "Av = μv exactly when (μI - A)v = 0.",
+  "en": "Av = μv as a homogeneous system"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isSubspace_eigenspace"
+  ],
+  "kind": "proved",
+  "id": "eigenspace_subspace",
+  "heStatement": "V_μ תת-מרחב של Fⁿ.",
+  "he": "המרחב העצמי הוא תת-מרחב",
+  "enStatement": "V_μ is a subspace of Fⁿ.",
+  "en": "The eigenspace is a subspace"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isEigenvalue_iff_det"
+  ],
+  "kind": "proved",
+  "id": "eigenvalue_iff_det",
+  "heStatement": "μ ערך עצמי של A אם ורק אם det(μI - A) = 0.",
+  "he": "ערך עצמי ודטרמיננטה",
+  "enStatement": "μ is an eigenvalue of A exactly when det(μI - A) = 0.",
+  "en": "Eigenvalues and the determinant"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.charPoly_eval"
+  ],
+  "kind": "definition",
+  "id": "charpoly_def",
+  "heStatement": "p_A(μ) = det(μI - A)",
+  "he": "הפולינום האופייני",
+  "enStatement": "p_A(μ) = det(μI - A)",
+  "en": "The characteristic polynomial"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isEigenvalue_iff_isRoot"
+  ],
+  "kind": "proved",
+  "id": "eigenvalue_iff_root",
+  "heStatement": "μ ערך עצמי של A אם ורק אם p_A(μ) = 0.",
+  "he": "ערכים עצמיים הם שורשים",
+  "enStatement": "μ is an eigenvalue of A exactly when p_A(μ) = 0.",
+  "en": "Eigenvalues are roots"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.charPoly_natDegree",
+   "LinAlg.charPoly_monic"
+  ],
+  "kind": "proved",
+  "id": "charpoly_degree",
+  "heStatement": "p_A מתוקן וממעלה n.",
+  "he": "המעלה של הפולינום האופייני",
+  "enStatement": "p_A is monic of degree n.",
+  "en": "Degree of the characteristic polynomial"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.cayley_hamilton"
+  ],
+  "kind": "proved",
+  "id": "cayley_hamilton",
+  "heStatement": "p_A(A) = 0",
+  "he": "משפט קיילי-המילטון",
+  "enStatement": "p_A(A) = 0",
+  "en": "Cayley–Hamilton"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isSimilar_def"
+  ],
+  "kind": "definition",
+  "id": "similar_def",
+  "heStatement": "B = P⁻¹AP עבור מטריצה הפיכה P.",
+  "he": "הגדרת מטריצות דומות",
+  "enStatement": "B = P⁻¹AP for an invertible matrix P.",
+  "en": "Definition of similar matrices"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.IsSimilar.det_eq",
+   "LinAlg.IsSimilar.tr_eq",
+   "LinAlg.IsSimilar.charPoly_eq"
+  ],
+  "kind": "proved",
+  "id": "similar_invariants",
+  "heStatement": "למטריצות דומות יש אותה דטרמיננטה, אותה עקבה ואותו פולינום אופייני.",
+  "he": "מה משותף למטריצות דומות",
+  "enStatement": "Similar matrices have the same determinant, trace and characteristic polynomial.",
+  "en": "What similar matrices share"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isDiagonalizable_def"
+  ],
+  "kind": "definition",
+  "id": "diagonalizable_def",
+  "heStatement": "P⁻¹AP = D עבור P הפיכה ו-D אלכסונית.",
+  "he": "הגדרת מטריצה לכסינה",
+  "enStatement": "P⁻¹AP = D for an invertible P and a diagonal D.",
+  "en": "Definition of diagonalizable"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isEigenvector_col"
+  ],
+  "kind": "proved",
+  "id": "diagonalizing_eigenvectors",
+  "heStatement": "אם P⁻¹AP = D אלכסונית, אז העמודה ה-j של P היא וקטור עצמי של A עם הערך העצמי Dⱼⱼ.",
+  "he": "העמודות של P הן וקטורים עצמיים",
+  "enStatement": "If P⁻¹AP = D is diagonal, then column j of P is an eigenvector of A with eigenvalue Dⱼⱼ.",
+  "en": "The columns of P are eigenvectors"
+ },
+ {
+  "stage": "later",
+  "lean": [
+   "LinAlg.isEigenvalueOp_def"
+  ],
+  "kind": "definition",
+  "id": "eigenvalue_op_def",
+  "heStatement": "Tv = μv עבור וקטור v ≠ 0.",
+  "he": "ערך עצמי של העתקה",
+  "enStatement": "Tv = μv for some vector v ≠ 0.",
+  "en": "Eigenvalue of a linear map"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.natSet_def",
+   "LinAlg.natSet_eq_range"
+  ],
+  "kind": "definition",
+  "id": "nat_set_def",
+  "heStatement": "ℕ = {1, 2, 3, …}",
+  "he": "המספרים הטבעיים",
+  "enStatement": "ℕ = {1, 2, 3, …}",
+  "en": "The natural numbers"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.intSet_def",
+   "LinAlg.intSet_eq_range"
+  ],
+  "kind": "definition",
+  "id": "int_set_def",
+  "heStatement": "ℤ = {0, 1, −1, 2, −2, 3, −3, …}",
+  "he": "המספרים השלמים",
+  "enStatement": "ℤ = {0, 1, −1, 2, −2, 3, −3, …}",
+  "en": "The integers"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.ratSet_def",
+   "LinAlg.ratSet_eq_range"
+  ],
+  "kind": "definition",
+  "id": "rat_set_def",
+  "heStatement": "ℚ = {n/m : n ∈ ℤ, m ∈ ℕ}",
+  "he": "המספרים הרציונליים",
+  "enStatement": "ℚ = {n/m : n ∈ ℤ, m ∈ ℕ}",
+  "en": "The rational numbers"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.one_mem_natSet",
+   "LinAlg.zero_not_mem_natSet"
+  ],
+  "kind": "proved",
+  "id": "nat_one_mem_zero_not_mem",
+  "heStatement": "1 ∈ ℕ ו-0 ∉ ℕ.",
+  "he": "1 ∈ ℕ ו-0 ∉ ℕ",
+  "enStatement": "1 ∈ ℕ and 0 ∉ ℕ.",
+  "en": "1 ∈ ℕ and 0 ∉ ℕ"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.natSet_subset_intSet",
+   "LinAlg.intSet_subset_ratSet"
+  ],
+  "kind": "proved",
+  "id": "number_systems_inclusions",
+  "heStatement": "ℕ ⊆ ℤ ⊆ ℚ ⊆ ℝ",
+  "he": "כל מערכת מכילה את קודמתה",
+  "enStatement": "ℕ ⊆ ℤ ⊆ ℚ ⊆ ℝ",
+  "en": "Each system contains the previous one"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.one_sq_add_one_sq"
+  ],
+  "kind": "proved",
+  "id": "pythagoras_sqrt_two",
+  "heStatement": "1² + 1² = (√2)²",
+  "he": "משפט פיתגורס (היתר √2)",
+  "enStatement": "1² + 1² = (√2)²",
+  "en": "Pythagoras (hypotenuse √2)"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.sqrt_two_irrational",
+   "LinAlg.sqrt_two_not_mem_ratSet"
+  ],
+  "kind": "proved",
+  "id": "sqrt_two_irrational",
+  "heStatement": "אין n ∈ ℤ ו-m ∈ ℕ כך ש-√2 = n/m.",
+  "he": "√2 אינו רציונלי",
+  "enStatement": "There are no n ∈ ℤ and m ∈ ℕ with √2 = n/m.",
+  "en": "√2 is irrational"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.natSet_add",
+   "LinAlg.natSet_mul"
+  ],
+  "kind": "proved",
+  "id": "nat_closed",
+  "heStatement": "אם a, b ∈ ℕ אז a + b ∈ ℕ ו-a · b ∈ ℕ.",
+  "he": "ב-ℕ אפשר תמיד לחבר ולכפול",
+  "enStatement": "If a, b ∈ ℕ then a + b ∈ ℕ and a · b ∈ ℕ.",
+  "en": "ℕ is closed under + and ·"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.two_sub_five_not_mem_natSet",
+   "LinAlg.one_div_two_not_mem_natSet",
+   "LinAlg.nat_no_neg_one",
+   "LinAlg.nat_not_field"
+  ],
+  "kind": "proved",
+  "id": "nat_not_closed",
+  "heStatement": "2 − 5 ∉ ℕ ו-1/2 ∉ ℕ; ל-1 אין נגדי ב-ℕ, ולכן ℕ אינו שדה.",
+  "he": "ב-ℕ אין תמיד חיסור וחילוק",
+  "enStatement": "2 − 5 ∉ ℕ and 1/2 ∉ ℕ; 1 has no negative in ℕ, so ℕ is not a field.",
+  "en": "ℕ is not closed under − and ÷"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.intSet_add",
+   "LinAlg.intSet_mul",
+   "LinAlg.intSet_sub"
+  ],
+  "kind": "proved",
+  "id": "int_closed",
+  "heStatement": "אם a, b ∈ ℤ אז a + b, a · b, a − b ∈ ℤ.",
+  "he": "ב-ℤ חיבור, כפל וחיסור",
+  "enStatement": "If a, b ∈ ℤ then a + b, a · b, a − b ∈ ℤ.",
+  "en": "ℤ is closed under +, · and −"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.one_div_two_not_mem_intSet",
+   "LinAlg.int_no_inv_two",
+   "LinAlg.int_not_field"
+  ],
+  "kind": "proved",
+  "id": "int_not_closed_div",
+  "heStatement": "1/2 ∉ ℤ; ל-2 אין הפכי ב-ℤ, ולכן ℤ אינו שדה.",
+  "he": "ב-ℤ אין תמיד חילוק",
+  "enStatement": "1/2 ∉ ℤ; 2 has no inverse in ℤ, so ℤ is not a field.",
+  "en": "ℤ is not closed under ÷"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.ratSet_add",
+   "LinAlg.ratSet_mul",
+   "LinAlg.ratSet_sub",
+   "LinAlg.ratSet_div"
+  ],
+  "kind": "proved",
+  "id": "rat_closed",
+  "heStatement": "אם a, b ∈ ℚ אז a + b, a · b, a − b ∈ ℚ, וגם a / b ∈ ℚ כאשר b ≠ 0.",
+  "he": "ב-ℚ ארבע פעולות החשבון",
+  "enStatement": "If a, b ∈ ℚ then a + b, a · b, a − b ∈ ℚ, and a / b ∈ ℚ when b ≠ 0.",
+  "en": "ℚ is closed under the four operations"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.zmod2_elems",
+   "LinAlg.zmod2_add_table",
+   "LinAlg.zmod2_mul_table",
+   "LinAlg.zmod2_one_add_one"
+  ],
+  "kind": "proved",
+  "id": "zmod2_tables",
+  "heStatement": "ℤ₂ = {0, 1}, ובפרט 1 + 1 = 0.",
+  "he": "טבלאות מערכת המתג",
+  "enStatement": "ℤ₂ = {0, 1}; in particular 1 + 1 = 0.",
+  "en": "The tables of ℤ₂"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.zmod12_add_val",
+   "LinAlg.zmod12_mul_val"
+  ],
+  "kind": "proved",
+  "id": "zmod12_rule",
+  "heStatement": "ב-ℤ₁₂ מחשבים כרגיל ולוקחים את השארית בחלוקה ב-12.",
+  "he": "חשבון השעון",
+  "enStatement": "In ℤ₁₂ one computes as usual and takes the remainder modulo 12.",
+  "en": "Clock arithmetic"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.zmod12_zero_divisor"
+  ],
+  "kind": "proved",
+  "id": "zmod12_zero_divisor",
+  "heStatement": "ב-ℤ₁₂: 2 · 6 = 6 + 6 = 0, אף ש-2 ≠ 0 ו-6 ≠ 0.",
+  "he": "מחלקי אפס ב-ℤ₁₂",
+  "enStatement": "In ℤ₁₂: 2 · 6 = 6 + 6 = 0, although 2 ≠ 0 and 6 ≠ 0.",
+  "en": "Zero divisors in ℤ₁₂"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.mk"
+  ],
+  "kind": "definition",
+  "id": "field_def",
+  "heStatement": "שדה הוא שלשה (F, +, ·) המקיימת את אקסיומות השדה 0–9.",
+  "he": "הגדרת שדה",
+  "enStatement": "A field is a triple (F, +, ·) satisfying the field axioms 0–9.",
+  "en": "Definition of a field"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.fun_add_zero",
+   "LinAlg.zero_fun_apply"
+  ],
+  "kind": "proved",
+  "id": "fun_add_zero",
+  "heStatement": "f + 0 = f, כאשר 0 היא פונקציית האפס 0(x) = 0.",
+  "he": "ניטרלי בחיבור פונקציות",
+  "enStatement": "f + 0 = f, where 0 is the zero function 0(x) = 0.",
+  "en": "Neutral element for functions"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.field_sub_def",
+   "LinAlg.field_sub_self"
+  ],
+  "kind": "definition",
+  "id": "field_sub_def",
+  "heStatement": "a − b := a + (−b), ובפרט a − a = 0.",
+  "he": "חיסור",
+  "enStatement": "a − b := a + (−b); in particular a − a = 0.",
+  "en": "Subtraction"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.field_div_def"
+  ],
+  "kind": "definition",
+  "id": "field_div_def",
+  "heStatement": "a / b := a · b⁻¹",
+  "he": "חילוק",
+  "enStatement": "a / b := a · b⁻¹",
+  "en": "Division"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.zmod2_neg_one"
+  ],
+  "kind": "proved",
+  "id": "zmod2_neg_one",
+  "heStatement": "ב-ℤ₂: −1 = 1, כי 1 + 1 = 0.",
+  "he": "ב-ℤ₂ מתקיים −1 = 1",
+  "enStatement": "In ℤ₂: −1 = 1, since 1 + 1 = 0.",
+  "en": "In ℤ₂, −1 = 1"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.zmod2_fieldAxioms"
+  ],
+  "kind": "proved",
+  "id": "zmod2_field",
+  "heStatement": "ℤ₂ הוא שדה.",
+  "he": "ℤ₂ הוא שדה",
+  "enStatement": "ℤ₂ is a field.",
+  "en": "ℤ₂ is a field"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.zmod12_not_fieldAxioms"
+  ],
+  "kind": "proved",
+  "id": "zmod12_not_field",
+  "heStatement": "ℤ₁₂ אינו שדה: 2 · 6 = 0.",
+  "he": "ℤ₁₂ אינו שדה",
+  "enStatement": "ℤ₁₂ is not a field: 2 · 6 = 0.",
+  "en": "ℤ₁₂ is not a field"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.FieldAxioms.add_neutral_unique",
+   "LinAlg.FieldAxioms.existsUnique_add_neutral"
+  ],
+  "kind": "proved",
+  "id": "field_neutral_unique",
+  "heStatement": "אם 0 ו-0' שניהם ניטרליים לחיבור, אז 0 = 0'.",
+  "he": "יחידות האיבר הניטרלי",
+  "enStatement": "If 0 and 0' are both neutral for addition, then 0 = 0'.",
+  "en": "Uniqueness of the neutral element"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.complex_eq_re_add_im",
+   "LinAlg.complex_re_def",
+   "LinAlg.complex_im_def"
+  ],
+  "kind": "definition",
+  "id": "complex_def",
+  "heStatement": "z = a + bi עם a, b ∈ ℝ; a = Re(z) החלק הממשי, b = Im(z) החלק המדומה.",
+  "he": "מספר מרוכב",
+  "enStatement": "z = a + bi with a, b ∈ ℝ; a = Re(z) is the real part, b = Im(z) the imaginary part.",
+  "en": "Complex number"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.complex_ext_iff"
+  ],
+  "kind": "proved",
+  "id": "complex_ext",
+  "heStatement": "a + bi = c + di אם ורק אם a = c ו-b = d.",
+  "he": "שוויון מספרים מרוכבים",
+  "enStatement": "a + bi = c + di if and only if a = c and b = d.",
+  "en": "Equality of complex numbers"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.ofReal_eq_add",
+   "LinAlg.ofReal_inj"
+  ],
+  "kind": "proved",
+  "id": "real_in_complex",
+  "heStatement": "כל a ∈ ℝ מזוהה עם a + 0i.",
+  "he": "ℝ ⊆ ℂ",
+  "enStatement": "Each a ∈ ℝ is identified with a + 0i.",
+  "en": "ℝ ⊆ ℂ"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.I_not_real"
+  ],
+  "kind": "proved",
+  "id": "i_not_real",
+  "heStatement": "לכל a ∈ ℝ: a ≠ i.",
+  "he": "i אינו ממשי",
+  "enStatement": "For every a ∈ ℝ: a ≠ i.",
+  "en": "i is not real"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.complex_add_def"
+  ],
+  "kind": "definition",
+  "id": "complex_add_def",
+  "heStatement": "(a + bi) + (c + di) = (a + c) + (b + d)i",
+  "he": "חיבור מרוכבים",
+  "enStatement": "(a + bi) + (c + di) = (a + c) + (b + d)i",
+  "en": "Addition of complex numbers"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.complex_mul_def"
+  ],
+  "kind": "definition",
+  "id": "complex_mul_def",
+  "heStatement": "(a + bi)(c + di) = (ac − bd) + (ad + bc)i",
+  "he": "כפל מרוכבים",
+  "enStatement": "(a + bi)(c + di) = (ac − bd) + (ad + bc)i",
+  "en": "Multiplication of complex numbers"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.I_mul_I_eq"
+  ],
+  "kind": "proved",
+  "id": "i_mul_i",
+  "heStatement": "i · i = −1",
+  "he": "i · i = −1",
+  "enStatement": "i · i = −1",
+  "en": "i · i = −1"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.complex_plane"
+  ],
+  "kind": "proved",
+  "id": "complex_plane",
+  "heStatement": "z = a + bi מזוהה עם הנקודה (a, b) במישור.",
+  "he": "הצגה גיאומטרית",
+  "enStatement": "z = a + bi corresponds to the point (a, b) of the plane.",
+  "en": "The complex plane"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.cabs_def",
+   "LinAlg.cabs_eq_norm"
+  ],
+  "kind": "definition",
+  "id": "complex_abs_def",
+  "heStatement": "|z| = √(a² + b²) עבור z = a + bi.",
+  "he": "ערך מוחלט",
+  "enStatement": "|z| = √(a² + b²) for z = a + bi.",
+  "en": "Modulus"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.cabs_eq_dist"
+  ],
+  "kind": "proved",
+  "id": "complex_abs_dist",
+  "heStatement": "|z| הוא המרחק של z מראשית הצירים.",
+  "he": "|z| הוא המרחק מהראשית",
+  "enStatement": "|z| is the distance from z to the origin.",
+  "en": "|z| is the distance to the origin"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.cconj_def",
+   "LinAlg.cconj_eq_conj",
+   "LinAlg.cconj_re",
+   "LinAlg.cconj_im"
+  ],
+  "kind": "definition",
+  "id": "complex_conj_def",
+  "heStatement": "z̄ = a − bi עבור z = a + bi.",
+  "he": "צמוד",
+  "enStatement": "z̄ = a − bi for z = a + bi.",
+  "en": "Conjugate"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.mul_cconj",
+   "LinAlg.add_mul_sub_mul_I"
+  ],
+  "kind": "proved",
+  "id": "mul_conj",
+  "heStatement": "z · z̄ = |z|², כלומר (a + bi)(a − bi) = a² + b².",
+  "he": "מרוכב כפול הצמוד שלו",
+  "enStatement": "z · z̄ = |z|², that is (a + bi)(a − bi) = a² + b².",
+  "en": "A number times its conjugate"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.cabs_sq_pos"
+  ],
+  "kind": "proved",
+  "id": "complex_abs_sq_pos",
+  "heStatement": "אם z ≠ 0 אז |z|² > 0.",
+  "he": "|z|² חיובי",
+  "enStatement": "If z ≠ 0 then |z|² > 0.",
+  "en": "|z|² is positive"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.inv_eq_cconj_div"
+  ],
+  "kind": "proved",
+  "id": "complex_inv_formula",
+  "heStatement": "לכל 0 ≠ z ∈ ℂ: z⁻¹ = z̄ / |z|².",
+  "he": "נוסחה להפכי",
+  "enStatement": "For every 0 ≠ z ∈ ℂ: z⁻¹ = z̄ / |z|².",
+  "en": "Formula for the inverse"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.complex_fieldAxioms"
+  ],
+  "kind": "proved",
+  "id": "complex_field",
+  "heStatement": "ℂ, עם החיבור והכפל שהוגדרו, הוא שדה.",
+  "he": "ℂ הוא שדה",
+  "enStatement": "ℂ, with the addition and multiplication defined above, is a field.",
+  "en": "ℂ is a field"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.complex_zero_eq",
+   "LinAlg.complex_one_eq",
+   "LinAlg.complex_neg_eq"
+  ],
+  "kind": "proved",
+  "id": "complex_zero_one_neg",
+  "heStatement": "0_ℂ = 0 + 0i, 1_ℂ = 1 + 0i, ו-−(a + bi) = −a − bi.",
+  "he": "האפס, היחידה והנגדי ב-ℂ",
+  "enStatement": "0_ℂ = 0 + 0i, 1_ℂ = 1 + 0i, and −(a + bi) = −a − bi.",
+  "en": "Zero, one and negatives in ℂ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.divides_def",
+   "LinAlg.divides_iff"
+  ],
+  "kind": "definition",
+  "id": "divides_def",
+  "heStatement": "n ∣ m אם קיים q ∈ ℕ כך ש-m = q · n.",
+  "he": "מחלק",
+  "enStatement": "n ∣ m if there is q ∈ ℕ with m = q · n.",
+  "en": "Divides"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.one_divides",
+   "LinAlg.divides_self"
+  ],
+  "kind": "proved",
+  "id": "one_divides_self_divides",
+  "heStatement": "1 ∣ n ו-n ∣ n.",
+  "he": "1 ∣ n ו-n ∣ n",
+  "enStatement": "1 ∣ n and n ∣ n.",
+  "en": "1 ∣ n and n ∣ n"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.not_divides_of_lt"
+  ],
+  "kind": "proved",
+  "id": "not_divides_of_lt",
+  "heStatement": "אם 0 < m < n אז n ∤ m.",
+  "he": "מספר אינו מחלק מספר קטן ממנו",
+  "enStatement": "If 0 < m < n then n ∤ m.",
+  "en": "No divisor of a smaller number"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.isPrime_def",
+   "LinAlg.isPrime_iff"
+  ],
+  "kind": "definition",
+  "id": "prime_def",
+  "heStatement": "מספר טבעי נקרא ראשוני אם יש לו בדיוק 2 מחלקים.",
+  "he": "מספר ראשוני",
+  "enStatement": "A natural number is prime if it has exactly 2 divisors.",
+  "en": "Prime number"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.isPrime_iff_explicit"
+  ],
+  "kind": "definition",
+  "id": "prime_def_explicit",
+  "heStatement": "n ראשוני אם n > 1 ולא קיימים n₁, n₂ > 1 כך ש-n = n₁ · n₂.",
+  "he": "מספר ראשוני (באופן מפורש)",
+  "enStatement": "n is prime if n > 1 and there are no n₁, n₂ > 1 with n = n₁ · n₂.",
+  "en": "Prime number (explicitly)"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.isPrime_two"
+  ],
+  "kind": "proved",
+  "id": "two_prime",
+  "heStatement": "2 ראשוני.",
+  "he": "2 ראשוני",
+  "enStatement": "2 is prime.",
+  "en": "2 is prime"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.prime_factorization_exists",
+   "LinAlg.prime_factorization_unique"
+  ],
+  "kind": "proved",
+  "id": "prime_factorization",
+  "heStatement": "כל n ≥ 2 הוא מכפלה של ראשוניים, והפירוק יחיד עד כדי סדר הגורמים.",
+  "he": "הפירוק לראשוניים",
+  "enStatement": "Every n ≥ 2 is a product of primes, unique up to the order of the factors.",
+  "en": "Prime factorization"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.isDivRem_def"
+  ],
+  "kind": "definition",
+  "id": "div_rem_def",
+  "heStatement": "m = q · n + r כאשר 0 ≤ q ו-0 ≤ r < n.",
+  "he": "חילוק עם שארית",
+  "enStatement": "m = q · n + r where 0 ≤ q and 0 ≤ r < n.",
+  "en": "Division with remainder"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.div_rem_exists",
+   "LinAlg.div_rem_unique",
+   "LinAlg.div_rem_existsUnique"
+  ],
+  "kind": "proved",
+  "id": "div_rem_exists_unique",
+  "heStatement": "לכל m, n ∈ ℕ קיימים q, r ≥ 0 יחידים כך ש-m = q · n + r ו-r < n.",
+  "he": "קיום ויחידות של חילוק עם שארית",
+  "enStatement": "For all m, n ∈ ℕ there are unique q, r ≥ 0 with m = q · n + r and r < n.",
+  "en": "Division with remainder exists and is unique"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.isDivRem_iff"
+  ],
+  "kind": "definition",
+  "id": "quot_rem_def",
+  "heStatement": "q היא המנה (m / n) ו-r היא השארית (m % n) של m בחלוקה ב-n.",
+  "he": "המנה והשארית",
+  "enStatement": "q is the quotient (m / n) and r the remainder (m % n) of m divided by n.",
+  "en": "Quotient and remainder"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.divides_of_mod_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "divides_of_rem_zero",
+  "heStatement": "אם השארית של m בחלוקה ב-n היא 0, אז n ∣ m.",
+  "he": "שארית 0 פירושה חלוקה",
+  "enStatement": "If the remainder of m divided by n is 0, then n ∣ m.",
+  "en": "Remainder 0 means divisibility"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.isDivRem_of_lt"
+  ],
+  "kind": "proved",
+  "id": "quot_zero_of_lt",
+  "heStatement": "אם m < n אז m = 0 · n + m.",
+  "he": "מנה 0 כאשר m < n",
+  "enStatement": "If m < n then m = 0 · n + m.",
+  "en": "Quotient 0 when m < n"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.divSet_def"
+  ],
+  "kind": "definition",
+  "id": "div_set_def",
+  "heStatement": "A = {t ≥ 0 : t · n ≤ m}",
+  "he": "הקבוצה A",
+  "enStatement": "A = {t ≥ 0 : t · n ≤ m}",
+  "en": "The set A"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zero_mem_divSet",
+   "LinAlg.divSet_subset",
+   "LinAlg.isGreatest_divSet"
+  ],
+  "kind": "proved",
+  "id": "div_set_max",
+  "heStatement": "0 ∈ A, A ⊆ {0, 1, …, m}, והמנה q היא האיבר המקסימלי ב-A.",
+  "he": "המנה היא האיבר המקסימלי ב-A",
+  "enStatement": "0 ∈ A, A ⊆ {0, 1, …, m}, and the quotient q is the largest element of A.",
+  "en": "The quotient is max A"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zn_val_lt",
+   "LinAlg.zn_elems"
+  ],
+  "kind": "definition",
+  "id": "zn_def",
+  "heStatement": "ℤₙ = {0, 1, 2, …, n − 1}",
+  "he": "מערכת השאריות ℤₙ",
+  "enStatement": "ℤₙ = {0, 1, 2, …, n − 1}",
+  "en": "The residue system ℤₙ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zadd_def",
+   "LinAlg.zadd_eq_add"
+  ],
+  "kind": "definition",
+  "id": "zn_add_def",
+  "heStatement": "a ⊕ b היא השארית של a + b בחלוקה ב-n.",
+  "he": "חיבור ב-ℤₙ",
+  "enStatement": "a ⊕ b is the remainder of a + b divided by n.",
+  "en": "Addition in ℤₙ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zmul_def",
+   "LinAlg.zmul_eq_mul"
+  ],
+  "kind": "definition",
+  "id": "zn_mul_def",
+  "heStatement": "a ⊙ b היא השארית של a · b בחלוקה ב-n.",
+  "he": "כפל ב-ℤₙ",
+  "enStatement": "a ⊙ b is the remainder of a · b divided by n.",
+  "en": "Multiplication in ℤₙ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zn_neg",
+   "LinAlg.zn_neg_zero",
+   "LinAlg.zn_neg_val"
+  ],
+  "kind": "proved",
+  "id": "zn_neg",
+  "heStatement": "−0 = 0, ולכל a ≠ 0: −a = n − a, כי (n − a) ⊕ a = 0.",
+  "he": "הנגדי ב-ℤₙ",
+  "enStatement": "−0 = 0, and for a ≠ 0: −a = n − a, since (n − a) ⊕ a = 0.",
+  "en": "The negative in ℤₙ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zn_inv_iff_prime"
+  ],
+  "kind": "proved",
+  "id": "zn_inv_iff_prime",
+  "heStatement": "יהי n ≥ 2. ב-ℤₙ לכל איבר שונה מאפס יש הפכי אם ורק אם n ראשוני.",
+  "he": "הפכיים ב-ℤₙ",
+  "enStatement": "Let n ≥ 2. Every nonzero element of ℤₙ has an inverse iff n is prime.",
+  "en": "Inverses in ℤₙ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zn_fieldAxioms",
+   "LinAlg.zn_fieldAxioms_iff",
+   "LinAlg.zn_fieldAxioms_of_inv"
+  ],
+  "kind": "proved",
+  "id": "zn_field",
+  "heStatement": "לכל n ראשוני, ℤₙ הוא שדה (ולכל n ≥ 2: ℤₙ שדה אם ורק אם n ראשוני).",
+  "he": "ℤₚ הוא שדה",
+  "enStatement": "For every prime n, ℤₙ is a field (for n ≥ 2: ℤₙ is a field iff n is prime).",
+  "en": "ℤₚ is a field"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zn_factor_mul_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "zn_factor_zero_divisor",
+  "heStatement": "אם n = n₁ · n₂ עם n₁, n₂ > 1, אז n₁, n₂ ∈ ℤₙ ו-n₁ ⊙ n₂ = 0.",
+  "he": "פירוק נותן מחלקי אפס",
+  "enStatement": "If n = n₁ · n₂ with n₁, n₂ > 1, then n₁, n₂ ∈ ℤₙ and n₁ ⊙ n₂ = 0.",
+  "en": "A factorization gives zero divisors"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zn_zero_divisor_no_inv"
+  ],
+  "kind": "proved",
+  "id": "zero_divisor_no_inv",
+  "heStatement": "אם a ⊙ c = 0 ו-c ≠ 0, אז ל-a אין הפכי.",
+  "he": "למחלק אפס אין הפכי",
+  "enStatement": "If a ⊙ c = 0 and c ≠ 0, then a has no inverse.",
+  "en": "A zero divisor has no inverse"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.prime_not_divides_mul"
+  ],
+  "kind": "proved",
+  "id": "prime_not_divides_mul",
+  "heStatement": "אם n ראשוני ו-1 ≤ m, a ≤ n − 1, אז n ∤ m · a.",
+  "he": "ראשוני אינו מחלק מכפלה של קטנים ממנו",
+  "enStatement": "If n is prime and 1 ≤ m, a ≤ n − 1, then n ∤ m · a.",
+  "en": "A prime does not divide a product of smaller numbers"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zn_mul_ne_zero"
+  ],
+  "kind": "proved",
+  "id": "zn_mul_ne_zero",
+  "heStatement": "אם n ראשוני, i ≠ 0 ו-a ≠ 0, אז i ⊙ a ≠ 0.",
+  "he": "ב-ℤₚ אין מחלקי אפס",
+  "enStatement": "If n is prime, i ≠ 0 and a ≠ 0, then i ⊙ a ≠ 0.",
+  "en": "No zero divisors in ℤₚ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.zn_mul_right_cancel"
+  ],
+  "kind": "proved",
+  "id": "zn_mul_cancel",
+  "heStatement": "אם n ראשוני, a ≠ 0 ו-i ⊙ a = j ⊙ a, אז i = j.",
+  "he": "צמצום ב-ℤₚ",
+  "enStatement": "If n is prime, a ≠ 0 and i ⊙ a = j ⊙ a, then i = j.",
+  "en": "Cancellation in ℤₚ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.multSet_def"
+  ],
+  "kind": "definition",
+  "id": "mult_set_def",
+  "heStatement": "B = {1 ⊙ a, 2 ⊙ a, …, (n − 1) ⊙ a}",
+  "he": "הקבוצה B",
+  "enStatement": "B = {1 ⊙ a, 2 ⊙ a, …, (n − 1) ⊙ a}",
+  "en": "The set B"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.multSet_eq"
+  ],
+  "kind": "proved",
+  "id": "mult_set_eq",
+  "heStatement": "אם n ראשוני ו-a ≠ 0, אז B = ℤₙ ∖ {0}.",
+  "he": "B היא כל האיברים השונים מאפס",
+  "enStatement": "If n is prime and a ≠ 0, then B = ℤₙ ∖ {0}.",
+  "en": "B is all the nonzero elements"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.znPow_succ",
+   "LinAlg.znPow_zero",
+   "LinAlg.znPow_one"
+  ],
+  "kind": "definition",
+  "id": "zn_pow_def",
+  "heStatement": "a¹ = a ו-a^(k+1) = a^k ⊙ a.",
+  "he": "חזקה ב-ℤₙ",
+  "enStatement": "a¹ = a and a^(k+1) = a^k ⊙ a.",
+  "en": "Powers in ℤₙ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.fermat_little"
+  ],
+  "kind": "proved",
+  "id": "fermat_little",
+  "heStatement": "יהי p ראשוני ו-a ∈ ℤₚ, a ≠ 0. אז a^(p−1) = 1 ב-ℤₚ.",
+  "he": "משפט פרמה הקטן",
+  "enStatement": "Let p be prime and a ∈ ℤₚ, a ≠ 0. Then a^(p−1) = 1 in ℤₚ.",
+  "en": "Fermat's little theorem"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.fermat_little_pow_p"
+  ],
+  "kind": "proved",
+  "id": "fermat_pow_p",
+  "heStatement": "אם p ראשוני אז a^p = a לכל a ∈ ℤₚ.",
+  "he": "a^p = a ב-ℤₚ",
+  "enStatement": "If p is prime then a^p = a for every a ∈ ℤₚ.",
+  "en": "a^p = a in ℤₚ"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.remZn_def",
+   "LinAlg.remZn_mul"
+  ],
+  "kind": "proved",
+  "id": "rem_mul",
+  "heStatement": "אם השאריות של x, y בחלוקה ב-n הן r_x, r_y, אז השארית של x · y היא r_x ⊙ r_y.",
+  "he": "השארית של מכפלה",
+  "enStatement": "If x, y have remainders r_x, r_y modulo n, then x · y has remainder r_x ⊙ r_y.",
+  "en": "The remainder of a product"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.remZn_pow"
+  ],
+  "kind": "proved",
+  "id": "rem_pow",
+  "heStatement": "אם r השארית של a בחלוקה ב-n, אז השארית של a^k היא r^k (ב-ℤₙ).",
+  "he": "השארית של חזקה",
+  "enStatement": "If r is the remainder of a modulo n, then a^k has remainder r^k (in ℤₙ).",
+  "en": "The remainder of a power"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.fermat_little_nat",
+   "LinAlg.fermat_little_nat_exists"
+  ],
+  "kind": "proved",
+  "id": "fermat_little_nat",
+  "heStatement": "יהי p ראשוני ו-a ∈ ℕ עם p ∤ a. אז a^(p−1) = q · p + 1 עבור q ≥ 0 שלם.",
+  "he": "משפט פרמה הקטן במספרים שלמים",
+  "enStatement": "Let p be prime and a ∈ ℕ with p ∤ a. Then a^(p−1) = q · p + 1 for some q ≥ 0.",
+  "en": "Fermat's little theorem for integers"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.nsmul_one_succ"
+  ],
+  "kind": "definition",
+  "id": "nsmul_one_def",
+  "heStatement": "n · 1_F = 1_F + 1_F + … + 1_F (n פעמים).",
+  "he": "n · 1_F",
+  "enStatement": "n · 1_F = 1_F + 1_F + … + 1_F (n times).",
+  "en": "n · 1_F"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.fieldChar_def",
+   "LinAlg.fieldChar_eq_iff",
+   "LinAlg.fieldChar_eq_zero_iff",
+   "LinAlg.fieldChar_spec",
+   "LinAlg.fieldChar_eq_ringChar"
+  ],
+  "kind": "definition",
+  "id": "char_def",
+  "heStatement": "char(F) הוא המספר הטבעי n הקטן ביותר שעבורו n · 1_F = 0_F, או 0 אם אין כזה.",
+  "he": "המציין של שדה",
+  "enStatement": "char(F) is the smallest natural n with n · 1_F = 0_F, or 0 if there is none.",
+  "en": "Characteristic"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.fieldChar_rat",
+   "LinAlg.fieldChar_real",
+   "LinAlg.fieldChar_complex",
+   "LinAlg.fieldChar_zmod"
+  ],
+  "kind": "proved",
+  "id": "char_examples",
+  "heStatement": "char(ℚ) = char(ℝ) = char(ℂ) = 0, ו-char(ℤₚ) = p לכל p ראשוני.",
+  "he": "מציינים של שדות מוכרים",
+  "enStatement": "char(ℚ) = char(ℝ) = char(ℂ) = 0, and char(ℤₚ) = p for every prime p.",
+  "en": "Characteristics of familiar fields"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.nsmul_one_add",
+   "LinAlg.nsmul_one_mul"
+  ],
+  "kind": "proved",
+  "id": "nsmul_one_add_mul",
+  "heStatement": "(m · 1) + (k · 1) = (m + k) · 1 ו-(m · 1) · (k · 1) = (m k) · 1.",
+  "he": "חשבון עם n · 1_F",
+  "enStatement": "(m · 1) + (k · 1) = (m + k) · 1 and (m · 1) · (k · 1) = (m k) · 1.",
+  "en": "Arithmetic with n · 1_F"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.fieldChar_ne_one"
+  ],
+  "kind": "proved",
+  "id": "char_ne_one",
+  "heStatement": "char(F) ≠ 1, כי 1 · 1_F = 1_F ≠ 0_F.",
+  "he": "המציין אינו 1",
+  "enStatement": "char(F) ≠ 1, since 1 · 1_F = 1_F ≠ 0_F.",
+  "en": "The characteristic is not 1"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.fieldChar_prime"
+  ],
+  "kind": "proved",
+  "id": "char_prime",
+  "heStatement": "אם char(F) = n ≠ 0, אז n ראשוני.",
+  "he": "מציין שונה מאפס הוא ראשוני",
+  "enStatement": "If char(F) = n ≠ 0, then n is prime.",
+  "en": "A nonzero characteristic is prime"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.fieldChar_ne_zero_of_finite"
+  ],
+  "kind": "proved",
+  "id": "char_finite_ne_zero",
+  "heStatement": "אם F שדה סופי, אז char(F) ≠ 0.",
+  "he": "מציין של שדה סופי שונה מאפס",
+  "enStatement": "If F is a finite field, then char(F) ≠ 0.",
+  "en": "A finite field has nonzero characteristic"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.fieldChar_prime_of_finite"
+  ],
+  "kind": "proved",
+  "id": "char_finite_prime",
+  "heStatement": "המציין של שדה סופי הוא מספר ראשוני.",
+  "he": "מציין של שדה סופי ראשוני",
+  "enStatement": "The characteristic of a finite field is a prime number.",
+  "en": "The characteristic of a finite field is prime"
+ },
+ {
+  "stage": "les2",
+  "lean": [
+   "LinAlg.infinite_of_fieldChar_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "char_zero_infinite",
+  "heStatement": "אם char(F) = 0, אז F אינסופי.",
+  "he": "שדה ממציין 0 הוא אינסופי",
+  "enStatement": "If char(F) = 0, then F is infinite.",
+  "en": "A field of characteristic 0 is infinite"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.solutions_mul_eq_of_ne_zero"
+  ],
+  "kind": "proved",
+  "id": "ax_eq_b_unique",
+  "heStatement": "אם a ≠ 0, למשוואה ax = b יש פתרון יחיד: S = {a⁻¹b}.",
+  "he": "המשוואה ax = b, a ≠ 0",
+  "enStatement": "If a ≠ 0, the equation ax = b has exactly one solution: S = {a⁻¹b}.",
+  "en": "The equation ax = b, a ≠ 0"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.solutions_mul_eq_of_eq_zero_of_ne"
+  ],
+  "kind": "proved",
+  "id": "ax_eq_b_none",
+  "heStatement": "אם a = 0 ו-b ≠ 0, אין פתרון: S = ∅.",
+  "he": "המשוואה 0x = b, b ≠ 0",
+  "enStatement": "If a = 0 and b ≠ 0, there is no solution: S = ∅.",
+  "en": "The equation 0x = b, b ≠ 0"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.solutions_mul_eq_of_eq_zero_of_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "ax_eq_b_all",
+  "heStatement": "אם a = 0 ו-b = 0, כל איבר של F הוא פתרון: S = F.",
+  "he": "המשוואה 0x = 0",
+  "enStatement": "If a = 0 and b = 0, every element of F is a solution: S = F.",
+  "en": "The equation 0x = 0"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.vec_add_zero",
+   "LinAlg.vec_add_neg"
+  ],
+  "kind": "proved",
+  "id": "vec_add_zero_neg",
+  "heStatement": "x + 0 = x ו-x + (-x) = 0",
+  "he": "אפס ונגדי ב-Fⁿ",
+  "enStatement": "x + 0 = x and x + (-x) = 0",
+  "en": "Zero and negatives in Fⁿ"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.solutions_eq_setOf_mulVec"
+  ],
+  "kind": "proved",
+  "id": "solution_set_matrix_form",
+  "heStatement": "S = {s ∈ Fⁿ : As = b}",
+  "he": "קבוצת הפתרונות בכתיב Ax = b",
+  "enStatement": "S = {s ∈ Fⁿ : As = b}",
+  "en": "The solution set in the form Ax = b"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsSolution.affine"
+  ],
+  "kind": "proved",
+  "id": "solutions_affine_comb",
+  "heStatement": "אם x ו-y פתרונות של Ax = b, גם (1 - t)x + ty פתרון.",
+  "he": "צירוף אפיני של פתרונות",
+  "enStatement": "If x and y solve Ax = b, so does (1 - t)x + ty.",
+  "en": "Affine combination of solutions"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsLeading.unique"
+  ],
+  "kind": "proved",
+  "id": "leading_entry_unique",
+  "heStatement": "לכל שורה יש לכל היותר איבר פותח אחד.",
+  "he": "יחידות האיבר הפותח",
+  "enStatement": "A row has at most one leading entry.",
+  "en": "The leading entry is unique"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsLeading.not_isZeroRow"
+  ],
+  "kind": "proved",
+  "id": "leading_entry_nonzero_row",
+  "heStatement": "שורה שיש בה איבר פותח אינה שורת אפסים.",
+  "he": "שורה עם איבר פותח",
+  "enStatement": "A row with a leading entry is not a zero row.",
+  "en": "A row with a leading entry"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsLeading.eq_zero_of_lt"
+  ],
+  "kind": "proved",
+  "id": "zeros_before_leading",
+  "heStatement": "אם האיבר הפותח של שורה i בעמודה jᵢ, אז aᵢₗ = 0 לכל l < jᵢ.",
+  "he": "אפסים לפני האיבר הפותח",
+  "enStatement": "If the leading entry of row i is in column jᵢ, then aᵢₗ = 0 for all l < jᵢ.",
+  "en": "Zeros before the leading entry"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsEchelonWith.mk",
+   "LinAlg.IsEchelonWith.le_rows",
+   "LinAlg.IsEchelonWith.nonzero_row",
+   "LinAlg.IsEchelonWith.zero_row",
+   "LinAlg.IsEchelonWith.leading_lt",
+   "LinAlg.isEchelon_def"
+  ],
+  "kind": "definition",
+  "id": "echelon_r_def",
+  "heStatement": "קיים 0 ≤ r ≤ m כך ש: (1) השורות 1, …, r אינן שורות אפסים והשורות r + 1, …, m הן שורות אפסים; (2) j₁ < j₂ < ⋯ < j_r.",
+  "he": "הגדרת מטריצה מדורגת",
+  "enStatement": "There is 0 ≤ r ≤ m such that: (1) rows 1, …, r are not zero rows and rows r + 1, …, m are zero rows; (2) j₁ < j₂ < ⋯ < j_r.",
+  "en": "Definition of an echelon matrix"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isEchelon_iff_isRowEchelon",
+   "LinAlg.isEchelon_iff"
+  ],
+  "kind": "proved",
+  "id": "echelon_course_iff",
+  "heStatement": "ההגדרה עם r שקולה להגדרה: שורות האפסים בתחתית והאיברים הפותחים יורדים במדרגות.",
+  "he": "שתי ההגדרות של מדורגת",
+  "enStatement": "The definition with r is equivalent to: zero rows at the bottom and the leading entries going down like stairs.",
+  "en": "The two definitions of echelon form"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsEchelonWith.rows_unique"
+  ],
+  "kind": "proved",
+  "id": "echelon_r_unique",
+  "heStatement": "במטריצה מדורגת, מספר השורות שאינן שורות אפסים r נקבע ביחידות.",
+  "he": "המספר r נקבע על ידי המטריצה",
+  "enStatement": "In an echelon matrix, the number r of nonzero rows is unique.",
+  "en": "r is determined by the matrix"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsRowEchelon.row_eq",
+   "LinAlg.IsRowEchelon.lt_of_isLeading"
+  ],
+  "kind": "proved",
+  "id": "echelon_leading_rows",
+  "heStatement": "במטריצה מדורגת, לשתי שורות שונות אין איבר פותח באותה עמודה, ואיבר פותח שמאלי יותר נמצא בשורה גבוהה יותר.",
+  "he": "איברים פותחים במטריצה מדורגת",
+  "enStatement": "In an echelon matrix, two different rows do not have their leading entries in the same column, and a leading entry further left is in a higher row.",
+  "en": "Leading entries in an echelon matrix"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isEchelonWith_of_pivots",
+   "LinAlg.isReducedEchelonWith_of_pivots",
+   "LinAlg.mem_leadingCols_of_pivots"
+  ],
+  "kind": "proved",
+  "id": "echelon_by_pivots",
+  "heStatement": "אם האיבר הפותח של שורה i ≤ r בעמודה jᵢ, j₁ < ⋯ < j_r, ושאר השורות שורות אפסים, אז המטריצה מדורגת (וקנונית אם בנוסף (3), (4)), ו-J = {j₁, …, j_r}.",
+  "he": "בדיקת מדורגות לפי העמודות jᵢ",
+  "enStatement": "If the leading entry of row i ≤ r is in column jᵢ, j₁ < ⋯ < j_r, and the other rows are zero rows, the matrix is in echelon form (reduced if also (3), (4)), and J = {j₁, …, j_r}.",
+  "en": "Checking echelon form from the columns jᵢ"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsReducedEchelonWith.mk",
+   "LinAlg.IsReducedEchelonWith.toIsEchelonWith",
+   "LinAlg.IsReducedEchelonWith.leading_one",
+   "LinAlg.IsReducedEchelonWith.leading_col_zero",
+   "LinAlg.isReducedEchelon_def"
+  ],
+  "kind": "definition",
+  "id": "reduced_echelon_r_def",
+  "heStatement": "מדורגת, ובנוסף: (3) aᵢⱼᵢ = 1 לכל 1 ≤ i ≤ r; (4) aₖⱼᵢ = 0 לכל k ≠ i.",
+  "he": "הגדרת מטריצה מדורגת קנונית",
+  "enStatement": "Echelon, and also: (3) aᵢⱼᵢ = 1 for all 1 ≤ i ≤ r; (4) aₖⱼᵢ = 0 for all k ≠ i.",
+  "en": "Definition of a reduced echelon matrix"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isReducedEchelon_iff_isReducedRowEchelon",
+   "LinAlg.isReducedEchelon_iff"
+  ],
+  "kind": "proved",
+  "id": "reduced_echelon_course_iff",
+  "heStatement": "ההגדרה עם r שקולה להגדרה: מדורגת, כל איבר מוביל 1, והוא האיבר היחיד ששונה מ-0 בעמודה שלו.",
+  "he": "שתי ההגדרות של מדורגת קנונית",
+  "enStatement": "The definition with r is equivalent to: echelon, every leading entry is 1, and it is the only nonzero entry in its column.",
+  "en": "The two definitions of reduced echelon form"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isReducedEchelonWith_zero"
+  ],
+  "kind": "proved",
+  "id": "zero_matrix_reduced",
+  "heStatement": "מטריצת האפס מדורגת קנונית, עם r = 0.",
+  "he": "מטריצת האפס מדורגת קנונית",
+  "enStatement": "The zero matrix is in reduced echelon form, with r = 0.",
+  "en": "The zero matrix is reduced"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.mem_leadingCols"
+  ],
+  "kind": "definition",
+  "id": "leading_cols_def",
+  "heStatement": "J = {j₁, …, j_r}: j ∈ J אם יש שורה שהאיבר הפותח שלה בעמודה j.",
+  "he": "העמודות המובילות J",
+  "enStatement": "J = {j₁, …, j_r}: j ∈ J when some row has its leading entry in column j.",
+  "en": "The leading columns J"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isDependentVar_def",
+   "LinAlg.isFreeVar_def"
+  ],
+  "kind": "definition",
+  "id": "dependent_free_def",
+  "heStatement": "xⱼ תלוי אם j ∈ J, וחופשי אם j ∉ J.",
+  "he": "משתנים תלויים וחופשיים",
+  "enStatement": "xⱼ is dependent when j ∈ J, and free when j ∉ J.",
+  "en": "Dependent and free variables"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.mulVec_apply_of_isLeading",
+   "LinAlg.mulVec_apply_of_isZeroRow"
+  ],
+  "kind": "proved",
+  "id": "reduced_row_equation",
+  "heStatement": "(As)ᵢ = s_{jᵢ} + Σ_{j∉J} aᵢⱼsⱼ לכל i ≤ r, ו-(As)ᵢ = 0 לכל i > r.",
+  "he": "טענת העזר: שורה של מדורגת קנונית",
+  "enStatement": "(As)ᵢ = s_{jᵢ} + Σ_{j∉J} aᵢⱼsⱼ for i ≤ r, and (As)ᵢ = 0 for i > r.",
+  "en": "Auxiliary claim: a row of a reduced echelon matrix"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.solutions_eq_empty_of_reducedEchelon"
+  ],
+  "kind": "proved",
+  "id": "reduced_system_none",
+  "heStatement": "אם A מדורגת קנונית ו-bᵢ ≠ 0 עבור i > r כלשהו, אין למערכת Ax = b פתרון.",
+  "he": "מערכת קנונית ללא פתרון",
+  "enStatement": "If A is reduced echelon and bᵢ ≠ 0 for some i > r, then Ax = b has no solution.",
+  "en": "A reduced system without solution"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.existsUnique_solution_of_reducedEchelon"
+  ],
+  "kind": "proved",
+  "id": "reduced_system_free_values",
+  "heStatement": "אם bᵢ = 0 לכל i > r, אז לכל ערכים tⱼ של המשתנים החופשיים יש פתרון יחיד s עם sⱼ = tⱼ לכל j ∉ J.",
+  "he": "פתרון לכל בחירה של החופשיים",
+  "enStatement": "If bᵢ = 0 for all i > r, then for all values tⱼ of the free variables there is exactly one solution s with sⱼ = tⱼ for all j ∉ J.",
+  "en": "A solution for each choice of the free variables"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.eq_sub_sum_of_isSolution"
+  ],
+  "kind": "proved",
+  "id": "reduced_system_formula",
+  "heStatement": "s_{jᵢ} = bᵢ - Σ_{j∉J} aᵢⱼtⱼ",
+  "he": "נוסחת המשתנים התלויים",
+  "enStatement": "s_{jᵢ} = bᵢ - Σ_{j∉J} aᵢⱼtⱼ",
+  "en": "Formula for the dependent variables"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsEchelonWith.isLeading_self",
+   "LinAlg.isSolution_iff_of_reducedEchelon_full"
+  ],
+  "kind": "proved",
+  "id": "reduced_system_r_eq_n",
+  "heStatement": "אם r = n, אז jᵢ = i לכל i, והפתרון היחיד הוא sᵢ = bᵢ.",
+  "he": "r = n: פתרון יחיד",
+  "enStatement": "If r = n, then jᵢ = i for all i, and the only solution is sᵢ = bᵢ.",
+  "en": "r = n: one solution"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsEchelonWith.exists_not_mem_leadingCols",
+   "LinAlg.solutions_infinite_of_reducedEchelon"
+  ],
+  "kind": "proved",
+  "id": "reduced_system_r_lt_n",
+  "heStatement": "אם r < n יש משתנה חופשי, וכל ערך שלו נותן פתרון אחר; מעל שדה אינסופי יש אינסוף פתרונות.",
+  "he": "r < n: אינסוף פתרונות מעל שדה אינסופי",
+  "enStatement": "If r < n there is a free variable, and each of its values gives another solution; over an infinite field there are infinitely many solutions.",
+  "en": "r < n: infinitely many solutions over an infinite field"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.ncard_solutions_of_reducedEchelon",
+   "LinAlg.IsEchelonWith.card_leadingCols",
+   "LinAlg.IsEchelonWith.card_compl_leadingCols"
+  ],
+  "kind": "proved",
+  "id": "reduced_system_count",
+  "heStatement": "|J| = r, יש n - r משתנים חופשיים, ומעל שדה עם q איברים יש q^{n-r} פתרונות.",
+  "he": "מספר הפתרונות מעל שדה סופי",
+  "enStatement": "|J| = r, there are n - r free variables, and over a field with q elements there are q^{n-r} solutions.",
+  "en": "The number of solutions over a finite field"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.RowStep.swap",
+   "LinAlg.RowStep.scale",
+   "LinAlg.RowStep.add",
+   "LinAlg.RowStep.swap_of_eq",
+   "LinAlg.RowStep.scale_of_eq",
+   "LinAlg.RowStep.add_of_eq"
+  ],
+  "kind": "definition",
+  "id": "elementary_row_op_def",
+  "heStatement": "(I) Rᵢ ↔ Rₖ עם i ≠ k; (II) Rᵢ → cRᵢ עם c ≠ 0; (III) Rᵢ → Rᵢ + cRₖ עם k ≠ i. שאר השורות לא משתנות.",
+  "he": "פעולת שורה אלמנטרית אחת",
+  "enStatement": "(I) Rᵢ ↔ Rₖ with i ≠ k; (II) Rᵢ → cRᵢ with c ≠ 0; (III) Rᵢ → Rᵢ + cRₖ with k ≠ i. The other rows do not change.",
+  "en": "One elementary row operation"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.swapRows_mat_apply",
+   "LinAlg.scaleRow_mat_apply",
+   "LinAlg.addRow_mat_apply"
+  ],
+  "kind": "definition",
+  "id": "row_ops_entries",
+  "heStatement": "האיבר בשורה r ובעמודה j אחרי Rᵢ ↔ Rₖ, Rᵢ → cRᵢ, Rᵢ → Rᵢ + cRₖ.",
+  "he": "האיברים אחרי פעולת שורה",
+  "enStatement": "The entry in row r and column j after Rᵢ ↔ Rₖ, Rᵢ → cRᵢ, Rᵢ → Rᵢ + cRₖ.",
+  "en": "The entries after a row operation"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.swapRows_swapRows",
+   "LinAlg.scaleRow_scaleRow_inv",
+   "LinAlg.addRow_addRow_neg",
+   "LinAlg.RowStep.symm"
+  ],
+  "kind": "proved",
+  "id": "row_op_inverse",
+  "heStatement": "את Rᵢ ↔ Rₖ מבטלים על ידי Rᵢ ↔ Rₖ, את Rᵢ → cRᵢ על ידי Rᵢ → c⁻¹Rᵢ, ואת Rᵢ → Rᵢ + cRₖ על ידי Rᵢ → Rᵢ + (-c)Rₖ.",
+  "he": "הפעולה ההפוכה",
+  "enStatement": "Rᵢ ↔ Rₖ is undone by Rᵢ ↔ Rₖ, Rᵢ → cRᵢ by Rᵢ → c⁻¹Rᵢ, and Rᵢ → Rᵢ + cRₖ by Rᵢ → Rᵢ + (-c)Rₖ.",
+  "en": "The inverse operation"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isZeroRow_scaleRow_zero",
+   "LinAlg.isZeroRow_addRow_self_neg_one",
+   "LinAlg.scaleRow_zero_not_injective"
+  ],
+  "kind": "proved",
+  "id": "row_op_conditions",
+  "heStatement": "R₁ → 0·R₁ ו-R₁ → R₁ + (-1)R₁ מאפסות את השורה, ואי אפשר לשחזר אותה.",
+  "he": "למה c ≠ 0 ו-k ≠ i",
+  "enStatement": "R₁ → 0·R₁ and R₁ → R₁ + (-1)R₁ turn the row into zeros, and it cannot be recovered.",
+  "en": "Why c ≠ 0 and k ≠ i"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.equivalence_def"
+  ],
+  "kind": "definition",
+  "id": "equivalence_relation_def",
+  "heStatement": "רפלקסיביות: x ∼ x; סימטריה: x ∼ y ⇒ y ∼ x; טרנזיטיביות: x ∼ y, y ∼ z ⇒ x ∼ z.",
+  "he": "הגדרת יחס שקילות",
+  "enStatement": "Reflexive: x ∼ x; symmetric: x ∼ y ⇒ y ∼ x; transitive: x ∼ y, y ∼ z ⇒ x ∼ z.",
+  "en": "Definition of an equivalence relation"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.rowEquiv_iff_seq",
+   "LinAlg.rowEquiv_def"
+  ],
+  "kind": "definition",
+  "id": "row_equiv_def",
+  "heStatement": "A ∼ B אם יש A = A₀, A₁, …, A_k = B, וכל A_t מתקבלת מ-A_{t-1} בפעולת שורה אלמנטרית אחת.",
+  "he": "הגדרת שקולות שורה",
+  "enStatement": "A ∼ B when there are A = A₀, A₁, …, A_k = B, each A_t obtained from A_{t-1} by one elementary row operation.",
+  "en": "Definition of row equivalent"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.rowEquiv_equivalence",
+   "LinAlg.RowEquiv.refl",
+   "LinAlg.RowEquiv.symm",
+   "LinAlg.RowEquiv.trans"
+  ],
+  "kind": "proved",
+  "id": "row_equiv_equivalence",
+  "heStatement": "A ∼ A; אם A ∼ B אז B ∼ A; אם A ∼ B ו-B ∼ C אז A ∼ C.",
+  "he": "שקילות שורה היא יחס שקילות",
+  "enStatement": "A ∼ A; if A ∼ B then B ∼ A; if A ∼ B and B ∼ C then A ∼ C.",
+  "en": "Row equivalence is an equivalence relation"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.RowStep.rowEquiv",
+   "LinAlg.rowEquiv_swapRows",
+   "LinAlg.rowEquiv_scaleRow",
+   "LinAlg.rowEquiv_addRow",
+   "LinAlg.rowEquiv_addMultiples"
+  ],
+  "kind": "proved",
+  "id": "row_op_row_equiv",
+  "heStatement": "מטריצה שמתקבלת מ-A בפעולות שורה (גם איפוס של עמודה שלמה) שקולה שורה ל-A.",
+  "he": "פעולות שורה נותנות מטריצה שקולה",
+  "enStatement": "A matrix obtained from A by row operations (also clearing a whole column) is row equivalent to A.",
+  "en": "Row operations give a row equivalent matrix"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.existsUnique_augmented",
+   "LinAlg.augmented_coeffPart_rhsPart",
+   "LinAlg.coeffPart_augmented",
+   "LinAlg.rhsPart_augmented"
+  ],
+  "kind": "proved",
+  "id": "augmented_one_system",
+  "heStatement": "כל מטריצה m×(n+1) היא המטריצה המורחבת של מערכת אחת בדיוק.",
+  "he": "מטריצה מורחבת של מערכת אחת",
+  "enStatement": "Every m×(n+1) matrix is the augmented matrix of exactly one system.",
+  "en": "The augmented matrix of exactly one system"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.satisfies_def"
+  ],
+  "kind": "definition",
+  "id": "satisfies_row_def",
+  "heStatement": "s מקיים את R = [c₁ ⋯ cₙ | d] אם c₁s₁ + ⋯ + cₙsₙ = d.",
+  "he": "s מקיים את השורה R",
+  "enStatement": "s satisfies R = [c₁ ⋯ cₙ | d] when c₁s₁ + ⋯ + cₙsₙ = d.",
+  "en": "s satisfies the row R"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.mem_augSolutions"
+  ],
+  "kind": "definition",
+  "id": "aug_solutions_def",
+  "heStatement": "s ∈ S(M) אם s מקיים את כל השורות של M.",
+  "he": "קבוצת הפתרונות של מטריצה מורחבת",
+  "enStatement": "s ∈ S(M) when s satisfies all the rows of M.",
+  "en": "The solution set of an augmented matrix"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.isSolution_iff_forall_satisfies",
+   "LinAlg.augSolutions_augmented"
+  ],
+  "kind": "proved",
+  "id": "solution_iff_satisfies_rows",
+  "heStatement": "s פתרון של Ax = b אם ורק אם s מקיים את כל השורות של [A | b].",
+  "he": "פתרון מקיים את כל השורות",
+  "enStatement": "s solves Ax = b exactly when s satisfies all the rows of [A | b].",
+  "en": "A solution satisfies all the rows"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.Satisfies.smul",
+   "LinAlg.Satisfies.add"
+  ],
+  "kind": "proved",
+  "id": "satisfies_smul_add",
+  "heStatement": "אם s מקיים את R, הוא מקיים את cR; אם s מקיים את R ואת R', הוא מקיים את R + R'.",
+  "he": "טענת עזר 1",
+  "enStatement": "If s satisfies R, it satisfies cR; if s satisfies R and R', it satisfies R + R'.",
+  "en": "Auxiliary claim 1"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.RowStep.augSolutions_subset",
+   "LinAlg.RowStep.augSolutions_eq"
+  ],
+  "kind": "proved",
+  "id": "row_op_keeps_aug_solutions",
+  "heStatement": "אחרי פעולת שורה אלמנטרית אחת, כל פתרון נשאר פתרון, ולכן S(M) = S(M').",
+  "he": "טענת עזר 2: פעולה אחת",
+  "enStatement": "After one elementary row operation every solution is still a solution, so S(M) = S(M').",
+  "en": "Auxiliary claim 2: one operation"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.solutions_eq_of_rowEquiv_augmented",
+   "LinAlg.RowEquiv.augSolutions_eq"
+  ],
+  "kind": "proved",
+  "id": "row_equiv_aug_same_solutions",
+  "heStatement": "אם [A | b] ∼ [A' | b'], אז ל-Ax = b ול-A'x = b' יש אותה קבוצת פתרונות.",
+  "he": "מטריצות מורחבות שקולות שורה",
+  "enStatement": "If [A | b] ∼ [A' | b'], then Ax = b and A'x = b' have the same solution set.",
+  "en": "Row equivalent augmented matrices"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.rowEquiv_augmented_iff",
+   "LinAlg.rowEquiv_iff_systemEquiv"
+  ],
+  "kind": "proved",
+  "id": "row_equiv_aug_iff_system_equiv",
+  "heStatement": "[A | b] ∼ [A' | b'] אם ורק אם המערכות (A | b) ו-(A' | b') שקולות.",
+  "he": "שקילות שורה ומערכות שקולות",
+  "enStatement": "[A | b] ∼ [A' | b'] exactly when the systems (A | b) and (A' | b') are equivalent.",
+  "en": "Row equivalence and equivalent systems"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.GaussShape.mk",
+   "LinAlg.GaussShape.le_rows",
+   "LinAlg.GaussShape.pivot",
+   "LinAlg.GaussShape.leading_lt",
+   "LinAlg.GaussShape.below_zero"
+  ],
+  "kind": "definition",
+  "id": "gauss_shape_def",
+  "heStatement": "אחרי k שלבים: בשורה t ≤ k אפסים לפני jₜ ו-1 ב-jₜ, ובעמודה jₜ אפסים בשאר השורות; j₁ < ⋯ < j_k; בשורות k + 1, …, m אפסים בעמודות שכבר טופלו.",
+  "he": "הצורה (⋆) באלגוריתם של גאוס",
+  "enStatement": "After k steps: row t ≤ k has zeros before jₜ and 1 in jₜ, and column jₜ has zeros in the other rows; j₁ < ⋯ < j_k; rows k + 1, …, m have zeros in the columns already handled.",
+  "en": "The shape (⋆) in Gauss's algorithm"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.gaussShape_start",
+   "LinAlg.GaussShape.skip",
+   "LinAlg.GaussShape.pivot_step",
+   "LinAlg.GaussShape.step",
+   "LinAlg.GaussShape.isReducedEchelonWith"
+  ],
+  "kind": "proved",
+  "id": "gauss_steps",
+  "heStatement": "הצורה (⋆) מתקיימת בהתחלה; עמודה בלי שורה מתאימה מדלגים עליה; החלפה, נרמול ואיפוס מוסיפים איבר מוביל; בסוף המטריצה מדורגת קנונית.",
+  "he": "שלבי האלגוריתם של גאוס",
+  "enStatement": "The shape (⋆) holds at the start; a column without a suitable row is skipped; swap, normalize and clear add a leading entry; at the end the matrix is in reduced echelon form.",
+  "en": "The steps of Gauss's algorithm"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.exists_rowEquiv_isReducedEchelon",
+   "LinAlg.exists_rowEquiv_isReducedRowEchelon"
+  ],
+  "kind": "proved",
+  "id": "reduced_form_exists",
+  "heStatement": "כל מטריצה A ∈ M_{m×n}(F) שקולה שורה למטריצה מדורגת קנונית.",
+  "he": "קיום הצורה המדורגת הקנונית (משפט 1)",
+  "enStatement": "Every matrix A ∈ M_{m×n}(F) is row equivalent to a reduced echelon matrix.",
+  "en": "Existence of the reduced echelon form (Theorem 1)"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.solutions_eq_empty_of_isLeading_last",
+   "LinAlg.solutions_eq_empty_of_rowEquiv_of_isLeading_last"
+  ],
+  "kind": "proved",
+  "id": "aug_leading_last_none",
+  "heStatement": "אם [A | b] ∼ [A' | b'] ויש ל-[A' | b'] איבר פותח בעמודה האחרונה, אין למערכת Ax = b פתרון.",
+  "he": "איבר פותח בעמודה האחרונה",
+  "enStatement": "If [A | b] ∼ [A' | b'] and [A' | b'] has a leading entry in its last column, then Ax = b has no solution.",
+  "en": "A leading entry in the last column"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.IsReducedEchelonWith.of_augmented",
+   "LinAlg.isLeading_augmented_castSucc"
+  ],
+  "kind": "proved",
+  "id": "aug_reduced_no_last",
+  "heStatement": "אם [A' | b'] מדורגת קנונית בלי איבר פותח בעמודה האחרונה, אז A' מדורגת קנונית עם אותו r, ו-b'ᵢ = 0 לכל i > r.",
+  "he": "אין איבר פותח בעמודה האחרונה",
+  "enStatement": "If [A' | b'] is reduced echelon with no leading entry in its last column, then A' is reduced echelon with the same r, and b'ᵢ = 0 for all i > r.",
+  "en": "No leading entry in the last column"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "LinAlg.solutions_eq_empty_or_existsUnique_or_infinite"
+  ],
+  "kind": "proved",
+  "id": "solutions_trichotomy",
+  "heStatement": "מעל שדה אינסופי, למערכת אין פתרון, יש פתרון יחיד, או שיש אינסוף פתרונות.",
+  "he": "אפס, אחד או אינסוף פתרונות",
+  "enStatement": "Over an infinite field, a system has no solution, exactly one solution, or infinitely many solutions.",
+  "en": "No, one or infinitely many solutions"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.mem_homSolutions",
+   "LinAlg.homSolutions_def"
+  ],
+  "kind": "definition",
+  "id": "hom_solutions_def",
+  "heStatement": "S₀(A) = {x ∈ Fⁿ : Ax = 0}",
+  "he": "המרחב ההומוגני S₀(A)",
+  "enStatement": "S₀(A) = {x ∈ Fⁿ : Ax = 0}",
+  "en": "The homogeneous solution space S₀(A)"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.homSolutions_eq_solutions"
+  ],
+  "kind": "proved",
+  "id": "hom_solutions_eq_solutions",
+  "heStatement": "S₀(A) היא קבוצת הפתרונות של המערכת ההומוגנית Ax = 0.",
+  "he": "S₀(A) היא קבוצת הפתרונות של Ax = 0",
+  "enStatement": "S₀(A) is the solution set of the homogeneous system Ax = 0.",
+  "en": "S₀(A) is the solution set of Ax = 0"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.zero_mem_homSolutions"
+  ],
+  "kind": "proved",
+  "id": "zero_mem_hom_solutions",
+  "heStatement": "0 ∈ S₀(A), כי A · 0 = 0.",
+  "he": "S₀(A) אינה ריקה",
+  "enStatement": "0 ∈ S₀(A), because A · 0 = 0.",
+  "en": "S₀(A) is not empty"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.RowEquiv.homSolutions_eq",
+   "LinAlg.RowEquiv.augmented_zero",
+   "LinAlg.RowStep.augmented_zero"
+  ],
+  "kind": "proved",
+  "id": "row_equiv_hom_solutions",
+  "heStatement": "אם A ∼ B, אז [A | 0] ∼ [B | 0] ו-S₀(A) = S₀(B).",
+  "he": "שקולות שורה: אותו מרחב הומוגני",
+  "enStatement": "If A ∼ B, then [A | 0] ∼ [B | 0] and S₀(A) = S₀(B).",
+  "en": "Row equivalent: the same homogeneous space"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.basicSol_self",
+   "LinAlg.basicSol_of_not_mem",
+   "LinAlg.basicSol_of_isLeading"
+  ],
+  "kind": "definition",
+  "id": "basic_solution_def",
+  "heStatement": "v⁽ᵏ⁾ₖ = 1; v⁽ᵏ⁾ₗ = 0 לכל l ∉ J, l ≠ k; v⁽ᵏ⁾_{jᵢ} = -aᵢₖ לכל 1 ≤ i ≤ r.",
+  "he": "הפתרון היסודי v⁽ᵏ⁾",
+  "enStatement": "v⁽ᵏ⁾ₖ = 1; v⁽ᵏ⁾ₗ = 0 for l ∉ J, l ≠ k; v⁽ᵏ⁾_{jᵢ} = -aᵢₖ for 1 ≤ i ≤ r.",
+  "en": "The basic solution v⁽ᵏ⁾"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.basicSol_mem_homSolutions"
+  ],
+  "kind": "proved",
+  "id": "basic_solution_mem",
+  "heStatement": "לכל k ∉ J, v⁽ᵏ⁾ ∈ S₀(A).",
+  "he": "טענה א' (1)",
+  "enStatement": "For every k ∉ J, v⁽ᵏ⁾ ∈ S₀(A).",
+  "en": "Claim A (1)"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.basicSol_eq_zero_of_lt"
+  ],
+  "kind": "proved",
+  "id": "basic_solution_zero_after",
+  "heStatement": "v⁽ᵏ⁾ₗ = 0 לכל l > k.",
+  "he": "טענה א' (2)",
+  "enStatement": "v⁽ᵏ⁾ₗ = 0 for every l > k.",
+  "en": "Claim A (2)"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.eq_zero_of_mem_homSolutions"
+  ],
+  "kind": "proved",
+  "id": "hom_solution_leading_zero",
+  "heStatement": "אם j ∈ J, x ∈ S₀(A) ו-xₗ = 0 לכל l > j, אז xⱼ = 0.",
+  "he": "טענה ב'",
+  "enStatement": "If j ∈ J, x ∈ S₀(A) and xₗ = 0 for all l > j, then xⱼ = 0.",
+  "en": "Claim B"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.leadingCols_eq_of_homSolutions_eq",
+   "LinAlg.leadingCols_subset_of_homSolutions_eq"
+  ],
+  "kind": "proved",
+  "id": "uniqueness_same_leading_cols",
+  "heStatement": "אם A, B מדורגות קנונית ו-S₀(A) = S₀(B), אז J(A) = J(B).",
+  "he": "שלב 1: J(A) = J(B)",
+  "enStatement": "If A, B are reduced echelon and S₀(A) = S₀(B), then J(A) = J(B).",
+  "en": "Step 1: J(A) = J(B)"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.isLeading_iff_of_leadingCols_eq"
+  ],
+  "kind": "proved",
+  "id": "same_leading_cols_same_entries",
+  "heStatement": "לשתי מטריצות מדורגות עם אותה J, האיבר המוביל של שורה i נמצא באותה עמודה jᵢ.",
+  "he": "אותן עמודות מובילות, אותם איברים מובילים",
+  "enStatement": "For two echelon matrices with the same J, the leading entry of row i is in the same column jᵢ.",
+  "en": "Same leading columns, same leading entries"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.apply_eq_of_homSolutions_eq_of_not_mem"
+  ],
+  "kind": "proved",
+  "id": "uniqueness_free_cols",
+  "heStatement": "bᵢₖ = aᵢₖ לכל 1 ≤ i ≤ r ולכל k ∉ J.",
+  "he": "שלב 2: העמודות החופשיות שוות",
+  "enStatement": "bᵢₖ = aᵢₖ for all 1 ≤ i ≤ r and all k ∉ J.",
+  "en": "Step 2: the free columns are equal"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.eq_of_homSolutions_eq",
+   "LinAlg.IsReducedRowEchelon.eq_of_homSolutions_eq"
+  ],
+  "kind": "proved",
+  "id": "reduced_form_unique_hom",
+  "heStatement": "אם A, B מדורגות קנונית ו-S₀(A) = S₀(B), אז A = B.",
+  "he": "יחידות (משפט 2)",
+  "enStatement": "If A, B are reduced echelon and S₀(A) = S₀(B), then A = B.",
+  "en": "Uniqueness (Theorem 2)"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.existsUnique_rowEquiv_isReducedEchelon",
+   "LinAlg.eq_of_rowEquiv_of_rowEquiv",
+   "LinAlg.existsUnique_rowEquiv_isReducedRowEchelon"
+  ],
+  "kind": "proved",
+  "id": "reduced_form_exists_unique",
+  "heStatement": "לכל A יש מטריצה מדורגת קנונית אחת ויחידה השקולה שורה ל-A.",
+  "he": "הצורה המדורגת הקנונית יחידה (מסקנה)",
+  "enStatement": "Every A is row equivalent to exactly one reduced echelon matrix.",
+  "en": "The reduced echelon form is unique (corollary)"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.rowEquiv_rref",
+   "LinAlg.isReducedEchelon_rref",
+   "LinAlg.rref_eq_of_rowEquiv"
+  ],
+  "kind": "definition",
+  "id": "rref_def",
+  "heStatement": "A ∼ rref A, rref A מדורגת קנונית, וכל מטריצה מדורגת קנונית השקולה ל-A היא rref A.",
+  "he": "הצורה המדורגת הקנונית של A",
+  "enStatement": "A ∼ rref A, rref A is reduced echelon, and every reduced echelon matrix row equivalent to A is rref A.",
+  "en": "The reduced echelon form of A"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.rows_eq_and_leadingCols_eq_of_rowEquiv"
+  ],
+  "kind": "proved",
+  "id": "rref_r_and_cols",
+  "heStatement": "מספר השורות שאינן שורות אפסים r והעמודות המובילות J של הצורה המדורגת הקנונית נקבעים על ידי A בלבד.",
+  "he": "r ו-J נקבעים על ידי A",
+  "enStatement": "The number r of nonzero rows and the leading columns J of the reduced echelon form are determined by A alone.",
+  "en": "r and J are determined by A"
+ },
+ {
+  "stage": "les4",
+  "lean": [
+   "LinAlg.rowEquiv_iff_rref_eq"
+  ],
+  "kind": "proved",
+  "id": "row_equiv_iff_rref",
+  "heStatement": "A ∼ B אם ורק אם ל-A ול-B יש אותה צורה מדורגת קנונית.",
+  "he": "מבחן לשקילות שורה",
+  "enStatement": "A ∼ B exactly when A and B have the same reduced echelon form.",
+  "en": "A test for row equivalence"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.rowMat_apply",
+   "LinAlg.colMat_apply"
+  ],
+  "kind": "definition",
+  "id": "row_col_matrix_def",
+  "heStatement": "x ∈ Fⁿ כמטריצה 1 × n (שורה) או n × 1 (עמודה): האיבר במקום j (או i) הוא xⱼ.",
+  "he": "וקטור כמטריצת שורה או עמודה",
+  "enStatement": "x ∈ Fⁿ as a 1 × n (row) or n × 1 (column) matrix: the entry in place j (or i) is xⱼ.",
+  "en": "A vector as a row or column matrix"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mul_colMat"
+  ],
+  "kind": "proved",
+  "id": "mul_col_matrix",
+  "heStatement": "אם x ∈ Fⁿ היא מטריצה n × 1, אז המכפלה A·x היא הווקטור Ax משיעור 3.",
+  "he": "Ax ככפל מטריצות",
+  "enStatement": "If x ∈ Fⁿ is an n × 1 matrix, the product A·x is the vector Ax of lesson 3.",
+  "en": "Ax as a matrix product"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.col_mul"
+  ],
+  "kind": "proved",
+  "id": "product_columns",
+  "heStatement": "Cⱼ(AB) = A Cⱼ(B)",
+  "he": "עמודות של מכפלה",
+  "enStatement": "Cⱼ(AB) = A Cⱼ(B)",
+  "en": "Columns of a product"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.row_mul",
+   "LinAlg.row_mul_eq_sum",
+   "LinAlg.rowMat_mul"
+  ],
+  "kind": "proved",
+  "id": "product_rows",
+  "heStatement": "Rᵢ(AB) = Rᵢ(A) B = Σₗ aᵢₗ Rₗ(B)",
+  "he": "שורות של מכפלה",
+  "enStatement": "Rᵢ(AB) = Rᵢ(A) B = Σₗ aᵢₗ Rₗ(B)",
+  "en": "Rows of a product"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.row_one",
+   "LinAlg.col_one"
+  ],
+  "kind": "proved",
+  "id": "identity_rows_cols",
+  "heStatement": "Rᵢ(Iₙ) = εᵢ ו-Cⱼ(Iₙ) = eⱼ",
+  "he": "שורות ועמודות של Iₙ",
+  "enStatement": "Rᵢ(Iₙ) = εᵢ and Cⱼ(Iₙ) = eⱼ",
+  "en": "Rows and columns of Iₙ"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mulVec_stdVec"
+  ],
+  "kind": "proved",
+  "id": "mul_std_vec",
+  "heStatement": "Aeⱼ = Cⱼ(A): העמודה ה-j של A.",
+  "he": "A כפול eⱼ",
+  "enStatement": "Aeⱼ = Cⱼ(A): column j of A.",
+  "en": "A times eⱼ"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_smul_mul",
+   "LinAlg.mat_mul_smul"
+  ],
+  "kind": "proved",
+  "id": "mat_mul_scalars",
+  "heStatement": "α(AB) = (αA)B = A(αB)",
+  "he": "סקלרים בכפל מטריצות",
+  "enStatement": "α(AB) = (αA)B = A(αB)",
+  "en": "Scalars in a matrix product"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_sq",
+   "LinAlg.mat_pow_three"
+  ],
+  "kind": "definition",
+  "id": "mat_powers",
+  "heStatement": "A² = AA ו-A³ = AAA",
+  "he": "חזקות של מטריצה",
+  "enStatement": "A² = AA and A³ = AAA",
+  "en": "Powers of a matrix"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_mul_mulVec"
+  ],
+  "kind": "proved",
+  "id": "mat_mul_mulvec",
+  "heStatement": "(AB)x = A(Bx) לכל וקטור x.",
+  "he": "(AB)x = A(Bx)",
+  "enStatement": "(AB)x = A(Bx) for every vector x.",
+  "en": "(AB)x = A(Bx)"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.apply_swap",
+   "LinAlg.RowOp.apply_scale",
+   "LinAlg.RowOp.apply_add"
+  ],
+  "kind": "definition",
+  "id": "row_op_apply_def",
+  "heStatement": "f(A) מתקבלת מ-A בפעולה Rᵢ ↔ R_k, Rᵢ → cRᵢ (c ≠ 0) או Rᵢ → Rᵢ + cR_k (k ≠ i).",
+  "he": "פעולת שורה f והמטריצה f(A)",
+  "enStatement": "f(A) is obtained from A by Rᵢ ↔ R_k, Rᵢ → cRᵢ (c ≠ 0) or Rᵢ → Rᵢ + cR_k (k ≠ i).",
+  "en": "A row operation f and the matrix f(A)"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.rowStep_iff_exists_rowOp",
+   "LinAlg.RowOp.rowStep"
+  ],
+  "kind": "proved",
+  "id": "row_step_iff_row_op",
+  "heStatement": "B מתקבלת מ-A בפעולת שורה אלמנטרית אחת אם ורק אם B = f(A) לפעולה f כלשהי.",
+  "he": "פעולה אחת היא f(A)",
+  "enStatement": "B is obtained from A by one elementary row operation exactly when B = f(A) for some operation f.",
+  "en": "One operation is f(A)"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isElementary_def",
+   "LinAlg.RowOp.isElementary"
+  ],
+  "kind": "definition",
+  "id": "elementary_matrix_def",
+  "heStatement": "E אלמנטרית אם E = f(Iₘ) עבור פעולת שורה אלמנטרית אחת f.",
+  "he": "הגדרת מטריצה אלמנטרית",
+  "enStatement": "E is elementary when E = f(Iₘ) for one elementary row operation f.",
+  "en": "Definition of an elementary matrix"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isElementary_iff_rowStep"
+  ],
+  "kind": "proved",
+  "id": "elementary_iff_row_step",
+  "heStatement": "E אלמנטרית אם ורק אם היא מתקבלת מ-Iₘ בפעולת שורה אחת.",
+  "he": "אלמנטרית: פעולה אחת על I",
+  "enStatement": "E is elementary exactly when it is obtained from Iₘ by one row operation.",
+  "en": "Elementary: one operation on I"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.scale_apply_one",
+   "LinAlg.RowOp.add_apply_one"
+  ],
+  "kind": "proved",
+  "id": "elementary_matrix_entries",
+  "heStatement": "המטריצה של Rᵢ → cRᵢ היא Iₘ עם c במקום (i, i); המטריצה של Rᵢ → Rᵢ + cR_k היא Iₘ עם c במקום (i, k).",
+  "he": "האיברים של מטריצה אלמנטרית",
+  "enStatement": "The matrix of Rᵢ → cRᵢ is Iₘ with c in place (i, i); the matrix of Rᵢ → Rᵢ + cR_k is Iₘ with c in place (i, k).",
+  "en": "Entries of an elementary matrix"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.apply_mul"
+  ],
+  "kind": "proved",
+  "id": "row_op_mul_right",
+  "heStatement": "f(MA) = f(M) A",
+  "he": "פעולת שורה על מכפלה",
+  "enStatement": "f(MA) = f(M) A",
+  "en": "A row operation on a product"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.apply_eq_mul"
+  ],
+  "kind": "proved",
+  "id": "row_op_eq_mul",
+  "heStatement": "f(A) = f(Iₘ) A לכל פעולת שורה אלמנטרית f.",
+  "he": "פעולת שורה היא כפל משמאל",
+  "enStatement": "f(A) = f(Iₘ) A for every elementary row operation f.",
+  "en": "A row operation is multiplication on the left"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.applyAll_nil",
+   "LinAlg.RowOp.applyAll_cons",
+   "LinAlg.RowOp.applyAll_append"
+  ],
+  "kind": "definition",
+  "id": "row_ops_seq_def",
+  "heStatement": "ביצוע f₁, …, f_k (בסדר הזה): קודם f₁, אחר כך f₂, וכן הלאה.",
+  "he": "סדרת פעולות שורה",
+  "enStatement": "Doing f₁, …, f_k (in this order): first f₁, then f₂, and so on.",
+  "en": "A sequence of row operations"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.prodMat_nil",
+   "LinAlg.RowOp.prodMat_cons"
+  ],
+  "kind": "definition",
+  "id": "row_ops_prod_def",
+  "heStatement": "E_k ⋯ E₂E₁ כאשר E_t = f_t(Iₘ); הפעולה האחרונה ראשונה משמאל.",
+  "he": "המכפלה E_k ⋯ E₁",
+  "enStatement": "E_k ⋯ E₂E₁ with E_t = f_t(Iₘ); the last operation is first on the left.",
+  "en": "The product E_k ⋯ E₁"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.applyAll_eq_mul"
+  ],
+  "kind": "proved",
+  "id": "row_ops_eq_prod_mul",
+  "heStatement": "אם B מתקבלת מ-A בפעולות f₁, …, f_k, אז B = E_k ⋯ E₂E₁A.",
+  "he": "סדרת פעולות שורה ככפל",
+  "enStatement": "If B is obtained from A by f₁, …, f_k, then B = E_k ⋯ E₂E₁A.",
+  "en": "Row operations as a product"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.rowEquiv_iff_exists_applyAll",
+   "LinAlg.RowEquiv.exists_eq_prodMat_mul"
+  ],
+  "kind": "proved",
+  "id": "row_equiv_iff_ops",
+  "heStatement": "A ∼ B אם ורק אם B מתקבלת מ-A בפעולות f₁, …, f_k; ואז B = E_k ⋯ E₁A.",
+  "he": "שקילות שורה בפעולות f₁, …, f_k",
+  "enStatement": "A ∼ B exactly when B is obtained from A by operations f₁, …, f_k; then B = E_k ⋯ E₁A.",
+  "en": "Row equivalence by f₁, …, f_k"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isRightInverse_def"
+  ],
+  "kind": "definition",
+  "id": "right_inverse_def",
+  "heStatement": "B הופכית מימין של A אם AB = Iₘ.",
+  "he": "הגדרת הופכית מימין",
+  "enStatement": "B is a right inverse of A when AB = Iₘ.",
+  "en": "Definition of a right inverse"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isLeftInverse_def"
+  ],
+  "kind": "definition",
+  "id": "left_inverse_def",
+  "heStatement": "C הופכית משמאל של A אם CA = Iₙ.",
+  "he": "הגדרת הופכית משמאל",
+  "enStatement": "C is a left inverse of A when CA = Iₙ.",
+  "en": "Definition of a left inverse"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isInvertible_iff_exists_inverse"
+  ],
+  "kind": "definition",
+  "id": "invertible_two_sided_def",
+  "heStatement": "A הפיכה אם יש B שהיא הופכית גם מימין וגם משמאל: AB = BA = Iₙ.",
+  "he": "הפיכה: הופכית משני הצדדים",
+  "enStatement": "A is invertible when some B is both a right and a left inverse: AB = BA = Iₙ.",
+  "en": "Invertible: a two-sided inverse"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.IsLeftInverse.eq_of_isRightInverse"
+  ],
+  "kind": "proved",
+  "id": "left_eq_right_inverse",
+  "heStatement": "אם C הופכית משמאל של A ו-B הופכית מימין, אז C = B.",
+  "he": "הופכית משמאל שווה להופכית מימין",
+  "enStatement": "If C is a left inverse of A and B a right inverse, then C = B.",
+  "en": "Left inverse equals right inverse"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_inv_eq_of_mul_eq_one"
+  ],
+  "kind": "proved",
+  "id": "inverse_eq_of_mul",
+  "heStatement": "אם A ריבועית ו-AB = I, אז A⁻¹ = B.",
+  "he": "זיהוי A⁻¹",
+  "enStatement": "If A is square and AB = I, then A⁻¹ = B.",
+  "en": "Recognizing A⁻¹"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.IsInvertible.inv",
+   "LinAlg.mat_inv_inv"
+  ],
+  "kind": "proved",
+  "id": "inverse_invertible",
+  "heStatement": "אם A הפיכה, אז A⁻¹ הפיכה ו-(A⁻¹)⁻¹ = A.",
+  "he": "ההופכית של ההופכית",
+  "enStatement": "If A is invertible, then A⁻¹ is invertible and (A⁻¹)⁻¹ = A.",
+  "en": "The inverse of the inverse"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isInvertible_list_prod"
+  ],
+  "kind": "proved",
+  "id": "invertible_list_prod",
+  "heStatement": "מכפלה של מספר סופי של מטריצות הפיכות היא הפיכה.",
+  "he": "מכפלה של מספר סופי של הפיכות",
+  "enStatement": "A product of finitely many invertible matrices is invertible.",
+  "en": "A finite product of invertible matrices"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mat_inv_one"
+  ],
+  "kind": "proved",
+  "id": "identity_inverse",
+  "heStatement": "I⁻¹ = I",
+  "he": "ההופכית של I",
+  "enStatement": "I⁻¹ = I",
+  "en": "The inverse of I"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mul_adj_two",
+   "LinAlg.adj_mul_two"
+  ],
+  "kind": "proved",
+  "id": "two_by_two_adj",
+  "heStatement": "[a b; c d][d -b; -c a] = [d -b; -c a][a b; c d] = (ad - bc)I₂",
+  "he": "[a b; c d][d -b; -c a]",
+  "enStatement": "[a b; c d][d -b; -c a] = [d -b; -c a][a b; c d] = (ad - bc)I₂",
+  "en": "[a b; c d][d -b; -c a]"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isInvertible_two",
+   "LinAlg.inv_two"
+  ],
+  "kind": "proved",
+  "id": "two_by_two_inverse",
+  "heStatement": "אם ad - bc ≠ 0, אז [a b; c d] הפיכה ו-[a b; c d]⁻¹ = (ad - bc)⁻¹[d -b; -c a].",
+  "he": "ההופכית של מטריצה 2 × 2",
+  "enStatement": "If ad - bc ≠ 0, then [a b; c d] is invertible and [a b; c d]⁻¹ = (ad - bc)⁻¹[d -b; -c a].",
+  "en": "The inverse of a 2 × 2 matrix"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.not_isInvertible_two"
+  ],
+  "kind": "proved",
+  "id": "two_by_two_not_invertible",
+  "heStatement": "אם ad - bc = 0, אז [a b; c d] אינה הפיכה.",
+  "he": "ad - bc = 0",
+  "enStatement": "If ad - bc = 0, then [a b; c d] is not invertible.",
+  "en": "ad - bc = 0"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.IsZeroRow.mul"
+  ],
+  "kind": "proved",
+  "id": "zero_row_mul",
+  "heStatement": "אם Rᵢ(A) = 0, אז Rᵢ(AB) = 0.",
+  "he": "שורת אפסים במכפלה",
+  "enStatement": "If Rᵢ(A) = 0, then Rᵢ(AB) = 0.",
+  "en": "A zero row in a product"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.not_isInvertible_of_isZeroRow"
+  ],
+  "kind": "proved",
+  "id": "zero_row_not_invertible",
+  "heStatement": "מטריצה ריבועית עם שורת אפסים אינה הפיכה.",
+  "he": "שורת אפסים: לא הפיכה",
+  "enStatement": "A square matrix with a zero row is not invertible.",
+  "en": "A zero row: not invertible"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.eq_zero_of_mul_self_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "invertible_mul_self_zero",
+  "heStatement": "אם N הפיכה ו-NN = 0, אז N = N⁻¹NN = 0.",
+  "he": "N הפיכה ו-NN = 0",
+  "enStatement": "If N is invertible and NN = 0, then N = N⁻¹NN = 0.",
+  "en": "N invertible and NN = 0"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.inv_swap",
+   "LinAlg.RowOp.inv_scale",
+   "LinAlg.RowOp.inv_add"
+  ],
+  "kind": "definition",
+  "id": "row_op_inverse_def",
+  "heStatement": "ההפוכה של Rᵢ ↔ R_k היא Rᵢ ↔ R_k; של Rᵢ → cRᵢ היא Rᵢ → c⁻¹Rᵢ; של Rᵢ → Rᵢ + cR_k היא Rᵢ → Rᵢ - cR_k.",
+  "he": "הפעולה ההפוכה g",
+  "enStatement": "The inverse of Rᵢ ↔ R_k is Rᵢ ↔ R_k; of Rᵢ → cRᵢ it is Rᵢ → c⁻¹Rᵢ; of Rᵢ → Rᵢ + cR_k it is Rᵢ → Rᵢ - cR_k.",
+  "en": "The inverse operation g"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.inv_apply_apply",
+   "LinAlg.RowOp.apply_inv_apply"
+  ],
+  "kind": "proved",
+  "id": "row_op_inv_apply",
+  "heStatement": "g(f(A)) = A ו-f(g(A)) = A",
+  "he": "g מבטלת את f",
+  "enStatement": "g(f(A)) = A and f(g(A)) = A",
+  "en": "g undoes f"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.inv_mul_self",
+   "LinAlg.RowOp.mul_inv_self"
+  ],
+  "kind": "proved",
+  "id": "elementary_inverse_mul",
+  "heStatement": "g(I)f(I) = I ו-f(I)g(I) = I",
+  "he": "g(I)f(I) = I",
+  "enStatement": "g(I)f(I) = I and f(I)g(I) = I",
+  "en": "g(I)f(I) = I"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.isInvertible_apply_one",
+   "LinAlg.RowOp.inv_apply_one",
+   "LinAlg.IsElementary.isInvertible",
+   "LinAlg.IsElementary.inv"
+  ],
+  "kind": "proved",
+  "id": "elementary_invertible",
+  "heStatement": "f(Iₘ) הפיכה, וההופכית שלה היא המטריצה האלמנטרית g(Iₘ) של הפעולה ההפוכה.",
+  "he": "מטריצה אלמנטרית הפיכה",
+  "enStatement": "f(Iₘ) is invertible, and its inverse is the elementary matrix g(Iₘ) of the inverse operation.",
+  "en": "An elementary matrix is invertible"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isProdElementary_def"
+  ],
+  "kind": "definition",
+  "id": "prod_elementary_def",
+  "heStatement": "A = E₁E₂ ⋯ E_k כאשר כל E_t אלמנטרית.",
+  "he": "מכפלה של מטריצות אלמנטריות",
+  "enStatement": "A = E₁E₂ ⋯ E_k with every E_t elementary.",
+  "en": "A product of elementary matrices"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.isProdElementary_prodMat"
+  ],
+  "kind": "proved",
+  "id": "prod_mat_is_prod_elementary",
+  "heStatement": "E_k ⋯ E₁ (E_t = f_t(I)) היא מכפלה של מטריצות אלמנטריות.",
+  "he": "E_k ⋯ E₁ מכפלה של אלמנטריות",
+  "enStatement": "E_k ⋯ E₁ (E_t = f_t(I)) is a product of elementary matrices.",
+  "en": "E_k ⋯ E₁ is a product of elementary matrices"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.applyAll_inv_reverse"
+  ],
+  "kind": "proved",
+  "id": "undo_row_ops",
+  "heStatement": "ביצוע g_k, …, g₁ (ההפוכות, בסדר הפוך) אחרי f₁, …, f_k מחזיר את A.",
+  "he": "ביטול סדרת פעולות",
+  "enStatement": "Doing g_k, …, g₁ (the inverses, in reverse order) after f₁, …, f_k gives back A.",
+  "en": "Undoing a sequence of operations"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.IsProdElementary.of_rowEquiv_one"
+  ],
+  "kind": "proved",
+  "id": "row_equiv_one_prod_elementary",
+  "heStatement": "אם A ∼ Iₙ, אז A מכפלה של מטריצות אלמנטריות.",
+  "he": "(1) ⇒ (2): A ∼ I",
+  "enStatement": "If A ∼ Iₙ, then A is a product of elementary matrices.",
+  "en": "(1) ⇒ (2): A ∼ I"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.IsProdElementary.isInvertible"
+  ],
+  "kind": "proved",
+  "id": "prod_elementary_invertible",
+  "heStatement": "מכפלה של מטריצות אלמנטריות היא הפיכה.",
+  "he": "(2) ⇒ (3)",
+  "enStatement": "A product of elementary matrices is invertible.",
+  "en": "(2) ⇒ (3)"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.homSolutions_eq_zero_of_isInvertible"
+  ],
+  "kind": "proved",
+  "id": "invertible_hom_trivial",
+  "heStatement": "אם A הפיכה, אז S₀(A) = {0}.",
+  "he": "(3) ⇒ (4)",
+  "enStatement": "If A is invertible, then S₀(A) = {0}.",
+  "en": "(3) ⇒ (4)"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.IsReducedEchelonWith.eq_one"
+  ],
+  "kind": "proved",
+  "id": "reduced_full_eq_one",
+  "heStatement": "מטריצה ריבועית מדורגת קנונית שבה r = n היא Iₙ.",
+  "he": "קנונית ריבועית עם r = n",
+  "enStatement": "A square reduced echelon matrix with r = n is Iₙ.",
+  "en": "Square reduced echelon with r = n"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.rowEquiv_one_of_homSolutions_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "hom_trivial_row_equiv_one",
+  "heStatement": "אם S₀(A) = {0}, אז A ∼ Iₙ.",
+  "he": "(4) ⇒ (1)",
+  "enStatement": "If S₀(A) = {0}, then A ∼ Iₙ.",
+  "en": "(4) ⇒ (1)"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isInvertible_tfae",
+   "LinAlg.isInvertible_iff_rowEquiv_one",
+   "LinAlg.isInvertible_iff_isProdElementary",
+   "LinAlg.isInvertible_iff_homSolutions_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "invertible_tfae",
+  "heStatement": "לריבועית A שקולים: A ∼ Iₙ; A מכפלה של אלמנטריות; A הפיכה; S₀(A) = {0}.",
+  "he": "תנאים שקולים להפיכות",
+  "enStatement": "For square A these are equivalent: A ∼ Iₙ; A is a product of elementary matrices; A is invertible; S₀(A) = {0}.",
+  "en": "Equivalent conditions for invertibility"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.isReducedEchelonWith_one",
+   "LinAlg.isReducedEchelon_one"
+  ],
+  "kind": "proved",
+  "id": "identity_reduced",
+  "heStatement": "Iₙ מטריצה מדורגת קנונית (עם r = n).",
+  "he": "Iₙ מדורגת קנונית",
+  "enStatement": "Iₙ is a reduced echelon matrix (with r = n).",
+  "en": "Iₙ is reduced echelon"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.rowEquiv_one_iff_rref_eq_one"
+  ],
+  "kind": "proved",
+  "id": "row_equiv_one_iff_rref",
+  "heStatement": "A ∼ Iₙ אם ורק אם הצורה המדורגת הקנונית של A היא Iₙ.",
+  "he": "A ∼ I: הצורה הקנונית היא I",
+  "enStatement": "A ∼ Iₙ exactly when the reduced echelon form of A is Iₙ.",
+  "en": "A ∼ I: the reduced form is I"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.RowOp.applyAll_one_eq_inv"
+  ],
+  "kind": "proved",
+  "id": "same_ops_give_inverse",
+  "heStatement": "אם f₁, …, f_k מעבירות את A ל-Iₙ, אז הן מעבירות את Iₙ ל-A⁻¹.",
+  "he": "אותן פעולות נותנות את A⁻¹",
+  "enStatement": "If f₁, …, f_k take A to Iₙ, then they take Iₙ to A⁻¹.",
+  "en": "The same operations give A⁻¹"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.hcat_def",
+   "LinAlg.hcat_castAdd",
+   "LinAlg.hcat_natAdd"
+  ],
+  "kind": "definition",
+  "id": "hcat_def",
+  "heStatement": "[A | B]: העמודות של A, ואחריהן העמודות של B.",
+  "he": "המטריצה [A | B]",
+  "enStatement": "[A | B]: the columns of A, then the columns of B.",
+  "en": "The matrix [A | B]"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mul_hcat",
+   "LinAlg.RowOp.applyAll_hcat",
+   "LinAlg.hcat_inj"
+  ],
+  "kind": "proved",
+  "id": "mul_hcat",
+  "heStatement": "Q[A | B] = [QA | QB]: פעולות שורה פועלות על כל חלק בנפרד.",
+  "he": "פעולות על [A | B]",
+  "enStatement": "Q[A | B] = [QA | QB]: row operations act on each part separately.",
+  "en": "Operations on [A | B]"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.eq_mul_of_rowEquiv_hcat"
+  ],
+  "kind": "proved",
+  "id": "inverse_algorithm_correct",
+  "heStatement": "אם [A | Iₙ] ∼ [R | P], אז A ∼ R, R = PA ו-P הפיכה.",
+  "he": "נכונות האלגוריתם",
+  "enStatement": "If [A | Iₙ] ∼ [R | P], then A ∼ R, R = PA and P is invertible.",
+  "en": "Correctness of the algorithm"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.inverse_algorithm",
+   "LinAlg.inverse_algorithm_eq_one",
+   "LinAlg.inverse_algorithm_ne_one"
+  ],
+  "kind": "proved",
+  "id": "inverse_algorithm",
+  "heStatement": "מדרגים את [A | Iₙ] ל-[R | P] עם R קנונית. אם R = Iₙ, אז A⁻¹ = P; אחרת A אינה הפיכה.",
+  "he": "האלגוריתם למציאת ההופכית",
+  "enStatement": "Reduce [A | Iₙ] to [R | P] with R reduced echelon. If R = Iₙ, then A⁻¹ = P; otherwise A is not invertible.",
+  "en": "The algorithm for the inverse"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.homSolutions_eq_zero_of_mul_eq_one"
+  ],
+  "kind": "proved",
+  "id": "left_inverse_hom_trivial",
+  "heStatement": "אם AB = I, אז S₀(B) = {0}.",
+  "he": "AB = I ⇒ S₀(B) = {0}",
+  "enStatement": "If AB = I, then S₀(B) = {0}.",
+  "en": "AB = I ⇒ S₀(B) = {0}"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "LinAlg.mul_eq_one_symm",
+   "LinAlg.isInvertible_right_of_mul_eq_one",
+   "LinAlg.eq_inv_of_mul_eq_one"
+  ],
+  "kind": "proved",
+  "id": "one_sided_inverse_course",
+  "heStatement": "אם A, B ריבועיות ו-AB = Iₙ, אז BA = Iₙ, B הפיכה ו-B = A⁻¹.",
+  "he": "למטריצה ריבועית מספיקה הופכית מצד אחד",
+  "enStatement": "If A, B are square and AB = Iₙ, then BA = Iₙ, B is invertible and B = A⁻¹.",
+  "en": "For a square matrix a one-sided inverse is enough"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.transpose_colMat",
+   "LinAlg.transpose_rowMat"
+  ],
+  "kind": "proved",
+  "id": "transpose_row_col_matrix",
+  "heStatement": "xᵀ של עמודה x היא מטריצת שורה, ולהפך; למשל eₗᵀ = εₗ.",
+  "he": "שחלוף של עמודה ושל שורה",
+  "enStatement": "xᵀ of a column x is a row matrix, and conversely; for example eₗᵀ = εₗ.",
+  "en": "Transpose of a column and of a row"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.row_transpose",
+   "LinAlg.col_transpose"
+  ],
+  "kind": "proved",
+  "id": "transpose_rows_cols",
+  "heStatement": "Rᵢ(Aᵀ) = Cᵢ(A)ᵀ ו-Cⱼ(Aᵀ) = Rⱼ(A)ᵀ",
+  "he": "שורות ועמודות של Aᵀ",
+  "enStatement": "Rᵢ(Aᵀ) = Cᵢ(A)ᵀ and Cⱼ(Aᵀ) = Rⱼ(A)ᵀ",
+  "en": "Rows and columns of Aᵀ"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.transpose_smul",
+   "LinAlg.transpose_one",
+   "LinAlg.transpose_sub"
+  ],
+  "kind": "proved",
+  "id": "transpose_smul_one",
+  "heStatement": "(αA)ᵀ = αAᵀ, Iₙᵀ = Iₙ ו-(A - B)ᵀ = Aᵀ - Bᵀ",
+  "he": "עוד חוקי שחלוף",
+  "enStatement": "(αA)ᵀ = αAᵀ, Iₙᵀ = Iₙ and (A - B)ᵀ = Aᵀ - Bᵀ",
+  "en": "More rules of the transpose"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.transpose_list_prod",
+   "LinAlg.transpose_mul_mul"
+  ],
+  "kind": "proved",
+  "id": "transpose_prod_many",
+  "heStatement": "(A₁A₂ ⋯ A_k)ᵀ = A_kᵀ ⋯ A₂ᵀA₁ᵀ",
+  "he": "שחלוף של מכפלה של כמה מטריצות",
+  "enStatement": "(A₁A₂ ⋯ A_k)ᵀ = A_kᵀ ⋯ A₂ᵀA₁ᵀ",
+  "en": "Transpose of a product of several matrices"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.IsAntisymmetric.apply_self"
+  ],
+  "kind": "proved",
+  "id": "antisymmetric_diag",
+  "heStatement": "אם A אנטי-סימטרית, אז aᵢᵢ = -aᵢᵢ.",
+  "he": "האלכסון של אנטי-סימטרית",
+  "enStatement": "If A is antisymmetric, then aᵢᵢ = -aᵢᵢ.",
+  "en": "The diagonal of an antisymmetric matrix"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.IsSymmetric.add"
+  ],
+  "kind": "proved",
+  "id": "symmetric_add",
+  "heStatement": "סכום של מטריצות סימטריות הוא סימטרי.",
+  "he": "סכום של סימטריות",
+  "enStatement": "A sum of symmetric matrices is symmetric.",
+  "en": "A sum of symmetric matrices"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isSymmetric_mul_transpose",
+   "LinAlg.isSymmetric_transpose_mul"
+  ],
+  "kind": "proved",
+  "id": "mul_transpose_symmetric",
+  "heStatement": "לכל A, המטריצות AAᵀ ו-AᵀA סימטריות.",
+  "he": "AAᵀ ו-AᵀA סימטריות",
+  "enStatement": "For every A, the matrices AAᵀ and AᵀA are symmetric.",
+  "en": "AAᵀ and AᵀA are symmetric"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.two_ne_zero_of_fieldChar_ne_two"
+  ],
+  "kind": "proved",
+  "id": "char_ne_two_two_ne_zero",
+  "heStatement": "אם char(F) ≠ 2, אז 2 = 1 + 1 ≠ 0, ולכן יש לו הפכי.",
+  "he": "char(F) ≠ 2 ⇒ 2 ≠ 0",
+  "enStatement": "If char(F) ≠ 2, then 2 = 1 + 1 ≠ 0, so it has an inverse.",
+  "en": "char(F) ≠ 2 ⇒ 2 ≠ 0"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isSymmetric_smul_add_transpose",
+   "LinAlg.isAntisymmetric_smul_sub_transpose",
+   "LinAlg.half_add_add_half_sub"
+  ],
+  "kind": "proved",
+  "id": "sym_antisym_parts",
+  "heStatement": "c(A + Aᵀ) סימטרית, c(A - Aᵀ) אנטי-סימטרית, ו-2⁻¹(A + Aᵀ) + 2⁻¹(A - Aᵀ) = A.",
+  "he": "החלק הסימטרי והאנטי-סימטרי",
+  "enStatement": "c(A + Aᵀ) is symmetric, c(A - Aᵀ) is antisymmetric, and 2⁻¹(A + Aᵀ) + 2⁻¹(A - Aᵀ) = A.",
+  "en": "The symmetric and antisymmetric parts"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.exists_symm_add_antisymm"
+  ],
+  "kind": "proved",
+  "id": "sym_antisym_exists",
+  "heStatement": "אם char(F) ≠ 2, אז A = S + K עם S סימטרית ו-K אנטי-סימטרית.",
+  "he": "קיום הפירוק A = S + K",
+  "enStatement": "If char(F) ≠ 2, then A = S + K with S symmetric and K antisymmetric.",
+  "en": "Existence of A = S + K"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.symm_add_antisymm_unique"
+  ],
+  "kind": "proved",
+  "id": "sym_antisym_unique",
+  "heStatement": "אם char(F) ≠ 2 ו-S + K = S' + K' (S, S' סימטריות, K, K' אנטי-סימטריות), אז S = S' ו-K = K'.",
+  "he": "יחידות הפירוק A = S + K",
+  "enStatement": "If char(F) ≠ 2 and S + K = S' + K' (S, S' symmetric, K, K' antisymmetric), then S = S' and K = K'.",
+  "en": "Uniqueness of A = S + K"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.existsUnique_symm_add_antisymm"
+  ],
+  "kind": "proved",
+  "id": "sym_antisym_exists_unique",
+  "heStatement": "אם char(F) ≠ 2, כל A נכתבת באופן יחיד כ-S + K, S סימטרית ו-K אנטי-סימטרית.",
+  "he": "פירוק יחיד לסימטרית ואנטי-סימטרית",
+  "enStatement": "If char(F) ≠ 2, every A is written uniquely as S + K, S symmetric and K antisymmetric.",
+  "en": "Unique symmetric plus antisymmetric decomposition"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.IsInvertible.transpose",
+   "LinAlg.isInvertible_transpose_iff"
+  ],
+  "kind": "proved",
+  "id": "transpose_invertible",
+  "heStatement": "A הפיכה אם ורק אם Aᵀ הפיכה.",
+  "he": "שחלוף והפיכות",
+  "enStatement": "A is invertible exactly when Aᵀ is invertible.",
+  "en": "Transpose and invertibility"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.one_apply_comm"
+  ],
+  "kind": "proved",
+  "id": "identity_entries_symmetric",
+  "heStatement": "האיבר (j, i) של Iₙ שווה לאיבר (i, j).",
+  "he": "Iₙ סימטרית",
+  "enStatement": "Entry (j, i) of Iₙ equals entry (i, j).",
+  "en": "Iₙ is symmetric"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.RowOp.isSymmetric_swap_apply_one",
+   "LinAlg.RowOp.isSymmetric_scale_apply_one"
+  ],
+  "kind": "proved",
+  "id": "elementary_transpose_symmetric",
+  "heStatement": "המטריצות האלמנטריות של Rᵢ ↔ R_k ושל Rᵢ → cRᵢ סימטריות.",
+  "he": "מטריצות אלמנטריות סימטריות",
+  "enStatement": "The elementary matrices of Rᵢ ↔ R_k and of Rᵢ → cRᵢ are symmetric.",
+  "en": "Symmetric elementary matrices"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.RowOp.transpose_add_apply_one"
+  ],
+  "kind": "proved",
+  "id": "elementary_transpose_add",
+  "heStatement": "המשוחלפת של המטריצה של Rᵢ → Rᵢ + cR_k היא המטריצה של R_k → R_k + cRᵢ.",
+  "he": "המשוחלפת של Rᵢ → Rᵢ + cR_k",
+  "enStatement": "The transpose of the matrix of Rᵢ → Rᵢ + cR_k is the matrix of R_k → R_k + cRᵢ.",
+  "en": "Transpose of Rᵢ → Rᵢ + cR_k"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.IsElementary.transpose"
+  ],
+  "kind": "proved",
+  "id": "elementary_transpose",
+  "heStatement": "המשוחלפת של מטריצה אלמנטרית היא מטריצה אלמנטרית.",
+  "he": "המשוחלפת של אלמנטרית",
+  "enStatement": "The transpose of an elementary matrix is an elementary matrix.",
+  "en": "Transpose of an elementary matrix"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.vecMul_eq_sum_row",
+   "LinAlg.rowMat_mul_eq_sum_row"
+  ],
+  "kind": "proved",
+  "id": "vecmul_rows",
+  "heStatement": "yᵀA = Σᵢ yᵢ Rᵢ(A)",
+  "he": "yᵀA הוא צירוף של השורות",
+  "enStatement": "yᵀA = Σᵢ yᵢ Rᵢ(A)",
+  "en": "yᵀA is a combination of the rows"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isLinComb_mulVec",
+   "LinAlg.isLinComb_vecMul"
+  ],
+  "kind": "proved",
+  "id": "mulvec_vecmul_lin_comb",
+  "heStatement": "Ax צירוף לינארי של העמודות של A, ו-yᵀA צירוף לינארי של השורות של A.",
+  "he": "Ax ו-yᵀA צירופים לינאריים",
+  "enStatement": "Ax is a linear combination of the columns of A, and yᵀA of the rows of A.",
+  "en": "Ax and yᵀA are linear combinations"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.transpose_mulVec_eq_zero_iff"
+  ],
+  "kind": "proved",
+  "id": "transpose_mulvec_zero",
+  "heStatement": "Aᵀy = 0 אם ורק אם yᵀA = 0, כלומר Σᵢ yᵢ Rᵢ(A) = 0.",
+  "he": "Aᵀy = 0",
+  "enStatement": "Aᵀy = 0 exactly when yᵀA = 0, that is Σᵢ yᵢ Rᵢ(A) = 0.",
+  "en": "Aᵀy = 0"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isInvertible_iff_cols"
+  ],
+  "kind": "proved",
+  "id": "invertible_iff_cols",
+  "heStatement": "A הפיכה אם ורק אם הצירוף הלינארי היחיד של העמודות ששווה ל-0 הוא הטריוויאלי.",
+  "he": "הפיכות והעמודות",
+  "enStatement": "A is invertible exactly when the only linear combination of the columns equal to 0 is the trivial one.",
+  "en": "Invertibility and the columns"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isInvertible_transpose_iff_rows"
+  ],
+  "kind": "proved",
+  "id": "transpose_invertible_iff_rows",
+  "heStatement": "Aᵀ הפיכה אם ורק אם הצירוף הלינארי היחיד של השורות של A ששווה ל-0 הוא הטריוויאלי.",
+  "he": "הפיכות של Aᵀ והשורות",
+  "enStatement": "Aᵀ is invertible exactly when the only linear combination of the rows of A equal to 0 is the trivial one.",
+  "en": "Invertibility of Aᵀ and the rows"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isInvertible_tfae_transpose"
+  ],
+  "kind": "proved",
+  "id": "invertible_tfae_transpose",
+  "heStatement": "שקולים: A הפיכה; Aᵀ הפיכה; רק הצירוף הטריוויאלי של העמודות שווה ל-0; רק הצירוף הטריוויאלי של השורות שווה ל-0.",
+  "he": "הפיכות: A, Aᵀ, עמודות, שורות",
+  "enStatement": "Equivalent: A is invertible; Aᵀ is invertible; only the trivial combination of the columns is 0; only the trivial combination of the rows is 0.",
+  "en": "Invertibility: A, Aᵀ, columns, rows"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.isInvertible_iff_linIndep_cols",
+   "LinAlg.isInvertible_iff_linIndep_rows"
+  ],
+  "kind": "proved",
+  "id": "invertible_lin_indep",
+  "heStatement": "A הפיכה אם ורק אם העמודות שלה בלתי תלויות לינארית, ואם ורק אם השורות שלה.",
+  "he": "הפיכות ובלתי תלות לינארית",
+  "enStatement": "A is invertible exactly when its columns are linearly independent, and exactly when its rows are.",
+  "en": "Invertibility and linear independence"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.swapCols_apply",
+   "LinAlg.scaleCol_apply",
+   "LinAlg.addCol_apply",
+   "LinAlg.ColOp.apply_swap",
+   "LinAlg.ColOp.apply_scale",
+   "LinAlg.ColOp.apply_add"
+  ],
+  "kind": "definition",
+  "id": "col_ops_def",
+  "heStatement": "Cᵢ ↔ C_k; Cᵢ → cCᵢ עם c ≠ 0; Cᵢ → Cᵢ + cC_k עם k ≠ i.",
+  "he": "פעולות עמודה אלמנטריות",
+  "enStatement": "Cᵢ ↔ C_k; Cᵢ → cCᵢ with c ≠ 0; Cᵢ → Cᵢ + cC_k with k ≠ i.",
+  "en": "Elementary column operations"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.ColOp.toRowOp_swap",
+   "LinAlg.ColOp.toRowOp_scale",
+   "LinAlg.ColOp.toRowOp_add",
+   "LinAlg.ColOp.toRowOp_toColOp"
+  ],
+  "kind": "definition",
+  "id": "col_op_same_form_def",
+  "heStatement": "לפעולת עמודה g מתאימה פעולת השורה f מאותה צורה: R במקום C.",
+  "he": "פעולת השורה מאותה צורה",
+  "enStatement": "To a column operation g corresponds the row operation f of the same form: R instead of C.",
+  "en": "The row operation of the same form"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.ColOp.apply_eq_transpose"
+  ],
+  "kind": "proved",
+  "id": "col_op_eq_transpose",
+  "heStatement": "g(A) = (f(Aᵀ))ᵀ, כאשר f פעולת השורה מאותה צורה.",
+  "he": "פעולת עמודה דרך השחלוף",
+  "enStatement": "g(A) = (f(Aᵀ))ᵀ, where f is the row operation of the same form.",
+  "en": "A column operation via the transpose"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.ColOp.apply_one"
+  ],
+  "kind": "proved",
+  "id": "col_op_one",
+  "heStatement": "g(Iₙ) = f(Iₙ)ᵀ",
+  "he": "g(Iₙ) = f(Iₙ)ᵀ",
+  "enStatement": "g(Iₙ) = f(Iₙ)ᵀ",
+  "en": "g(Iₙ) = f(Iₙ)ᵀ"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.ColOp.apply_eq_mul"
+  ],
+  "kind": "proved",
+  "id": "col_op_eq_mul",
+  "heStatement": "g(A) = A g(Iₙ) לכל פעולת עמודה אלמנטרית g.",
+  "he": "פעולת עמודה היא כפל מימין",
+  "enStatement": "g(A) = A g(Iₙ) for every elementary column operation g.",
+  "en": "A column operation is multiplication on the right"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.ColOp.isElementary_apply_one",
+   "LinAlg.ColOp.swap_apply_one",
+   "LinAlg.ColOp.scale_apply_one",
+   "LinAlg.ColOp.add_apply_one"
+  ],
+  "kind": "proved",
+  "id": "col_op_elementary",
+  "heStatement": "g(Iₙ) אלמנטרית: של Cᵢ ↔ C_k ושל Cᵢ → cCᵢ כמו לשורות; של Cᵢ → Cᵢ + cC_k היא המטריצה של R_k → R_k + cRᵢ.",
+  "he": "המטריצה g(Iₙ)",
+  "enStatement": "g(Iₙ) is elementary: for Cᵢ ↔ C_k and Cᵢ → cCᵢ as for rows; for Cᵢ → Cᵢ + cC_k it is the matrix of R_k → R_k + cRᵢ.",
+  "en": "The matrix g(Iₙ)"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.IsElementary.exists_colOp"
+  ],
+  "kind": "proved",
+  "id": "elementary_is_col_op",
+  "heStatement": "כל מטריצה אלמנטרית היא g(Iₙ) עבור פעולת עמודה g מתאימה.",
+  "he": "אלמנטרית היא g(Iₙ)",
+  "enStatement": "Every elementary matrix is g(Iₙ) for a suitable column operation g.",
+  "en": "Elementary is g(Iₙ)"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.ColOp.applyAll_nil",
+   "LinAlg.ColOp.applyAll_cons",
+   "LinAlg.ColOp.applyAll_append",
+   "LinAlg.ColOp.prodMat_nil",
+   "LinAlg.ColOp.prodMat_cons"
+  ],
+  "kind": "definition",
+  "id": "col_ops_seq_def",
+  "heStatement": "ביצוע g₁, …, g_k בסדר הזה, והמכפלה F₁F₂ ⋯ F_k עם F_t = g_t(Iₙ).",
+  "he": "סדרת פעולות עמודה",
+  "enStatement": "Doing g₁, …, g_k in this order, and the product F₁F₂ ⋯ F_k with F_t = g_t(Iₙ).",
+  "en": "A sequence of column operations"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.ColOp.applyAll_eq_mul"
+  ],
+  "kind": "proved",
+  "id": "col_ops_eq_mul_prod",
+  "heStatement": "אם B מתקבלת מ-A בפעולות העמודה g₁, …, g_k, אז B = AF₁F₂ ⋯ F_k.",
+  "he": "סדרת פעולות עמודה ככפל",
+  "enStatement": "If B is obtained from A by the column operations g₁, …, g_k, then B = AF₁F₂ ⋯ F_k.",
+  "en": "Column operations as a product"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.colStep_def",
+   "LinAlg.ColStep.swap_of_eq",
+   "LinAlg.ColStep.scale_of_eq",
+   "LinAlg.ColStep.add_of_eq"
+  ],
+  "kind": "definition",
+  "id": "col_step_def",
+  "heStatement": "B מתקבלת מ-A בפעולת עמודה אלמנטרית אחת: B = g(A).",
+  "he": "פעולת עמודה אחת",
+  "enStatement": "B is obtained from A by one elementary column operation: B = g(A).",
+  "en": "One column operation"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.colEquiv_def",
+   "LinAlg.ColStep.colEquiv"
+  ],
+  "kind": "definition",
+  "id": "col_equiv_def",
+  "heStatement": "A ו-B שקולות עמודה אם B מתקבלת מ-A במספר סופי של פעולות עמודה אלמנטריות.",
+  "he": "הגדרת שקולות עמודה",
+  "enStatement": "A and B are column equivalent when B is obtained from A by finitely many elementary column operations.",
+  "en": "Definition of column equivalent"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.colStep_iff_rowStep_transpose"
+  ],
+  "kind": "proved",
+  "id": "col_step_transpose",
+  "heStatement": "B מתקבלת מ-A בפעולת עמודה אחת אם ורק אם Bᵀ מתקבלת מ-Aᵀ בפעולת שורה אחת.",
+  "he": "פעולת עמודה ופעולת שורה על Aᵀ",
+  "enStatement": "B is obtained from A by one column operation exactly when Bᵀ is obtained from Aᵀ by one row operation.",
+  "en": "A column operation and a row operation on Aᵀ"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.colEquiv_iff_rowEquiv_transpose"
+  ],
+  "kind": "proved",
+  "id": "col_equiv_transpose",
+  "heStatement": "A ו-B שקולות עמודה אם ורק אם Aᵀ ∼ Bᵀ.",
+  "he": "שקילות עמודה דרך השחלוף",
+  "enStatement": "A and B are column equivalent exactly when Aᵀ ∼ Bᵀ.",
+  "en": "Column equivalence via the transpose"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.colEquiv_equivalence"
+  ],
+  "kind": "proved",
+  "id": "col_equiv_equivalence",
+  "heStatement": "שקילות עמודה רפלקסיבית, סימטרית וטרנזיטיבית.",
+  "he": "שקילות עמודה היא יחס שקילות",
+  "enStatement": "Column equivalence is reflexive, symmetric and transitive.",
+  "en": "Column equivalence is an equivalence relation"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.colEquiv_iff_exists_applyAll"
+  ],
+  "kind": "proved",
+  "id": "col_equiv_iff_ops",
+  "heStatement": "A ו-B שקולות עמודה אם ורק אם B מתקבלת מ-A בפעולות g₁, …, g_k.",
+  "he": "שקילות עמודה בפעולות g₁, …, g_k",
+  "enStatement": "A and B are column equivalent exactly when B is obtained from A by g₁, …, g_k.",
+  "en": "Column equivalence by g₁, …, g_k"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.rowEquiv_list_prod_mul"
+  ],
+  "kind": "proved",
+  "id": "prod_elementary_mul_row_equiv",
+  "heStatement": "אם E₁, …, E_k אלמנטריות, אז A ∼ E₁ ⋯ E_k A.",
+  "he": "כפל משמאל במכפלה של אלמנטריות",
+  "enStatement": "If E₁, …, E_k are elementary, then A ∼ E₁ ⋯ E_k A.",
+  "en": "Left multiplication by a product of elementary matrices"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.rowEquiv_iff_exists_isInvertible"
+  ],
+  "kind": "proved",
+  "id": "row_equiv_iff_invertible",
+  "heStatement": "A ∼ B אם ורק אם B = QA עבור Q הפיכה.",
+  "he": "שקילות שורה וכפל בהפיכה",
+  "enStatement": "A ∼ B exactly when B = QA for an invertible Q.",
+  "en": "Row equivalence and an invertible factor"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.colEquiv_iff_exists_isInvertible"
+  ],
+  "kind": "proved",
+  "id": "col_equiv_iff_invertible",
+  "heStatement": "A ו-B שקולות עמודה אם ורק אם B = AP עבור P הפיכה.",
+  "he": "שקילות עמודה וכפל בהפיכה",
+  "enStatement": "A and B are column equivalent exactly when B = AP for an invertible P.",
+  "en": "Column equivalence and an invertible factor"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.ColOp.applyAll_one_eq_inv"
+  ],
+  "kind": "proved",
+  "id": "col_ops_give_inverse",
+  "heStatement": "אם g₁, …, g_k מעבירות את A ל-Iₙ, אז A הפיכה והן מעבירות את Iₙ ל-A⁻¹.",
+  "he": "ההופכית בפעולות עמודה",
+  "enStatement": "If g₁, …, g_k take A to Iₙ, then A is invertible and they take Iₙ to A⁻¹.",
+  "en": "The inverse by column operations"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.vcat_def",
+   "LinAlg.vcat_castAdd",
+   "LinAlg.vcat_natAdd"
+  ],
+  "kind": "definition",
+  "id": "vcat_def",
+  "heStatement": "[A; B]: השורות של A, ומתחתן השורות של B.",
+  "he": "המטריצה [A; B]",
+  "enStatement": "[A; B]: the rows of A, and below them the rows of B.",
+  "en": "The matrix [A; B]"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.vcat_mul",
+   "LinAlg.ColOp.applyAll_vcat",
+   "LinAlg.vcat_inj"
+  ],
+  "kind": "proved",
+  "id": "vcat_mul",
+  "heStatement": "[A; B]P = [AP; BP]: פעולות עמודה פועלות על כל חלק בנפרד.",
+  "he": "פעולות עמודה על [A; B]",
+  "enStatement": "[A; B]P = [AP; BP]: column operations act on each part separately.",
+  "en": "Column operations on [A; B]"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.inverse_algorithm_cols"
+  ],
+  "kind": "proved",
+  "id": "inverse_algorithm_cols",
+  "heStatement": "אם פעולות עמודה מעבירות את [A; Iₙ] ל-[Iₙ; P], אז A הפיכה ו-A⁻¹ = P.",
+  "he": "האלגוריתם עם עמודות",
+  "enStatement": "If column operations take [A; Iₙ] to [Iₙ; P], then A is invertible and A⁻¹ = P.",
+  "en": "The algorithm with columns"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.inv_eq_mul_of_mul_mul_eq_one"
+  ],
+  "kind": "proved",
+  "id": "inverse_of_qap",
+  "heStatement": "אם QAP = Iₙ, אז A⁻¹ = PQ.",
+  "he": "QAP = I ⇒ A⁻¹ = PQ",
+  "enStatement": "If QAP = Iₙ, then A⁻¹ = PQ.",
+  "en": "QAP = I ⇒ A⁻¹ = PQ"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.normalForm_apply"
+  ],
+  "kind": "definition",
+  "id": "normal_form_def",
+  "heStatement": "האיבר (i, i) הוא 1 עבור i ≤ r, ושאר האיברים 0.",
+  "he": "המטריצה [I_r 0; 0 0]",
+  "enStatement": "Entry (i, i) is 1 for i ≤ r, and all other entries are 0.",
+  "en": "The matrix [I_r 0; 0 0]"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.colEquiv_addMultiples"
+  ],
+  "kind": "proved",
+  "id": "col_add_multiples",
+  "heStatement": "הוספת dₖ פעמים העמודה p לכל עמודה k (d_p = 0) נותנת מטריצה שקולת עמודה.",
+  "he": "הוספת כפולות של עמודה אחת",
+  "enStatement": "Adding d_k times column p to every column k (d_p = 0) gives a column equivalent matrix.",
+  "en": "Adding multiples of one column"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.IsReducedEchelonWith.apply_leading_col"
+  ],
+  "kind": "proved",
+  "id": "leading_col_is_std",
+  "heStatement": "במטריצה מדורגת קנונית, העמודה jᵢ של האיבר המוביל של שורה i היא eᵢ.",
+  "he": "העמודה המובילה היא eᵢ",
+  "enStatement": "In a reduced echelon matrix, the column jᵢ of the leading entry of row i is eᵢ.",
+  "en": "The leading column is eᵢ"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.IsReducedEchelonWith.colEquiv_clear"
+  ],
+  "kind": "proved",
+  "id": "normal_form_step1",
+  "heStatement": "מדורגת קנונית R שקולת עמודה למטריצה שבה העמודות המובילות של R והשאר 0.",
+  "he": "שלב 1: ניקוי השורות",
+  "enStatement": "A reduced echelon R is column equivalent to the matrix with the leading columns of R and all other columns 0.",
+  "en": "Step 1: clearing the rows"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.IsReducedEchelonWith.exists_mul_eq_normalForm"
+  ],
+  "kind": "proved",
+  "id": "normal_form_step2",
+  "heStatement": "החלפות עמודות מעבירות את המטריצה של שלב 1 ל-[I_r 0; 0 0].",
+  "he": "שלב 2: סידור העמודות",
+  "enStatement": "Column swaps take the matrix of step 1 to [I_r 0; 0 0].",
+  "en": "Step 2: arranging the columns"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.exists_mul_mul_eq_normalForm",
+   "LinAlg.exists_normalForm"
+  ],
+  "kind": "proved",
+  "id": "normal_form_theorem",
+  "heStatement": "אם r מספר האיברים המובילים בצורה הקנונית של A, יש Q, P הפיכות עם QAP = [I_r 0; 0 0].",
+  "he": "צורה קנונית לפעולות שורה ועמודה",
+  "enStatement": "If r is the number of leading entries of the reduced echelon form of A, there are invertible Q, P with QAP = [I_r 0; 0 0].",
+  "en": "The normal form for row and column operations"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.tr_one",
+   "LinAlg.tr_one_zmod"
+  ],
+  "kind": "proved",
+  "id": "trace_identity",
+  "heStatement": "tr(Iₙ) = n · 1; מעל ℤ_p, tr(I_p) = 0.",
+  "he": "העקבה של Iₙ",
+  "enStatement": "tr(Iₙ) = n · 1; over ℤ_p, tr(I_p) = 0.",
+  "en": "The trace of Iₙ"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.tr_sub"
+  ],
+  "kind": "proved",
+  "id": "trace_sub",
+  "heStatement": "tr(A - B) = tr(A) - tr(B)",
+  "he": "עקבה של הפרש",
+  "enStatement": "tr(A - B) = tr(A) - tr(B)",
+  "en": "Trace of a difference"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.tr_mul_mul_rotate",
+   "LinAlg.tr_mul_mul_cycle"
+  ],
+  "kind": "proved",
+  "id": "trace_cycle",
+  "heStatement": "tr(ABC) = tr(BCA) = tr(CAB)",
+  "he": "סיבוב מעגלי בעקבה",
+  "enStatement": "tr(ABC) = tr(BCA) = tr(CAB)",
+  "en": "Cyclic rotation in the trace"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.tr_inv_mul_mul"
+  ],
+  "kind": "proved",
+  "id": "trace_conj",
+  "heStatement": "אם P הפיכה, אז tr(P⁻¹AP) = tr(A).",
+  "he": "tr(P⁻¹AP) = tr(A)",
+  "enStatement": "If P is invertible, then tr(P⁻¹AP) = tr(A).",
+  "en": "tr(P⁻¹AP) = tr(A)"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.not_exists_mul_sub_mul_eq_one"
+  ],
+  "kind": "proved",
+  "id": "no_commutator_identity",
+  "heStatement": "אם n · 1 ≠ 0, אין A, B ∈ M_{n×n}(F) עם AB - BA = Iₙ.",
+  "he": "אין AB - BA = I",
+  "enStatement": "If n · 1 ≠ 0, there are no A, B ∈ M_{n×n}(F) with AB - BA = Iₙ.",
+  "en": "No AB - BA = I"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.transpose_mul_self_apply"
+  ],
+  "kind": "proved",
+  "id": "transpose_mul_self_diag",
+  "heStatement": "מעל ℝ: (AᵀA)ⱼⱼ = Σᵢ aᵢⱼ²",
+  "he": "האלכסון של AᵀA",
+  "enStatement": "Over ℝ: (AᵀA)ⱼⱼ = Σᵢ aᵢⱼ²",
+  "en": "The diagonal of AᵀA"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.tr_transpose_mul_self"
+  ],
+  "kind": "proved",
+  "id": "trace_transpose_mul_self",
+  "heStatement": "מעל ℝ: tr(AᵀA) = Σᵢ Σⱼ aᵢⱼ²",
+  "he": "tr(AᵀA) סכום ריבועים",
+  "enStatement": "Over ℝ: tr(AᵀA) = Σᵢ Σⱼ aᵢⱼ²",
+  "en": "tr(AᵀA) is a sum of squares"
+ },
+ {
+  "stage": "les6",
+  "lean": [
+   "LinAlg.eq_zero_of_transpose_mul_self_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "transpose_mul_self_zero",
+  "heStatement": "מעל ℝ: אם AᵀA = 0, אז A = 0.",
+  "he": "AᵀA = 0 ⇒ A = 0",
+  "enStatement": "Over ℝ: if AᵀA = 0, then A = 0.",
+  "en": "AᵀA = 0 ⇒ A = 0"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.Ex1.neg_mul_eq",
+   "LinAlg.Ex1.mul_neg_eq",
+   "LinAlg.Ex1.neg_one_mul_eq"
+  ],
+  "kind": "proved",
+  "id": "sign_rules",
+  "heStatement": "(-a) · b = -(a · b), a · (-b) = -(a · b) ו-(-1) · a = -a (תרגיל 1).",
+  "he": "כללי הסימנים",
+  "enStatement": "(-a) · b = -(a · b), a · (-b) = -(a · b) and (-1) · a = -a (sheet 1).",
+  "en": "Sign rules"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.Ex2.polar_eq",
+   "LinAlg.Ex2.cabs_polar",
+   "LinAlg.Ex2.arg_polar"
+  ],
+  "kind": "proved",
+  "id": "polar_form",
+  "heStatement": "r e^{iθ} = r (cos θ + i sin θ), |r e^{iθ}| = r, ואם -π < θ ≤ π אז arg(r e^{iθ}) = θ (תרגיל 2).",
+  "he": "הצגה קוטבית",
+  "enStatement": "r e^{iθ} = r (cos θ + i sin θ), |r e^{iθ}| = r, and arg(r e^{iθ}) = θ when -π < θ ≤ π (sheet 2).",
+  "en": "Polar form"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "Complex.exp_add",
+   "Complex.exp_pi_mul_I",
+   "Complex.exp_two_pi_mul_I"
+  ],
+  "kind": "proved",
+  "id": "exp_rules",
+  "heStatement": "e^{z + w} = e^z e^w, e^{iπ} = -1, e^{2πi} = 1",
+  "he": "חוקי האקספוננט",
+  "enStatement": "e^{z + w} = e^z e^w, e^{iπ} = -1, e^{2πi} = 1",
+  "en": "Rules of the exponential"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "zero_smul",
+   "one_smul",
+   "smul_zero",
+   "neg_one_smul"
+  ],
+  "kind": "proved",
+  "id": "vec_smul_rules",
+  "heStatement": "0 · v = 0, 1 · v = v, a · 0 = 0 ו-(-1) · v = -v",
+  "he": "חוקי הכפל בסקלר",
+  "enStatement": "0 · v = 0, 1 · v = v, a · 0 = 0 and (-1) · v = -v",
+  "en": "Rules of scalar multiplication"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "Matrix.mulVec_add",
+   "Matrix.mulVec_smul",
+   "LinAlg.Ex3.q2_d_add",
+   "LinAlg.Ex3.q2_d_smul"
+  ],
+  "kind": "proved",
+  "id": "mulvec_linear",
+  "heStatement": "A(x + y) = Ax + Ay ו-A(αx) = α(Ax) (תרגיל 3).",
+  "he": "הכפל במטריצה שומר על פעולות",
+  "enStatement": "A(x + y) = Ax + Ay and A(αx) = α(Ax) (sheet 3).",
+  "en": "Multiplying by a matrix respects the operations"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "Matrix.one_mulVec"
+  ],
+  "kind": "proved",
+  "id": "identity_mulvec",
+  "heStatement": "Iₙx = x",
+  "he": "מטריצת היחידה כפול וקטור",
+  "enStatement": "Iₙx = x",
+  "en": "The identity times a vector"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "Finset.sum_add_distrib",
+   "Finset.mul_sum"
+  ],
+  "kind": "proved",
+  "id": "sum_rules",
+  "heStatement": "Σ (aⱼ + bⱼ) = Σ aⱼ + Σ bⱼ ו-c · Σ aⱼ = Σ c · aⱼ",
+  "he": "חוקי הסכום",
+  "enStatement": "Σ (aⱼ + bⱼ) = Σ aⱼ + Σ bⱼ and c · Σ aⱼ = Σ c · aⱼ",
+  "en": "Rules of sums"
+ },
+ {
+  "stage": "les3",
+  "lean": [
+   "add_comm",
+   "add_assoc",
+   "add_left_cancel",
+   "add_right_cancel"
+  ],
+  "kind": "proved",
+  "id": "mat_add_rules",
+  "heStatement": "A + B = B + A, (A + B) + C = A + (B + C), ואם A + B = A + C אז B = C.",
+  "he": "חוקי החיבור של מטריצות ושל n-יות",
+  "enStatement": "A + B = B + A, (A + B) + C = A + (B + C), and A + B = A + C implies B = C.",
+  "en": "Rules of addition for matrices and n-tuples"
+ },
+ {
+  "stage": "les5",
+  "lean": [
+   "pow_succ",
+   "pow_add"
+  ],
+  "kind": "proved",
+  "id": "mat_power_rules",
+  "heStatement": "A^(k+1) = A^k · A ו-A^(k+l) = A^k · A^l",
+  "he": "חוקי החזקות של מטריצה",
+  "enStatement": "A^(k+1) = A^k · A and A^(k+l) = A^k · A^l",
+  "en": "Rules of powers of a matrix"
+ }
+]

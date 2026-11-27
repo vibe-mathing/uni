@@ -1,0 +1,2536 @@
+[
+ {
+  "id": "ex1",
+  "name": {
+   "he": "תרגיל 1",
+   "en": "Exercise sheet 1"
+  },
+  "topic": {
+   "he": "תכונות בסיסיות בשדה · מחלקי אפס · האם זה שדה? · חשבון במספרים מרוכבים",
+   "en": "Basic properties of fields · zero divisors · is it a field? · arithmetic in ℂ"
+  },
+  "parts": [
+   {
+    "id": "1א",
+    "title": {
+     "he": "חוק הצמצום לחיבור",
+     "en": "Cancellation for addition"
+    },
+    "text": {
+     "he": [
+      "יהי F שדה, ויהיו a, b, c ∈ F. הוכיחו: אם a + b = a + c, אז b = c."
+     ],
+     "en": [
+      "Let F be a field and a, b, c ∈ F. Prove: if a + b = a + c, then b = c."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 1, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q1_a` — `(h : FieldAxioms F) (hbc : a + b = a + c) : b = c`",
+     "reasons": "קיום ניטרלי לחיבור (`field_add_zero`), קיום נגדי (`field_exists_neg`), חוק הקיבוץ לחיבור (`field_add_assoc`), חוק החילוף לחיבור (`field_add_comm`), נתון (`given`).",
+     "outline": "יהי n נגדי של a. שרשרת של תשעה שוויונות: b = b + 0 = b + (a + n) = (b + a) + n = (a + b) + n = (a + c) + n = (c + a) + n = c + (a + n) = c + 0 = c. כל מעבר הוא אקסיומה אחת או הנתון."
+    }
+   },
+   {
+    "id": "1ב",
+    "title": {
+     "he": "הנגדי של הנגדי",
+     "en": "The negative of the negative"
+    },
+    "text": {
+     "he": [
+      "הוכיחו: ‎−(−a) = a."
+     ],
+     "en": [
+      "Prove: −(−a) = a."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 1, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q1_b` — `(h : FieldAxioms F) (hneg) (a : F) : -(-a) = a`",
+     "reasons": "קיום נגדי (`field_exists_neg`), חוק החילוף לחיבור (`field_add_comm`), צמצום בחיבור (`field_add_cancel`, או סעיף א׳ `q1_a`).",
+     "outline": "‎−(−a) הוא הנגדי של ‎−a, ולכן ‎(−a) + (−(−a)) = 0. מצד שני ‎(−a) + a = a + (−a) = 0. לכן ‎(−a) + (−(−a)) = (−a) + a, ולפי חוק הצמצום (סעיף א׳) ‎−(−a) = a."
+    }
+   },
+   {
+    "id": "1ג",
+    "title": {
+     "he": "מכפלת שני נגדיים",
+     "en": "The product of two negatives"
+    },
+    "text": {
+     "he": [
+      "הוכיחו: ‎(−a) · (−b) = a · b."
+     ],
+     "en": [
+      "Prove: (−a) · (−b) = a · b."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 1, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q1_c` — `(h : FieldAxioms F) (hneg) (a b : F) : (-a) * (-b) = a * b`",
+     "reasons": "סימנים מהתרגול (`neg_mul_eq`, `mul_neg_eq`; אין עדיין רשומה בקטלוג), סעיף ב׳ (`q1_b`).",
+     "outline": "‎(−a)·(−b) = −(a·(−b)) = −(−(a·b)) = a·b: שני המעברים הראשונים הם כללי הסימנים מהתרגול, והאחרון הוא סעיף ב׳ עבור a·b."
+    }
+   },
+   {
+    "id": "1ד",
+    "title": {
+     "he": "חוק הצמצום לכפל",
+     "en": "Cancellation for multiplication"
+    },
+    "text": {
+     "he": [
+      "הוכיחו: אם a ≠ 0 ו-a · b = a · c, אז b = c. הראו בדוגמה שבלי ההנחה a ≠ 0 הטענה אינה נכונה."
+     ],
+     "en": [
+      "Prove: if a ≠ 0 and a · b = a · c, then b = c. Show by an example that without a ≠ 0 the claim is false."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 1, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q1_d` — `(h : FieldAxioms F) (ha : a ≠ 0) (hbc : a * b = a * c) : b = c`; הדוגמה: `LinAlg.Ex1.q1_d_counterexample` — `∃ a b c : F, a * b = a * c ∧ b ≠ c`",
+     "reasons": "קיום הפכי (`field_exists_inv`), קיום ניטרלי לכפל (`field_one_mul`), חוק הקיבוץ לכפל (`field_mul_assoc`), חוק החילוף לכפל (`field_mul_comm`); לדוגמה: כפל באפס (`field_mul_zero`), 0 ≠ 1 (`field_zero_ne_one`).",
+     "outline": "יהי d ההפכי של a. אז b = 1·b = (d·a)·b = d·(a·b) = d·(a·c) = (d·a)·c = 1·c = c. בלי a ≠ 0: עבור a = 0, ‏b = 0, ‏c = 1 מתקיים 0·0 = 0 = 0·1, אבל 0 ≠ 1."
+    }
+   },
+   {
+    "id": "1ה",
+    "title": {
+     "he": "משוואה ממעלה ראשונה",
+     "en": "A linear equation"
+    },
+    "text": {
+     "he": [
+      "הוכיחו: אם a ≠ 0, אז למשוואה a · x + b = 0 יש פתרון אחד ויחיד x ∈ F, והוא x = −(a⁻¹ · b)."
+     ],
+     "en": [
+      "Prove: if a ≠ 0, the equation a · x + b = 0 has exactly one solution x ∈ F, namely x = −(a⁻¹ · b)."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 1, סעיף ה׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q1_e` — `(h) (hneg) (hinv) (ha : a ≠ 0) (b x : F) : a * x + b = 0 ↔ x = -(a⁻¹ * b)` (כיוון ⇐ הוא הקיום, כיוון ⇒ הוא היחידות)",
+     "reasons": "סימנים (`mul_neg_eq`), חוק הקיבוץ לכפל (`field_mul_assoc`), קיום הפכי (`field_exists_inv`), קיום ניטרלי לכפל (`field_one_mul`), קיום נגדי (`field_exists_neg`), חוק החילוף לחיבור (`field_add_comm`), סעיפים א׳ ו-ד׳.",
+     "outline": "קיום: a·(−(a⁻¹·b)) + b = −(a·(a⁻¹·b)) + b = −((a·a⁻¹)·b) + b = −(1·b) + b = (−b) + b = 0. יחידות: אם a·x + b = 0 = a·y + b, אז b + a·x = b + a·y, ולפי סעיף א׳ a·x = a·y, ולפי סעיף ד׳ x = y."
+    }
+   },
+   {
+    "id": "2א",
+    "title": {
+     "he": "אם a² = 1",
+     "en": "If a² = 1"
+    },
+    "text": {
+     "he": [
+      "יהי F שדה, ויהי a ∈ F. הוכיחו: אם a² = 1, אז a = 1 או a = −1. (כאן a² := a · a. רמז: חשבו את ‎(a − 1) · (a + 1).)"
+     ],
+     "en": [
+      "Let F be a field and a ∈ F. Prove: if a² = 1, then a = 1 or a = −1. (Here a² := a · a. Hint: compute (a − 1) · (a + 1).)"
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 2, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q2_a` — `(h) (hneg) (ha : a * a = 1) : a = 1 ∨ a = -1`",
+     "reasons": "חוק הפילוג (`field_mul_add`), חוק הפילוג מימין (`field_add_mul`), סימנים (`neg_one_mul_eq`), יחידה מימין (`field_mul_one`), חוק הקיבוץ לחיבור (`field_add_assoc`), קיום נגדי (`field_exists_neg`), אפס משמאל (`field_zero_add`), נתון, אין מחלקי אפס (`field_no_zero_div`), צמצום בחיבור (`field_add_cancel`), יחידות הנגדי (`field_neg_unique`).",
+     "outline": "בעשרה מעברים ‎(a + (−1))·(a + 1) = a² + (−1) = 1 + (−1) = 0. בשדה אין מחלקי אפס, ולכן a + (−1) = 0, ואז a = 1 (צמצום, שלב העזר `eq_of_add_neg_eq_zero`), או a + 1 = 0, ואז a הוא נגדי של 1, ולפי יחידות הנגדי a = −1."
+    }
+   },
+   {
+    "id": "2ב",
+    "title": {
+     "he": "אם a² = a",
+     "en": "If a² = a"
+    },
+    "text": {
+     "he": [
+      "יהי F שדה, ויהי a ∈ F. הוכיחו: אם a² = a, אז a = 0 או a = 1."
+     ],
+     "en": [
+      "Let F be a field and a ∈ F. Prove: if a² = a, then a = 0 or a = 1."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 2, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q2_b` — `(h) (hneg) (ha : a * a = a) : a = 0 ∨ a = 1`",
+     "reasons": "חוק הפילוג (`field_mul_add`), סימנים (`mul_neg_eq`), יחידה מימין (`field_mul_one`), נתון, קיום נגדי (`field_exists_neg`), אין מחלקי אפס (`field_no_zero_div`).",
+     "outline": "a·(a − 1) = a·a + a·(−1) = a² + (−(a·1)) = a² + (−a) = a + (−a) = 0. אין מחלקי אפס, ולכן a = 0 או a − 1 = 0, ובמקרה השני, כמו בסעיף א׳, a = 1."
+    }
+   },
+   {
+    "id": "2ג",
+    "title": {
+     "he": "אם a³ = a",
+     "en": "If a³ = a"
+    },
+    "text": {
+     "he": [
+      "יהי F שדה, ויהי a ∈ F. הוכיחו: אם a³ = a, אז a ∈ {0, 1, −1}. (כאן a³ := a · a². רמז: היעזרו בסעיף (א).)"
+     ],
+     "en": [
+      "Let F be a field and a ∈ F. Prove: if a³ = a, then a ∈ {0, 1, −1}. (Here a³ := a · a². Hint: use part (a).)"
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 2, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q2_c` — `(h) (hneg) (ha : a * (a * a) = a) : a ∈ ({0, 1, -1} : Set F)`",
+     "reasons": "חוק הפילוג (`field_mul_add`), סימנים (`mul_neg_eq`), יחידה מימין (`field_mul_one`), נתון, קיום נגדי (`field_exists_neg`), אין מחלקי אפס (`field_no_zero_div`), סעיף א׳ (`q2_a`).",
+     "outline": "a·(a² − 1) = a³ + (−a) = a + (−a) = 0. לכן a = 0, או a² − 1 = 0, כלומר a² = 1, ולפי סעיף א׳ a = 1 או a = −1."
+    }
+   },
+   {
+    "id": "3א",
+    "title": {
+     "he": "האם ℤ שדה?",
+     "en": "Is ℤ a field?"
+    },
+    "text": {
+     "he": [
+      "קבעו אם ‎(ℤ, +, ·), עם החיבור והכפל הרגילים, היא שדה, והוכיחו את תשובתכם."
+     ],
+     "en": [
+      "Decide whether (ℤ, +, ·) with the usual operations is a field, and prove your answer."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 3, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q3_a` — `¬ FieldAxioms ℤ` (תשובה: לא)",
+     "reasons": "קיום הפכי (`field_exists_inv`), חשבון (`algebra`); ראו גם `int_not_closed_div`.",
+     "outline": "ל-2 אין הפכי: אם b ≤ 0 אז 2b ≤ 0 < 1, ואם b ≥ 1 אז 2b ≥ 2 > 1. לכן אקסיומת קיום ההפכי לא מתקיימת."
+    }
+   },
+   {
+    "id": "3ב",
+    "title": {
+     "he": "האם ℤ[√2] שדה?",
+     "en": "Is ℤ[√2] a field?"
+    },
+    "text": {
+     "he": [
+      "קבעו אם ‎ℤ[√2] = {a + b√2 : a, b ∈ ℤ}, עם החיבור והכפל של מספרים ממשיים, הוא שדה, והוכיחו."
+     ],
+     "en": [
+      "Decide whether ℤ[√2] = {a + b√2 : a, b ∈ ℤ}, with the operations of ℝ, is a field."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 3, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q3_b` — `¬ FieldAxioms zSqrtTwo` (תשובה: לא). `zSqrtTwo` הוא ℤ[√2] כתת-חוג של ℝ, עם הפעולות של ℝ; `zSqrtTwo_mem` פורש את ההגדרה.",
+     "reasons": "קיום הפכי (`field_exists_inv`), √2 אינו רציונלי (`sqrt_two_irrational`), חשבון.",
+     "outline": "נניח 2·(a + b√2) = 1. אם b ≠ 0, אז ‎√2 = (1 − 2a)/(2b) ∈ ℚ, סתירה. אם b = 0, אז 2a = 1, וזה בלתי אפשרי ב-ℤ. (לעומת זאת ℚ[√2] הוא שדה.)"
+    }
+   },
+   {
+    "id": "3ג",
+    "title": {
+     "he": "האם ℚ[i] שדה?",
+     "en": "Is ℚ[i] a field?"
+    },
+    "text": {
+     "he": [
+      "קבעו אם ‎ℚ[i] = {a + bi : a, b ∈ ℚ}, עם החיבור והכפל של מספרים מרוכבים, הוא שדה. (רמז: אין צורך לבדוק מחדש את חוקי החילוף, הקיבוץ והפילוג. למה?)"
+     ],
+     "en": [
+      "Decide whether ℚ[i] = {a + bi : a, b ∈ ℚ}, with the operations of ℂ, is a field. (Hint: there is no need to recheck the commutative, associative and distributive laws. Why?)"
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 3, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q3_c` — `FieldAxioms qI` (תשובה: כן). `qI` הוא ℚ[i] כתת-שדה של ℂ, הבנוי מטענות הסגירות `qI_add_mem`, `qI_mul_mem`, `qI_neg_mem`, `qI_inv_mem`; `qI_mem` פורש את ההגדרה.",
+     "reasons": "חיבור וכפל מרוכבים (`complex_add_def`, `complex_mul_def`), נוסחה להפכי (`complex_inv_formula`), ℂ הוא שדה (`complex_field`).",
+     "outline": "ℚ[i] סגורה לחיבור ולכפל, ומכילה את 0, את 1, את הנגדי ‎−a − bi ואת ההפכי ‎a/(a² + b²) − b/(a² + b²)·i. חוקי החילוף, הקיבוץ והפילוג הם שוויונות שלא דורשים למצוא איבר, ולכן הם עוברים בירושה מ-ℂ (זו התשובה לרמז)."
+    }
+   },
+   {
+    "id": "3ד",
+    "title": {
+     "he": "ℝ עם הכפל a ⊙ b = 2ab",
+     "en": "ℝ with the multiplication a ⊙ b = 2ab"
+    },
+    "text": {
+     "he": [
+      "קבעו אם ℝ עם החיבור הרגיל, ועם פעולת הכפל a ⊙ b := 2ab, הוא שדה. אם זה שדה, מהו 1_F, ומהו ההפכי של a ≠ 0?"
+     ],
+     "en": [
+      "Decide whether ℝ with the usual addition and the multiplication a ⊙ b := 2ab is a field. If it is, what is 1_F, and what is the inverse of a ≠ 0?"
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 3, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q3_d` — `FieldAxioms RDot` (תשובה: כן); `LinAlg.Ex1.q3_d_one` — `(∀ a, e * a = a) ↔ e = ⟨1 / 2⟩` (1_F = 1/2, והוא היחיד); `LinAlg.Ex1.q3_d_inv` — `a ≠ 0 → a * ⟨1 / (4 * a.val)⟩ = ⟨1 / 2⟩`. ‏`RDot` הוא עותק של ℝ שהכפל שלו הוא ⊙ (ב-Lean לכל טיפוס יש כפל אחד).",
+     "reasons": "הגדרת שדה (`field_def`), חשבון.",
+     "outline": "אקסיומות החיבור הן של ℝ. ‏a ⊙ b = 2ab = b ⊙ a; ‏(a ⊙ b) ⊙ c = 4abc = a ⊙ (b ⊙ c); ‏½ ⊙ a = a; ‏a ⊙ 1/(4a) = ½; ‏a ⊙ (b + c) = a ⊙ b + a ⊙ c; ו-½ ≠ 0. המסקנה: 1_F הוא שם לניטרלי לכפל, וכאן הוא ½."
+    }
+   },
+   {
+    "id": "4א",
+    "title": {
+     "he": "סכום, מכפלה, צמוד וערך מוחלט",
+     "en": "Sum, product, conjugate and modulus"
+    },
+    "text": {
+     "he": [
+      "יהיו z = 2 − 3i ו-w = 1 + 2i. חשבו את z + w, ‏z · w, ‏z̄ ו-‖z‖, וכתבו כל תוצאה בצורה x + yi."
+     ],
+     "en": [
+      "Let z = 2 − 3i and w = 1 + 2i. Compute z + w, z · w, z̄ and |z|, in the form x + yi."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 4, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q4_a_add` — `(2 - 3 * I) + (1 + 2 * I) = 3 - I`; `q4_a_mul` — `(2 - 3 * I) * (1 + 2 * I) = 8 + I`; `q4_a_conj` — `cconj (2 - 3 * I) = 2 + 3 * I`; `q4_a_abs` — `cabs (2 - 3 * I) = √13`",
+     "reasons": "חיבור מרוכבים (`complex_add_def`), כפל מרוכבים (`complex_mul_def`), צמוד (`complex_conj_def`), ערך מוחלט (`complex_abs_def`), חשבון.",
+     "outline": "z + w = 3 − i; ‏z·w = (2 + 6) + (4 − 3)i = 8 + i; ‏z̄ = 2 + 3i; ‏‖z‖ = √(4 + 9) = √13."
+    }
+   },
+   {
+    "id": "4ב",
+    "title": {
+     "he": "הפכי ומנה",
+     "en": "Inverse and quotient"
+    },
+    "text": {
+     "he": [
+      "חשבו את w⁻¹ ואת z/w. מהם Re(z/w) ו-Im(z/w)?"
+     ],
+     "en": [
+      "Compute w⁻¹ and z/w. What are Re(z/w) and Im(z/w)?"
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 4, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q4_b_inv` — `(1 + 2 * I)⁻¹ = 1 / 5 - 2 / 5 * I`; `q4_b_div` — `(2 - 3 * I) / (1 + 2 * I) = -4 / 5 - 7 / 5 * I`; `q4_b_re_im` — `Re = -4 / 5 ∧ Im = -7 / 5`",
+     "reasons": "נוסחה להפכי (`complex_inv_formula`), צמוד (`complex_conj_def`), ערך מוחלט (`complex_abs_def`), חילוק (`field_div_def`), כפל מרוכבים (`complex_mul_def`).",
+     "outline": "‎w̄ = 1 − 2i ו-‖w‖² = 5, ולכן w⁻¹ = (1 − 2i)/5. ‏z/w = z·w⁻¹ = (2 − 3i)(1/5 − (2/5)i) = −4/5 − (7/5)i. בדיקה: ‎(1 + 2i)(−4/5 − (7/5)i) = 2 − 3i."
+    }
+   },
+   {
+    "id": "4ג",
+    "title": {
+     "he": "חזקה של i",
+     "en": "A power of i"
+    },
+    "text": {
+     "he": [
+      "חשבו את i^2026."
+     ],
+     "en": [
+      "Compute i^2026."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 1, שאלה 4, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex1.q4_c` — `I ^ 2026 = -1`",
+     "reasons": "i · i = −1 (`i_mul_i`), חשבון.",
+     "outline": "i² = −1, ולכן i⁴ = 1. כיוון ש-2026 = 4 · 506 + 2, ‏i^2026 = (i⁴)^506 · i² = −1."
+    }
+   }
+  ]
+ },
+ {
+  "id": "ex2",
+  "name": {
+   "he": "תרגיל 2",
+   "en": "Exercise sheet 2"
+  },
+  "topic": {
+   "he": "הצמוד והערך המוחלט · משוואות במספרים מרוכבים · הצגה קוטבית · חילוק עם שארית · המערכות ℤₙ",
+   "en": "Conjugate and absolute value · equations in ℂ · polar form · division with remainder · ℤₙ"
+  },
+  "parts": [
+   {
+    "id": "1א",
+    "title": {
+     "he": "הצמוד של סכום",
+     "en": "The conjugate of a sum"
+    },
+    "text": {
+     "he": [
+      "הוכיחו שלכל z, w ∈ ℂ: הצמוד של z + w הוא z̄ + w̄."
+     ],
+     "en": [
+      "Prove that for all z, w ∈ ℂ, the conjugate of z + w is z̄ + w̄."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 1, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q1_a` — `cconj (z + w) = cconj z + cconj w`",
+     "reasons": "צמוד (`complex_conj_def`), חיבור מרוכבים (`complex_add_def`), שוויון מספרים מרוכבים (`complex_ext`).",
+     "outline": "עם z = a + bi ו-w = c + di, שני האגפים שווים ל-‎(a + c) − (b + d)i."
+    }
+   },
+   {
+    "id": "1ב",
+    "title": {
+     "he": "הצמוד של מכפלה",
+     "en": "The conjugate of a product"
+    },
+    "text": {
+     "he": [
+      "הוכיחו שלכל z, w ∈ ℂ: הצמוד של z · w הוא z̄ · w̄."
+     ],
+     "en": [
+      "Prove that for all z, w ∈ ℂ, the conjugate of z · w is z̄ · w̄."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 1, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q1_b` — `cconj (z * w) = cconj z * cconj w`",
+     "reasons": "צמוד (`complex_conj_def`), כפל מרוכבים (`complex_mul_def`), שוויון מספרים מרוכבים (`complex_ext`).",
+     "outline": "הצמוד של ‎(ac − bd) + (ad + bc)i הוא ‎(ac − bd) − (ad + bc)i, ובחישוב ‎(a − bi)(c − di) מקבלים אותו מספר."
+    }
+   },
+   {
+    "id": "1ג",
+    "title": {
+     "he": "סכום והפרש עם הצמוד",
+     "en": "Sum and difference with the conjugate"
+    },
+    "text": {
+     "he": [
+      "הוכיחו: z + z̄ = 2Re(z) ו-z − z̄ = 2i Im(z)."
+     ],
+     "en": [
+      "Prove: z + z̄ = 2 Re(z) and z − z̄ = 2i Im(z)."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 1, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q1_c` — `z + cconj z = 2 * (z.re : ℂ) ∧ z - cconj z = 2 * I * (z.im : ℂ)`",
+     "reasons": "צמוד (`complex_conj_def`), מספר מרוכב (`complex_def`), שוויון מספרים מרוכבים (`complex_ext`).",
+     "outline": "‎(a + bi) + (a − bi) = 2a + 0i, ו-‎(a + bi) + (−a + bi) = 0 + 2bi."
+    }
+   },
+   {
+    "id": "1ד",
+    "title": {
+     "he": "מתי z̄ = z",
+     "en": "When z̄ = z"
+    },
+    "text": {
+     "he": [
+      "הוכיחו: z̄ = z אם ורק אם z ∈ ℝ, כלומר Im(z) = 0."
+     ],
+     "en": [
+      "Prove: z̄ = z if and only if z ∈ ℝ, that is Im(z) = 0."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 1, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q1_d` — `cconj z = z ↔ z.im = 0`",
+     "reasons": "שוויון מספרים מרוכבים (`complex_ext`), צמוד (`complex_conj_def`), חשבון.",
+     "outline": "z̄ = z אם ורק אם a − bi = a + bi, אם ורק אם ‎−b = b, אם ורק אם 2b = 0, אם ורק אם b = 0."
+    }
+   },
+   {
+    "id": "1ה",
+    "title": {
+     "he": "הערך המוחלט של מכפלה",
+     "en": "The modulus of a product"
+    },
+    "text": {
+     "he": [
+      "הוכיחו: ‖z · w‖ = ‖z‖ · ‖w‖. (רמז: השתמשו בטענה z · z̄ = ‖z‖² מהשיעור ובסעיף (ב).)"
+     ],
+     "en": [
+      "Prove: |z · w| = |z| · |w|. (Hint: use z · z̄ = |z|² and part (b).)"
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 1, סעיף ה׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q1_e` — `cabs (z * w) = cabs z * cabs w`",
+     "reasons": "מרוכב כפול הצמוד שלו (`mul_conj`), סעיף ב׳ (`q1_b`), חוקי החילוף והקיבוץ ב-ℂ, ומספרים אי-שליליים שריבועיהם שווים הם שווים (`sq_eq_sq₀` של Mathlib; אין רשומה בקטלוג).",
+     "outline": "‖zw‖² = (zw)·(conj(zw)) = (zw)(z̄w̄) = (zz̄)(ww̄) = ‖z‖²‖w‖² = (‖z‖‖w‖)². שני המספרים ‖zw‖ ו-‖z‖‖w‖ אי-שליליים וריבועיהם שווים, ולכן הם שווים."
+    }
+   },
+   {
+    "id": "2א",
+    "title": {
+     "he": "z² = −3 + 4i",
+     "en": "z² = −3 + 4i"
+    },
+    "text": {
+     "he": [
+      "מצאו את כל ה-z ∈ ℂ שעבורם z² = −3 + 4i. (רמז: כתבו z = x + yi עם x, y ∈ ℝ, והשוו את החלק הממשי ואת החלק המדומה של שני האגפים.)"
+     ],
+     "en": [
+      "Find all z ∈ ℂ with z² = −3 + 4i. (Hint: write z = x + yi and compare real and imaginary parts.)"
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 2, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q2_a` — `{z : ℂ | z ^ 2 = -3 + 4 * I} = {1 + 2 * I, -1 - 2 * I}`",
+     "reasons": "כפל מרוכבים (`complex_mul_def`), i · i = −1 (`i_mul_i`), ℂ הוא שדה ולכן אין בו מחלקי אפס (`complex_field`, `field_no_zero_div`), חשבון.",
+     "outline": "בקורס: x² − y² = −3 ו-2xy = 4, ולכן y = 2/x ו-‎(x² + 4)(x² − 1) = 0, כלומר x = ±1. ב-Lean ההוכחה מפרקת: z² − (−3 + 4i) = (z − (1 + 2i))(z + 1 + 2i), כי ‎(1 + 2i)² = −3 + 4i. הפתרונות: 1 + 2i ו-‎−1 − 2i."
+    }
+   },
+   {
+    "id": "2ב",
+    "title": {
+     "he": "z² + 2z + 5 = 0",
+     "en": "z² + 2z + 5 = 0"
+    },
+    "text": {
+     "he": [
+      "פתרו ב-ℂ את המשוואה z² + 2z + 5 = 0."
+     ],
+     "en": [
+      "Solve z² + 2z + 5 = 0 in ℂ."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 2, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q2_b` — `{z : ℂ | z ^ 2 + 2 * z + 5 = 0} = {-1 + 2 * I, -1 - 2 * I}`",
+     "reasons": "i · i = −1 (`i_mul_i`), אין מחלקי אפס (`field_no_zero_div`), חשבון.",
+     "outline": "משלימים לריבוע: z² + 2z + 5 = (z + 1)² + 4, ולכן ‎(z + 1)² = −4, כלומר z + 1 = ±2i. הפתרונות: ‎−1 + 2i ו-‎−1 − 2i."
+    }
+   },
+   {
+    "id": "2ג",
+    "title": {
+     "he": "z̄ = z²",
+     "en": "z̄ = z²"
+    },
+    "text": {
+     "he": [
+      "מצאו את כל ה-z ∈ ℂ שעבורם z̄ = z²."
+     ],
+     "en": [
+      "Find all z ∈ ℂ with z̄ = z²."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 2, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q2_c` — `{z : ℂ | cconj z = z ^ 2} = {0, 1, (-1/2 : ℝ) + (√3/2 : ℝ) * I, (-1/2 : ℝ) - (√3/2 : ℝ) * I}`",
+     "reasons": "שוויון מספרים מרוכבים (`complex_ext`), צמוד (`complex_conj_def`), כפל מרוכבים (`complex_mul_def`), אין מחלקי אפס ב-ℝ (`field_no_zero_div`), חשבון.",
+     "outline": "עם z = x + yi: ‏x = x² − y² ו-‎−y = 2xy, כלומר y(2x + 1) = 0. אם y = 0 אז x(x − 1) = 0, ומקבלים 0 ו-1. אם x = −½ אז y² = ¾, כלומר y = ±√3/2. (שלושת הפתרונות השונים מאפס הם השורשים של z³ = 1.)"
+    }
+   },
+   {
+    "id": "3א",
+    "title": {
+     "he": "הצגה קוטבית של z = 1 − i ושל w = −√3 + i",
+     "en": "Polar form of z = 1 − i and of w = −√3 + i"
+    },
+    "text": {
+     "he": [
+      "מצאו את ההצגה הקוטבית של z = 1 − i ושל w = −√3 + i."
+     ],
+     "en": [
+      "Find the polar form of z = 1 − i and of w = −√3 + i."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 3, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q3_a_z` — `1 - I = (√2 : ℝ) * exp ((-(π / 4) : ℝ) * I) ∧ cabs (1 - I) = √2 ∧ arg (1 - I) = -(π / 4)`; `LinAlg.Ex2.q3_a_w` — `-(√3 : ℝ) + I = 2 * exp ((5 * π / 6 : ℝ) * I) ∧ cabs (…) = 2 ∧ arg (…) = 5 * π / 6`",
+     "reasons": "ההצגה הקוטבית (`polar_eq`, `cabs_polar`, `arg_polar`; אין עדיין רשומה בקטלוג), ערכי cos ו-sin בזוויות π/4 ו-π/6.",
+     "outline": "ל-z: ‏r = √(1 + 1) = √2, ‏a = 1 > 0, ולכן θ = arctan(−1) = −π/4. ל-w: ‏r = √(3 + 1) = 2, ‏a = −√3 < 0, ולכן θ = arctan(−1/√3) + π = 5π/6."
+    }
+   },
+   {
+    "id": "3ב",
+    "title": {
+     "he": "z⁸ ו-w⁶",
+     "en": "z⁸ and w⁶"
+    },
+    "text": {
+     "he": [
+      "חשבו את z⁸ ואת w⁶."
+     ],
+     "en": [
+      "Compute z⁸ and w⁶."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 3, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q3_b_z` — `(1 - I) ^ 8 = 16`; `LinAlg.Ex2.q3_b_w` — `(-(√3 : ℝ) + I) ^ 6 = -64`",
+     "reasons": "סעיף א׳, נוסחת דה-מואבר (`Complex.exp_mul_ofNat`), e^{2πi} = 1 ו-e^{πi} = −1 (`Complex.exp_two_pi_mul_I`, `Complex.exp_pi_mul_I`); אין עדיין רשומות בקטלוג.",
+     "outline": "z⁸ = (√2)⁸ e^{−i·8π/4} = 16 e^{−2πi} = 16, ו-w⁶ = 2⁶ e^{i·6·5π/6} = 64 e^{5πi} = 64 e^{πi} = −64."
+    }
+   },
+   {
+    "id": "3ג",
+    "title": {
+     "he": "z · w בהצגה קוטבית",
+     "en": "z · w in polar form"
+    },
+    "text": {
+     "he": [
+      "כתבו את z · w בהצגה קוטבית."
+     ],
+     "en": [
+      "Write z · w in polar form."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 3, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q3_c` — `(1 - I) * (-(√3 : ℝ) + I) = (2 * √2 : ℝ) * exp ((7 * π / 12 : ℝ) * I) ∧ cabs (…) = 2 * √2 ∧ arg (…) = 7 * π / 12`",
+     "reasons": "סעיף א׳, e^{x + y} = e^x e^y, ההצגה הקוטבית (`cabs_polar`, `arg_polar`).",
+     "outline": "בכפל הרדיוסים מוכפלים והזוויות מתחברות: z·w = √2 · 2 e^{i(−π/4 + 5π/6)} = 2√2 e^{i7π/12}. בדיקה: z·w = (1 − √3) + (1 + √3)i, ו-‖z·w‖² = 8."
+    }
+   },
+   {
+    "id": "3ד",
+    "title": {
+     "he": "z³ = −8",
+     "en": "z³ = −8"
+    },
+    "text": {
+     "he": [
+      "מצאו את כל הפתרונות של המשוואה z³ = −8, וסמנו אותם במישור המרוכב."
+     ],
+     "en": [
+      "Find all solutions of z³ = −8, and mark them in the complex plane."
+     ]
+    },
+    "stage": "les1",
+    "source": "תרגיל 2, שאלה 3, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q3_d` — `{z : ℂ | z ^ 3 = -8} = {1 + (√3 : ℝ) * I, -2, 1 - (√3 : ℝ) * I}`; ההצגה הקוטבית של הפתרונות: `LinAlg.Ex2.q3_d_polar` — `1 + √3 i = 2 e^{iπ/3}`, `−2 = 2 e^{iπ}`, `1 − √3 i = 2 e^{i5π/3}`; הסימון במישור: `LinAlg.Ex2.q3_d_circle` — `∀ z ∈ {z | z ^ 3 = -8}, cabs z = 2` (הציור עצמו אינו טענה; תוכנו, כפי שהקורס כותב מתחתיו, הוא ששלושת הפתרונות על מעגל ברדיוס 2, בהפרשים של 120°).",
+     "reasons": "הנוסחה לשורשים (מהתרגול; אין רשומה בקטלוג), ההצגה הקוטבית (`polar_eq`, `cabs_polar`), אין מחלקי אפס.",
+     "outline": "‎−8 = 8e^{iπ}, ולפי הנוסחה לשורשים z_k = ∛8 e^{i(π + 2πk)/3}, ‏k = 0, 1, 2: ‏z₀ = 1 + √3 i, ‏z₁ = −2, ‏z₂ = 1 − √3 i. ב-Lean: z³ + 8 = (z − z₀)(z + 2)(z − z₂)."
+    }
+   },
+   {
+    "id": "4א",
+    "title": {
+     "he": "מנה ושארית",
+     "en": "Quotient and remainder"
+    },
+    "text": {
+     "he": [
+      "מצאו את המנה ואת השארית בחלוקה של m ב-n, עבור ‎(m, n) = (47, 6), ‏(6, 47), ‏(100, 7)."
+     ],
+     "en": [
+      "Find the quotient and the remainder of m divided by n for (m, n) = (47, 6), (6, 47), (100, 7)."
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 4, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q4_a_1` — `IsDivRem 47 6 q r ↔ q = 7 ∧ r = 5`; `q4_a_2` — `IsDivRem 6 47 q r ↔ q = 0 ∧ r = 6`; `q4_a_3` — `IsDivRem 100 7 q r ↔ q = 14 ∧ r = 2`",
+     "reasons": "חילוק עם שארית (`div_rem_def`), קיום ויחידות (`div_rem_exists_unique`), מנה 0 כאשר m < n (`quot_zero_of_lt`).",
+     "outline": "‏47 = 7·6 + 5, ‏6 = 0·47 + 6, ‏100 = 14·7 + 2, ובכל מקרה השארית קטנה מ-n. לפי היחידות, זו המנה וזו השארית."
+    }
+   },
+   {
+    "id": "4ב",
+    "title": {
+     "he": "n ∣ m אם ורק אם השארית 0",
+     "en": "n ∣ m if and only if the remainder is 0"
+    },
+    "text": {
+     "he": [
+      "יהיו m, n ∈ ℕ, ותהי r השארית של m בחלוקה ב-n. הוכיחו: n ∣ m אם ורק אם r = 0."
+     ],
+     "en": [
+      "Let m, n ∈ ℕ and let r be the remainder of m divided by n. Prove: n ∣ m if and only if r = 0."
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 4, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q4_b` — `(h : IsDivRem m n q r) : Divides n m ↔ r = 0` (ב-`Divides` של שיעור 2 מותר q = 0, ולכן Lean לא צריך את ההנחה m ≥ 1 שהקורס משתמש בה)",
+     "reasons": "מחלק (`divides_def`), חילוק עם שארית (`div_rem_def`), קיום ויחידות (`div_rem_exists_unique`).",
+     "outline": "אם r = 0 אז m = q·n, ולכן n ∣ m. אם n ∣ m, אז m = k·n = k·n + 0, כלומר גם ‎(k, 0) מקיים את שתי התכונות, ולפי היחידות r = 0."
+    }
+   },
+   {
+    "id": "4ג",
+    "title": {
+     "he": "השארית של סכום",
+     "en": "The remainder of a sum"
+    },
+    "text": {
+     "he": [
+      "יהיו n, x, y ∈ ℕ, ויהיו r_x ו-r_y השאריות של x ושל y בחלוקה ב-n. הוכיחו שהשארית של x + y בחלוקה ב-n היא r_x ⊕ r_y, כאשר ⊕ הוא החיבור ב-ℤₙ."
+     ],
+     "en": [
+      "Let r_x and r_y be the remainders of x and y divided by n. Prove that the remainder of x + y is r_x ⊕ r_y (addition in ℤₙ)."
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 4, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q4_c` — `remZn hn (x + y) = remZn hn x ⊕ₙ remZn hn y` (הגרסה החיבורית של `remZn_mul`)",
+     "reasons": "המנה והשארית (`quot_rem_def`), חיבור ב-ℤₙ (`zn_add_def`), קיום ויחידות (`div_rem_exists_unique`).",
+     "outline": "x = q₁n + r_x, ‏y = q₂n + r_y, ו-r_x + r_y = q₃n + (r_x ⊕ r_y). לכן x + y = (q₁ + q₂ + q₃)n + (r_x ⊕ r_y) עם ‎0 ≤ r_x ⊕ r_y < n, ולפי היחידות זו השארית."
+    }
+   },
+   {
+    "id": "4ד",
+    "title": {
+     "he": "ריבועים בחלוקה ב-4",
+     "en": "Squares modulo 4"
+    },
+    "text": {
+     "he": [
+      "הוכיחו שלכל m ∈ ℕ, השארית של m² בחלוקה ב-4 היא 0 או 1. הסיקו שאין m ∈ ℕ ו-k ≥ 0 שלם כך ש-m² = 4k + 3."
+     ],
+     "en": [
+      "Prove that for every m ∈ ℕ the remainder of m² divided by 4 is 0 or 1. Deduce that there are no m ∈ ℕ and integer k ≥ 0 with m² = 4k + 3."
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 4, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q4_d` — `m ^ 2 % 4 = 0 ∨ m ^ 2 % 4 = 1`; `LinAlg.Ex2.q4_d_no_square` — `¬ ∃ m k : ℕ, m ^ 2 = 4 * k + 3`",
+     "reasons": "השארית של מכפלה (`rem_mul`), כפל ב-ℤₙ (`zn_mul_def`), המנה והשארית (`quot_rem_def`), חילוק עם שארית (`div_rem_def`).",
+     "outline": "אם r השארית של m, אז השארית של m² היא r ⊙ r, ו-0⊙0 = 0, ‏1⊙1 = 1, ‏2⊙2 = 0, ‏3⊙3 = 1 ב-ℤ₄. אם m² = 4k + 3, אז לפי היחידות השארית של m² היא 3, סתירה."
+    }
+   },
+   {
+    "id": "5א",
+    "title": {
+     "he": "טבלאות ℤ₄",
+     "en": "The tables of ℤ₄"
+    },
+    "text": {
+     "he": [
+      "כתבו את טבלאות החיבור והכפל של ℤ₄."
+     ],
+     "en": [
+      "Write the addition and multiplication tables of ℤ₄."
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 5, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q5_a_add` — `(fun a b : Zn 4 => a ⊕ₙ b) = ![![0, 1, 2, 3], ![1, 2, 3, 0], ![2, 3, 0, 1], ![3, 0, 1, 2]]`; `q5_a_mul` — `(fun a b : Zn 4 => a ⊙ₙ b) = ![![0, 0, 0, 0], ![0, 1, 2, 3], ![0, 2, 0, 2], ![0, 3, 2, 1]]` (שורה a, עמודה b)",
+     "reasons": "חיבור ב-ℤₙ (`zn_add_def`), כפל ב-ℤₙ (`zn_mul_def`), חשבון.",
+     "outline": "מחשבים כרגיל ולוקחים שארית בחלוקה ב-4; למשל 3 ⊕ 3 = 2 כי 6 = 1·4 + 2, ו-3 ⊙ 3 = 1 כי 9 = 2·4 + 1."
+    }
+   },
+   {
+    "id": "5ב",
+    "title": {
+     "he": "האם ℤ₄ שדה?",
+     "en": "Is ℤ₄ a field?"
+    },
+    "text": {
+     "he": [
+      "האם ℤ₄ הוא שדה? לאילו איברים שונים מאפס ב-ℤ₄ אין הפכי?"
+     ],
+     "en": [
+      "Is ℤ₄ a field? Which nonzero elements of ℤ₄ have no inverse?"
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 5, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q5_b_not_field` — `¬ FieldAxioms (Zn 4)`; `LinAlg.Ex2.q5_b_no_inv` — `{a : Zn 4 | a ≠ 0 ∧ ¬ ∃ b, a ⊙ₙ b = 1} = {2}`",
+     "reasons": "ℤₚ הוא שדה, ול-n ≥ 2: ℤₙ שדה אם ורק אם n ראשוני (`zn_field`), טבלת הכפל.",
+     "outline": "4 = 2·2 אינו ראשוני, ולכן ℤ₄ אינו שדה. לפי טבלת הכפל 1⊙1 = 1 ו-3⊙3 = 1, ובשורה של 2 מופיעים רק 0 ו-2: ל-2 אין הפכי (2⊙2 = 0, הוא מחלק אפס)."
+    }
+   },
+   {
+    "id": "5ג",
+    "title": {
+     "he": "ההפכיים ב-ℤ₇",
+     "en": "The inverses in ℤ₇"
+    },
+    "text": {
+     "he": [
+      "ℤ₇ הוא שדה. מצאו את ההפכי של כל איבר שונה מאפס ב-ℤ₇."
+     ],
+     "en": [
+      "ℤ₇ is a field. Find the inverse of every nonzero element of ℤ₇."
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 5, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q5_c` — `1 ⊙ₙ 1 = 1 ∧ 2 ⊙ₙ 4 = 1 ∧ 3 ⊙ₙ 5 = 1 ∧ 4 ⊙ₙ 2 = 1 ∧ 5 ⊙ₙ 3 = 1 ∧ 6 ⊙ₙ 6 = 1` ב-`Zn 7`; ‏ℤ₇ שדה: `zn7_fieldAxioms`",
+     "reasons": "כפל ב-ℤₙ (`zn_mul_def`), חוק החילוף לכפל, ℤₚ הוא שדה (`zn_field`).",
+     "outline": "2⊙4 = 1 (8 = 7 + 1), ‏3⊙5 = 1 (15 = 2·7 + 1), ‏6⊙6 = 1 (36 = 5·7 + 1). לכן 1⁻¹ = 1, ‏2⁻¹ = 4, ‏3⁻¹ = 5, ‏4⁻¹ = 2, ‏5⁻¹ = 3, ‏6⁻¹ = 6."
+    }
+   },
+   {
+    "id": "5ד",
+    "title": {
+     "he": "משוואה ב-ℤ₇",
+     "en": "An equation in ℤ₇"
+    },
+    "text": {
+     "he": [
+      "פתרו ב-ℤ₇ את המשוואה 4 ⊙ x ⊕ 3 = 2."
+     ],
+     "en": [
+      "Solve 4 ⊙ x ⊕ 3 = 2 in ℤ₇."
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 5, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q5_d` — `4 ⊙ₙ x ⊕ₙ 3 = 2 ↔ x = 5` ב-`Zn 7` (הפתרון היחיד הוא 5)",
+     "reasons": "ℤₚ הוא שדה (`zn_field`), קיום ניטרלי לחיבור (`field_add_zero`), חוק הקיבוץ לחיבור (`field_add_assoc`), קיום ניטרלי לכפל (`field_one_mul`), חוק הקיבוץ לכפל (`field_mul_assoc`), חיבור וכפל ב-ℤₙ (`zn_add_def`, `zn_mul_def`), סעיף ג׳.",
+     "outline": "‎−3 = 4. מחברים 4 לשני האגפים: 4⊙x = (4⊙x ⊕ 3) ⊕ 4 = 2 ⊕ 4 = 6. כופלים ב-4⁻¹ = 2: x = (2⊙4)⊙x = 2⊙6 = 5. ואכן 4⊙5 = 6 ו-6 ⊕ 3 = 2."
+    }
+   },
+   {
+    "id": "5ה",
+    "title": {
+     "he": "משוואה ללא פתרון ב-ℤ₆",
+     "en": "An equation with no solution in ℤ₆"
+    },
+    "text": {
+     "he": [
+      "הראו שלמשוואה 2 ⊙ x = 1 אין פתרון ב-ℤ₆."
+     ],
+     "en": [
+      "Show that 2 ⊙ x = 1 has no solution in ℤ₆."
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 5, סעיף ה׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q5_e` — `¬ ∃ x : Zn 6, 2 ⊙ₙ x = 1`",
+     "reasons": "כפל ב-ℤₙ (`zn_mul_def`), חשבון.",
+     "outline": "הערכים של 2 ⊙ x עבור x = 0, …, 5 הם 0, 2, 4, 0, 2, 4 (למשל 2⊙4 = 2 כי 8 = 6 + 2). הערך 1 לא מתקבל."
+    }
+   },
+   {
+    "id": "5ו",
+    "title": {
+     "he": "a ⊙ a = 1 ב-ℤ₈",
+     "en": "a ⊙ a = 1 in ℤ₈"
+    },
+    "text": {
+     "he": [
+      "מצאו את כל האיברים a ∈ ℤ₈ שעבורם a ⊙ a = 1. בתרגיל 1 (שאלה 2(א)) הוכחתם שבשדה, אם a² = 1, אז a = 1 או a = −1. האם התשובה סותרת את הטענה הזו? הסבירו."
+     ],
+     "en": [
+      "Find all a ∈ ℤ₈ with a ⊙ a = 1. In exercise 1 (question 2(a)) you proved that in a field, a² = 1 implies a = 1 or a = −1. Does the answer contradict that claim? Explain."
+     ]
+    },
+    "stage": "les2",
+    "source": "תרגיל 2, שאלה 5, סעיף ו׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex2.q5_f` — `{a : Zn 8 | a ⊙ₙ a = 1} = {1, 3, 5, 7}`; ההסבר: `LinAlg.Ex2.q5_f_explain` — `¬ (∀ a : Zn 8, a ⊙ₙ a = 1 → a = 1 ∨ a = -1) ∧ ¬ FieldAxioms (Zn 8) ∧ ((3 - 1) ⊙ₙ (3 + 1) = 0 ∧ 3 - 1 ≠ 0 ∧ 3 + 1 ≠ 0)`",
+     "reasons": "כפל ב-ℤₙ (`zn_mul_def`), הנגדי ב-ℤₙ (`zn_neg`), תרגיל 1 שאלה 2(א) (`LinAlg.Ex1.q2_a`), אין מחלקי אפס (`field_no_zero_div`).",
+     "outline": "הריבועים 0, 1, 4, 9, 16, 25, 36, 49 נותנים שאריות 0, 1, 4, 1, 0, 1, 4, 1, ולכן a ∈ {1, 3, 5, 7}. ב-ℤ₈ ‏−1 = 7, והטענה מתרגיל 1 מרשה רק 1 ו-7. אין סתירה: ℤ₈ אינו שדה (אילו היה, תרגיל 1 היה נותן 3 = 1 או 3 = 7), וההוכחה שם השתמשה בכך שאין מחלקי אפס, ואילו כאן ‎(3 − 1) ⊙ (3 + 1) = 2 ⊙ 4 = 0."
+    }
+   }
+  ]
+ },
+ {
+  "id": "ex3",
+  "name": {
+   "he": "תרגיל 3",
+   "en": "Exercise sheet 3"
+  },
+  "topic": {
+   "he": "חיבור n-יות וכפל בסקלר · מטריצות וכפל מטריצה ב-n-יה · מערכות בכתיב Ax = b · מערכות עם מטריצה מדורגת קנונית · דירוג בפעולות שורה",
+   "en": "n-tuples and scalars · matrix times n-tuple · systems as Ax = b · reduced systems · row reduction"
+  },
+  "parts": [
+   {
+    "id": "1א",
+    "title": {
+     "he": "חיבור וכפל בסקלר ב-ℝ⁴",
+     "en": "Adding and scaling in ℝ⁴"
+    },
+    "text": {
+     "he": [
+      "יהיו u = (1, −2, 0, 3) ו-v = (2, 1, −1, 0) ב-ℝ⁴. חשבו את u + v, את 3u ואת 2u − 3v."
+     ],
+     "en": [
+      "Let u = (1, −2, 0, 3) and v = (2, 1, −1, 0) in ℝ⁴. Compute u + v, 3u and 2u − 3v."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 1, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q1_a_add` — `![1, -2, 0, 3] + ![2, 1, -1, 0] = ![3, -1, -1, 3]`; `LinAlg.Ex3.q1_a_smul` — `3 • ![1, -2, 0, 3] = ![3, -6, 0, 9]`; `LinAlg.Ex3.q1_a_comb` — `2 • u - 3 • v = ![-4, -7, 3, 6]`",
+     "reasons": "חיבור וקטורים (`vec_add_def`), כפל וקטור בסקלר (`vec_smul_def`), שוויון וקטורים (`vec_ext`), חשבון (`algebra`).",
+     "outline": "מחשבים רכיב-רכיב: u + v = (3, −1, −1, 3), ‏3u = (3, −6, 0, 9), ו-2u − 3v = (2, −4, 0, 6) + (−6, −3, 3, 0) = (−4, −7, 3, 6)."
+    }
+   },
+   {
+    "id": "1ב",
+    "title": {
+     "he": "חיבור וכפל בסקלר ב-ℤ₅⁴",
+     "en": "Adding and scaling in ℤ₅⁴"
+    },
+    "text": {
+     "he": [
+      "יהיו u' = (1, 3, 0, 3) ו-v' = (2, 1, 4, 0) ב-ℤ₅⁴. חשבו את u' + v' ואת 2u' + 4v'."
+     ],
+     "en": [
+      "Let u' = (1, 3, 0, 3) and v' = (2, 1, 4, 0) in ℤ₅⁴. Compute u' + v' and 2u' + 4v'."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 1, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q1_b_add` — `(![1, 3, 0, 3] : Vec (ZMod 5) 4) + ![2, 1, 4, 0] = ![3, 4, 4, 3]`; `LinAlg.Ex3.q1_b_comb` — `2 • u' + 4 • v' = ![0, 0, 1, 1]`",
+     "reasons": "חיבור וקטורים (`vec_add_def`), כפל וקטור בסקלר (`vec_smul_def`), חשבון ב-ℤ₅ (`algebra`).",
+     "outline": "לוקחים שארית בחלוקה ב-5: u' + v' = (3, 4, 4, 3). ‏2u' = (2, 1, 0, 1) (למשל 2 ⊙ 3 = 1), ‏4v' = (3, 4, 1, 0) (למשל 4 ⊙ 2 = 3, ‏4 ⊙ 4 = 1), והסכום הוא (0, 0, 1, 1)."
+    }
+   },
+   {
+    "id": "1ג",
+    "title": {
+     "he": "חוקי הפילוג והקיבוץ ב-Fⁿ",
+     "en": "Distributive and associative laws in Fⁿ"
+    },
+    "text": {
+     "he": [
+      "יהי F שדה. הוכיחו שלכל x, y ∈ Fⁿ ולכל α, β ∈ F:\nα(x + y) = αx + αy, ‏(α + β)x = αx + βx, ‏(αβ)x = α(βx)."
+     ],
+     "en": [
+      "Let F be a field. Prove that for all x, y ∈ Fⁿ and α, β ∈ F: α(x + y) = αx + αy, (α + β)x = αx + βx, (αβ)x = α(βx)."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 1, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q1_c_smul_add` — `α • (x + y) = α • x + α • y`; `LinAlg.Ex3.q1_c_add_smul` — `(α + β) • x = α • x + β • x`; `LinAlg.Ex3.q1_c_mul_smul` — `(α * β) • x = α • (β • x)`",
+     "reasons": "שוויון וקטורים (`vec_ext`), חיבור וקטורים (`vec_add_def`), כפל וקטור בסקלר (`vec_smul_def`), חוק הפילוג (`field_mul_add`), חוק הפילוג מימין (`field_add_mul`), חוק הקיבוץ לכפל (`field_mul_assoc`).",
+     "outline": "משווים את הרכיב ה-i: ‏(α(x + y))ᵢ = α(xᵢ + yᵢ) = αxᵢ + αyᵢ = (αx + αy)ᵢ, וכן הלאה. המעבר הראשון והאחרון הם לפי ההגדרות, והאמצעי הוא אקסיומה של השדה."
+    }
+   },
+   {
+    "id": "1ד",
+    "title": {
+     "he": "αx = 0",
+     "en": "When αx = 0"
+    },
+    "text": {
+     "he": [
+      "יהיו α ∈ F ו-x ∈ Fⁿ. הוכיחו: אם αx = 0, אז α = 0 או x = 0."
+     ],
+     "en": [
+      "Let α ∈ F and x ∈ Fⁿ. Prove: if αx = 0, then α = 0 or x = 0."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 1, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q1_d` — `(h : α • x = 0) : α = 0 ∨ x = 0`",
+     "reasons": "כפל וקטור בסקלר (`vec_smul_def`), וקטור האפס (`vec_zero_neg_def`), אין מחלקי אפס (`field_no_zero_div`), שוויון וקטורים (`vec_ext`).",
+     "outline": "נניח α ≠ 0. לכל i הרכיב ה-i של αx הוא αxᵢ = 0. בשדה אין מחלקי אפס ו-α ≠ 0, ולכן xᵢ = 0. כל הרכיבים 0, ולכן x = 0."
+    }
+   },
+   {
+    "id": "2א",
+    "title": {
+     "he": "חיבור מטריצות",
+     "en": "Adding matrices"
+    },
+    "text": {
+     "he": [
+      "יהיו A = [1 0 2; −1 3 1], ‏B = [2 1 0; 1 1 −1], ‏C = [1 2; 0 1; 3 −1] מטריצות מעל ℝ. חשבו את A + B ואת 2A − B. האם A + C מוגדרת?"
+     ],
+     "en": [
+      "Let A, B, C be the given real matrices. Compute A + B and 2A − B. Is A + C defined?"
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 2, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q2_a_add` — `A2 + B2 = !![3, 1, 2; 0, 4, 0]`; `LinAlg.Ex3.q2_a_comb` — `2 • A2 - B2 = !![0, -1, 4; -3, 5, 3]`; `LinAlg.Ex3.q2_a_not_defined` — `((2, 3) : ℕ × ℕ) ≠ (3, 2)`",
+     "reasons": "חיבור מטריצות (`mat_add_def`), כפל מטריצה בסקלר (`mat_smul_def`), שוויון מטריצות (`mat_ext`).",
+     "outline": "איבר-איבר: A + B = [3 1 2; 0 4 0], ו-2A − B = [2 0 4; −2 6 2] + [−2 −1 0; −1 −1 1] = [0 −1 4; −3 5 3]. ‏A + C אינה מוגדרת: A ∈ M_{2×3}(ℝ) ו-C ∈ M_{3×2}(ℝ), ומחברים רק מטריצות מאותו סדר."
+    }
+   },
+   {
+    "id": "2ב",
+    "title": {
+     "he": "מטריצה כפול n-יה",
+     "en": "A matrix times an n-tuple"
+    },
+    "text": {
+     "he": [
+      "חשבו את A(1, 1, 1), ‏A(1, 0, 0), ‏A(0, 0, 1) ו-C(2, −1). האם A(2, −1) מוגדרת?"
+     ],
+     "en": [
+      "Compute A(1, 1, 1), A(1, 0, 0), A(0, 0, 1) and C(2, −1). Is A(2, −1) defined?"
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 2, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q2_b_ones` — `A2 *ᵥ ![1, 1, 1] = ![3, 3]`; `LinAlg.Ex3.q2_b_e1` — `A2 *ᵥ ![1, 0, 0] = ![1, -1] ∧ … = col A2 0`; `LinAlg.Ex3.q2_b_e3` — `A2 *ᵥ ![0, 0, 1] = ![2, 1] ∧ … = col A2 2`; `LinAlg.Ex3.q2_b_C` — `C2 *ᵥ ![2, -1] = ![0, -1, 7]`; `LinAlg.Ex3.q2_b_not_defined` — `(3 : ℕ) ≠ 2`",
+     "reasons": "מטריצה כפול וקטור (`mulvec_def`), שורה ועמודה (`row_col_def`), חשבון (`algebra`).",
+     "outline": "(Ax)ᵢ = Σⱼ aᵢⱼxⱼ: ‏A(1, 1, 1) = (3, 3), ‏A(1, 0, 0) = (1, −1) ו-A(0, 0, 1) = (2, 1) הן העמודה הראשונה והשלישית של A, ו-C(2, −1) = (0, −1, 7). ל-A יש 3 עמודות ול-(2, −1) יש 2 רכיבים, ולכן A(2, −1) אינה מוגדרת."
+    }
+   },
+   {
+    "id": "2ג",
+    "title": {
+     "he": "Mx הוא צירוף של העמודות",
+     "en": "Mx is a combination of the columns"
+    },
+    "text": {
+     "he": [
+      "יהי F שדה, ותהי M ∈ M_{m×n}(F) עם העמודות c₁, …, cₙ ∈ Fᵐ. הוכיחו שלכל x ∈ Fⁿ: ‏Mx = x₁c₁ + x₂c₂ + ⋯ + xₙcₙ. הסיקו ש-Meⱼ = cⱼ."
+     ],
+     "en": [
+      "Let M ∈ M_{m×n}(F) have columns c₁, …, cₙ. Prove that Mx = x₁c₁ + ⋯ + xₙcₙ for all x ∈ Fⁿ, and deduce that Meⱼ = cⱼ."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 2, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q2_c` — `M *ᵥ x = ∑ j, x j • col M j`; `LinAlg.Ex3.q2_c_stdVec` — `M *ᵥ stdVec j = col M j`",
+     "reasons": "שוויון וקטורים (`vec_ext`), חיבור וכפל בסקלר (`vec_add_def`, `vec_smul_def`), שורה ועמודה (`row_col_def`), חוק החילוף לכפל (`field_mul_comm`), מטריצה כפול וקטור (`mulvec_def`), הגדרת וקטורי היחידה (`std_vec_def`).",
+     "outline": "ברכיב ה-i: ‏(Σⱼ xⱼcⱼ)ᵢ = Σⱼ xⱼmᵢⱼ = Σⱼ mᵢⱼxⱼ = (Mx)ᵢ. עבור x = eⱼ כל המחוברים הם 0 · cₗ = 0 חוץ מ-1 · cⱼ = cⱼ. (בספרייה זו גם `mulVec_eq_sum_col`, הנימוק `mulvec_cols`.)"
+    }
+   },
+   {
+    "id": "2ד",
+    "title": {
+     "he": "לינאריות של x ↦ Mx",
+     "en": "Linearity of x ↦ Mx"
+    },
+    "text": {
+     "he": [
+      "הוכיחו שלכל M ∈ M_{m×n}(F), לכל x, y ∈ Fⁿ ולכל α ∈ F: ‏M(x + y) = Mx + My ו-M(αx) = α(Mx)."
+     ],
+     "en": [
+      "Prove that M(x + y) = Mx + My and M(αx) = α(Mx)."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 2, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q2_d_add` — `M *ᵥ (x + y) = M *ᵥ x + M *ᵥ y`; `LinAlg.Ex3.q2_d_smul` — `M *ᵥ (α • x) = α • (M *ᵥ x)`",
+     "reasons": "מטריצה כפול וקטור (`mulvec_def`), חיבור וכפל בסקלר (`vec_add_def`, `vec_smul_def`), חוק הפילוג (`field_mul_add`), חוקי החילוף והקיבוץ (`field_mul_comm`, `field_mul_assoc`), סידור מחדש של סכום סופי (חסר בקטלוג: `Finset.sum_add_distrib`, `Finset.mul_sum`).",
+     "outline": "ברכיב ה-i: ‏Σⱼ mᵢⱼ(xⱼ + yⱼ) = Σⱼ (mᵢⱼxⱼ + mᵢⱼyⱼ) = Σⱼ mᵢⱼxⱼ + Σⱼ mᵢⱼyⱼ, ו-Σⱼ mᵢⱼ(αxⱼ) = Σⱼ α(mᵢⱼxⱼ) = α Σⱼ mᵢⱼxⱼ."
+    }
+   },
+   {
+    "id": "3א",
+    "title": {
+     "he": "מערכת בכתיב Ax = b",
+     "en": "A system in the form Ax = b"
+    },
+    "text": {
+     "he": [
+      "נתונה המערכת 2x₁ − x₃ + 4x₄ = 1, ‏x₂ + x₃ = 0, ‏x₁ − 3x₂ + x₄ = −2 מעל ℝ. מהם m ו-n? כתבו את המערכת בצורה Ax = b, ואת המטריצה המורחבת [A | b]. מהם a₁₃ ו-a₂₂? בעזרת חישוב של As, קבעו אם s = (2, 1, −1, −1) ו-s' = (1, 0, 0, 0) הם פתרונות."
+     ],
+     "en": [
+      "Given the system above over ℝ: find m and n, write it as Ax = b and as [A | b], find a₁₃ and a₂₂, and decide by computing As whether s and s' are solutions."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 3, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q3_a_system` — `IsSolution A3 b3 x ↔ 2 * x 0 - x 2 + 4 * x 3 = 1 ∧ x 1 + x 2 = 0 ∧ x 0 - 3 * x 1 + x 3 = -2` (עם `A3 : Mat ℝ 3 4`, כלומר m = 3, n = 4); `LinAlg.Ex3.q3_a_augmented` — `augmented A3 b3 = !![2, 0, -1, 4, 1; 0, 1, 1, 0, 0; 1, -3, 0, 1, -2]`; `LinAlg.Ex3.q3_a_entries` — `A3 0 2 = -1 ∧ A3 1 1 = 1`; `LinAlg.Ex3.q3_a_s` — `A3 *ᵥ ![2, 1, -1, -1] = b3 ∧ IsSolution …`; `LinAlg.Ex3.q3_a_s'` — `A3 *ᵥ ![1, 0, 0, 0] = ![2, 0, 1] ∧ ¬ IsSolution …`",
+     "reasons": "הגדרת פתרון (`solution_def`), הצגה מטריציונית (`solution_matrix_form`), המטריצה המורחבת (`augmented_def`), מטריצה כפול וקטור (`mulvec_def`).",
+     "outline": "m = 3 משוואות, n = 4 נעלמים, A = [2 0 −1 4; 0 1 1 0; 1 −3 0 1], ‏b = (1, 0, −2). ‏a₁₃ = −1 ו-a₂₂ = 1. ‏As = (1, 0, −2) = b, ולכן s פתרון; ‏As' = (2, 0, 1) ≠ b (העמודה הראשונה של A), ולכן s' אינו פתרון."
+    }
+   },
+   {
+    "id": "3ב",
+    "title": {
+     "he": "כתיבת המערכת במפורש",
+     "en": "Writing the system out"
+    },
+    "text": {
+     "he": [
+      "כתבו במפורש את מערכת המשוואות Ax = b, עבור A = [1 0 −2; 0 3 1] ו-b = (5, −1)."
+     ],
+     "en": [
+      "Write out the system Ax = b for A = [1 0 −2; 0 3 1] and b = (5, −1)."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 3, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q3_b` — `IsSolution !![1, 0, -2; 0, 3, 1] ![5, -1] x ↔ x 0 - 2 * x 2 = 5 ∧ 3 * x 1 + x 2 = -1`",
+     "reasons": "הגדרת פתרון (`solution_def`), חשבון (`algebra`).",
+     "outline": "המשוואה ה-i היא Σⱼ aᵢⱼxⱼ = bᵢ: ‏x₁ − 2x₃ = 5 ו-3x₂ + x₃ = −1."
+    }
+   },
+   {
+    "id": "3ג",
+    "title": {
+     "he": "צירופים של u ו-v",
+     "en": "Combinations of u and v"
+    },
+    "text": {
+     "he": [
+      "יהיו u = (1, 2, 1) ו-v = (1, −1, 0) ב-ℝ³. מצאו α, β ∈ ℝ כך ש-αu + βv = (3, 0, 1), והראו שאין α, β ∈ ℝ כך ש-αu + βv = (3, 0, 2). (רמז: לפי שאלה 2(ג), αu + βv = A(α, β), כאשר A היא המטריצה שעמודותיה u ו-v.)"
+     ],
+     "en": [
+      "Find α, β with αu + βv = (3, 0, 1), and show that there are none with αu + βv = (3, 0, 2)."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 3, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q3_c_comb` — `α • u3 + β • v3 = M3 *ᵥ ![α, β]`; `LinAlg.Ex3.q3_c_rowEquiv` — `augmented M3 ![3, 0, 1] ∼ augmented !![1, 0; 0, 1; 0, 0] ![1, 2, 0]`; `LinAlg.Ex3.q3_c_1` — `α • u3 + β • v3 = ![3, 0, 1] ↔ α = 1 ∧ β = 2`; `LinAlg.Ex3.q3_c_2_rowEquiv` — `augmented M3 ![3, 0, 2] ∼ augmented !![1, 0; 0, 1; 0, 0] ![1, 2, 1]`; `LinAlg.Ex3.q3_c_2` — `¬ ∃ α β : ℝ, α • u3 + β • v3 = ![3, 0, 2]`",
+     "reasons": "שאלה 2(ג) (`LinAlg.Ex3.q2_c`), פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), מטריצות מורחבות שקולות שורה (`row_equiv_aug_same_solutions`), איבר פותח בעמודה האחרונה (`aug_leading_last_none`).",
+     "outline": "מדרגים את [M | (3, 0, 1)] ב-R₂ → R₂ − 2R₁, ‏R₃ → R₃ − R₁, ‏R₂ → −⅓R₂, ‏R₁ → R₁ − R₂, ‏R₃ → R₃ + R₂ ומקבלים [1 0 | 1; 0 1 | 2; 0 0 | 0]: ‏α = 1, ‏β = 2, והפתרון יחיד. עבור (3, 0, 2) עמודת התוצאות הופכת ל-(1, 2, 1): איבר מוביל בעמודה האחרונה (0 = 1), ואין פתרון."
+    }
+   },
+   {
+    "id": "4א",
+    "title": {
+     "he": "מערכת קנונית עם משתנה חופשי אחד",
+     "en": "A reduced system with one free variable"
+    },
+    "text": {
+     "he": [
+      "בכל אחד מהסעיפים נתונות מטריצה מדורגת קנונית A ו-n-יה b מעל ℝ. כתבו במפורש את מערכת המשוואות Ax = b, קבעו אילו משתנים תלויים ואילו חופשיים, ומצאו את קבוצת הפתרונות. A = [1 0 2; 0 1 −1] ו-b = (3, 1)."
+     ],
+     "en": [
+      "Write out Ax = b, determine the dependent and free variables, and find the solution set, for A = [1 0 2; 0 1 −1], b = (3, 1)."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 4, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q4_a_system` — `IsSolution A4a ![3, 1] x ↔ x 0 + 2 * x 2 = 3 ∧ x 1 - x 2 = 1`; `LinAlg.Ex3.q4_a_vars` — `IsDependentVar A4a 0 ∧ IsDependentVar A4a 1 ∧ IsFreeVar A4a 2`; `LinAlg.Ex3.q4_a` — `solutions A4a ![3, 1] = {x | ∃ t : ℝ, x = ![3 - 2 * t, 1 + t, t]}`",
+     "reasons": "הגדרת פתרון (`solution_def`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`), משתנים תלויים וחופשיים (`dependent_free_def`), פתרון לכל בחירה של החופשיים (`reduced_system_free_values`), חשבון (`algebra`).",
+     "outline": "המערכת היא x₁ + 2x₃ = 3, ‏x₂ − x₃ = 1. האיברים המובילים בעמודות 1, 2, ולכן x₁, x₂ תלויים ו-x₃ חופשי. עם x₃ = t: ‏S = {(3 − 2t, 1 + t, t) : t ∈ ℝ}."
+    }
+   },
+   {
+    "id": "4ב",
+    "title": {
+     "he": "מערכת קנונית עם שלוש שורות",
+     "en": "A reduced system with three rows"
+    },
+    "text": {
+     "he": [
+      "A = [1 3 0 0; 0 0 1 0; 0 0 0 1] ו-b = (2, −1, 5).",
+      "A = [1 3 0 0; 0 0 1 0; 0 0 0 1], b = (2, −1, 5)."
+     ],
+     "en": [
+      "A = [1 3 0 0; 0 0 1 0; 0 0 0 1] ו-b = (2, −1, 5).",
+      "A = [1 3 0 0; 0 0 1 0; 0 0 0 1], b = (2, −1, 5)."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 4, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q4_b_system` — `IsSolution A4b ![2, -1, 5] x ↔ x 0 + 3 * x 1 = 2 ∧ x 2 = -1 ∧ x 3 = 5`; `LinAlg.Ex3.q4_b_vars` — `IsDependentVar A4b 0 ∧ IsFreeVar A4b 1 ∧ IsDependentVar A4b 2 ∧ IsDependentVar A4b 3`; `LinAlg.Ex3.q4_b` — `solutions A4b ![2, -1, 5] = {x | ∃ t : ℝ, x = ![2 - 3 * t, t, -1, 5]}`",
+     "reasons": "הגדרת פתרון (`solution_def`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`), משתנים תלויים וחופשיים (`dependent_free_def`), חשבון (`algebra`).",
+     "outline": "המערכת היא x₁ + 3x₂ = 2, ‏x₃ = −1, ‏x₄ = 5. האיברים המובילים בעמודות 1, 3, 4, ולכן x₂ חופשי. עם x₂ = t: ‏S = {(2 − 3t, t, −1, 5) : t ∈ ℝ}."
+    }
+   },
+   {
+    "id": "4ג",
+    "title": {
+     "he": "מערכת עם שורת אפסים",
+     "en": "A system with a zero row"
+    },
+    "text": {
+     "he": [
+      "A = [0 1 0 2; 0 0 1 −1; 0 0 0 0] ו-b = (1, 4, 0). ומה קורה עבור b = (1, 4, 2)?"
+     ],
+     "en": [
+      "A = [0 1 0 2; 0 0 1 −1; 0 0 0 0], b = (1, 4, 0). What happens for b = (1, 4, 2)?"
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 4, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q4_c_system` — `IsSolution A4c c x ↔ x 1 + 2 * x 3 = c 0 ∧ x 2 - x 3 = c 1 ∧ 0 = c 2`; `LinAlg.Ex3.q4_c_vars` — `IsFreeVar A4c 0 ∧ IsDependentVar A4c 1 ∧ IsDependentVar A4c 2 ∧ IsFreeVar A4c 3`; `LinAlg.Ex3.q4_c` — `solutions A4c ![1, 4, 0] = {x | ∃ s t : ℝ, x = ![s, 1 - 2 * t, 4 + t, t]}`; `LinAlg.Ex3.q4_c_none` — `solutions A4c ![1, 4, 2] = ∅`",
+     "reasons": "הגדרת פתרון (`solution_def`), משתנים תלויים וחופשיים (`dependent_free_def`), מערכת קנונית ללא פתרון (`reduced_system_none`), חשבון (`algebra`).",
+     "outline": "המערכת היא x₂ + 2x₄ = 1, ‏x₃ − x₄ = 4, ‏0 = 0. ‏x₂, x₃ תלויים ו-x₁, x₄ חופשיים (x₁ לא מופיע באף משוואה). עם x₁ = s, ‏x₄ = t: ‏S = {(s, 1 − 2t, 4 + t, t)}. עבור b = (1, 4, 2) המשוואה השלישית היא 0 = 2, ולכן S = ∅."
+    }
+   },
+   {
+    "id": "4ד",
+    "title": {
+     "he": "מטריצת היחידה",
+     "en": "The identity matrix"
+    },
+    "text": {
+     "he": [
+      "A = [1 0 0; 0 1 0; 0 0 1] ו-b = (5, 0, −2).",
+      "A = I₃, b = (5, 0, −2)."
+     ],
+     "en": [
+      "A = [1 0 0; 0 1 0; 0 0 1] ו-b = (5, 0, −2).",
+      "A = I₃, b = (5, 0, −2)."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 4, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q4_d_system` — `IsSolution A4d ![5, 0, -2] x ↔ x 0 = 5 ∧ x 1 = 0 ∧ x 2 = -2`; `LinAlg.Ex3.q4_d_vars` — `∀ j, IsDependentVar A4d j`; `LinAlg.Ex3.q4_d` — `solutions A4d ![5, 0, -2] = {![5, 0, -2]}`; `LinAlg.Ex3.q4_d_general` — `solutions (1 : Mat F n n) b = {b}`",
+     "reasons": "הגדרת פתרון (`solution_def`), משתנים תלויים וחופשיים (`dependent_free_def`), הצגה מטריציונית (`solution_matrix_form`), Iₙx = x (חסר בקטלוג: `Matrix.one_mulVec`).",
+     "outline": "המערכת היא x₁ = 5, ‏x₂ = 0, ‏x₃ = −2: כל המשתנים תלויים ויש פתרון יחיד, S = {(5, 0, −2)}. באופן כללי Iₙx = x, ולכן הפתרון היחיד של Iₙx = b הוא x = b."
+    }
+   },
+   {
+    "id": "5א",
+    "title": {
+     "he": "דירוג מטריצה 2×3",
+     "en": "Reducing a 2×3 matrix"
+    },
+    "text": {
+     "he": [
+      "הפעילו פעולות שורה אלמנטריות כדי לעבור מ-A = [2 4 −2; 1 3 1] למטריצה מדורגת קנונית. רשמו את הפעולות שביצעתם."
+     ],
+     "en": [
+      "Use elementary row operations to bring A = [2 4 −2; 1 3 1] to reduced echelon form, listing the operations."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 5, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q5_a` — `!![2, 4, -2; 1, 3, 1] ∼ !![1, 0, -5; 0, 1, 2] ∧ IsReducedEchelon !![1, 0, -5; 0, 1, 2]`",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), שקילות שורה היא יחס שקילות (`row_equiv_equivalence`), הגדרת מטריצה מדורגת קנונית (`reduced_echelon_r_def`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`).",
+     "outline": "R₁ → ½R₁, ‏R₂ → R₂ − R₁, ‏R₁ → R₁ − 2R₂ נותנות [1 0 −5; 0 1 2]: האיברים המובילים בעמודות 1, 2, שניהם 1, ובעמודות שלהם כל שאר האיברים 0."
+    }
+   },
+   {
+    "id": "5ב",
+    "title": {
+     "he": "דירוג עם החלפת שורות",
+     "en": "Reducing with a row swap"
+    },
+    "text": {
+     "he": [
+      "הפעילו פעולות שורה אלמנטריות כדי לעבור מ-B = [0 1 2 1; 1 2 3 4; 2 3 4 7] למטריצה מדורגת קנונית. רשמו את הפעולות שביצעתם."
+     ],
+     "en": [
+      "Bring B to reduced echelon form, listing the operations."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 5, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q5_b` — `!![0, 1, 2, 1; 1, 2, 3, 4; 2, 3, 4, 7] ∼ !![1, 0, -1, 2; 0, 1, 2, 1; 0, 0, 0, 0] ∧ IsReducedEchelon …`",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), הגדרת מטריצה מדורגת קנונית (`reduced_echelon_r_def`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`).",
+     "outline": "באיבר הראשון יש 0, ולכן מתחילים ב-R₁ ↔ R₂; אחר כך R₃ → R₃ − 2R₁, ‏R₁ → R₁ − 2R₂, ‏R₃ → R₃ + R₂, ומקבלים [1 0 −1 2; 0 1 2 1; 0 0 0 0], עם איברים מובילים בעמודות 1, 2 ושורת אפסים בתחתית."
+    }
+   },
+   {
+    "id": "5ג",
+    "title": {
+     "he": "פתרון מערכת בדירוג",
+     "en": "Solving a system by row reduction"
+    },
+    "text": {
+     "he": [
+      "נתונה המערכת x₁ − x₂ + 2x₃ = 1, ‏2x₁ + x₂ + x₃ = 5, ‏3x₁ + 3x₃ = 6 מעל ℝ. כתבו את המטריצה המורחבת [A | b], הפעילו עליה פעולות שורה אלמנטריות כדי לעבור למטריצה מדורגת קנונית, ומצאו את קבוצת הפתרונות. מה קורה אם המשוואה השלישית היא x₁ + 2x₂ − x₃ = 3?"
+     ],
+     "en": [
+      "Write [A | b], reduce it, and find the solution set. What if the third equation is x₁ + 2x₂ − x₃ = 3?"
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 3, שאלה 5, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex3.q5_c_augmented` — `augmented A5c b5c = !![1, -1, 2, 1; 2, 1, 1, 5; 3, 0, 3, 6]`; `LinAlg.Ex3.q5_c_rowEquiv` — `augmented A5c b5c ∼ !![1, 0, 1, 2; 0, 1, -1, 1; 0, 0, 0, 0] ∧ IsReducedEchelon …`; `LinAlg.Ex3.q5_c` — `solutions A5c b5c = {x | ∃ t : ℝ, x = ![2 - t, 1 + t, t]}`; `LinAlg.Ex3.q5_c_modified_rowEquiv` — `augmented A5c' b5c' ∼ !![1, 0, 1, 0; 0, 1, -1, 0; 0, 0, 0, 1] ∧ IsReducedEchelon …`; `LinAlg.Ex3.q5_c_modified` — `solutions A5c' b5c' = ∅`",
+     "reasons": "המטריצה המורחבת (`augmented_def`), פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), מטריצות מורחבות שקולות שורה (`row_equiv_aug_same_solutions`), איבר פותח בעמודה האחרונה (`aug_leading_last_none`).",
+     "outline": "R₂ → R₂ − 2R₁, ‏R₃ → R₃ − 3R₁, ‏R₂ → ⅓R₂, ‏R₁ → R₁ + R₂, ‏R₃ → R₃ − 3R₂ נותנות [1 0 1 | 2; 0 1 −1 | 1; 0 0 0 | 0]. ‏x₃ = t חופשי, ולכן S = {(2 − t, 1 + t, t)}. במערכת השנייה השורה השלישית הופכת ל-[0 0 0 | −1]; אחרי R₃ → (−1)R₃, ‏R₁ → R₁ − 2R₃, ‏R₂ → R₂ − R₃ יש איבר מוביל בעמודה האחרונה (0 = 1), ואין פתרון."
+    }
+   }
+  ]
+ },
+ {
+  "id": "ex4",
+  "name": {
+   "he": "תרגיל 4",
+   "en": "Exercise sheet 4"
+  },
+  "topic": {
+   "he": "מערכות הומוגניות · שקילות שורה ויחידות הצורה הקנונית · אלגוריתם הדירוג · פתרון מערכות משוואות",
+   "en": "Homogeneous systems · row equivalence and the unique reduced form · Gauss's algorithm · solving systems"
+  },
+  "parts": [
+   {
+    "id": "1א",
+    "title": {
+     "he": "S₀(A) בעזרת הפתרונות היסודיים",
+     "en": "S₀(A) through the basic solutions"
+    },
+    "text": {
+     "he": [
+      "מצאו את הצורה המדורגת הקנונית של A = [1 2 0 −1 3; 2 4 1 0 5; −1 −2 3 7 −6] ∈ M_{3×5}(ℝ), רשמו את הפתרונות היסודיים, וכתבו את S₀(A) בעזרתם."
+     ],
+     "en": [
+      "Find the reduced echelon form of A, write down the basic solutions, and describe S₀(A) with them."
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 1, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q1_a_rref` — `A1 ∼ R1 ∧ IsReducedEchelon R1 ∧ rref A1 = R1` עם `R1 = !![1, 2, 0, -1, 3; 0, 0, 1, 2, -1; 0, 0, 0, 0, 0]`; `LinAlg.Ex4.R1_leadingCols` — `leadingCols R1 = {0, 2}`; `LinAlg.Ex4.q1_a_basic` — `basicSol R1 1 = ![-2, 1, 0, 0, 0] ∧ basicSol R1 3 = ![1, 0, -2, 1, 0] ∧ basicSol R1 4 = ![-3, 0, 1, 0, 1]`; `LinAlg.Ex4.q1_a_hom` — `homSolutions A1 = {x | ∃ t u w, x = t • basicSol R1 1 + u • basicSol R1 3 + w • basicSol R1 4}`; `LinAlg.Ex4.q1_a_hom_explicit` — `homSolutions A1 = {x | ∃ t u w, x = ![-2t + u - 3w, t, -2u + w, u, w]}`",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), הצורה המדורגת הקנונית של A (`rref_def`), הפתרון היסודי (`basic_solution_def`), שקולות שורה: אותו מרחב הומוגני (`row_equiv_hom_solutions`), המרחב ההומוגני (`hom_solutions_def`).",
+     "outline": "R₂ → R₂ − 2R₁, ‏R₃ → R₃ + R₁, ‏R₃ → R₃ − 3R₂ נותנות R = [1 2 0 −1 3; 0 0 1 2 −1; 0 0 0 0 0] עם J = {1, 3}. הפתרונות היסודיים: הרכיבים התלויים הם מינוס המקדמים בעמודה החופשית. כיוון ש-A ∼ R, ‏S₀(A) = S₀(R) = {t v⁽²⁾ + u v⁽⁴⁾ + w v⁽⁵⁾}."
+    }
+   },
+   {
+    "id": "1ב",
+    "title": {
+     "he": "S₀(A) סגורה לחיבור ולכפל בסקלר",
+     "en": "S₀(A) is closed under addition and scaling"
+    },
+    "text": {
+     "he": [
+      "יהי F שדה ותהי A ∈ M_{m×n}(F). הוכיחו: אם x, y ∈ S₀(A) ו-α ∈ F, אז x + y ∈ S₀(A) ו-αx ∈ S₀(A)."
+     ],
+     "en": [
+      "Prove: if x, y ∈ S₀(A) and α ∈ F, then x + y ∈ S₀(A) and αx ∈ S₀(A)."
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 1, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q1_b_add` — `x ∈ homSolutions A → y ∈ homSolutions A → x + y ∈ homSolutions A`; `LinAlg.Ex4.q1_b_smul` — `x ∈ homSolutions A → α • x ∈ homSolutions A`",
+     "reasons": "המרחב ההומוגני (`hom_solutions_def`), תרגיל 3 שאלה 2(ד) (`LinAlg.Ex3.q2_d_add`, `LinAlg.Ex3.q2_d_smul`), אפס ונגדי ב-Fⁿ (`vec_add_zero_neg`).",
+     "outline": "A(x + y) = Ax + Ay = 0 + 0 = 0, ו-A(αx) = α(Ax) = α · 0 = 0."
+    }
+   },
+   {
+    "id": "1ג",
+    "title": {
+     "he": "כל הפתרונות: פתרון אחד ועוד S₀(A)",
+     "en": "All solutions: one solution plus S₀(A)"
+    },
+    "text": {
+     "he": [
+      "נניח ש-s ∈ Fⁿ הוא פתרון של המערכת Ax = b. הוכיחו שקבוצת הפתרונות של Ax = b היא {s + y : y ∈ S₀(A)}."
+     ],
+     "en": [
+      "If s solves Ax = b, prove that the solution set of Ax = b is {s + y : y ∈ S₀(A)}."
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 1, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q1_c` — `(hs : IsSolution A b s) : solutions A b = {x | ∃ y ∈ homSolutions A, x = s + y}`",
+     "reasons": "הצגה מטריציונית (`solution_matrix_form`), תרגיל 3 שאלה 2(ד) (`LinAlg.Ex3.q2_d_add`, `LinAlg.Ex3.q2_d_smul`), המרחב ההומוגני (`hom_solutions_def`), אפס ונגדי ב-Fⁿ (`vec_add_zero_neg`).",
+     "outline": "T ⊆ S: ‏A(s + y) = As + Ay = b + 0 = b. ‏S ⊆ T: עבור פתרון x נסמן y = x + (−1)s; אז Ay = Ax + (−1)As = b − b = 0, ו-x = s + y."
+    }
+   },
+   {
+    "id": "2א",
+    "title": {
+     "he": "שקילות שורה בעזרת הצורות הקנוניות",
+     "en": "Row equivalence through the reduced forms"
+    },
+    "text": {
+     "he": [
+      "קבעו, בעזרת הצורות המדורגות הקנוניות, אם המטריצות A = [1 2 3; 2 5 7], ‏B = [1 1 2; 0 1 1], ‏C = [1 2 3; 2 4 7] מעל ℝ שקולות שורה. האם A ∼ B? האם A ∼ C? אם A ∼ B, כתבו סדרה של פעולות שורה שמעבירה את A ל-B."
+     ],
+     "en": [
+      "Decide with the reduced forms whether A ∼ B and whether A ∼ C; if A ∼ B, give a sequence of row operations from A to B."
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 2, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q2_a_A` — `A2 ∼ RAB ∧ IsReducedEchelon RAB`; `LinAlg.Ex4.q2_a_B` — `B2 ∼ RAB ∧ …`; `LinAlg.Ex4.q2_a_C` — `C2 ∼ RC ∧ …` (עם `RAB = !![1, 0, 1; 0, 1, 1]`, `RC = !![1, 2, 0; 0, 0, 1]`); `LinAlg.Ex4.q2_a_AB` — `A2 ∼ B2`; `LinAlg.Ex4.q2_a_AC` — `¬ A2 ∼ C2`; `LinAlg.Ex4.q2_a_seq` — `RowStep A2 M ∧ RowStep M RAB ∧ RowStep RAB B2`; `LinAlg.Ex4.q2_a_seq_short` — `RowStep A2 M ∧ RowStep M B2`",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), שקילות שורה היא יחס שקילות (`row_equiv_equivalence`), הצורה המדורגת הקנונית יחידה (`reduced_form_exists_unique`), מבחן לשקילות שורה (`row_equiv_iff_rref`).",
+     "outline": "A → [1 2 3; 0 1 1] → [1 0 1; 0 1 1]; ‏B → [1 0 1; 0 1 1]; ‏C → [1 2 3; 0 0 1] → [1 2 0; 0 0 1]. ל-A ול-B אותה צורה, ולכן A ∼ B; הצורות של A ושל C שונות, ולכן A ≁ C. סדרה: R₂ → R₂ − 2R₁, ‏R₁ → R₁ − 2R₂, ‏R₁ → R₁ + R₂ (או בקצרה R₂ → R₂ − 2R₁, ‏R₁ → R₁ − R₂)."
+    }
+   },
+   {
+    "id": "2ב",
+    "title": {
+     "he": "וקטור שמבדיל בין שני מרחבים הומוגניים",
+     "en": "A vector that tells two homogeneous spaces apart"
+    },
+    "text": {
+     "he": [
+      "בכל אחד מהזוגות הבאים, המטריצות מדורגות קנונית ושונות. לפי משפט היחידות, S₀(A) ≠ S₀(B). מצאו במפורש וקטור שנמצא באחד המרחבים ההומוגניים ולא בשני, בשיטה של הוכחת המשפט. (1) A = [1 0 −1; 0 1 2], ‏B = [1 0 −1; 0 1 3]; ‏(2) A = [1 3 0; 0 0 1], ‏B = [1 0 2; 0 1 −1], מעל ℝ."
+     ],
+     "en": [
+      "In each pair, find explicitly a vector in one homogeneous space but not in the other, by the method of the uniqueness proof."
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 2, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q2_b_1` — `basicSol Ab1 2 = ![1, -2, 1] ∧ ![1, -2, 1] ∈ homSolutions Ab1 ∧ Bb1 *ᵥ ![1, -2, 1] = ![0, 1] ∧ ![1, -2, 1] ∉ homSolutions Bb1 ∧ homSolutions Ab1 ≠ homSolutions Bb1`; `LinAlg.Ex4.q2_b_2` — אותו מבנה עם `basicSol Ab2 1 = ![-3, 1, 0]` ו-`Bb2 *ᵥ ![-3, 1, 0] = ![-3, 1]`",
+     "reasons": "הפתרון היסודי (`basic_solution_def`), טענה א' (1) (`basic_solution_mem`), מטריצה כפול וקטור (`mulvec_def`), המרחב ההומוגני (`hom_solutions_def`).",
+     "outline": "(1) J = {1, 2} בשתיהן, והן נבדלות בעמודה החופשית 3: ‏v⁽³⁾ = (1, −2, 1) של A מקיים Av⁽³⁾ = 0 אבל Bv⁽³⁾ = (0, 1). ‏(2) העמודה 2 מובילה ב-B וחופשית ב-A: ‏v⁽²⁾ = (−3, 1, 0) מקיים Av⁽²⁾ = 0 אבל Bv⁽²⁾ = (−3, 1)."
+    }
+   },
+   {
+    "id": "2ג",
+    "title": {
+     "he": "S₀(A) = {0} אם ורק אם A = Iₙ",
+     "en": "S₀(A) = {0} exactly when A = Iₙ"
+    },
+    "text": {
+     "he": [
+      "תהי A ∈ M_{n×n}(F) מדורגת קנונית. הוכיחו: S₀(A) = {0} אם ורק אם A = Iₙ. הסיקו שלכל מטריצה ריבועית A ∈ M_{n×n}(F): ‏S₀(A) = {0} אם ורק אם A ∼ Iₙ."
+     ],
+     "en": [
+      "For a square reduced echelon A, prove S₀(A) = {0} ⟺ A = Iₙ; deduce S₀(A) = {0} ⟺ A ∼ Iₙ for every square A."
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 2, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q2_c` — `(hA : IsReducedEchelon A) : homSolutions A = {0} ↔ A = 1`; `LinAlg.Ex4.q2_c_cor` — `homSolutions A = {0} ↔ A ∼ 1`",
+     "reasons": "הפתרון היסודי (`basic_solution_def`), טענה א' (1) (`basic_solution_mem`), מספר הפתרונות מעל שדה סופי: ‏|J| = r (`reduced_system_count`), r = n: ‏jᵢ = i (`reduced_system_r_eq_n`), הגדרת מטריצה מדורגת קנונית (`reduced_echelon_r_def`), שקולות שורה: אותו מרחב הומוגני (`row_equiv_hom_solutions`), הצורה המדורגת הקנונית של A (`rref_def`).",
+     "outline": "(⇐) Iₙx = x. ‏(⇒) עמודה חופשית k הייתה נותנת v⁽ᵏ⁾ ∈ S₀(A) עם v⁽ᵏ⁾ₖ = 1 ≠ 0; לכן J = {1, …, n}, ‏r = n, ‏jᵢ = i, ולפי (3), (4) A = Iₙ. המסקנה: עם R = rref A, ‏S₀(A) = S₀(R), ו-S₀(R) = {0} ⟺ R = Iₙ ⟺ A ∼ Iₙ (לפי היחידות, כי Iₙ מדורגת קנונית)."
+    }
+   },
+   {
+    "id": "2ד",
+    "title": {
+     "he": "המטריצות הקנוניות ב-M_{2×2} ומספר המחלקות",
+     "en": "Reduced 2×2 matrices and the number of classes"
+    },
+    "text": {
+     "he": [
+      "מצאו את כל המטריצות המדורגות הקנוניות ב-M_{2×2}(F). כמה מחלקות שקילות יש ליחס ∼ על M_{2×2}(ℤ_p), עבור p ראשוני? ועל M_{2×2}(ℝ)?"
+     ],
+     "en": [
+      "Find all reduced echelon 2×2 matrices. How many equivalence classes does ∼ have on M_{2×2}(ℤ_p), p prime? On M_{2×2}(ℝ)?"
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 2, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q2_d` — `IsReducedEchelon A ↔ A = 0 ∨ (∃ a, A = !![1, a; 0, 0]) ∨ A = !![0, 1; 0, 0] ∨ A = 1`; `LinAlg.Ex4.q2_d_card` — `Nat.card {A : Mat (ZMod p) 2 2 // IsReducedEchelon A} = p + 3`; `LinAlg.Ex4.q2_d_classes_Zp` — `Nat.card (Quot (RowEquiv : Mat (ZMod p) 2 2 → _ → Prop)) = p + 3`; `LinAlg.Ex4.q2_d_classes_Z2` — `… = 5`; `LinAlg.Ex4.q2_d_classes_R` — `Infinite (Quot (RowEquiv : Mat ℝ 2 2 → _ → Prop))`",
+     "reasons": "הגדרת מטריצה מדורגת קנונית (`reduced_echelon_r_def`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`), מטריצת האפס מדורגת קנונית (`zero_matrix_reduced`), הצורה המדורגת הקנונית יחידה (`reduced_form_exists_unique`), הצורה המדורגת הקנונית של A (`rref_def`), מבחן לשקילות שורה (`row_equiv_iff_rref`).",
+     "outline": "ממיינים לפי J: ‏J = ∅ רק 0; ‏J = {1}: ‏[1 a; 0 0] עם a כלשהו; ‏J = {2} רק [0 1; 0 0]; ‏J = {1, 2} רק I₂. מעל ℤ_p יש p בחירות ל-a, ולכן p + 3 מטריצות. בכל מחלקה יש בדיוק מטריצה קנונית אחת (הצורה של איבריה), ולכן יש p + 3 מחלקות (5 מעל ℤ₂), ואינסוף מעל ℝ."
+    }
+   },
+   {
+    "id": "3א",
+    "title": {
+     "he": "אלגוריתם הדירוג מעל ℤ₃",
+     "en": "Gauss's algorithm over ℤ₃"
+    },
+    "text": {
+     "he": [
+      "הריצו את אלגוריתם הדירוג של גאוס, בדיוק לפי השלבים מהשיעור, על המטריצה A = [0 0 2 1; 2 1 1 1; 1 2 1 0] ∈ M_{3×4}(ℤ₃). בכל עמודה רשמו את ערכו של r ואת הפעולות שביצעתם. מהן העמודות המובילות?"
+     ],
+     "en": [
+      "Run Gauss's algorithm step by step on A over ℤ₃, recording r and the operations in each column. What are the leading columns?"
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 4, שאלה 3, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q3_a_col1` — שלוש פעולות ו-`GaussShape A3₁ 1 1`; `LinAlg.Ex4.q3_a_col2` — `GaussShape A3₁ 1 2`; `LinAlg.Ex4.q3_a_col3` — שלוש פעולות ו-`GaussShape R3 2 3`; `LinAlg.Ex4.q3_a_col4` — `GaussShape R3 2 4`; `LinAlg.Ex4.q3_a` — `A3 ∼ R3 ∧ IsReducedEchelonWith R3 2 ∧ leadingCols R3 = {0, 2}` (עם `R3 = !![1, 2, 0, 1; 0, 0, 1, 2; 0, 0, 0, 0]`)",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), הצורה (⋆) באלגוריתם של גאוס (`gauss_shape_def`), שלבי האלגוריתם של גאוס (`gauss_steps`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`), חשבון ב-ℤ₃ (`algebra`).",
+     "outline": "ב-ℤ₃: ‏2⁻¹ = 2 ו-−1 = 2. עמודה 1 (r = 0): ‏R₁ ↔ R₂, ‏R₁ → 2R₁, ‏R₃ → R₃ − R₁; עכשיו r = 1. עמודה 2 (r = 1): אפסים בשורות 2, 3, מדלגים. עמודה 3 (r = 1): ‏R₂ → 2R₂, ‏R₁ → R₁ − 2R₂, ‏R₃ → R₃ − 2R₂; עכשיו r = 2. עמודה 4 (r = 2): בשורה 3 יש 0, והאלגוריתם מסתיים. ‏J = {1, 3}."
+    }
+   },
+   {
+    "id": "3ב",
+    "title": {
+     "he": "אותה מטריצה מעל שדות שונים",
+     "en": "The same matrix over different fields"
+    },
+    "text": {
+     "he": [
+      "מצאו את הצורה המדורגת הקנונית של A = [1 2; 3 1] מעל ℝ, מעל ℤ₅ ומעל ℤ₇. לאילו מספרים ראשוניים p מתקיים A ∼ I₂ מעל ℤ_p?"
+     ],
+     "en": [
+      "Find the reduced echelon form of A = [1 2; 3 1] over ℝ, ℤ₅ and ℤ₇. For which primes p is A ∼ I₂ over ℤ_p?"
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 3, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q3_b_R` — `(!![1, 2; 3, 1] : Mat ℝ 2 2) ∼ 1 ∧ IsReducedEchelon 1`; `LinAlg.Ex4.q3_b_Z5` — `(!![1, 2; 3, 1] : Mat (ZMod 5) 2 2) ∼ !![1, 2; 0, 0] ∧ IsReducedEchelon …`; `LinAlg.Ex4.q3_b_Z7` — `(!![1, 2; 3, 1] : Mat (ZMod 7) 2 2) ∼ 1 ∧ …`; `LinAlg.Ex4.q3_b_p` — `(!![1, 2; 3, 1] : Mat (ZMod p) 2 2) ∼ 1 ↔ p ≠ 5`",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), שאלה 2(ד) (`LinAlg.Ex4.q2_d`), הצורה המדורגת הקנונית יחידה (`reduced_form_exists_unique`).",
+     "outline": "בכל השדות R₂ → R₂ − 3R₁ נותנת [1 2; 0 −5]. מעל ℝ: ‏R₂ → −⅕R₂, ‏R₁ → R₁ − 2R₂, ומקבלים I₂. מעל ℤ₅: ‏−5 = 0 והמטריצה [1 2; 0 0] כבר קנונית. מעל ℤ₇: ‏−5 = 2, ‏2⁻¹ = 4: ‏R₂ → 4R₂, ‏R₁ → R₁ − 2R₂ נותנות I₂. באופן כללי הצורה היא I₂ אם ורק אם −5 ≠ 0 ב-ℤ_p, כלומר p ≠ 5; אחרת היא [1 2; 0 0] ≠ I₂, ולפי היחידות A ≁ I₂."
+    }
+   },
+   {
+    "id": "3ג",
+    "title": {
+     "he": "עמודת אפסים נשמרת",
+     "en": "A zero column stays a zero column"
+    },
+    "text": {
+     "he": [
+      "יהיו A, B ∈ M_{m×n}(F) כך ש-A ∼ B, ויהי 1 ≤ j ≤ n. הוכיחו שהעמודה ה-j של A היא עמודת אפסים אם ורק אם העמודה ה-j של B היא עמודת אפסים. הסיקו: אם העמודה הראשונה של A אינה עמודת אפסים, אז בצורה המדורגת הקנונית של A מתקיים j₁ = 1."
+     ],
+     "en": [
+      "If A ∼ B, column j of A is zero exactly when column j of B is. Deduce: if the first column of A is not zero, then j₁ = 1 in the reduced echelon form of A."
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 3, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.rowStep_col_zero` — `RowStep A B → (∀ i, A i j = 0) → ∀ i, B i j = 0`; `LinAlg.Ex4.q3_c` — `A ∼ B → ((∀ i, A i j = 0) ↔ (∀ i, B i j = 0))`; `LinAlg.Ex4.q3_c_cor` — `(∃ i, A i 0 ≠ 0) → ∃ i : Fin m, (i : ℕ) = 0 ∧ IsLeading (rref A) i 0`",
+     "reasons": "האיברים אחרי פעולת שורה (`row_ops_entries`), שקילות שורה היא יחס שקילות (`row_equiv_equivalence`), הצורה המדורגת הקנונית של A (`rref_def`), שורת אפסים ואיבר מוביל (`leading_entry_def`), הגדרת מטריצה מדורגת (`echelon_r_def`).",
+     "outline": "(I) מחליפה שני אפסים, (II) נותנת c · 0 = 0, (III) נותנת 0 + c · 0 = 0; לאורך הסדרה A = A₀, …, A_k = B עמודת האפסים נשמרת, והכיוון השני מ-B ∼ A. המסקנה: גם בעמודה הראשונה של R = rref A יש Rᵢ₁ ≠ 0; זה האיבר המוביל של שורה i, ושורה i היא השורה הראשונה (לשורה מעליה היה איבר מוביל משמאל לעמודה 1). לכן j₁ = 1."
+    }
+   },
+   {
+    "id": "4א",
+    "title": {
+     "he": "מערכת עם פתרון יחיד",
+     "en": "A system with exactly one solution"
+    },
+    "text": {
+     "he": [
+      "בכל סעיף, כתבו את המטריצה המורחבת של המערכת, והפעילו עליה את אלגוריתם הדירוג כדי לעבור למטריצה מדורגת קנונית. אחר כך כתבו במפורש את קבוצת הפתרונות מעל ℝ, או הראו שאין פתרון. x₁ + x₂ + 2x₃ = 3, ‏2x₁ + 3x₂ + 3x₃ = 4, ‏x₁ + 2x₂ + 2x₃ = 2."
+     ],
+     "en": [
+      "Reduce the augmented matrix and write the solution set over ℝ, or show there is none."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 4, שאלה 4, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q4_a_rowEquiv` — `augmented A4a b4a ∼ !![1, 0, 0, 2; 0, 1, 0, -1; 0, 0, 1, 1] ∧ IsReducedEchelon …`; `LinAlg.Ex4.q4_a` — `solutions A4a b4a = {![2, -1, 1]}`",
+     "reasons": "המטריצה המורחבת (`augmented_def`), פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), מטריצות מורחבות שקולות שורה (`row_equiv_aug_same_solutions`), תרגיל 3 שאלה 4(ד) (`LinAlg.Ex3.q4_d_general`).",
+     "outline": "R₂ → R₂ − 2R₁, ‏R₃ → R₃ − R₁; ‏R₁ → R₁ − R₂, ‏R₃ → R₃ − R₂; ‏R₁ → R₁ − 3R₃, ‏R₂ → R₂ + R₃ נותנות [I₃ | (2, −1, 1)]. אין משתנים חופשיים, ולכן S = {(2, −1, 1)}."
+    }
+   },
+   {
+    "id": "4ב",
+    "title": {
+     "he": "פתרון אחד ועוד המרחב ההומוגני",
+     "en": "One solution plus the homogeneous space"
+    },
+    "text": {
+     "he": [
+      "x₁ + 2x₂ − x₃ + x₄ = 1, ‏2x₁ + 4x₂ − x₃ + 3x₄ = 4, ‏x₁ + 2x₂ + x₃ + 3x₄ = 5. כתבו את קבוצת הפתרונות בצורה שבשאלה 1(ג), כאשר את S₀(A) מתארים בעזרת הפתרונות היסודיים."
+     ],
+     "en": [
+      "Solve the system and write the solution set as in question 1(ג), describing S₀(A) by the basic solutions."
+     ]
+    },
+    "stage": "les4",
+    "source": "תרגיל 4, שאלה 4, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q4_b_rowEquiv` — `augmented A4b b4b ∼ !![1, 2, 0, 2, 3; 0, 0, 1, 1, 2; 0, 0, 0, 0, 0] ∧ IsReducedEchelon …`; `LinAlg.Ex4.q4_b_coeff` — `A4b ∼ R4b ∧ IsReducedEchelon R4b`; `LinAlg.Ex4.q4_b_particular` — `IsSolution A4b b4b ![3, 0, 2, 0]`; `LinAlg.Ex4.q4_b_basic` — `basicSol R4b 1 = ![-2, 1, 0, 0] ∧ basicSol R4b 3 = ![-2, 0, -1, 1]`; `LinAlg.Ex4.q4_b_hom` — `homSolutions A4b = {y | ∃ t u, y = t • ![-2, 1, 0, 0] + u • ![-2, 0, -1, 1]}`; `LinAlg.Ex4.q4_b` — `solutions A4b b4b = {x | ∃ t u, x = ![3, 0, 2, 0] + t • v⁽²⁾ + u • v⁽⁴⁾}`; `LinAlg.Ex4.q4_b_explicit` — `solutions A4b b4b = {x | ∃ t u, x = ![3 - 2t - 2u, t, 2 - u, u]}`",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), הפתרון היסודי (`basic_solution_def`), שקולות שורה: אותו מרחב הומוגני (`row_equiv_hom_solutions`), שאלה 1(ג) (`LinAlg.Ex4.q1_c`), הגדרת פתרון (`solution_def`).",
+     "outline": "R₂ → R₂ − 2R₁, ‏R₃ → R₃ − R₁; (מדלגים על עמודה 2); ‏R₁ → R₁ + R₂, ‏R₃ → R₃ − 2R₂. ‏J = {1, 3}, ‏x₂, x₄ חופשיים. אפסים בחופשיים נותנים s = (3, 0, 2, 0); אותן פעולות על A לבדה נותנות את R, ו-S₀(A) = S₀(R) = {t v⁽²⁾ + u v⁽⁴⁾}. לפי שאלה 1(ג): ‏S = {s + t v⁽²⁾ + u v⁽⁴⁾} = {(3 − 2t − 2u, t, 2 − u, u)}."
+    }
+   },
+   {
+    "id": "4ג",
+    "title": {
+     "he": "מערכת בלי פתרון",
+     "en": "A system without solution"
+    },
+    "text": {
+     "he": [
+      "x₁ + x₂ + x₃ = 1, ‏x₁ + 2x₂ + 3x₃ = 2, ‏2x₁ + 3x₂ + 4x₃ = 4."
+     ],
+     "en": [
+      "x₁ + x₂ + x₃ = 1, ‏x₁ + 2x₂ + 3x₃ = 2, ‏2x₁ + 3x₂ + 4x₃ = 4.",
+      "Solve the system or show it has no solution."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 4, שאלה 4, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q4_c_rowEquiv` — `augmented A4c b4c ∼ !![1, 0, -1, 0; 0, 1, 2, 0; 0, 0, 0, 1] ∧ IsReducedEchelon …`; `LinAlg.Ex4.q4_c` — `solutions A4c b4c = ∅`",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), איבר פותח בעמודה האחרונה (`aug_leading_last_none`).",
+     "outline": "R₂ → R₂ − R₁, ‏R₃ → R₃ − 2R₁; ‏R₁ → R₁ − R₂, ‏R₃ → R₃ − R₂ נותנות [1 0 −1 | 0; 0 1 2 | 1; 0 0 0 | 1] (ובהמשך האלגוריתם R₂ → R₂ − R₃). השורה השלישית היא 0 = 1, ולכן אין פתרון: S = ∅."
+    }
+   },
+   {
+    "id": "4ד",
+    "title": {
+     "he": "מערכת עם פרמטר",
+     "en": "A system with a parameter"
+    },
+    "text": {
+     "he": [
+      "יהי a ∈ ℝ. נתונה המערכת x₁ + x₂ + x₃ = 1, ‏x₁ + 2x₂ + 3x₃ = 2, ‏x₁ + 3x₂ + (a² + 4)x₃ = a + 2. לאילו ערכים של a אין למערכת פתרון, לאילו יש לה פתרון יחיד, ולאילו יש לה אינסוף פתרונות? כאשר יש פתרון יחיד, מצאו אותו. כאשר יש אינסוף פתרונות, כתבו את קבוצת הפתרונות."
+     ],
+     "en": [
+      "For which a is there no solution, exactly one, or infinitely many? Find the solution, or the solution set, in each case."
+     ]
+    },
+    "stage": "les3",
+    "source": "תרגיל 4, שאלה 4, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex4.q4_d_rowEquiv` — `augmented (A4d a) (b4d a) ∼ !![1, 0, -1, 0; 0, 1, 2, 1; 0, 0, a ^ 2 - 1, a - 1]`; `LinAlg.Ex4.q4_d_reduced` — `IsSolution (A4d a) (b4d a) x ↔ x 0 - x 2 = 0 ∧ x 1 + 2 * x 2 = 1 ∧ (a ^ 2 - 1) * x 2 = a - 1`; `LinAlg.Ex4.q4_d_one_rowEquiv`, `LinAlg.Ex4.q4_d_one` — `solutions (A4d 1) (b4d 1) = {x | ∃ t, x = ![t, 1 - 2 * t, t]}`, `LinAlg.Ex4.q4_d_one_infinite`; `LinAlg.Ex4.q4_d_neg_one` — `solutions (A4d (-1)) (b4d (-1)) = ∅`; `LinAlg.Ex4.q4_d_other_rowEquiv`, `LinAlg.Ex4.q4_d_other` — `a ≠ 1 → a ≠ -1 → solutions (A4d a) (b4d a) = {![1 / (a + 1), (a - 1) / (a + 1), 1 / (a + 1)]}`; `LinAlg.Ex4.q4_d_summary` — `(S = ∅ ↔ a = -1) ∧ (S.Infinite ↔ a = 1) ∧ ((∃! x, …) ↔ a ≠ 1 ∧ a ≠ -1)`",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), מטריצות מורחבות שקולות שורה (`row_equiv_aug_same_solutions`), הגדרת מטריצה מדורגת קנונית (`reduced_echelon_r_def`), חשבון (`algebra`).",
+     "outline": "R₂ → R₂ − R₁, ‏R₃ → R₃ − R₁; ‏R₁ → R₁ − R₂, ‏R₃ → R₃ − 2R₂ נותנות [1 0 −1 | 0; 0 1 2 | 1; 0 0 a² − 1 | a − 1]. ‏a = 1: שורת אפסים, x₃ = t חופשי, ‏S = {(t, 1 − 2t, t)}, אינסוף פתרונות. ‏a = −1: השורה [0 0 0 | −2], אין פתרון. ‏a ≠ ±1: ‏R₃ → (a² − 1)⁻¹R₃, ‏R₁ → R₁ + R₃, ‏R₂ → R₂ − 2R₃, ופתרון יחיד x₁ = x₃ = 1/(a + 1), ‏x₂ = (a − 1)/(a + 1)."
+    }
+   }
+  ]
+ },
+ {
+  "id": "ex5",
+  "name": {
+   "he": "תרגיל 5",
+   "en": "Exercise sheet 5"
+  },
+  "topic": {
+   "he": "חישוב מכפלות · שורות, עמודות ואיברים של מכפלה · חזקות של מטריצות · כפל במטריצות מיוחדות · קצת תיאוריה",
+   "en": "Computing products · rows, columns and entries of a product · powers · special matrices · some theory"
+  },
+  "parts": [
+   {
+    "id": "1א",
+    "title": {
+     "he": "AB ו-BA, וכפל אינו חילופי",
+     "en": "AB and BA: the product is not commutative"
+    },
+    "text": {
+     "he": [
+      "יהיו A = [1 2; 0 1] ו-B = [1 0; 3 1]. חשבו את AB ואת BA. האם AB = BA?"
+     ],
+     "en": [
+      "Let A = [1 2; 0 1], B = [1 0; 3 1]. Compute AB and BA. Is AB = BA?"
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 1, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q1_a_AB` — `A1a * B1a = !![7, 2; 3, 1]`; `LinAlg.Ex5.q1_a_BA` — `B1a * A1a = !![1, 2; 3, 7]`; `LinAlg.Ex5.q1_a` — `A1a * B1a ≠ B1a * A1a`",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "AB = [1·1 + 2·3, 1·0 + 2·1; 0·1 + 1·3, 0·0 + 1·1] = [7 2; 3 1] ו-BA = [1 2; 3 7]. ‏(AB)₁₁ = 7 ≠ 1 = (BA)₁₁, ולכן AB ≠ BA: כפל מטריצות אינו חילופי."
+    }
+   },
+   {
+    "id": "1ב",
+    "title": {
+     "he": "CD ו-DC מסדרים שונים",
+     "en": "CD and DC of different orders"
+    },
+    "text": {
+     "he": [
+      "יהיו C = [1 0 2; −1 3 1] ו-D = [1 2; 0 1; 3 −1]. מאיזה סדר המטריצות CD ו-DC? חשבו את שתיהן."
+     ],
+     "en": [
+      "Of which orders are CD and DC? Compute both."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 1, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q1_b_CD` — `(C1b * D1b : Mat ℝ 2 2) = !![7, 0; 2, 0]`; `LinAlg.Ex5.q1_b_DC` — `(D1b * C1b : Mat ℝ 3 3) = !![-1, 6, 4; -1, 3, 1; 4, -3, 5]`",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "C ∈ M_{2×3}(ℝ) ו-D ∈ M_{3×2}(ℝ), ולכן CD ∈ M_{2×2}(ℝ) ו-DC ∈ M_{3×3}(ℝ). מחשבים איבר-איבר: CD = [7 0; 2 0], ‏DC = [−1 6 4; −1 3 1; 4 −3 5]. הן אפילו לא מאותו סדר."
+    }
+   },
+   {
+    "id": "1ג",
+    "title": {
+     "he": "שורה כפול עמודה ועמודה כפול שורה",
+     "en": "Row times column and column times row"
+    },
+    "text": {
+     "he": [
+      "יהיו u = [1; 2; 3] ומטריצת השורה w = [4 5 6]. חשבו את wu ואת uw."
+     ],
+     "en": [
+      "Let u = [1; 2; 3] and the row matrix w = [4 5 6]. Compute wu and uw."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 1, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q1_c_wu` — `w1c * u1c = !![32]`; `LinAlg.Ex5.q1_c_uw` — `u1c * w1c = !![4, 5, 6; 8, 10, 12; 12, 15, 18]` (עם `u1c : Mat ℝ 3 1`, `w1c : Mat ℝ 1 3`)",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "wu ∈ M_{1×1}(ℝ): ‏wu = [4·1 + 5·2 + 6·3] = [32]. ‏uw ∈ M_{3×3}(ℝ), והשורה ה-i שלה היא uᵢ כפול w: ‏uw = [4 5 6; 8 10 12; 12 15 18]."
+    }
+   },
+   {
+    "id": "1ד",
+    "title": {
+     "he": "אילו מכפלות מוגדרות, וחוק הקיבוץ",
+     "en": "Which products are defined, and associativity"
+    },
+    "text": {
+     "he": [
+      "נתונות P = [1 0 −1; 2 1 0], ‏Q = [0 1 0; 1 0 1; 2 0 1], ‏x = [1; −1; 2]. אילו מהמכפלות PQ, ‏QP, ‏Px, ‏xP, ‏Qx, ‏Q² מוגדרות? חשבו את המכפלות המוגדרות. בדקו ש-(PQ)x = P(Qx)."
+     ],
+     "en": [
+      "Which of PQ, QP, Px, xP, Qx, Q² are defined? Compute them, and check that (PQ)x = P(Qx)."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 1, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q1_d_not_defined` — `(3 : ℕ) ≠ 2 ∧ (1 : ℕ) ≠ 2`; `LinAlg.Ex5.q1_d_PQ` — `(P1d * Q1d : Mat ℝ 2 3) = !![-2, 1, -1; 1, 2, 1]`; `LinAlg.Ex5.q1_d_Px` — `(P1d * x1d : Mat ℝ 2 1) = !![-1; 1]`; `LinAlg.Ex5.q1_d_Qx` — `(Q1d * x1d : Mat ℝ 3 1) = !![-1; 3; 4]`; `LinAlg.Ex5.q1_d_Q2` — `Q1d ^ 2 = !![1, 0, 1; 2, 1, 1; 2, 2, 1]`; `LinAlg.Ex5.q1_d_check` — `(P1d * Q1d) * x1d = !![-5; 1] ∧ P1d * (Q1d * x1d) = !![-5; 1]`",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`), חזקות (`mat_powers`), חוק הקיבוץ (`mat_mul_assoc`).",
+     "outline": "P ∈ M_{2×3}, ‏Q ∈ M_{3×3}, ‏x ∈ M_{3×1}. מכפלה מוגדרת כשמספר העמודות של השמאלי שווה למספר השורות של הימני: PQ, ‏Px, ‏Qx, ‏Q² מוגדרות; QP (3 עמודות מול 2 שורות) ו-xP (עמודה אחת מול 2 שורות) לא. ב-Lean המכפלות שאינן מוגדרות נדחות בידי הטיפוסים, ולכן מנוסח 3 ≠ 2 ו-1 ≠ 2. החישובים: PQ = [−2 1 −1; 1 2 1], ‏Px = [−1; 1], ‏Qx = [−1; 3; 4], ‏Q² = [1 0 1; 2 1 1; 2 2 1], ו-(PQ)x = P(Qx) = [−5; 1], כצפוי לפי חוק הקיבוץ."
+    }
+   },
+   {
+    "id": "2א",
+    "title": {
+     "he": "הסדרים של AB ו-BA",
+     "en": "The orders of AB and BA"
+    },
+    "text": {
+     "he": [
+      "נתונות A = [2 1 0 3; 1 −1 2 0; 0 4 1 1] ו-B = [1 0 2; 3 1 0; 0 2 1; 1 1 1]. מאיזה סדר AB ומאיזה סדר BA?"
+     ],
+     "en": [
+      "Of which orders are AB and BA?"
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 2, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q2_a` — `(A2 * B2 : Mat ℝ 3 3) = A2 * B2 ∧ (B2 * A2 : Mat ℝ 4 4) = B2 * A2` (הטענה מתקבלת רק כי אלה הטיפוסים של המכפלות); לשם השוואה `LinAlg.Ex5.q2_full` — `A2 * B2 = !![8, 4, 7; -2, 3, 4; 13, 7, 2]`",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "A ∈ M_{3×4}(ℝ) ו-B ∈ M_{4×3}(ℝ), ולכן AB ∈ M_{3×3}(ℝ) ו-BA ∈ M_{4×4}(ℝ)."
+    }
+   },
+   {
+    "id": "2ב",
+    "title": {
+     "he": "איבר אחד של מכפלה",
+     "en": "One entry of a product"
+    },
+    "text": {
+     "he": [
+      "חשבו את האיבר (AB)₂₃ (בלי לחשב את כל המכפלה)."
+     ],
+     "en": [
+      "Compute the entry (AB)₂₃ only."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 2, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q2_b` — `(A2 * B2) 1 2 = 4`",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "(AB)₂₃ הוא השורה השנייה של A \"כפול\" העמודה השלישית של B: ‏1·2 + (−1)·0 + 2·1 + 0·1 = 4."
+    }
+   },
+   {
+    "id": "2ג",
+    "title": {
+     "he": "שורה של מכפלה",
+     "en": "A row of a product"
+    },
+    "text": {
+     "he": [
+      "חשבו את השורה השנייה של AB."
+     ],
+     "en": [
+      "Compute the second row of AB."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 2, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q2_c` — `row (A2 * B2) 1 = ![-2, 3, 4]`",
+     "reasons": "שורות של מכפלה (`product_rows`), שורה ועמודה (`row_col_def`).",
+     "outline": "השורה השנייה של AB היא [1 −1 2 0]B, כלומר צירוף של שורות B עם המקדמים 1, −1, 2, 0: ‏1·[1 0 2] − 1·[3 1 0] + 2·[0 2 1] + 0·[1 1 1] = [−2 3 4]."
+    }
+   },
+   {
+    "id": "2ד",
+    "title": {
+     "he": "עמודה של מכפלה",
+     "en": "A column of a product"
+    },
+    "text": {
+     "he": [
+      "חשבו את העמודה הראשונה של AB."
+     ],
+     "en": [
+      "Compute the first column of AB."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 2, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q2_d` — `col (A2 * B2) 0 = ![8, -2, 13]`",
+     "reasons": "עמודות של מכפלה (`product_columns`), מטריצה כפול וקטור (`mulvec_def`).",
+     "outline": "העמודה הראשונה של AB היא A כפול העמודה הראשונה של B: ‏A[1; 3; 0; 1] = [8; −2; 13]."
+    }
+   },
+   {
+    "id": "2ה",
+    "title": {
+     "he": "השורה האחרונה של BA",
+     "en": "The last row of BA"
+    },
+    "text": {
+     "he": [
+      "חשבו את השורה האחרונה של BA."
+     ],
+     "en": [
+      "Compute the last row of BA."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 2, סעיף ה׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q2_e` — `row (B2 * A2) 3 = ![3, 4, 3, 4]`",
+     "reasons": "שורות של מכפלה (`product_rows`), שורה ועמודה (`row_col_def`).",
+     "outline": "השורה הרביעית של BA היא [1 1 1]A, כלומר סכום שלוש השורות של A: ‏[3 4 3 4]."
+    }
+   },
+   {
+    "id": "3א",
+    "title": {
+     "he": "חזקות של מטריצת הסיבוב",
+     "en": "Powers of the rotation matrix"
+    },
+    "text": {
+     "he": [
+      "תהי R = [0 −1; 1 0], המטריצה שמסובבת את המישור ב-90° (שיעור 3). חשבו את R², ‏R³ ו-R⁴, והסבירו את התוצאות באופן גאומטרי."
+     ],
+     "en": [
+      "Let R be the rotation by 90° (lesson 3). Compute R², R³, R⁴ and explain them geometrically."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 3, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q3_a_sq` — `Les3.R ^ 2 = !![-1, 0; 0, -1]`; `LinAlg.Ex5.q3_a_cube` — `Les3.R ^ 3 = !![0, 1; -1, 0]`; `LinAlg.Ex5.q3_a_four` — `Les3.R ^ 4 = 1`; ההסבר הגאומטרי: `LinAlg.Ex5.q3_a_geom_sq` — `R ^ 2 *ᵥ v = R *ᵥ (R *ᵥ v) ∧ R ^ 2 *ᵥ v = -v`; `LinAlg.Ex5.q3_a_geom_cube` — `R ^ 3 *ᵥ ![ρ cos θ, ρ sin θ] = ![ρ cos (θ − π/2), ρ sin (θ − π/2)]`; `LinAlg.Ex5.q3_a_geom_four` — `R ^ 4 *ᵥ v = v`",
+     "reasons": "חזקות (`mat_powers`), הגדרת החזקה (`pow_succ`, חסר בקטלוג), הגדרת המכפלה (`mat_mul_def`), (AB)x = A(Bx) (`mat_mul_mulvec`), מטריצה כפול וקטור (`mulvec_def`).",
+     "outline": "R² = [−1 0; 0 −1], ‏R³ = R²R = [0 1; −1 0], ‏R⁴ = R³R = I₂. לפי חוק הקיבוץ R²v = R(Rv): סיבוב פעמיים ב-90°, כלומר ב-180°, ואכן R²v = −v. ‏R³ היא סיבוב ב-270°, כלומר 90° בכיוון השעון, ו-R⁴ סיבוב ב-360° שמחזיר כל נקודה למקומה."
+    }
+   },
+   {
+    "id": "3ב",
+    "title": {
+     "he": "חזקות של [1 1; 0 1]",
+     "en": "Powers of [1 1; 0 1]"
+    },
+    "text": {
+     "he": [
+      "תהי N = [1 1; 0 1]. חשבו את N² ואת N³, ונחשו נוסחה ל-Nᵏ."
+     ],
+     "en": [
+      "Compute N², N³ and guess a formula for Nᵏ."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 3, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q3_b_sq` — `N3 ^ 2 = !![1, 2; 0, 1]`; `LinAlg.Ex5.q3_b_cube` — `N3 ^ 3 = !![1, 3; 0, 1]`; `LinAlg.Ex5.q3_b` — `∀ k, N3 ^ k = !![1, (k : ℝ); 0, 1]`",
+     "reasons": "חזקות (`mat_powers`), הגדרת החזקה (`pow_succ`), הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "N² = [1 2; 0 1], ‏N³ = N²N = [1 3; 0 1]. הניחוש Nᵏ = [1 k; 0 1] מוכח באינדוקציה: N^{k+1} = NᵏN = [1 k; 0 1][1 1; 0 1] = [1 k + 1; 0 1]. (ב-Lean הנוסחה נכונה גם ל-k = 0.)"
+    }
+   },
+   {
+    "id": "3ג",
+    "title": {
+     "he": "חזקות של מטריצה אלכסונית",
+     "en": "Powers of a diagonal matrix"
+    },
+    "text": {
+     "he": [
+      "תהי D = [2 0 0; 0 −1 0; 0 0 3]. חשבו את D² ואת D³, ונחשו נוסחה ל-Dᵏ."
+     ],
+     "en": [
+      "Compute D², D³ and guess a formula for Dᵏ."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 3, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q3_c_sq` — `D3 ^ 2 = !![4, 0, 0; 0, 1, 0; 0, 0, 9]`; `LinAlg.Ex5.q3_c_cube` — `D3 ^ 3 = !![8, 0, 0; 0, -1, 0; 0, 0, 27]`; `LinAlg.Ex5.q3_c` — `∀ k, D3 ^ k = !![2 ^ k, 0, 0; 0, (-1) ^ k, 0; 0, 0, 3 ^ k]`",
+     "reasons": "חזקות (`mat_powers`), הגדרת החזקה (`pow_succ`), הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "במכפלה של מטריצות אלכסוניות האיברים שמחוץ לאלכסון מתאפסים והאיברים באלכסון מוכפלים: D² = diag(4, 1, 9), ‏D³ = diag(8, −1, 27), ובאינדוקציה (D^{k+1} = DᵏD) ‏Dᵏ = diag(2ᵏ, (−1)ᵏ, 3ᵏ)."
+    }
+   },
+   {
+    "id": "3ד",
+    "title": {
+     "he": "חזקות מעל ℤ₂ ומחזוריות",
+     "en": "Powers over ℤ₂ and periodicity"
+    },
+    "text": {
+     "he": [
+      "תהי M = [1 1; 1 0] ∈ M_{2×2}(ℤ₂). חשבו את M² ואת M³. מהי M¹⁰⁰?"
+     ],
+     "en": [
+      "Compute M², M³ over ℤ₂. What is M¹⁰⁰?"
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 3, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q3_d_sq` — `M3 ^ 2 = !![0, 1; 1, 1]`; `LinAlg.Ex5.q3_d_cube` — `M3 ^ 3 = 1`; `LinAlg.Ex5.q3_d_period` — `M3 ^ (k + 3) = M3 ^ k`; `LinAlg.Ex5.q3_d` — `M3 ^ 100 = M3`",
+     "reasons": "חזקות (`mat_powers`), הגדרת החזקה (`pow_succ`, `pow_add`), הגדרת המכפלה (`mat_mul_def`), כפל ביחידה (`mat_mul_identity`).",
+     "outline": "ב-ℤ₂ ‏1 + 1 = 0: ‏M² = [0 1; 1 1], ‏M³ = M²M = I₂. לפי חוק הקיבוץ M^{k+3} = MᵏM³ = Mᵏ, כלומר מחזור של 3. כיוון ש-100 = 3·33 + 1, ‏M¹⁰⁰ = M¹ = [1 1; 1 0]."
+    }
+   },
+   {
+    "id": "4א",
+    "title": {
+     "he": "כפל במטריצת ההחלפה",
+     "en": "Multiplying by the swap matrix"
+    },
+    "text": {
+     "he": [
+      "תהי X = [a b; c d] מטריצה כללית ב-M_{2×2}(ℝ), ותהי E = [0 1; 1 0]. חשבו את EX ואת XE. מה עושה הכפל ב-E משמאל, ומה עושה הכפל ב-E מימין?"
+     ],
+     "en": [
+      "Compute EX and XE. What does multiplying by E on the left do, and on the right?"
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 4, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q4_a` — `E4 * !![a, b; c, d] = !![c, d; a, b] ∧ !![a, b; c, d] * E4 = !![b, a; d, c]`; `LinAlg.Ex5.q4_a_ops` — `E4 * X = (RowOp.swap 0 1 _).apply X ∧ X * E4 = (ColOp.swap 0 1 _).apply X`",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`), הגדרת מטריצה אלמנטרית (`elementary_matrix_def`), f(A) = f(I)A (`row_op_eq_mul`), g(A) = Ag(I) (`col_op_eq_mul`).",
+     "outline": "EX = [c d; a b], ‏XE = [b a; d c]. כפל ב-E משמאל מחליף בין השורות של X, ומימין בין העמודות: E היא המטריצה האלמנטרית של R₁ ↔ R₂, ולכן EX = f(X)."
+    }
+   },
+   {
+    "id": "4ב",
+    "title": {
+     "he": "כפל במטריצה אלכסונית",
+     "en": "Multiplying by a diagonal matrix"
+    },
+    "text": {
+     "he": [
+      "תהי D = [2 0; 0 3]. חשבו את DX ואת XD. מה עושה הכפל ב-D משמאל, ומה עושה הכפל ב-D מימין?"
+     ],
+     "en": [
+      "Compute DX and XD. What does multiplying by D on the left do, and on the right?"
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 4, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q4_b` — `D4 * !![a, b; c, d] = !![2a, 2b; 3c, 3d] ∧ !![a, b; c, d] * D4 = !![2a, 3b; 2c, 3d]`; `LinAlg.Ex5.q4_b_ops` — `D4 * X = f₂(f₁(X))` עם f₁: R₁ → 2R₁, ‏f₂: R₂ → 3R₂, ו-`X * D4 = g₂(g₁(X))` עם g₁: C₁ → 2C₁, ‏g₂: C₂ → 3C₂",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`), איברי מטריצה אלמנטרית (`elementary_matrix_entries`, `col_op_elementary`), f(A) = f(I)A (`row_op_eq_mul`), g(A) = Ag(I) (`col_op_eq_mul`), חוק הקיבוץ (`mat_mul_assoc`).",
+     "outline": "DX = [2a 2b; 3c 3d] ו-XD = [2a 3b; 2c 3d]. משמאל D כופלת את השורה הראשונה ב-2 ואת השנייה ב-3; מימין את העמודה הראשונה ב-2 ואת השנייה ב-3. ב-Lean: D = f₂(I)f₁(I), ולכן DX = f₂(I)(f₁(I)X) = f₂(f₁(X))."
+    }
+   },
+   {
+    "id": "4ג",
+    "title": {
+     "he": "המטריצות המתחלפות עם N",
+     "en": "The matrices that commute with N"
+    },
+    "text": {
+     "he": [
+      "תהי N = [1 1; 0 1]. מצאו את כל המטריצות X ∈ M_{2×2}(ℝ) שמקיימות XN = NX."
+     ],
+     "en": [
+      "Find all X ∈ M_{2×2}(ℝ) with XN = NX."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 4, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q4_c` — `{X : Mat ℝ 2 2 | X * N4 = N4 * X} = {X | ∃ a b : ℝ, X = !![a, b; 0, a]}`",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`), שוויון מטריצות (`mat_ext`).",
+     "outline": "XN = [a a + b; c c + d] ו-NX = [a + c b + d; c d]. השוויון איבר-איבר: a = a + c, ‏a + b = b + d, ‏c + d = d, כלומר c = 0 ו-a = d. לכן XN = NX אם ורק אם X = [a b; 0 a]."
+    }
+   },
+   {
+    "id": "5א",
+    "title": {
+     "he": "מטריצה שונה מאפס שריבועה אפס",
+     "en": "A nonzero matrix whose square is zero"
+    },
+    "text": {
+     "he": [
+      "מצאו מטריצה ריבועית A ≠ 0 כך ש-A² = 0 (רמז: חפשו מטריצה 2 × 2). מה ההבדל לעומת שדה?"
+     ],
+     "en": [
+      "Find a square A ≠ 0 with A² = 0. What is the difference from a field?"
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 5, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q5_a` — `!![0, 1; 0, 0] ≠ 0 ∧ !![0, 1; 0, 0] ^ 2 = 0`; `LinAlg.Ex5.q5_a_field` — `[Field F] (a : F) (h : a ^ 2 = 0) : a = 0`",
+     "reasons": "חזקות (`mat_powers`), הגדרת המכפלה (`mat_mul_def`), אין מחלקי אפס (`field_no_zero_div`).",
+     "outline": "A = [0 1; 0 0] מקיימת A² = 0. בשדה זה לא ייתכן: אם a² = a · a = 0, אז a = 0, כי בשדה אין מחלקי אפס."
+    }
+   },
+   {
+    "id": "5ב",
+    "title": {
+     "he": "AB = 0 אבל BA ≠ 0",
+     "en": "AB = 0 but BA ≠ 0"
+    },
+    "text": {
+     "he": [
+      "מצאו מטריצות A, B ∈ M_{2×2}(ℝ) כך ש-AB = 0 אבל BA ≠ 0."
+     ],
+     "en": [
+      "Find A, B with AB = 0 but BA ≠ 0."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 5, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q5_b` — `[1 0; 0 0] * [0 0; 1 0] = 0 ∧ [0 0; 1 0] * [1 0; 0 0] = [0 0; 1 0] ∧ [0 0; 1 0] * [1 0; 0 0] ≠ 0`",
+     "reasons": "הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "A = [1 0; 0 0], ‏B = [0 0; 1 0]: השורה הראשונה של AB היא השורה הראשונה של B, שהיא 0, ולכן AB = 0; השורה השנייה של BA היא השורה הראשונה של A, ולכן BA = [0 0; 1 0] ≠ 0."
+    }
+   },
+   {
+    "id": "5ג",
+    "title": {
+     "he": "A² = I₂ אבל A ≠ ±I₂",
+     "en": "A² = I₂ but A ≠ ±I₂"
+    },
+    "text": {
+     "he": [
+      "מצאו מטריצה A ∈ M_{2×2}(ℝ) כך ש-A² = I₂, אבל A ≠ I₂ ו-A ≠ −I₂."
+     ],
+     "en": [
+      "Find A with A² = I₂ but A ≠ I₂ and A ≠ −I₂."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 5, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q5_c` — `E4 ^ 2 = 1 ∧ E4 ≠ 1 ∧ E4 ≠ -1`; דוגמה נוספת `LinAlg.Ex5.q5_c_other` — אותו דבר ל-`!![1, 0; 0, -1]`",
+     "reasons": "חזקות (`mat_powers`), שאלה 4(א) (`LinAlg.Ex5.q4_a`), מטריצת היחידה (`identity_def`).",
+     "outline": "E = [0 1; 1 0] של שאלה 4(א): לפי 4(א) עם X = E, הכפל ב-E משמאל מחליף בין השורות של E, ולכן E² = I₂. אבל E₁₁ = 0, ולכן E ≠ I₂ ו-E ≠ −I₂. (דוגמה נוספת: [1 0; 0 −1].)"
+    }
+   },
+   {
+    "id": "5ד",
+    "title": {
+     "he": "(A + B)² ומתי A² + 2AB + B²",
+     "en": "(A + B)² and when it equals A² + 2AB + B²"
+    },
+    "text": {
+     "he": [
+      "יהיו A, B ∈ M_{n×n}(F). הוכיחו ש-(A + B)² = A² + AB + BA + B². הסיקו ש-(A + B)² = A² + 2AB + B² אם ורק אם AB = BA, כאשר 2AB := AB + AB. תנו דוגמה שבה (A + B)² ≠ A² + 2AB + B²."
+     ],
+     "en": [
+      "Prove (A + B)² = A² + AB + BA + B²; deduce (A + B)² = A² + 2AB + B² ⟺ AB = BA; give an example where they differ."
+     ]
+    },
+    "stage": "les5",
+    "source": "תרגיל 5, שאלה 5, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "claim": "`LinAlg.Ex5.q5_d` — `(A + B) ^ 2 = A ^ 2 + A * B + B * A + B ^ 2`; `LinAlg.Ex5.q5_d_iff` — `(A + B) ^ 2 = A ^ 2 + (A * B + A * B) + B ^ 2 ↔ A * B = B * A`; `LinAlg.Ex5.q5_d_example` — `(A1a + B1a) ^ 2 = !![10, 8; 12, 10] ∧ A1a ^ 2 + (A1a * B1a + A1a * B1a) + B1a ^ 2 = !![16, 8; 12, 4] ∧ … ≠ …`",
+     "reasons": "חזקות (`mat_powers`), חוקי הפילוג (`mat_distrib`), חילופיות וקיבוץ של חיבור מטריצות וצמצום בחיבור (חסרים בקטלוג), שאלה 1(א) (`LinAlg.Ex5.q1_a_AB`).",
+     "outline": "(A + B)² = (A + B)(A + B) = (A + B)A + (A + B)B = A² + BA + AB + B² = A² + AB + BA + B², כי חיבור מטריצות חילופי. לכן (A + B)² = A² + 2AB + B² ⟺ A² + AB + BA + B² = A² + AB + AB + B² ⟺ BA = AB (מוסיפים את −(A² + AB + B²) לשני האגפים, או להפך). דוגמה: A, B של שאלה 1(א): ‏(A + B)² = [10 8; 12 10] ≠ [16 8; 12 4] = A² + 2AB + B²."
+    }
+   }
+  ]
+ },
+ {
+  "id": "quiz1",
+  "name": {
+   "he": "בוחן 1",
+   "en": "Quiz 1"
+  },
+  "topic": {
+   "he": "בוחן אמצע משנה קודמת, עם פתרונות",
+   "en": "A midterm quiz from a previous year, with solutions"
+  },
+  "parts": [
+   {
+    "id": "1א",
+    "title": {
+     "he": "פתרון מערכת מעל ℝ",
+     "en": "Solving a system over ℝ"
+    },
+    "text": {
+     "he": [
+      "פתרו את מערכת המשוואות הבאה מעל השדה ℝ: x₁ + 3x₂ + 5x₃ = 16, ‏x₁ + 2x₃ = 4."
+     ],
+     "en": [
+      "Solve the system x₁ + 3x₂ + 5x₃ = 16, x₁ + 2x₃ = 4 over ℝ."
+     ]
+    },
+    "stage": "les3",
+    "source": "בוחן 1, שאלה 1, סעיף א׳",
+    "points": "30 נקודות",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q1_a_rowEquiv` — `augmented A1 b1 ∼ !![1, 0, 2, 4; 0, 1, 1, 4] ∧ IsReducedEchelon …`; `LinAlg.Quiz1.q1_a_reduced` — `IsSolution A1 b1 x ↔ x 0 + 2 * x 2 = 4 ∧ x 1 + x 2 = 4`; `LinAlg.Quiz1.q1_a` — `solutions A1 b1 = {x | ∃ t : ℝ, x = ![4 - 2 * t, 4 - t, t]}`",
+     "reasons": "פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`), המטריצה המורחבת (`augmented_def`), מטריצות מורחבות שקולות: אותם פתרונות (`row_equiv_aug_same_solutions`), הגדרת פתרון (`solution_def`).",
+     "outline": "R₂ → R₂ − R₁, ‏R₂ → −⅓R₂, ‏R₁ → R₁ − 3R₂ נותנות [1 0 2 | 4; 0 1 1 | 4], מדורגת קנונית עם J = {1, 2} ובלי שורה [0 0 0 | c] עם c ≠ 0. ‏x₃ חופשי, x₁ = 4 − 2x₃, ‏x₂ = 4 − x₃; עם x₃ = t: ‏S = {(4 − 2t, 4 − t, t) : t ∈ ℝ}."
+    }
+   },
+   {
+    "id": "1ב(1)",
+    "title": {
+     "he": "פתרון עם x₂ = 3",
+     "en": "A solution with x₂ = 3"
+    },
+    "text": {
+     "he": [
+      "האם קיים פתרון המקיים x₂ = 3? אם כן, מצאו אותו. אחרת, הוכיחו את טענתכם."
+     ],
+     "en": [
+      "Is there a solution with x₂ = 3? If so, find it."
+     ]
+    },
+    "stage": "les3",
+    "source": "בוחן 1, שאלה 1, סעיף ב׳ (1)",
+    "points": "10 נקודות לסעיף ב׳ כולו",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q1_b_1` — `{x | IsSolution A1 b1 x ∧ x 1 = 3} = {![2, 3, 1]}`",
+     "reasons": "שאלה 1(א) (`LinAlg.Quiz1.q1_a`), הגדרת פתרון (`solution_def`).",
+     "outline": "כן. לפי סעיף א׳ כל פתרון הוא (4 − 2t, 4 − t, t); ‏x₂ = 3 אם ורק אם 4 − t = 3, כלומר t = 1. הפתרון (היחיד) הוא x = (2, 3, 1)."
+    }
+   },
+   {
+    "id": "1ב(2)",
+    "title": {
+     "he": "פתרון עם x₂ = 3 ו-x₃ = 2",
+     "en": "A solution with x₂ = 3 and x₃ = 2"
+    },
+    "text": {
+     "he": [
+      "האם קיים פתרון המקיים x₂ = 3 וגם x₃ = 2? אם כן, מצאו אותו. אחרת, הוכיחו את טענתכם."
+     ],
+     "en": [
+      "Is there a solution with x₂ = 3 and x₃ = 2?"
+     ]
+    },
+    "stage": "les3",
+    "source": "בוחן 1, שאלה 1, סעיף ב׳ (2)",
+    "points": "10 נקודות לסעיף ב׳ כולו",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q1_b_2` — `¬ ∃ x, IsSolution A1 b1 x ∧ x 1 = 3 ∧ x 2 = 2`",
+     "reasons": "שאלה 1(ב)(1) (`LinAlg.Quiz1.q1_b_1`).",
+     "outline": "לא. לפי (1), בכל פתרון עם x₂ = 3 מתקיים t = 1, ולכן x₃ = t = 1 ≠ 2."
+    }
+   },
+   {
+    "id": "2א",
+    "title": {
+     "he": "הפיכות ומציאת ההופכית",
+     "en": "Invertibility and the inverse"
+    },
+    "text": {
+     "he": [
+      "נתונה המטריצה A = [−1 1 3; 1 −1 1; 2 2 2] מעל השדה ℝ. קבעו האם היא הפיכה. אם כן, מצאו את ההפכית."
+     ],
+     "en": [
+      "Decide whether A is invertible; if so, find its inverse."
+     ]
+    },
+    "stage": "les5",
+    "source": "בוחן 1, שאלה 2, סעיף א׳",
+    "points": "20 נקודות",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q2_a_rowEquiv` — `hcat A2 1 ∼ hcat 1 A2inv`; `LinAlg.Quiz1.q2_a` — `IsInvertible A2 ∧ A2⁻¹ = A2inv` עם `A2inv = !![-1/4, 1/4, 1/4; 0, -1/2, 1/4; 1/4, 1/4, 0]`; `LinAlg.Quiz1.q2_a_quarter` — `A2⁻¹ = (1/4) • !![-1, 1, 1; 0, -2, 1; 1, 1, 0]`; הבדיקה `LinAlg.Quiz1.q2_a_check` — `A2 * A2inv = 1`",
+     "reasons": "מטריצת הבלוקים [A | B] (`hcat_def`), פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), האלגוריתם למציאת ההופכית (`inverse_algorithm`).",
+     "outline": "מדרגים את [A | I₃]. עמודה 1: ‏R₁ → −R₁, ‏R₂ → R₂ − R₁, ‏R₃ → R₃ − 2R₁. עמודה 2: בשורה 2 יש 0, ולכן R₂ ↔ R₃, ואחר כך R₂ → ¼R₂, ‏R₁ → R₁ + R₂. עמודה 3: ‏R₃ → ¼R₃, ‏R₁ → R₁ + R₃, ‏R₂ → R₂ − 2R₃. החלק השמאלי הוא I₃, ולכן A הפיכה ו-A⁻¹ = ¼[−1 1 1; 0 −2 1; 1 1 0]."
+    }
+   },
+   {
+    "id": "2ב",
+    "title": {
+     "he": "הפיכות של המשוחלפת ללא חישוב",
+     "en": "Invertibility of the transpose without computing"
+    },
+    "text": {
+     "he": [
+      "נתונה המטריצה B = [−1 1 2; 1 −1 2; 3 1 2] מעל השדה ℝ. קבעו ללא חישוב האם B הפיכה. אם כן, מצאו את ההפכית. (יש להיעזר בסעיף א׳.)"
+     ],
+     "en": [
+      "Decide without computation whether B is invertible, and find its inverse, using part (א)."
+     ]
+    },
+    "stage": "les6",
+    "source": "בוחן 1, שאלה 2, סעיף ב׳",
+    "points": "20 נקודות",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q2_b_transpose` — `B2 = A2ᵀ`; `LinAlg.Quiz1.q2_b` — `IsInvertible B2 ∧ B2⁻¹ = A2⁻¹ᵀ ∧ B2⁻¹ = (1/4) • !![-1, 0, 1; 1, -2, 1; 1, 1, 0]`",
+     "reasons": "המשוחלפת (`transpose_def`), (XY)ᵀ = YᵀXᵀ (`transpose_mul`), Iᵀ = I (`transpose_smul_one`), AA⁻¹ = I (`inverse_mul`), למטריצה ריבועית מספיקה הופכית מצד אחד (`one_sided_inverse_course`), AB = I ⇒ A⁻¹ = B (`inverse_eq_of_mul`).",
+     "outline": "השורות של B הן העמודות של A: ‏B = Aᵀ. לכן (A⁻¹)ᵀB = (A⁻¹)ᵀAᵀ = (AA⁻¹)ᵀ = I₃ᵀ = I₃. ‏B ריבועית, ולכן (שיעור 5) B הפיכה ו-B⁻¹ = (A⁻¹)ᵀ = ¼[−1 0 1; 1 −2 1; 1 1 0]."
+    }
+   },
+   {
+    "id": "3א",
+    "title": {
+     "he": "6a = 0 בשדה",
+     "en": "6a = 0 in a field"
+    },
+    "text": {
+     "he": [
+      "נתון שדה F וסקלר a ∈ F. הוכיחו שאם a + a + a + a + a + a = 0, אז a + a = 0 או a + a + a = 0."
+     ],
+     "en": [
+      "Prove: if a + a + a + a + a + a = 0 in a field, then a + a = 0 or a + a + a = 0."
+     ]
+    },
+    "stage": "les1",
+    "source": "בוחן 1, שאלה 3, סעיף א׳",
+    "points": "10 נקודות",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q3_a` — `[Field F] (a : F) (h : a + a + a + a + a + a = 0) : a + a = 0 ∨ a + a + a = 0`",
+     "reasons": "חוק הפילוג (`field_add_mul`), 1 · a = a (`field_one_mul`), אין מחלקי אפס (`field_no_zero_div`), 0 · a = 0 (`field_mul_zero`).",
+     "outline": "לפי חוק הפילוג (1 + 1 + 1)(a + a) = (a + a) + (a + a) + (a + a) = 0. בשדה אין מחלקי אפס, ולכן 1 + 1 + 1 = 0 או a + a = 0. במקרה הראשון a + a + a = (1 + 1 + 1)a = 0 · a = 0."
+    }
+   },
+   {
+    "id": "3ב",
+    "title": {
+     "he": "מספר הפתרונות של Ax = 0 עבור A ∈ M_{2×4}(F): העובדה המרכזית",
+     "en": "The number of solutions of Ax = 0 for A ∈ M_{2×4}(F): the key fact"
+    },
+    "text": {
+     "he": [
+      "נתון כי F = (F, +, ·) שדה, ו-A ∈ M_{2×4}(F) היא מטריצה בעלת 2 שורות ו-4 עמודות. לגבי כל אחת מהטענות (1)–(5) הבאות, קבעו האם היא אפשרית. אם כן, מצאו דוגמה למטריצה A ולשדה F המקיימים את הטענה. אחרת, הוכיחו שלא קיימות דוגמאות כאלו."
+     ],
+     "en": [
+      "Let F be a field and A ∈ M_{2×4}(F). For each statement (1)–(5) below, decide whether it is possible; give an example or prove there is none. The solution starts with a fact used throughout: Ax = 0 always has at least 4 solutions."
+     ]
+    },
+    "stage": "les4",
+    "source": "בוחן 1, שאלה 3, סעיף ב׳ (הפתיחה של הפתרון)",
+    "points": "30 נקודות לסעיף ב׳ כולו",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q3_b_lower` — `∀ (F : Type*) [Field F] (A : Mat F 2 4), 4 ≤ (solutions A 0).encard`; הדוגמה של הפתרון `A₀ F = !![1, 0, 0, 0; 0, 1, 0, 0]`: ‏`A₀_isReducedEchelonWith` — `IsReducedEchelonWith (A₀ F) 2`, ‏`A₀_leadingCols` — `leadingCols (A₀ F) = {0, 1}`, ‏`A₀_system` — `IsSolution (A₀ F) 0 x ↔ x 0 = 0 ∧ x 1 = 0`",
+     "reasons": "הצורה המדורגת הקנונית של A (`rref_def`), שקולות שורה: אותו מרחב הומוגני (`row_equiv_hom_solutions`), S₀(A) היא קבוצת הפתרונות של Ax = 0 (`hom_solutions_eq_solutions`), הגדרת מדורגת: r ≤ m (`echelon_r_def`), n − r משתנים חופשיים (`reduced_system_count`), הפתרון היסודי (`basic_solution_def`, `basic_solution_mem`), 0 ∈ S₀(A) (`zero_mem_hom_solutions`), תרגיל 4 שאלה 1(ב) (`LinAlg.Ex4.q1_b_add`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`).",
+     "outline": "תהי R הצורה המדורגת הקנונית של A; לפי שיעור 4, S₀(A) = S₀(R). ל-R לכל היותר 2 איברים מובילים, ולכן לפחות 4 − 2 = 2 עמודות חופשיות k ≠ l. הווקטורים 0, ‏v⁽ᵏ⁾, ‏v⁽ˡ⁾, ‏v⁽ᵏ⁾ + v⁽ˡ⁾ ב-S₀(R), ובקואורדינטות (x_k, x_l) הם (0,0), (1,0), (0,1), (1,1); כיוון ש-0 ≠ 1 אלה ארבעה פתרונות שונים. ‏A₀ מדורגת קנונית, עם המשתנים החופשיים x₃, x₄."
+    }
+   },
+   {
+    "id": "3ב(1)",
+    "title": {
+     "he": "אין פתרון",
+     "en": "No solution"
+    },
+    "text": {
+     "he": [
+      "למערכת המשוואות Ax = 0 אין פתרון. האם זה אפשרי?"
+     ],
+     "en": [
+      "Can Ax = 0 have no solution?"
+     ]
+    },
+    "stage": "les4",
+    "source": "בוחן 1, שאלה 3, סעיף ב׳ (1)",
+    "points": "30 נקודות לסעיף ב׳ כולו",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q3_b_1` — `∀ (F : Type*) [Field F] (A : Mat F 2 4), solutions A 0 ≠ ∅` (לא אפשרי)",
+     "reasons": "הפתרון הטריוויאלי (`trivial_solution`), הגדרת פתרון (`solution_def`).",
+     "outline": "לא אפשרי: A · 0 = 0, ולכן x = 0 תמיד פתרון."
+    }
+   },
+   {
+    "id": "3ב(2)",
+    "title": {
+     "he": "פתרון יחיד",
+     "en": "Exactly one solution"
+    },
+    "text": {
+     "he": [
+      "למערכת המשוואות Ax = 0 פתרון יחיד. האם זה אפשרי?"
+     ],
+     "en": [
+      "Can Ax = 0 have exactly one solution?"
+     ]
+    },
+    "stage": "les4",
+    "source": "בוחן 1, שאלה 3, סעיף ב׳ (2)",
+    "points": "30 נקודות לסעיף ב׳ כולו",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q3_b_2` — `∀ (F : Type*) [Field F] (A : Mat F 2 4), ¬ ∃! x, IsSolution A 0 x` (לא אפשרי)",
+     "reasons": "העובדה המרכזית (`LinAlg.Quiz1.q3_b_lower`), הגדרת פתרון (`solution_def`).",
+     "outline": "לא אפשרי: יש לפחות 2 משתנים חופשיים, ולכל אחד לפחות שתי בחירות, 0 ו-1, ש-0 ≠ 1. לכן יש לפחות 2 פתרונות (ולמעשה לפחות 4)."
+    }
+   },
+   {
+    "id": "3ב(3)",
+    "title": {
+     "he": "אינסוף פתרונות",
+     "en": "Infinitely many solutions"
+    },
+    "text": {
+     "he": [
+      "למערכת המשוואות Ax = 0 אינסוף פתרונות. האם זה אפשרי?"
+     ],
+     "en": [
+      "Can Ax = 0 have infinitely many solutions?"
+     ]
+    },
+    "stage": "les4",
+    "source": "בוחן 1, שאלה 3, סעיף ב׳ (3)",
+    "points": "30 נקודות לסעיף ב׳ כולו",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q3_b_3` — `∃ (F : Type) (_ : Field F) (A : Mat F 2 4), (solutions A 0).Infinite` (אפשרי), עם הדוגמה `LinAlg.Quiz1.q3_b_3_example` — `solutions (A₀ ℝ) 0 = {x | ∃ s t : ℝ, x = ![0, 0, s, t]} ∧ (solutions (A₀ ℝ) 0).Infinite`",
+     "reasons": "הגדרת פתרון (`solution_def`), המערכת של A₀ (`LinAlg.Quiz1.A₀_system`).",
+     "outline": "אפשרי: F = ℝ ו-A = A₀. אז S₀(A₀) = {(0, 0, s, t) : s, t ∈ ℝ}, וזו קבוצה אינסופית (ערכים שונים של s נותנים פתרונות שונים)."
+    }
+   },
+   {
+    "id": "3ב(4)",
+    "title": {
+     "he": "בדיוק 2 פתרונות",
+     "en": "Exactly 2 solutions"
+    },
+    "text": {
+     "he": [
+      "למערכת המשוואות Ax = 0 בדיוק 2 פתרונות. האם זה אפשרי?"
+     ],
+     "en": [
+      "Can Ax = 0 have exactly 2 solutions?"
+     ]
+    },
+    "stage": "les4",
+    "source": "בוחן 1, שאלה 3, סעיף ב׳ (4)",
+    "points": "30 נקודות לסעיף ב׳ כולו",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q3_b_4` — `∀ (F : Type*) [Field F] (A : Mat F 2 4), (solutions A 0).encard ≠ 2` (לא אפשרי)",
+     "reasons": "העובדה המרכזית (`LinAlg.Quiz1.q3_b_lower`).",
+     "outline": "לא אפשרי: יש לפחות 2 משתנים חופשיים x_k, x_l, וכל אחת מארבע הבחירות (x_k, x_l) ∈ {0, 1}² (ושאר החופשיים 0) נותנת פתרון אחר. לכן יש לפחות 4 פתרונות."
+    }
+   },
+   {
+    "id": "3ב(5)",
+    "title": {
+     "he": "בדיוק 4 פתרונות",
+     "en": "Exactly 4 solutions"
+    },
+    "text": {
+     "he": [
+      "למערכת המשוואות Ax = 0 בדיוק 4 פתרונות. האם זה אפשרי?"
+     ],
+     "en": [
+      "Can Ax = 0 have exactly 4 solutions?"
+     ]
+    },
+    "stage": "les4",
+    "source": "בוחן 1, שאלה 3, סעיף ב׳ (5)",
+    "points": "30 נקודות לסעיף ב׳ כולו",
+    "bullets": {
+     "claim": "`LinAlg.Quiz1.q3_b_5` — `∃ (F : Type) (_ : Field F) (A : Mat F 2 4), (solutions A 0).encard = 4` (אפשרי), עם הדוגמה `LinAlg.Quiz1.q3_b_5_example` — `solutions (A₀ (ZMod 2)) 0 = {![0, 0, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1], ![0, 0, 1, 1]} ∧ (solutions (A₀ (ZMod 2)) 0).encard = 4`",
+     "reasons": "הגדרת פתרון (`solution_def`), המערכת של A₀ (`LinAlg.Quiz1.A₀_system`).",
+     "outline": "אפשרי: F = ℤ₂ ו-A = A₀. אז S₀(A₀) = {(0,0,0,0), (0,0,1,0), (0,0,0,1), (0,0,1,1)}, בדיוק 4 פתרונות. (הערה: באופן כללי, מעל שדה עם q איברים ועם d משתנים חופשיים יש בדיוק q^d פתרונות, שיעור 3: `ncard_solutions_of_reducedEchelon`; כאן d ≥ 2.)"
+    }
+   }
+  ]
+ },
+ {
+  "id": "quiz2",
+  "name": {
+   "he": "בוחן 2",
+   "en": "Quiz 2"
+  },
+  "topic": {
+   "he": "בוחן אמצע משנה קודמת, עם פתרונות",
+   "en": "A midterm quiz from a previous year, with solutions"
+  },
+  "parts": [
+   {
+    "id": "1א",
+    "title": {
+     "he": "פתרון מערכת עם שני משתנים חופשיים",
+     "en": "Solving a system with two free variables"
+    },
+    "text": {
+     "he": [
+      "פתרו את מערכת המשוואות הבאה מעל שדה הממשיים: x₁ + x₃ + x₅ = 4, ‏x₂ + x₄ = 7, ‏x₁ + 2x₂ − x₅ = 18. שימו לב, תשובה סופית היא תיאור של קבוצת הפתרונות. אין לסיים את השאלה במטריצה."
+     ],
+     "en": [
+      "Solve the system over ℝ; the final answer must describe the solution set."
+     ]
+    },
+    "stage": "les3",
+    "source": "בוחן 2, שאלה 1, סעיף א׳",
+    "points": "חלק מ-40 הנקודות של שאלה 1 (לא פורט בטופס)",
+    "bullets": {
+     "claim": "`LinAlg.Quiz2.q1_a_rowEquiv` — `augmented A1 b1 ∼ !![1, 0, 0, -2, -1, 4; 0, 1, 0, 1, 0, 7; 0, 0, 1, 2, 2, 0] ∧ IsReducedEchelon …`; `LinAlg.Quiz2.q1_a_reduced` — `IsSolution A1 b1 x ↔ x 0 - 2 * x 3 - x 4 = 4 ∧ x 1 + x 3 = 7 ∧ x 2 + 2 * x 3 + 2 * x 4 = 0`; `LinAlg.Quiz2.q1_a` — `solutions A1 b1 = {x | ∃ s t : ℝ, x = ![4 + 2 * s + t, 7 - s, -2 * s - 2 * t, s, t]}`",
+     "reasons": "המטריצה המורחבת (`augmented_def`), פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`), מטריצות מורחבות שקולות: אותם פתרונות (`row_equiv_aug_same_solutions`), הגדרת פתרון (`solution_def`).",
+     "outline": "עמודה 1: ‏R₃ → R₃ − R₁. עמודה 2: ‏R₃ → R₃ − 2R₂. עמודה 3: ‏R₃ → −R₃, ‏R₁ → R₁ − R₃. מתקבלת [1 0 0 −2 −1 | 4; 0 1 0 1 0 | 7; 0 0 1 2 2 | 0], מדורגת קנונית עם J = {1, 2, 3}. ‏x₄, x₅ חופשיים; עם x₄ = s, ‏x₅ = t: ‏S = {(4 + 2s + t, 7 − s, −2s − 2t, s, t) : s, t ∈ ℝ}."
+    }
+   },
+   {
+    "id": "1ב",
+    "title": {
+     "he": "פתרון עם x₄ = 0 ו-x₅ = 1",
+     "en": "A solution with x₄ = 0 and x₅ = 1"
+    },
+    "text": {
+     "he": [
+      "מצאו פתרון x = (x₁, …, x₅) ∈ ℝ⁵ למערכת המשוואות בסעיף א׳, המקיים x₄ = 0 ו-x₅ = 1."
+     ],
+     "en": [
+      "Find a solution of the system of part (א) with x₄ = 0 and x₅ = 1."
+     ]
+    },
+    "stage": "les3",
+    "source": "בוחן 2, שאלה 1, סעיף ב׳",
+    "points": "חלק מ-40 הנקודות של שאלה 1 (לא פורט בטופס)",
+    "bullets": {
+     "claim": "`LinAlg.Quiz2.q1_b` — `IsSolution A1 b1 ![5, 7, -2, 0, 1]`; וגם שהוא היחיד: `LinAlg.Quiz2.q1_b_unique` — `{x | IsSolution A1 b1 x ∧ x 3 = 0 ∧ x 4 = 1} = {![5, 7, -2, 0, 1]}`",
+     "reasons": "שאלה 1(א) (`LinAlg.Quiz2.q1_a`), הגדרת פתרון (`solution_def`).",
+     "outline": "מציבים s = x₄ = 0 ו-t = x₅ = 1 בסעיף א׳: ‏x = (5, 7, −2, 0, 1). בדיקה: 5 − 2 + 1 = 4, ‏7 + 0 = 7, ‏5 + 14 − 1 = 18."
+    }
+   },
+   {
+    "id": "2",
+    "title": {
+     "he": "פתרון משוואה מטריציונית MXP = C",
+     "en": "Solving the matrix equation MXP = C"
+    },
+    "text": {
+     "he": [
+      "מצאו את המטריצה X, אם ידוע כי [5 3 0; 2 1 0; 0 0 1] · X · [0 0 1; 0 1 0; 1 0 0] = [0 1 1; 1 0 1; 0 0 1]. יש לפרט את כל השלבים שביצעתם כדי להגיע לפתרון."
+     ],
+     "en": [
+      "Find X with MXP = C, showing all steps."
+     ]
+    },
+    "stage": "les5",
+    "source": "בוחן 2, שאלה 2",
+    "points": "40 נקודות",
+    "bullets": {
+     "claim": "`LinAlg.Quiz2.q2` — `∀ X : Mat ℝ 3 3, M2 * X * P2 = C2 ↔ X = X2` עם `X2 = !![2, -1, 3; -3, 2, -5; 1, 0, 0]`; שלבי הביניים: `LinAlg.Quiz2.q2_M_rowEquiv` — `hcat M2 1 ∼ hcat 1 Minv`, ‏`LinAlg.Quiz2.q2_M` — `IsInvertible M2 ∧ M2⁻¹ = Minv` (`Minv = !![-1, 3, 0; 2, -5, 0; 0, 0, 1]`), ‏`LinAlg.Quiz2.q2_P` — `P2 = (RowOp.swap 0 2 _).apply 1 ∧ P2 * P2 = 1 ∧ IsInvertible P2 ∧ P2⁻¹ = P2`, ‏`LinAlg.Quiz2.q2_MinvC` — `Minv * C2 = !![3, -1, 2; -5, 2, -3; 0, 0, 1]`, ‏`LinAlg.Quiz2.q2_X` — `Minv * C2 * P2 = X2`; בדיקה `LinAlg.Quiz2.q2_check` — `M2 * X2 * P2 = C2`",
+     "reasons": "האלגוריתם למציאת ההופכית (`inverse_algorithm`), הגדרת מטריצה אלמנטרית (`elementary_matrix_def`), f(A) = f(I)A (`row_op_eq_mul`), הפעולה ההפוכה (`row_op_inv_apply`, `row_op_inverse_def`), הופכית מצד אחד (`one_sided_inverse`, `inverse_eq_of_mul`), AA⁻¹ = A⁻¹A = I (`inverse_mul`), חוק הקיבוץ (`mat_mul_assoc`), כפל ביחידה (`mat_mul_identity`), הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "M הפיכה: [M | I₃] עם R₁ → R₁ − 2R₂, ‏R₂ → R₂ − 2R₁, ‏R₂ → −R₂, ‏R₁ → R₁ − R₂ נותן [I₃ | M⁻¹], ‏M⁻¹ = [−1 3 0; 2 −5 0; 0 0 1]. ‏P היא המטריצה האלמנטרית של R₁ ↔ R₃, ולכן P² = P · P היא P אחרי החלפת השורות 1 ו-3, כלומר P² = I₃ ו-P⁻¹ = P. אם MXP = C, לפי חוק הקיבוץ X = (M⁻¹M)X(PP⁻¹) = M⁻¹(MXP)P⁻¹ = M⁻¹CP; בכיוון ההפוך M(M⁻¹CP)P = CP² = C. לכן יש פתרון יחיד, X = M⁻¹CP = [2 −1 3; −3 2 −5; 1 0 0]."
+    }
+   },
+   {
+    "id": "3א",
+    "title": {
+     "he": "הגדרת \"מטריצות שקולות שורה\"",
+     "en": "Definition of row equivalent matrices"
+    },
+    "text": {
+     "he": [
+      "הגדירו את המושג \"מטריצות שקולות שורה\"."
+     ],
+     "en": [
+      "Define \"row equivalent matrices\"."
+     ]
+    },
+    "stage": "les3",
+    "source": "בוחן 2, שאלה 3, סעיף א׳",
+    "points": "10 נקודות",
+    "bullets": {
+     "claim": "`LinAlg.Quiz2.q3_a` — `A ∼ B ↔ ∃ (k : ℕ) (M : ℕ → Mat F m n), M 0 = A ∧ M k = B ∧ ∀ t < k, RowStep (M t) (M (t + 1))` (ניסוח הקורס, `rowEquiv_iff_seq`); `LinAlg.Quiz2.q3_a_def` — `A ∼ B ↔ Relation.ReflTransGen RowStep A B` (ההגדרה ב-Lean, `rowEquiv_def`); `LinAlg.Quiz2.q3_a_step` — `RowStep A B ↔ ∃ f : RowOp F m, B = f.apply A`",
+     "reasons": "הגדרת שקילות שורה (`row_equiv_def`), פעולה אחת היא f(A) (`row_step_iff_row_op`).",
+     "outline": "יהיו A, B ∈ M_{m×n}(F). ‏A ו-B שקולות שורה, A ∼ B, אם אפשר לקבל את B מ-A על ידי מספר סופי של פעולות שורה אלמנטריות: קיימות מטריצות A = A₀, A₁, …, A_k = B ‏(k ≥ 0), כך שלכל 1 ≤ t ≤ k המטריצה A_t מתקבלת מ-A_{t−1} על ידי פעולת שורה אלמנטרית אחת."
+    }
+   },
+   {
+    "id": "3ב",
+    "title": {
+     "he": "מטריצה הפיכה E עם B = EA",
+     "en": "An invertible E with B = EA"
+    },
+    "text": {
+     "he": [
+      "לדני מטריצה ממשית אהובה A בעלת 3 שורות. לאחר ביצוע פעולות השורה הבאות: (1) החלפת השורה הראשונה והשלישית, (2) כפל השורה השנייה בסקלר 2, (3) הוספת השורה הראשונה לשורה השנייה, דני קיבל מטריצה חדשה B. מבלי לדעת מהן A ו-B, מצאו מטריצה הפיכה E המקיימת B = E · A."
+     ],
+     "en": [
+      "Danny applies to a real matrix A with 3 rows: (1) swap rows 1 and 3, (2) multiply row 2 by 2, (3) add row 1 to row 2, and gets B. Without knowing A and B, find an invertible E with B = EA."
+     ]
+    },
+    "stage": "les5",
+    "source": "בוחן 2, שאלה 3, סעיף ב׳",
+    "points": "30 נקודות (40 לשאלה, פחות 10 של סעיף א׳)",
+    "bullets": {
+     "claim": "`LinAlg.Quiz2.q3_b` — `∀ (A B : Mat ℝ 3 n), B = f₃.apply (f₂.apply (f₁.apply A)) → IsInvertible E3 ∧ B = E3 * A` עם `f₁ = RowOp.swap 0 2 _`, ‏`f₂ = RowOp.scale 1 2 _`, ‏`f₃ = RowOp.add 1 0 _ 1`, ‏`E3 = !![0, 0, 1; 0, 2, 1; 1, 0, 0]`; המטריצות האלמנטריות `q3_b_E₁`, `q3_b_E₂`, `q3_b_E₃`; ‏`LinAlg.Quiz2.q3_b_prod` — `f₃.apply 1 * f₂.apply 1 * f₁.apply 1 = E3`; ‏`LinAlg.Quiz2.q3_b_E` — `f₃.apply (f₂.apply (f₁.apply 1)) = E3`",
+     "reasons": "הגדרת מטריצה אלמנטרית (`elementary_matrix_def`), איברי מטריצה אלמנטרית (`elementary_matrix_entries`), f(A) = f(I)A (`row_op_eq_mul`), חוק הקיבוץ (`mat_mul_assoc`), מטריצה אלמנטרית הפיכה (`elementary_invertible`), מכפלה של הפיכות הפיכה (`invertible_mul`), הגדרת המכפלה (`mat_mul_def`).",
+     "outline": "‏E₁ = f₁(I₃) = [0 0 1; 0 1 0; 1 0 0], ‏E₂ = f₂(I₃) = [1 0 0; 0 2 0; 0 0 1], ‏E₃ = f₃(I₃) = [1 0 0; 1 1 0; 0 0 1]. לפי f(A) = f(I)A, ‏B = f₃(f₂(f₁(A))) = E₃E₂E₁A. נגדיר E = E₃E₂E₁ = [0 0 1; 0 2 1; 1 0 0]; היא הפיכה כמכפלה של מטריצות אלמנטריות. ‏E = f₃(f₂(f₁(I₃))) לא תלויה ב-A. (בפעולה השלישית \"השורה הראשונה\" היא השורה הראשונה אחרי ההחלפה.)"
+    }
+   }
+  ]
+ }
+]

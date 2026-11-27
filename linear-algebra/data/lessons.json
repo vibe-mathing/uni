@@ -1,0 +1,2162 @@
+[
+ {
+  "n": 1,
+  "title": {
+   "he": "מערכות מספרים, שדות והמספרים המרוכבים",
+   "en": "Number systems, fields and the complex numbers"
+  },
+  "items": [
+   {
+    "kind": "def",
+    "label": "def ℕ",
+    "wording": "ℕ = {1, 2, 3, …}; 1 ∈ ℕ, 0 ∉ ℕ",
+    "lean": "`natSet`, `natSet_def`, `natSet_eq_range`, `one_mem_natSet`, `zero_not_mem_natSet`"
+   },
+   {
+    "kind": "def",
+    "label": "def ℤ",
+    "wording": "ℤ = {0, 1, −1, 2, −2, …}",
+    "lean": "`intSet`, `intSet_def`, `intSet_eq_range`"
+   },
+   {
+    "kind": "def",
+    "label": "def ℚ",
+    "wording": "ℚ = {n/m : n ∈ ℤ, m ∈ ℕ}",
+    "lean": "`ratSet`, `ratSet_def`, `ratSet_eq_range`"
+   },
+   {
+    "kind": "note",
+    "label": "Pythagoras",
+    "wording": "1² + 1² = (√2)²",
+    "lean": "`one_sq_add_one_sq`"
+   },
+   {
+    "kind": "note",
+    "label": "figure",
+    "wording": "√2 בין 1 ל-2",
+    "lean": "`one_lt_sqrt_two`, `sqrt_two_lt_two`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "√2 אינו רציונלי: אין n ∈ ℤ, m ∈ ℕ עם √2 = n/m",
+    "lean": "`sqrt_two_irrational`, `sqrt_two_not_mem_ratSet` (Mathlib: `irrational_sqrt_two`)"
+   },
+   {
+    "kind": "proof",
+    "label": "proof (השלמה)",
+    "wording": "n² זוגי ⇒ n זוגי, ולכן …",
+    "lean": "not stated separately: Lean uses Mathlib's proof"
+   },
+   {
+    "kind": "note",
+    "label": "ℝ",
+    "wording": "אוסף המספרים על הישר",
+    "lean": "Mathlib's `ℝ`"
+   },
+   {
+    "kind": "note",
+    "label": "table: ℕ",
+    "wording": "חיבור, כפל: כן; חיסור, חילוק: לא",
+    "lean": "`natSet_add`, `natSet_mul`, `two_sub_five_not_mem_natSet`, `one_div_two_not_mem_natSet`"
+   },
+   {
+    "kind": "note",
+    "label": "table: ℤ",
+    "wording": "חיבור, כפל, חיסור: כן; חילוק: לא",
+    "lean": "`intSet_add`, `intSet_mul`, `intSet_sub`, `one_div_two_not_mem_intSet`"
+   },
+   {
+    "kind": "note",
+    "label": "table: ℚ",
+    "wording": "כל ארבע הפעולות",
+    "lean": "`ratSet_add`, `ratSet_mul`, `ratSet_sub`, `ratSet_div`"
+   },
+   {
+    "kind": "note",
+    "label": "table: ℝ",
+    "wording": "כל ארבע הפעולות",
+    "lean": "built into the type `ℝ`; `fieldAxioms ℝ` (L01)"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "2 − 5 = −3 ∉ ℕ",
+    "lean": "`two_sub_five`, `two_sub_five_not_mem_natSet`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "1/2 ∉ ℤ",
+    "lean": "`one_div_two_not_mem_intSet`"
+   },
+   {
+    "kind": "note",
+    "label": "table as axioms",
+    "wording": "ב-ℕ ל-1 אין נגדי; ב-ℤ ל-2 אין הפכי",
+    "lean": "`nat_no_neg_one`, `nat_not_field`, `int_no_inv_two`, `int_not_field` (L01)"
+   },
+   {
+    "kind": "note",
+    "label": "ℤ₂",
+    "wording": "מערכת המתג {0, 1} וטבלאותיה",
+    "lean": "`ZMod 2`: `zmod2_elems`, `zmod2_add_table`, `zmod2_mul_table`"
+   },
+   {
+    "kind": "note",
+    "label": "ℤ₂",
+    "wording": "1 + 1 = 0",
+    "lean": "`zmod2_one_add_one`"
+   },
+   {
+    "kind": "note",
+    "label": "ℤ₁₂",
+    "wording": "מערכת השעון: 2 + 3 = 5, 6 + 7 = 1",
+    "lean": "`zmod12_two_add_three`, `zmod12_six_add_seven`"
+   },
+   {
+    "kind": "note",
+    "label": "ℤ₁₂",
+    "wording": "מחשבים כרגיל ולוקחים שארית ב-12",
+    "lean": "`zmod12_add_val`, `zmod12_mul_val`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "2 · 6 = 6 + 6 = 0 אף ש-2, 6 ≠ 0",
+    "lean": "`zmod12_zero_divisor`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "שדה: (F, +, ·) עם אקסיומות 0–9",
+    "lean": "`FieldAxioms`, its constructor `FieldAxioms.mk` (L01)"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 0",
+    "wording": "סגירות",
+    "lean": "built into Lean: `+`, `·` are functions `F → F → F`"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 1",
+    "wording": "חוק החילוף לחיבור",
+    "lean": "`FieldAxioms.add_comm`"
+   },
+   {
+    "kind": "example",
+    "label": "anti-example",
+    "wording": "הרכבת פונקציות אינה חילופית",
+    "lean": "`comp_fg_apply`, `comp_gf_apply`, `comp_fg_one`, `comp_not_comm`"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 2",
+    "wording": "חוק הקיבוץ לחיבור",
+    "lean": "`FieldAxioms.add_assoc`"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 3",
+    "wording": "קיום ניטרלי לחיבור",
+    "lean": "`FieldAxioms.add_zero`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "0_F הוא שם: במתג עם שמות מוחלפים 0_F = 1",
+    "lean": "`relabel`, `relabeledAdd`, `relabel_zero`, `relabeledAdd_one`, `relabel_def`, `relabeledAdd_def`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "בחיבור פונקציות הניטרלי הוא פונקציית האפס",
+    "lean": "`zero_fun_apply`, `fun_add_zero`"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 4",
+    "wording": "קיום נגדי",
+    "lean": "`FieldAxioms.exists_neg`"
+   },
+   {
+    "kind": "note",
+    "label": "notation",
+    "wording": "a − b := a + (−b), a − a = 0",
+    "lean": "`field_sub_def`, `field_sub_self`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "ב-ℤ₂: −1 = 1",
+    "lean": "`zmod2_neg_one`"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 5",
+    "wording": "חוק החילוף לכפל",
+    "lean": "`FieldAxioms.mul_comm`"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 6",
+    "wording": "חוק הקיבוץ לכפל",
+    "lean": "`FieldAxioms.mul_assoc`"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 7",
+    "wording": "קיום ניטרלי לכפל: 1 · a = a",
+    "lean": "`FieldAxioms.one_mul`"
+   },
+   {
+    "kind": "note",
+    "label": "completion",
+    "wording": "1 ≠ 0",
+    "lean": "`FieldAxioms.zero_ne_one`"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 8",
+    "wording": "קיום הפכי",
+    "lean": "`FieldAxioms.exists_inv`"
+   },
+   {
+    "kind": "note",
+    "label": "notation",
+    "wording": "a / b := a · b⁻¹",
+    "lean": "`field_div_def`"
+   },
+   {
+    "kind": "axiom",
+    "label": "axiom 9",
+    "wording": "חוק הפילוג",
+    "lean": "`FieldAxioms.mul_add`"
+   },
+   {
+    "kind": "note",
+    "label": "summary table",
+    "wording": "האקסיומות במבט אחד",
+    "lean": "restates axioms 0–9, nothing new"
+   },
+   {
+    "kind": "exercise",
+    "label": "exercise",
+    "wording": "ℤ₂ הוא שדה, ℤ₁₂ אינו שדה",
+    "lean": "`zmod2_fieldAxioms`, `zmod12_not_fieldAxioms`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "יחידות האיבר הניטרלי",
+    "lean": "`FieldAxioms.add_neutral_unique`, `FieldAxioms.existsUnique_add_neutral`; also `FieldAxioms.zero_unique`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "a · b = 0 ⟺ a = 0 או b = 0",
+    "lean": "`FieldAxioms.mul_eq_zero_iff` (L01)"
+   },
+   {
+    "kind": "proof",
+    "label": "proof, case 1",
+    "wording": "0 · b = 0",
+    "lean": "`FieldAxioms.zero_mul` (L01)"
+   },
+   {
+    "kind": "example",
+    "label": "case 2 (exercise)",
+    "wording": "a · 0 = 0",
+    "lean": "`FieldAxioms.mul_zero` (L01)"
+   },
+   {
+    "kind": "proof",
+    "label": "proof of ⇒",
+    "wording": "אם a · b = 0 אז a = 0 או b = 0",
+    "lean": "`FieldAxioms.eq_zero_or_eq_zero_of_mul_eq_zero`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "ב-ℤ₁₂ יש מחלקי אפס, ולכן אינו שדה",
+    "lean": "`zmod12_zero_divisor`, `zmod12_not_fieldAxioms`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "מספר מרוכב a + bi, Re(z), Im(z)",
+    "lean": "Mathlib's `ℂ`, `Complex.re`, `Complex.im`, `Complex.I`, `complex_eq_re_add_im`, `complex_re_def`, `complex_im_def`, `complex_ext_iff`"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "√2 = √2 + 0i, 1 + 2i, i = 0 + 1i",
+    "lean": "`sqrt_two_as_complex`, `one_add_two_I_re_im`, `I_as_complex`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "ℝ ⊆ ℂ: a מזוהה עם a + 0i",
+    "lean": "`ofReal_eq_add`, `ofReal_inj`"
+   },
+   {
+    "kind": "note",
+    "label": "figure",
+    "wording": "ℕ ⊆ ℤ ⊆ ℚ ⊆ ℝ ⊆ ℂ; דוגמה בכל שלב: 1, −3, 1/2, √2, i",
+    "lean": "`natSet_subset_intSet`, `intSet_subset_ratSet`, `one_mem_natSet`, `neg_three_mem_intSet`, `neg_three_not_mem_natSet`, `half_mem_ratSet`, `one_div_two_not_mem_intSet`, `sqrt_two_not_mem_ratSet`, `I_not_real`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "חיבור וכפל של מרוכבים",
+    "lean": "`complex_add_def`, `complex_mul_def`"
+   },
+   {
+    "kind": "note",
+    "label": "why",
+    "wording": "i · i = −1",
+    "lean": "`I_mul_I_eq`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "(1 + 2i)(3 − i) = 5 + 5i",
+    "lean": "`complex_mul_example`"
+   },
+   {
+    "kind": "note",
+    "label": "picture",
+    "wording": "z = a + bi ↔ הנקודה (a, b)",
+    "lean": "`complex_plane`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "ערך מוחלט: ‖z‖ = √(a² + b²)",
+    "lean": "`cabs`, `cabs_def`, `cabs_eq_norm`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "‖z‖ הוא המרחק מהראשית",
+    "lean": "`cabs_eq_dist`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "צמוד: z̄ = a − bi",
+    "lean": "`cconj`, `cconj_def`, `cconj_eq_conj`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "z̄ הוא השיקוף ביחס לציר הממשי",
+    "lean": "`cconj_re`, `cconj_im`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "z · z̄ = ‖z‖²",
+    "lean": "`mul_cconj`; the proof's computation `add_mul_sub_mul_I`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary",
+    "wording": "נוסחה להפכי: z⁻¹ = z̄ / ‖z‖²",
+    "lean": "`inv_eq_cconj_div`; `cabs_sq_pos` (‖z‖² > 0)"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "(1 + 2i)⁻¹ = 1/5 − (2/5)i",
+    "lean": "`cabs_one_add_two_I_sq`, `inv_one_add_two_I`"
+   },
+   {
+    "kind": "fact",
+    "label": "fact",
+    "wording": "ℂ הוא שדה",
+    "lean": "`complex_fieldAxioms`"
+   },
+   {
+    "kind": "exercise",
+    "label": "exercise 1",
+    "wording": "ℤ₂ שדה, ℤ₁₂ אינו שדה",
+    "lean": "`zmod2_fieldAxioms`, `zmod12_not_fieldAxioms`"
+   },
+   {
+    "kind": "exercise",
+    "label": "exercise 2",
+    "wording": "מקרה 2: אם b = 0 אז a · b = 0",
+    "lean": "`FieldAxioms.mul_zero` (L01)"
+   },
+   {
+    "kind": "exercise",
+    "label": "exercise 3",
+    "wording": "0_ℂ = 0 + 0i, 1_ℂ = 1 + 0i, −z = −a − bi",
+    "lean": "`complex_zero_eq`, `complex_one_eq`, `complex_neg_eq`"
+   }
+  ]
+ },
+ {
+  "n": 2,
+  "title": {
+   "he": "חילוק עם שארית, מערכות השאריות ומציין של שדה",
+   "en": "Division with remainder, the residue systems ℤₙ and the characteristic"
+  },
+  "items": [
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "n ∣ m אם קיים q ∈ ℕ עם m = q · n",
+    "lean": "`Divides`, `divides_def`, `divides_iff`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "2 ∣ 6, כי 6 = 3 · 2",
+    "lean": "`divides_two_six`"
+   },
+   {
+    "kind": "example",
+    "label": "anti-example",
+    "wording": "8 ∤ 7",
+    "lean": "`not_divides_eight_seven`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "ראשוני: בדיוק 2 מחלקים",
+    "lean": "`IsPrime`, `isPrime_def`, `isPrime_iff`"
+   },
+   {
+    "kind": "def",
+    "label": "def (מפורש)",
+    "wording": "n > 1 בלי פירוק n = n₁ · n₂ עם n₁, n₂ > 1",
+    "lean": "`isPrime_iff_explicit`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "2 ראשוני: 1 ∣ 2, 2 ∣ 2, ו-n ∤ 2 לכל n > 2",
+    "lean": "`isPrime_two`, `one_divides`, `divides_self`, `not_divides_two`, `not_divides_of_lt`"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "1, 4 = 2 · 2, 6 = 2 · 3 אינם ראשוניים",
+    "lean": "`not_isPrime_one`, `not_isPrime_four`, `not_isPrime_six`"
+   },
+   {
+    "kind": "note",
+    "label": "figure",
+    "wording": "הראשוניים עד 12: 2, 3, 5, 7, 11",
+    "lean": "`primes_le_twelve`"
+   },
+   {
+    "kind": "fact",
+    "label": "fact",
+    "wording": "הפירוק לראשוניים: קיום; ויחידות, עד כדי סדר הגורמים",
+    "lean": "`prime_factorization_exists`, `prime_factorization_unique`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "12 = 3 · 2 · 2, ואין פירוק אחר",
+    "lean": "`twelve_eq`, `twelve_factorization`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "חילוק עם שארית: קיימים q, r ≥ 0; עם m = q · n + r, r < n, והם יחידים",
+    "lean": "`IsDivRem`, `isDivRem_def`, `div_rem_exists`, `div_rem_unique`, `div_rem_existsUnique`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "q המנה, r השארית; אם r = 0 אז n ∣ m",
+    "lean": "Lean's `m / n`, `m % n`: `isDivRem_iff`, `divides_of_mod_eq_zero`"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "7 = 2·3 + 1, 7 = 1·5 + 2, 7 = 0·8 + 7, 13 = 4·3 + 1",
+    "lean": "`div_rem_examples`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "כאשר m < n המנה היא 0",
+    "lean": "`isDivRem_of_lt`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof of existence",
+    "wording": "A = {t ≥ 0 : t · n ≤ m}, 0 ∈ A, A סופית; q = האיבר המקסימלי ב-A; r = m − n · q מקיים r ≥ 0, (1), (2)",
+    "lean": "`divSet`, `divSet_def`, `zero_mem_divSet`, `divSet_subset`, `isGreatest_divSet`, inside the proof of `div_rem_exists`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "m = 7, n = 3: A = {0, 1, 2}; m = 13, n = 3: A = {0, 1, 2, 3, 4}",
+    "lean": "`divSet_seven_three`, `divSet_thirteen_three`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof of uniqueness",
+    "wording": "שני מקרים",
+    "lean": "inside the proof of `div_rem_unique`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "ℤₙ = {0, 1, …, n − 1}",
+    "lean": "`Zn`, `zn_val_lt`, `zn_elems`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "a ⊕ b, a ⊙ b: שארית הסכום, שארית המכפלה",
+    "lean": "`zadd` (`a ⊕ₙ b`), `zmul` (`a ⊙ₙ b`), `zadd_def`, `zmul_def`, `zadd_eq_add`, `zmul_eq_mul`"
+   },
+   {
+    "kind": "note",
+    "label": "bridge",
+    "wording": "ℤₙ and Mathlib's `ZMod n`",
+    "lean": "`toZMod`, `toZMod_def`, `toZMod_zadd`, `toZMod_zmul`, `toZMod_val`, `toZMod_injective`, `toZMod_bijective`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "ב-ℤ₅: 3 ⊕ 4 = 2, 3 ⊙ 4 = 2",
+    "lean": "`zn5_add_example`, `zn5_mul_example`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "מערכת המתג היא ℤ₂, מערכת השעון היא ℤ₁₂",
+    "lean": "`zn_eq_zmod`, `zn2_one_add_one`, `zn12_six_add_seven`"
+   },
+   {
+    "kind": "note",
+    "label": "tables of ℤ₅",
+    "wording": "בכל שורה של איבר שונה מאפס מופיע 1",
+    "lean": "`zn5_inverses`, `zn5_two_mul_three`"
+   },
+   {
+    "kind": "example",
+    "label": "question",
+    "wording": "−0 = 0, ו-−a = n − a לכל a ≠ 0",
+    "lean": "`zn_neg_zero`, `zn_neg`, `zn_neg_val`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "ב-ℤ₅: −2 = 3; ב-ℤ₂: −1 = 1",
+    "lean": "`zn5_neg_two`, `zn2_neg_one`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "ב-ℤₙ לכל a ≠ 0 יש הפכי ⟺ n ראשוני",
+    "lean": "`zn_inv_iff_prime`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary",
+    "wording": "לכל n ראשוני, ℤₙ שדה",
+    "lean": "`zn_fieldAxioms`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "שאר האקסיומות מתקיימות לכל n ≥ 2",
+    "lean": "`zn_fieldAxioms_of_inv`, `zn_fieldAxioms_iff`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof ⇒",
+    "wording": "n = n₁ · n₂ ⇒ n₁, n₂ < n, n₁ ⊙ n₂ = 0",
+    "lean": "`zn_factor_mul_eq_zero`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "למחלק אפס אין הפכי",
+    "lean": "`zn_zero_divisor_no_inv`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof ⇐, step 1",
+    "wording": "n ∤ m, ו-n ∤ m · a",
+    "lean": "`not_divides_of_lt`, `prime_not_divides_mul`"
+   },
+   {
+    "kind": "proof",
+    "label": "step 2",
+    "wording": "0 ∉ B",
+    "lean": "`zn_mul_ne_zero`"
+   },
+   {
+    "kind": "proof",
+    "label": "step 3",
+    "wording": "איברי B שונים זה מזה",
+    "lean": "`zn_mul_right_cancel`"
+   },
+   {
+    "kind": "proof",
+    "label": "step 4",
+    "wording": "B = ℤₙ ∖ {0}",
+    "lean": "`multSet`, `multSet_def`, `multSet_eq`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "ℤ₅, a = 2: B = {2, 4, 1, 3}, 2 ⊙ 3 = 1; ℤ₆, a = 2: 2, 4, 0, 2, 4, ו-1 לא מתקבל",
+    "lean": "`zn5_multiples_two`, `zn5_two_mul_three`, `zn6_multiples_two`, `zn6_two_no_inv`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "ב-ℤ₁₂: 3 ⊙ 4 = 0, ולכן אינו שדה; ℤ₂ ו-ℤ₅ שדות",
+    "lean": "`not_isPrime_twelve`, `zn12_three_mul_four`, `zn12_not_fieldAxioms`, `zn2_fieldAxioms`, `zn5_fieldAxioms`"
+   },
+   {
+    "kind": "note",
+    "label": "notation",
+    "wording": "a^k := a ⊙ … ⊙ a",
+    "lean": "`znPow`, `znPow_zero`, `znPow_succ`, `znPow_one`, `toZMod_znPow`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "מכפלה אינה תלויה בסדר ובסוגריים",
+    "lean": "informal remark (general commutativity), not stated"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "פרמה הקטן: a^(p−1) = 1 ב-ℤₚ",
+    "lean": "`fermat_little`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "c ⊙ a^(p−1) = c ו-c ≠ 0",
+    "lean": "not stated separately: Lean proves it through `ZMod`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "ב-ℤ₅: 2² = 4, 2³ = 3, 2⁴ = 1, c = 4",
+    "lean": "`zn5_powers_two`, `zn5_c`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "a^p = a לכל a ∈ ℤₚ",
+    "lean": "`fermat_little_pow_p`"
+   },
+   {
+    "kind": "claim",
+    "label": "lemma",
+    "wording": "השארית של x · y היא r_x ⊙ r_y",
+    "lean": "`remZn`, `remZn_def`, `remZn_mul`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary",
+    "wording": "פרמה במספרים שלמים: p ∤ a ⇒ a^(p−1) % p = 1; a^(p−1) = q · p + 1",
+    "lean": "`fermat_little_nat`, `fermat_little_nat_exists`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "השארית של a^k היא r^k (אינדוקציה)",
+    "lean": "`remZn_pow`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "10⁶ = 142857 · 7 + 1",
+    "lean": "`ten_pow_six`"
+   },
+   {
+    "kind": "note",
+    "label": "notation",
+    "wording": "n · 1_F = 1 + 1 + … + 1",
+    "lean": "Lean's `n • (1 : F)`: `nsmul_one_succ`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "המציין: ה-n הקטן ביותר עם n · 1 = 0, או 0",
+    "lean": "`fieldChar`, `fieldChar_def`, `fieldChar_eq_iff`, `fieldChar_eq_zero_iff`, `fieldChar_spec`"
+   },
+   {
+    "kind": "note",
+    "label": "bridge",
+    "wording": "Mathlib's `ringChar` and `CharP`",
+    "lean": "`fieldChar_eq_ringChar`, `charP_fieldChar`"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "char(ℚ) = char(ℝ) = char(ℂ) = 0; char(ℤₚ) = p, char(ℤ₂) = 2",
+    "lean": "`fieldChar_rat`, `fieldChar_real`, `fieldChar_complex`, `fieldChar_zmod`, `fieldChar_zmod_two`"
+   },
+   {
+    "kind": "claim",
+    "label": "lemma",
+    "wording": "(m·1) + (k·1) = (m + k)·1, (m·1)(k·1) = (mk)·1",
+    "lean": "`nsmul_one_add`, `nsmul_one_mul`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "אם char(F) = n ≠ 0 אז n ראשוני; the step n ≠ 1",
+    "lean": "`fieldChar_prime`, `fieldChar_ne_one`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "אם F שדה סופי אז char(F) ≠ 0",
+    "lean": "`fieldChar_ne_zero_of_finite`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "שובך היונים, ואז k · 1 + y = y ⇒ k · 1 = 0",
+    "lean": "not stated separately: Lean uses Mathlib"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary",
+    "wording": "המציין של שדה סופי הוא ראשוני",
+    "lean": "`fieldChar_prime_of_finite`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "שדה בן 4 איברים שהמציין שלו 2",
+    "lean": "`galoisField_four`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "שדה ממציין 0 הוא אינסופי",
+    "lean": "`infinite_of_fieldChar_eq_zero`"
+   },
+   {
+    "kind": "note",
+    "label": "summary",
+    "wording": "לסיכום",
+    "lean": "restates the items above, nothing new"
+   }
+  ]
+ },
+ {
+  "n": 3,
+  "title": {
+   "he": "מערכות משוואות לינאריות ואלגוריתם גאוס",
+   "en": "Systems of linear equations and Gauss's algorithm"
+  },
+  "items": [
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "מערכת של m משוואות ב-n נעלמים: aᵢⱼ, xⱼ, bᵢ",
+    "lean": "`A : Mat F m n`, `b : Vec F m` (L04)"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "ב-aᵢⱼ: i המשוואה, j הנעלם",
+    "lean": "Lean's `A i j` (informal remark)"
+   },
+   {
+    "kind": "note",
+    "label": "notation",
+    "wording": "Σⱼ cⱼ",
+    "lean": "Mathlib's `∑ j, c j`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "2x₁ - x₂ + 3x₃ = 4 לינארית; x₁x₂ = 1, x₁² + x₂ = 0 אינן לינאריות; (their solution sets are not solution sets of systems)",
+    "lean": "`Les3.linear_equation`, `Les3.not_linear_mul`, `Les3.not_linear_sq`, `IsSolution.affine`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "2x₁ + x₂ + x₃ = 4, x₁ - x₃ = 0 מעל ℝ",
+    "lean": "`Les3.A`, `Les3.b`, `Les3.system_def`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "פתרון, קבוצת הפתרונות S",
+    "lean": "`IsSolution`, `solutions`, `isSolution_def` (L05)"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "לפתור = למצוא את S במפורש",
+    "lean": "informal"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "(1,1,1), (0,4,0) פתרונות; (1,2,1) לא",
+    "lean": "`Les3.system_solutions`"
+   },
+   {
+    "kind": "note",
+    "label": "table",
+    "wording": "פתרון לעומת תוצאה",
+    "lean": "informal; the types differ: `b : Vec F m`, `s : Vec F n`"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "אין פתרון / פתרון יחיד; אינסוף פתרונות / מעל ℤ₂ שני פתרונות",
+    "lean": "`Les3.solutions_empty`, `Les3.solutions_unique`, `Les3.solutions_line`, `Les3.solutions_Z2`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (א)",
+    "wording": "a ≠ 0 ⇒ S = {a⁻¹b}",
+    "lean": "`solutions_mul_eq_of_ne_zero`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (ב)",
+    "wording": "a = 0, b ≠ 0 ⇒ S = ∅",
+    "lean": "`solutions_mul_eq_of_eq_zero_of_ne`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (ג)",
+    "wording": "a = b = 0 ⇒ S = F",
+    "lean": "`solutions_mul_eq_of_eq_zero_of_eq_zero`"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "3x = 6, 0·x = 5, 0·x = 0",
+    "lean": "`Les3.three_mul_eq_six`, `Les3.zero_mul_eq_five`, `Les3.zero_mul_eq_zero`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "אינסוף מעל ℝ, בדיוק 2 מעל ℤ₂",
+    "lean": "`Les3.zero_mul_eq_zero_infinite`, `Les3.zero_mul_eq_zero_Z2`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "Fⁿ, הרכיב ה-j, שוויון n-יות",
+    "lean": "`Vec`, `vec_ext` (L03)"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "הסדר חשוב: (1,2) ≠ (2,1)",
+    "lean": "`Les3.order_matters`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "וקטורים וסקלרים",
+    "lean": "terminology only"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "x + y, α·x רכיב-רכיב",
+    "lean": "`vec_add_apply`, `vec_smul_apply` (L03)"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "ב-ℝ³ וב-ℤ₂³",
+    "lean": "`Les3.vec_add_example`, `Les3.vec_smul_example`, `Les3.vec_add_Z2`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "אין כפל של שתי n-יות; 0, -x, x + 0 = x, x + (-x) = 0",
+    "lean": "informal (nothing to state), `vec_zero_apply`, `vec_neg_apply` (L03), `vec_add_zero`, `vec_add_neg`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "מטריצה m×n, M_{m×n}(F)",
+    "lean": "`Mat` (L04)"
+   },
+   {
+    "kind": "note",
+    "label": "remarks",
+    "wording": "שוויון מטריצות; השורה ה-i; העמודה ה-j; (Lean's row is a vector in Fⁿ, not a 1×n matrix); n-יה היא מטריצה n×1",
+    "lean": "`mat_ext`, `row`, `col` (L04), informal (Lean keeps `Vec F n` and `Mat F n 1` apart)"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "A + B, α·A איבר-איבר",
+    "lean": "`mat_add_apply`, `mat_smul_apply` (L04)"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "ב-M_{2×3}(ℝ)",
+    "lean": "`Les3.mat_add_example`, `Les3.mat_smul_example`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "מטריצת המקדמים; הדוגמה",
+    "lean": "`Les3.A`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "Ax: (Ax)ᵢ = Σⱼ aᵢⱼxⱼ",
+    "lean": "`mulVec_apply` (L04)"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "Ax מוגדר רק כשהממדים מתאימים",
+    "lean": "enforced by the types (not a statement)"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "[1 2 0; 3 -1 4](1,1,2) = (3,10)",
+    "lean": "`Les3.mulVec_example`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "סיבוב ב-90°: R(x,y) = (-y,x); בקואורדינטות קוטביות; Re₁ = e₂, Re₂ = -e₁, R(2,1) = (-1,2); המשולש",
+    "lean": "`Les3.R`, `Les3.R_mulVec`, `Les3.R_mulVec_polar`, `Les3.R_examples`, `Les3.R_triangle`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "מתיחה וכיווץ: D(x,y) = (λx, μy); λ = μ = c ⇒ Dv = cv; λ = 2, μ = ½; מעגל היחידה עובר לאליפסה; (\"נמתח\"/\"מתכווץ\" are geometric words)",
+    "lean": "`Les3.D`, `Les3.D_mulVec`, `Les3.D_same`, `Les3.D_example`, `Les3.D_circle`, informal"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "s פתרון ⟺ As = b; S = {s : As = b}",
+    "lean": "`isSolution_iff_mulVec` (L05), `solutions_eq_setOf_mulVec`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "As = b עבור s = (1,1,1)",
+    "lean": "`Les3.A_mulVec_example`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "שורת אפסים; האיבר הפותח (המוביל)",
+    "lean": "`IsZeroRow`, `IsLeading` (L05), `IsLeading.unique`, `IsLeading.not_isZeroRow`, `IsLeading.eq_zero_of_lt`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "[0 0 3 0 5]: האיבר הפותח 3, בעמודה 3",
+    "lean": "`Les3.leading_example`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "מדורגת: 0 ≤ r ≤ m, (1), (2) j₁ < ⋯ < j_r",
+    "lean": "`IsEchelonWith`, `IsEchelon`, `isEchelon_def`"
+   },
+   {
+    "kind": "note",
+    "label": "bridge",
+    "wording": "to L05 and Mathlib; r is determined by A; criterion with the columns jᵢ given",
+    "lean": "`isEchelon_iff_isRowEchelon`, `isEchelon_iff`, `IsEchelonWith.rows_unique`, `isEchelonWith_of_pivots`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "במילים; ציור המדרגות",
+    "lean": "informal (restates the definition)"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "A₁ מדורגת; A₂, A₃ לא; מטריצת האפס",
+    "lean": "`Les3.A₁_isEchelonWith`, `Les3.A₂_not_isEchelon`, `Les3.A₃_not_isEchelon`, `Les3.zero_isEchelonWith`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "מדורגת קנונית: (3) aᵢⱼᵢ = 1, (4) aₖⱼᵢ = 0",
+    "lean": "`IsReducedEchelonWith`, `IsReducedEchelon`, `isReducedEchelon_def`, `isReducedEchelonWith_of_pivots`"
+   },
+   {
+    "kind": "note",
+    "label": "bridge",
+    "wording": "to L05 and Mathlib",
+    "lean": "`isReducedEchelon_iff_isReducedRowEchelon`, `isReducedEchelon_iff`"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "B₁ קנונית; B₂, B₃ מדורגות ולא קנוניות",
+    "lean": "`Les3.B₁_isReducedEchelonWith`, `Les3.B₂_echelon_not_reduced`, `Les3.B₃_echelon_not_reduced`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "פתרון B₁x = b, b = (4,5,6,0)",
+    "lean": "`Les3.B₁_system`, `Les3.B₁_solutions`, `Les3.B₁_solutions_vec`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "משתנים תלויים (j ∈ J) וחופשיים (j ∉ J)",
+    "lean": "`leadingCols`, `mem_leadingCols`, `IsDependentVar`, `IsFreeVar`, `isDependentVar_def`, `isFreeVar_def`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "ל-B₁: J = {1,3,4}, חופשיים x₂, x₅",
+    "lean": "`Les3.B₁_leadingCols`"
+   },
+   {
+    "kind": "claim",
+    "label": "aux claim",
+    "wording": "(As)ᵢ = s_{jᵢ} + Σ_{j∉J} aᵢⱼsⱼ (i ≤ r); (As)ᵢ = 0 (i > r)",
+    "lean": "`mulVec_apply_of_isLeading`, `mulVec_apply_of_isZeroRow`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem (א)",
+    "wording": "bᵢ ≠ 0 לאיזה i > r ⇒ אין פתרון",
+    "lean": "`solutions_eq_empty_of_reducedEchelon`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem (ב)",
+    "wording": "לכל ערכי החופשיים פתרון יחיד; s_{jᵢ} = bᵢ - Σ_{j∉J} aᵢⱼtⱼ",
+    "lean": "`existsUnique_solution_of_reducedEchelon`, `eq_sub_sum_of_isSolution`, `solOfFree`, `isSolution_solOfFree`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "r = n: jᵢ = i, פתרון יחיד sᵢ = bᵢ",
+    "lean": "`IsEchelonWith.isLeading_self`, `isSolution_iff_of_reducedEchelon_full`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "r < n: יש משתנה חופשי; אינסוף מעל ℝ; בשדה עם q איברים: q^{n-r} פתרונות; (\\|J\\| = r, n - r free variables)",
+    "lean": "`IsEchelonWith.exists_not_mem_leadingCols`, `solutions_infinite_of_reducedEchelon`, `ncard_solutions_of_reducedEchelon`, `IsEchelonWith.card_leadingCols`, `IsEchelonWith.card_compl_leadingCols`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "b = (4,5,6,0) מקרה (ב); b = (4,5,6,7) אין פתרון",
+    "lean": "`Les3.B₁_solutions`, `Les3.B₁_no_solution`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "פעולות שורה אלמנטריות (I), (II), (III)",
+    "lean": "`RowStep`; `swapRows`, `scaleRow`, `addRow` (L05), `swapRows_mat_apply`, `scaleRow_mat_apply`, `addRow_mat_apply`"
+   },
+   {
+    "kind": "note",
+    "label": "notation",
+    "wording": "A →[op] B",
+    "lean": "`RowStep.swap_of_eq`, `RowStep.scale_of_eq`, `RowStep.add_of_eq`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "[0 2 4; 1 1 1] → ⋯ → [1 0 -1; 0 1 2]",
+    "lean": "`Les3.row_ops_example`, `Les3.row_ops_example_rowEquiv`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "הפעולה ההפוכה: (I), (II) עם c⁻¹ ≠ 0, (III)",
+    "lean": "`swapRows_swapRows`, `scaleRow_scaleRow_inv`, `inv_ne_zero` (Mathlib), `addRow_addRow_neg`, `RowStep.symm`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "למה c ≠ 0 ו-k ≠ i; (the row cannot be recovered)",
+    "lean": "`isZeroRow_scaleRow_zero`, `isZeroRow_addRow_self_neg_one`, `scaleRow_zero_not_injective`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "יחס שקילות: רפלקסיביות, סימטריה, טרנזיטיביות",
+    "lean": "Lean's `Equivalence`, `equivalence_def`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "אותה שארית בחלוקה ב-n",
+    "lean": "`Les3.mod_equivalence`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "A ∼ B: A = A₀, …, A_k = B",
+    "lean": "`RowEquiv` (notation `∼`), `rowEquiv_iff_seq`, `rowEquiv_def`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "שקילות שורה היא יחס שקילות",
+    "lean": "`rowEquiv_equivalence`, `RowEquiv.refl`, `RowEquiv.symm`, `RowEquiv.trans`, `RowStep.rowEquiv`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "המטריצה המורחבת [A \\| b]",
+    "lean": "`augmented`, `augmented_castSucc`, `augmented_last` (L05)"
+   },
+   {
+    "kind": "note",
+    "label": "remarks",
+    "wording": "השורה ה-i מקודדת את המשוואה ה-i; כל מטריצה m×(n+1) מורחבת של מערכת אחת בדיוק; קבוצת הפתרונות של מטריצה מורחבת",
+    "lean": "`isSolution_iff_forall_satisfies`, `existsUnique_augmented`, `coeffPart`, `rhsPart`, `augSolutions`, `mem_augSolutions`, `augSolutions_augmented`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "[A \\| b] של הדוגמה",
+    "lean": "`Les3.augmented_example`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "[A \\| b] ∼ [A' \\| b'] ⇒ אותה קבוצת פתרונות; (the same as `SystemEquiv` of L05)",
+    "lean": "`solutions_eq_of_rowEquiv_augmented`, `rowEquiv_augmented_iff`, `rowEquiv_iff_systemEquiv`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "s מקיים את R",
+    "lean": "`Satisfies`, `satisfies_def`"
+   },
+   {
+    "kind": "claim",
+    "label": "aux 1 (א), (ב)",
+    "wording": "s מקיים את cR ואת R + R'",
+    "lean": "`Satisfies.smul`, `Satisfies.add`"
+   },
+   {
+    "kind": "claim",
+    "label": "aux 2",
+    "wording": "פעולה אחת: כל פתרון נשאר פתרון",
+    "lean": "`RowStep.augSolutions_subset`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "פעולה אחת; המקרה הכללי",
+    "lean": "`RowStep.augSolutions_eq`, `RowEquiv.augSolutions_eq`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "פעולות על כל המטריצה המורחבת: x₁ = 1 מול 2x₁ = 1",
+    "lean": "`Les3.whole_augmented`"
+   },
+   {
+    "kind": "note",
+    "label": "algorithm",
+    "wording": "אלגוריתם הדירוג של גאוס, שלבים (1)–(5); (1) אין שורה: עוברים לעמודה הבאה; (2) החלפה, (3) נרמול, (4) איפוס, (5) עדכון",
+    "lean": "`GaussShape`, `GaussShape.step`, `exists_gaussShape`, `GaussShape.skip`, `GaussShape.pivot_step`"
+   },
+   {
+    "kind": "note",
+    "label": "remarks",
+    "wording": "כל הפעולות אלמנטריות; F שדה; בשלב (4) הסדר לא משנה; האלגוריתם מסתיים",
+    "lean": "`rowEquiv_swapRows`, `rowEquiv_scaleRow`, `rowEquiv_addRow`, `rowEquiv_addMultiples`, the induction on the columns in `exists_gaussShape`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "ביד מותר להשתמש בפעולות אחרות",
+    "lean": "`solutions_eq_of_rowEquiv_augmented`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "כל A שקולה שורה למטריצה מדורגת קנונית",
+    "lean": "`exists_rowEquiv_isReducedEchelon`, `exists_rowEquiv_isReducedRowEchelon`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "ההתחלה; מטריצת האפס (r = 0); האיבר הפותח הראשון, השני; השלב הכללי: הצורה (⋆); הסוף: מדורגת קנונית",
+    "lean": "`gaussShape_start`, `isReducedEchelonWith_zero`, `GaussShape.pivot_step`, `GaussShape`, `GaussShape.isReducedEchelonWith`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "יחידות (בהמשך)",
+    "lean": "Lesson 4: `existsUnique_rowEquiv_isReducedEchelon`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "פתרון מערכת כללית: אותה קבוצת פתרונות",
+    "lean": "`solutions_eq_of_rowEquiv_augmented`"
+   },
+   {
+    "kind": "note",
+    "label": "(א)",
+    "wording": "איבר פותח בעמודה האחרונה ⇒ אין פתרון",
+    "lean": "`solutions_eq_empty_of_rowEquiv_of_isLeading_last`, `solutions_eq_empty_of_isLeading_last`"
+   },
+   {
+    "kind": "note",
+    "label": "(ב)",
+    "wording": "אחרת A' קנונית ו-b'ᵢ = 0 בשורות האפסים",
+    "lean": "`IsReducedEchelonWith.of_augmented`, `isLeading_augmented_castSucc`"
+   },
+   {
+    "kind": "note",
+    "label": "method",
+    "wording": "שיטת הפתרון, ארבעה שלבים",
+    "lean": "informal procedure (each step is a theorem above)"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "0 פתרונות, פתרון יחיד, או אינסוף",
+    "lean": "`solutions_eq_empty_or_existsUnique_or_infinite`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "דוגמה מסכמת: [A \\| b], a₁₁ = 0, a₃₃ = 3; הדירוג, עמודה אחר עמודה; [A' \\| b'] קנונית, אין פותח בעמודה האחרונה; תלויים x₁, x₂, x₄; חופשי x₃; S = {(1 - 2t, 2 + t, t, 3)}; בדיקה; t = 0, t = 1",
+    "lean": "`Les3.SA`, `Les3.Sb`, `Les3.S_augmented`, `Les3.S_rowEquiv`, `Les3.S_reduced`, `Les3.SA'`, `Les3.Sb'`, `Les3.S_leadingCols`, `Les3.SA'_system`, `Les3.S_solutions`, `Les3.S_solutions_vec`, `Les3.S_check`, `Les3.S_particular`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "x₁ + x₂ = 1, 2x₁ + 2x₂ = 3: אין פתרון",
+    "lean": "`Les3.nosol_rowEquiv`, `Les3.nosol`"
+   },
+   {
+    "kind": "note",
+    "label": "summary",
+    "wording": "לסיכום",
+    "lean": "restates the items above"
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "title": {
+   "he": "קיום ויחידות של הצורה המדורגת הקנונית",
+   "en": "Existence and uniqueness of the reduced echelon form"
+  },
+  "items": [
+   {
+    "kind": "note",
+    "label": "intro",
+    "wording": "נוכיח שני משפטים: קיום ויחידות",
+    "lean": "`exists_rowEquiv_isReducedEchelon`, `eq_of_homSolutions_eq`"
+   },
+   {
+    "kind": "note",
+    "label": "reminder",
+    "wording": "האיבר המוביל; מדורגת קנונית (1)–(4); J(A), העמודות המובילות; תלויים וחופשיים; פעולות שורה הפיכות; A ∼ B, יחס שקילות; המשפט משיעור 3; טענת העזר משיעור 3; aᵢₗ = 0 לכל l < jᵢ",
+    "lean": "`IsLeading` (L05), `IsReducedEchelonWith`, `IsReducedEchelon` (Lesson 3), `leadingCols`, `IsDependentVar` (Lesson 3), `IsFreeVar` (Lesson 3), `RowStep`, `RowStep.symm` (Lesson 3), `RowEquiv`, `rowEquiv_equivalence` (Lesson 3), `solutions_eq_of_rowEquiv_augmented` (Lesson 3), `mulVec_apply_of_isLeading`, `mulVec_apply_of_isZeroRow` (Lesson 3), `IsLeading.eq_zero_of_lt` (Lesson 3)"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem 1",
+    "wording": "קיום: כל A שקולת שורה למדורגת קנונית",
+    "lean": "`exists_rowEquiv_isReducedEchelon` (Lesson 3)"
+   },
+   {
+    "kind": "note",
+    "label": "algorithm",
+    "wording": "אלגוריתם הדירוג של גאוס, (1)–(5)",
+    "lean": "`GaussShape.skip` (Lesson 3), `GaussShape.pivot_step` (Lesson 3)"
+   },
+   {
+    "kind": "note",
+    "label": "remarks",
+    "wording": "הפעולות אלמנטריות; F שדה; האלגוריתם מסתיים",
+    "lean": "inside `GaussShape.pivot_step` (Lesson 3), the induction in `exists_gaussShape` (Lesson 3)"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "A = [0 0 0 2 -2; 0 2 4 1 5; 0 1 2 1 2]; הדירוג, עמודה אחר עמודה; מדורגת קנונית, r = 2, J = {2, 4}",
+    "lean": "`Les4.A`, `Les4.A_rowEquiv_R`, `Les4.R`, `Les4.R_isReducedEchelonWith`, `Les4.R_leadingCols`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof of 1",
+    "wording": "ההתחלה; מטריצת האפס; האיבר המוביל הראשון, השני: חיפוש, החלפה; נרמול, איפוס; השלב הכללי: הצורה (⋆); הסוף",
+    "lean": "`gaussShape_start`, `isReducedEchelonWith_zero` (Lesson 3), `GaussShape.pivot_step` (Lesson 3), `GaussShape`, `GaussShape.step`, `exists_gaussShape` (Lesson 3), `GaussShape.isReducedEchelonWith` (Lesson 3)"
+   },
+   {
+    "kind": "example",
+    "label": "question",
+    "wording": "תמיד מגיעים לאותה מטריצה?",
+    "lean": "answered by the corollary below"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "מערכת הומוגנית Ax = 0; S₀(A)",
+    "lean": "`homSolutions`, `mem_homSolutions`, `homSolutions_def`, `homSolutions_eq_solutions`"
+   },
+   {
+    "kind": "note",
+    "label": "remarks",
+    "wording": "S₀(A) אף פעם אינה ריקה; S₀(A) תלויה רק ב-A",
+    "lean": "`zero_mem_homSolutions`, informal (it is a function of `A`)"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "S₀ = {(t, -2u - 3w, u, w, w)}; (and so also `S₀(A)`)",
+    "lean": "`Les4.R_homSystem`, `Les4.R_homSolutions`, `Les4.A_homSolutions`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "A ∼ B ⇒ S₀(A) = S₀(B); [A \\| 0] ∼ [B \\| 0]",
+    "lean": "`RowEquiv.homSolutions_eq`, `RowStep.augmented_zero`, `RowEquiv.augmented_zero`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem 2",
+    "wording": "יחידות: A, B קנוניות, S₀(A) = S₀(B) ⇒ A = B",
+    "lean": "`eq_of_homSolutions_eq`, `IsReducedRowEchelon.eq_of_homSolutions_eq`"
+   },
+   {
+    "kind": "example",
+    "label": "example 1",
+    "wording": "A = [1 0 2; 0 1 3], B = [1 2 0; 0 0 1]; J(A) = {1, 2}, J(B) = {1, 3}; v = (-2, 1, 0) פתרון של B; v אינו פתרון של A: Av = (-2, 1)",
+    "lean": "`Les4.E1A`, `Les4.E1B`, `Les4.E1_leadingCols`, `Les4.E1_v_mem`, `Les4.E1_v_not_mem`"
+   },
+   {
+    "kind": "note",
+    "label": "principle",
+    "wording": "עמודה מובילה באחת וחופשית בשנייה",
+    "lean": "informal; made precise by claims A, B"
+   },
+   {
+    "kind": "example",
+    "label": "example 2",
+    "wording": "A = [1 2 0 3; 0 0 1 4], B = [1 2 0 5; 0 0 1 4]; J(A) = J(B) = {1, 3}; v = (-3, 0, -4, 1) פתרון של A; v אינו פתרון של B: Bv = (2, 0)",
+    "lean": "`Les4.E2A`, `Les4.E2B`, `Les4.E2_leadingCols`, `Les4.E2_v_mem`, `Les4.E2_v_not_mem`"
+   },
+   {
+    "kind": "note",
+    "label": "principle",
+    "wording": "הפתרון \"זוכר\" את העמודה ה-k",
+    "lean": "informal; made precise by step 2"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "הפתרון היסודי v⁽ᵏ⁾: v⁽ᵏ⁾ₖ = 1; v⁽ᵏ⁾ₗ = 0 לשאר החופשיים; v⁽ᵏ⁾_{jᵢ} = -aᵢₖ",
+    "lean": "`basicSol`, `basicSol_self`, `basicSol_of_not_mem`, `basicSol_of_isLeading`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim A (1)",
+    "wording": "v⁽ᵏ⁾ ∈ S₀(A)",
+    "lean": "`basicSol_mem_homSolutions`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim A (2)",
+    "wording": "v⁽ᵏ⁾ₗ = 0 לכל l > k",
+    "lean": "`basicSol_eq_zero_of_lt`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim B",
+    "wording": "j ∈ J, x ∈ S₀(A), xₗ = 0 ל-l > j ⇒ xⱼ = 0",
+    "lean": "`eq_zero_of_mem_homSolutions`"
+   },
+   {
+    "kind": "proof",
+    "label": "step 1",
+    "wording": "J(A) = J(B); ובפרט אותו r ואותם איברים מובילים",
+    "lean": "`leadingCols_subset_of_homSolutions_eq`, `leadingCols_eq_of_homSolutions_eq`, `isLeading_iff_of_leadingCols_eq`"
+   },
+   {
+    "kind": "proof",
+    "label": "step 2",
+    "wording": "bᵢₖ = aᵢₖ לכל k ∉ J",
+    "lean": "`apply_eq_of_homSolutions_eq_of_not_mem`"
+   },
+   {
+    "kind": "proof",
+    "label": "step 3",
+    "wording": "כל האיברים שווים",
+    "lean": "in the proof of `IsReducedRowEchelon.eq_of_homSolutions_eq`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "למה הומוגניות: [1 0 \\| 0; 0 0 \\| 1], [0 1 \\| 0; 0 0 \\| 1]",
+    "lean": "`Les4.nonhomogeneous_counterexample`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary",
+    "wording": "מדורגת קנונית אחת ויחידה השקולה ל-A",
+    "lean": "`existsUnique_rowEquiv_isReducedEchelon`, `existsUnique_rowEquiv_isReducedRowEchelon`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "R ∼ A ∼ R' ⇒ R = R'",
+    "lean": "`eq_of_rowEquiv_of_rowEquiv`"
+   },
+   {
+    "kind": "note",
+    "label": "remarks",
+    "wording": "הצורה המדורגת הקנונית של A; לא משנה באילו פעולות משתמשים; r ו-J נקבעים על ידי A (הדרגה, בהמשך); מבחן לשקילות שורה",
+    "lean": "`rref`, `rowEquiv_rref`, `isReducedEchelon_rref`, `rref_eq_of_rowEquiv`, `Les4.rref_A`, `rows_eq_and_leadingCols_eq_of_rowEquiv`, `rowEquiv_iff_rref_eq`"
+   },
+   {
+    "kind": "note",
+    "label": "summary",
+    "wording": "לסיכום",
+    "lean": "restates the items above"
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "title": {
+   "he": "כפל מטריצות, מטריצות אלמנטריות ומטריצות הפיכות",
+   "en": "Matrix product, elementary matrices and invertible matrices"
+  },
+  "items": [
+   {
+    "kind": "note",
+    "label": "intro",
+    "wording": "לאורך כל השיעור F הוא שדה",
+    "lean": "`variable [Field F]`"
+   },
+   {
+    "kind": "note",
+    "label": "notation",
+    "wording": "Rᵢ(A) ∈ M_{1×n}(F), Cⱼ(A) ∈ Fᵐ; εₗ ∈ M_{1×m}(F), eⱼ ∈ Fⁿ; (a vector as a row or column matrix)",
+    "lean": "`row`, `col` (L04), `rowMat (stdVec l)`, `stdVec` (L03), `rowMat`, `colMat`, `rowMat_apply`, `colMat_apply`, `rowMat_eq_replicateRow`, `colMat_eq_replicateCol`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "המכפלה AB: (AB)ᵢⱼ = Σₗ aᵢₗ bₗⱼ",
+    "lean": "`mat_mul_apply` (L04)"
+   },
+   {
+    "kind": "note",
+    "label": "remarks",
+    "wording": "מוגדרת רק כשמספר העמודות של A שווה למספר השורות של B; (AB)ᵢⱼ: שורה i של A ועמודה j של B; x ∈ Fⁿ כמטריצה n × 1: Ax כמו בשיעור 3",
+    "lean": "enforced by the types, `mat_mul_apply_eq_dot` (L04), `mul_colMat`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "A = [1 -1 2; 0 3 1], B = [2 1; 1 0; 0 4]: AB, BA; [0 1; 0 0][0 0; 1 0] ≠ [0 0; 1 0][0 1; 0 0]",
+    "lean": "`Les5.A`, `Les5.B`, `Les5.AB_eq`, `Les5.BA_eq`, `Les5.E₁₂_mul_E₂₁`, `Les5.E₂₁_mul_E₁₂`, `Les5.mul_ne_mul`, `mat_mul_not_comm` (L04)"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "הכפל אינו חילופי; NN = 0 אף ש-N ≠ 0",
+    "lean": "`Les5.N`, `Les5.N_mul_N`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (1)",
+    "wording": "Cⱼ(AB) = A Cⱼ(B)",
+    "lean": "`col_mul`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (2)",
+    "wording": "Rᵢ(AB) = Rᵢ(A) B = Σₗ aᵢₗ Rₗ(B)",
+    "lean": "`row_mul`, `row_mul_eq_sum`, `rowMat_mul`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "במילים: עמודות ושורות של AB",
+    "lean": "restates the claim"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "מטריצת היחידה Iₙ; Rᵢ(Iₙ) = εᵢ, Cⱼ(Iₙ) = eⱼ",
+    "lean": "`mat_one_apply` (L04), `row_one`, `col_one`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "IₘA = A ו-AIₙ = A",
+    "lean": "`mat_one_mul`, `mat_mul_one` (L04)"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "Aeⱼ = Cⱼ(A) (תרגיל 3)",
+    "lean": "`mulVec_stdVec`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem (1)",
+    "wording": "קיבוץ: (AB)C = A(BC)",
+    "lean": "`mat_mul_assoc` (L04)"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem (2)",
+    "wording": "פילוג",
+    "lean": "`mat_mul_add`, `mat_add_mul` (L04)"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem (3)",
+    "wording": "סקלרים: α(AB) = (αA)B = A(αB)",
+    "lean": "`mat_smul_mul`, `mat_mul_smul`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "ABC בלי סוגריים; A² = AA, A³ = AAA; (AB)x = A(Bx)",
+    "lean": "`mat_mul_assoc` (L04), `mat_sq`, `mat_pow_three`, `mat_mul_mulVec`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "פעולת שורה f ומטריצה אלמנטרית f(Iₘ); (one operation = `RowStep` of lesson 3)",
+    "lean": "`RowOp`, `RowOp.apply`, `IsElementary`, `isElementary_def`, `RowOp.isElementary`, `rowStep_iff_exists_rowOp`, `RowOp.rowStep`, `isElementary_iff_rowStep`"
+   },
+   {
+    "kind": "note",
+    "label": "types",
+    "wording": "(I) Iₘ שבה השורות i ו-k הוחלפו; (II) Iₘ עם c במקום (i, i); (III) Iₘ עם c במקום (i, k)",
+    "lean": "`RowOp.apply_swap`, `RowOp.apply_scale`, `RowOp.scale_apply_one`, `RowOp.apply_add`, `RowOp.add_apply_one`"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "מסדר 3: R₁ ↔ R₃, R₂ → 5R₂, R₃ → R₃ + 2R₁",
+    "lean": "`Les5.elem_swap`, `Les5.elem_scale`, `Les5.elem_add`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "f(A) = f(Iₘ) A: כפל משמאל",
+    "lean": "`RowOp.apply_eq_mul`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "(∗) Rⱼ(EA) = Σₗ Eⱼₗ Rₗ(A); שלושת הסוגים",
+    "lean": "`row_mul_eq_sum`, `RowOp.apply_mul`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "f: R₃ → R₃ + 2R₁, A = [1 2; 3 4; 5 6]",
+    "lean": "`Les5.C`, `Les5.elem_mul_C`, `Les5.apply_C`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary",
+    "wording": "f₁, …, f_k ⇒ B = E_k ⋯ E₂E₁A; (for A ∼ B)",
+    "lean": "`RowOp.applyAll`, `RowOp.prodMat`, `RowOp.applyAll_eq_mul`, `RowOp.applyAll_nil`, `RowOp.applyAll_cons`, `RowOp.applyAll_append`, `RowOp.prodMat_nil`, `RowOp.prodMat_cons`, `rowEquiv_iff_exists_applyAll`, `RowEquiv.exists_eq_prodMat_mul`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "האחרונה ראשונה משמאל; כפל מימין: פעולות עמודה",
+    "lean": "the order of the factors in `RowOp.prodMat`, lesson 6: `ColOp.apply_eq_mul`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "הופכית מימין AB = Iₘ, הופכית משמאל CA = Iₙ; הפיכה: AB = BA = Iₙ",
+    "lean": "`IsRightInverse`, `IsLeftInverse`, `isRightInverse_def`, `isLeftInverse_def`, `IsInvertible`, `isInvertible_def` (L04), `isInvertible_iff_exists_inverse`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "A = [1 0]: B_t = [1; t] הופכית מימין; אינסוף; אין הופכית משמאל: העמודה השנייה של CA היא 0",
+    "lean": "`Les5.A₀`, `Les5.isRightInverse_A₀`, `Les5.rightInverses_A₀_infinite`, `Les5.col_mul_A₀`, `Les5.not_isLeftInverse_A₀`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "הופכית משמאל C והופכית מימין B ⇒ C = B",
+    "lean": "`IsLeftInverse.eq_of_isRightInverse`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary",
+    "wording": "ההופכית יחידה; הסימון A⁻¹",
+    "lean": "`inverse_unique` (L04), `mat_inv_eq_of_mul_eq_one`, `mul_inv_of_isInvertible`, `inv_mul_of_isInvertible` (L04)"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (1)",
+    "wording": "A⁻¹ הפיכה ו-(A⁻¹)⁻¹ = A",
+    "lean": "`IsInvertible.inv`, `mat_inv_inv`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (2)",
+    "wording": "AB הפיכה ו-(AB)⁻¹ = B⁻¹A⁻¹; מכפלה של מספר סופי של הפיכות",
+    "lean": "`IsInvertible.mul`, `mat_mul_inv_rev` (L04), `isInvertible_list_prod`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "הסדר מתהפך: בדרך כלל (AB)⁻¹ ≠ A⁻¹B⁻¹; (גרביים ונעליים)",
+    "lean": "`Les5.mul_inv_ne`, informal (an image)"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "Iₙ הפיכה ו-Iₙ⁻¹ = Iₙ; 2 × 2: [a b; c d][d -b; -c a] = (ad - bc)I₂; ad - bc ≠ 0 ⇒ A⁻¹ = (ad - bc)⁻¹[d -b; -c a]; (בהמשך: ad - bc = 0 ⇒ לא הפיכה); [1 2; 3 4]⁻¹ = -½[4 -2; -3 1] = [-2 1; 3/2 -1/2]; שורת אפסים ⇒ לא הפיכה; N = [0 1; 0 0] אינה הפיכה; או N = N⁻¹NN = 0",
+    "lean": "`isInvertible_one` (L04), `mat_inv_one`, `mul_adj_two`, `adj_mul_two`, `isInvertible_two`, `inv_two`, `not_isInvertible_two`, `Les5.inv_1234`, `IsZeroRow.mul`, `not_isInvertible_of_isZeroRow`, `Les5.N_not_isInvertible`, `eq_zero_of_mul_self_eq_zero`, `Les5.N_not_isInvertible'`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "f(Iₘ) הפיכה וההופכית היא g(Iₘ)",
+    "lean": "`RowOp.isInvertible_apply_one`, `RowOp.inv_apply_one`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "g(f(A)) = A, f(g(A)) = A (שיעור 3); g(I)f(I) = I, f(I)g(I) = I",
+    "lean": "`RowOp.inv`, `RowOp.inv_apply_apply`, `RowOp.apply_inv_apply`, `RowOp.inv_mul_self`, `RowOp.mul_inv_self`"
+   },
+   {
+    "kind": "note",
+    "label": "explicit",
+    "wording": "(I) עצמה; (II) c⁻¹; (III) -c; (so: elementary ⇒ invertible, inverse elementary)",
+    "lean": "`RowOp.inv_swap`, `RowOp.inv_scale`, `RowOp.inv_add`, `IsElementary.isInvertible`, `IsElementary.inv`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "[1 0 0; 0 1 0; 2 0 1][1 0 0; 0 1 0; -2 0 1] = I₃",
+    "lean": "`Les5.elem_inv_example`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "התנאים (1)–(4) שקולים",
+    "lean": "`isInvertible_tfae`"
+   },
+   {
+    "kind": "note",
+    "label": "(1)",
+    "wording": "A ∼ Iₙ: הצורה המדורגת הקנונית של A היא Iₙ",
+    "lean": "`rowEquiv_one_iff_rref_eq_one`, `isReducedEchelon_one`, `isReducedEchelonWith_one`"
+   },
+   {
+    "kind": "note",
+    "label": "(2)",
+    "wording": "A מכפלה של מטריצות אלמנטריות",
+    "lean": "`IsProdElementary`, `isProdElementary_def`"
+   },
+   {
+    "kind": "note",
+    "label": "(3), (4)",
+    "wording": "A הפיכה; S₀(A) = {0}; (the equivalences with (3))",
+    "lean": "`IsInvertible`, `homSolutions` (Lesson 4), `isInvertible_iff_rowEquiv_one`, `isInvertible_iff_isProdElementary`, `isInvertible_iff_homSolutions_eq_zero`"
+   },
+   {
+    "kind": "note",
+    "label": "moreover",
+    "wording": "אותן פעולות מעבירות את Iₙ ל-A⁻¹",
+    "lean": "`RowOp.applyAll_one_eq_inv`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof (1)⇒(2)",
+    "wording": "PA = Iₙ, A = P⁻¹ = E₁⁻¹ ⋯ E_k⁻¹",
+    "lean": "`IsProdElementary.of_rowEquiv_one`, `RowOp.applyAll_inv_reverse`, `RowOp.isProdElementary_prodMat`"
+   },
+   {
+    "kind": "note",
+    "label": "(2)⇒(3)",
+    "wording": "מכפלה של הפיכות",
+    "lean": "`IsProdElementary.isInvertible`"
+   },
+   {
+    "kind": "note",
+    "label": "(3)⇒(4)",
+    "wording": "x = A⁻¹(Ax) = 0",
+    "lean": "`homSolutions_eq_zero_of_isInvertible`"
+   },
+   {
+    "kind": "note",
+    "label": "(4)⇒(1)",
+    "wording": "אין עמודה חופשית (v⁽ᵏ⁾), לכן R = Iₙ",
+    "lean": "`rowEquiv_one_of_homSolutions_eq_zero`, `IsReducedEchelonWith.eq_one`"
+   },
+   {
+    "kind": "note",
+    "label": "algorithm",
+    "wording": "[A \\| Iₙ] → [R \\| P]; R = Iₙ ⇒ A⁻¹ = P; R ≠ Iₙ ⇒ A אינה הפיכה",
+    "lean": "`hcat`, `hcat_def`, `inverse_algorithm`, `inverse_algorithm_eq_one`, `inverse_algorithm_ne_one`"
+   },
+   {
+    "kind": "note",
+    "label": "correctness",
+    "wording": "[R \\| P] = Q[A \\| Iₙ] = [QA \\| Q]; R = QA, P = Q; R הצורה הקנונית של A",
+    "lean": "`mul_hcat`, `RowOp.applyAll_hcat`, `hcat_inj`, `hcat_castAdd`, `hcat_natAdd`, `eq_mul_of_rowEquiv_hcat`, `inverse_algorithm`"
+   },
+   {
+    "kind": "example",
+    "label": "example 1",
+    "wording": "A = [1 2; 3 4]",
+    "lean": "`Les5.inv_ex1_rowEquiv`, `Les5.inv_ex1`"
+   },
+   {
+    "kind": "example",
+    "label": "example 2",
+    "wording": "A = [1 0 2; 2 1 3; 1 1 2]; בדיקה: AA⁻¹ = I₃ (מספיק, לפי סעיף 5)",
+    "lean": "`Les5.A₂`, `Les5.A₂inv`, `Les5.inv_ex2_rowEquiv`, `Les5.inv_ex2`, `Les5.inv_ex2_check`"
+   },
+   {
+    "kind": "example",
+    "label": "example 3",
+    "wording": "A = [1 2 3; 0 1 1; 1 3 4] אינה הפיכה; R₃ = R₁ + R₂, A(1, 1, -1) = 0",
+    "lean": "`Les5.A₃`, `Les5.R₃`, `Les5.ex3_rowEquiv`, `Les5.R₃_isReducedEchelonWith`, `Les5.A₃_not_isInvertible`, `Les5.A₃_rows`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "AB = Iₙ ⇒ BA = Iₙ; A, B הפיכות, B = A⁻¹",
+    "lean": "`mul_eq_one_symm`, `isInvertible_right_of_mul_eq_one`, `isInvertible_of_mul_eq_one` (L04), `eq_inv_of_mul_eq_one`, `mul_eq_one_comm` (L04, Mathlib's proof)"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "S₀(B) = {0}; A = B⁻¹",
+    "lean": "`homSolutions_eq_zero_of_mul_eq_one`"
+   },
+   {
+    "kind": "note",
+    "label": "remarks",
+    "wording": "מספיק לבדוק שוויון אחד; לא נכון למטריצות לא ריבועיות",
+    "lean": "`mul_eq_one_symm`, `Les5.nonsquare_one_sided`"
+   },
+   {
+    "kind": "note",
+    "label": "summary",
+    "wording": "לסיכום",
+    "lean": "restates the items above"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "title": {
+   "he": "שחלוף, פעולות עמודה אלמנטריות ועקבה",
+   "en": "Transpose, elementary column operations and trace"
+  },
+  "items": [
+   {
+    "kind": "note",
+    "label": "intro",
+    "wording": "F שדה; Rᵢ(A), Cⱼ(A), eⱼ, εₗ משיעור 5",
+    "lean": "`row`, `col` (L04), `stdVec` (L03), `rowMat` (Lesson 5)"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "Aᵀ ∈ M_{n×m}(F): (Aᵀ)ᵢⱼ = aⱼᵢ",
+    "lean": "`transpose_apply` (L04; Mathlib's `Aᵀ`)"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "השורות של Aᵀ הן העמודות של A",
+    "lean": "`row_transpose`, `col_transpose`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "[1 -1 2; 0 3 1]ᵀ = [1 0; -1 3; 2 1]",
+    "lean": "`Les6.transpose_A`"
+   },
+   {
+    "kind": "note",
+    "label": "remarks",
+    "wording": "xᵀ מטריצת שורה ולהפך; eₗᵀ = εₗ; Rᵢ(Aᵀ) = Cᵢ(A)ᵀ, Cⱼ(Aᵀ) = Rⱼ(A)ᵀ",
+    "lean": "`transpose_colMat`, `transpose_rowMat`, `row_transpose`, `col_transpose`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (1), (2)",
+    "wording": "(Aᵀ)ᵀ = A; (A + B)ᵀ = Aᵀ + Bᵀ",
+    "lean": "`transpose_transpose`, `transpose_add` (L04)"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (3), (4)",
+    "wording": "(αA)ᵀ = αAᵀ; Iₙᵀ = Iₙ; (also (A - B)ᵀ = Aᵀ - Bᵀ)",
+    "lean": "`transpose_smul`, `transpose_one`, `transpose_sub`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "(AB)ᵀ = BᵀAᵀ",
+    "lean": "`transpose_mul` (L04)"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "BᵀAᵀ מוגדרת; AᵀBᵀ בדרך כלל לא",
+    "lean": "enforced by the types"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "BᵀAᵀ = [1 3; 9 4] = (AB)ᵀ; AᵀBᵀ מסדר 3 × 3",
+    "lean": "`Les6.transpose_AB`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary",
+    "wording": "(A₁A₂ ⋯ A_k)ᵀ = A_kᵀ ⋯ A₂ᵀA₁ᵀ; (a Lean list holds matrices of one size, so square ones); (three factors of any sizes)",
+    "lean": "`transpose_list_prod`, `transpose_mul_mul`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "סימטרית Aᵀ = A; אנטי-סימטרית Aᵀ = -A",
+    "lean": "`IsSymmetric`, `IsAntisymmetric` (L04), `isSymmetric_def`, `isAntisymmetric_def` (L04)"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "[1 2; 2 5] סימטרית, [0 1; -1 0] אנטי-סימטרית; באלכסון של אנטי-סימטרית aᵢᵢ = -aᵢᵢ",
+    "lean": "`Les6.symmetric_example`, `Les6.antisymmetric_example`, `IsAntisymmetric.apply_self`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "AAᵀ ו-AᵀA סימטריות",
+    "lean": "`isSymmetric_mul_transpose`, `isSymmetric_transpose_mul`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "char(F) ≠ 2 ⇒ A = S + K באופן יחיד",
+    "lean": "`existsUnique_symm_add_antisymm`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "2 = 1 + 1 ≠ 0; קיום: S = 2⁻¹(A + Aᵀ), K = 2⁻¹(A - Aᵀ); יחידות: M = S - S' = K' - K, M = -M ⇒ M = 0",
+    "lean": "`two_ne_zero_of_fieldChar_ne_two`, `fieldChar` (Lesson 2), `exists_symm_add_antisymm`, `half_add_add_half_sub`, `isSymmetric_smul_add_transpose`, `isAntisymmetric_smul_sub_transpose`, `symm_add_antisymm_unique`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "[1 2; 0 3] = [1 1; 1 3] + [0 1; -1 0]",
+    "lean": "`Les6.decomposition_example`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "ב-ℤ₂: אנטי-סימטרית היא סימטרית; סכום סימטריות סימטרי; [0 1; 0 0] אינה סכום כזה",
+    "lean": "`Les6.isSymmetric_of_isAntisymmetric_zmod2`, `IsSymmetric.add`, `Les6.no_decomposition_zmod2`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "A הפיכה ⟺ Aᵀ הפיכה; (Aᵀ)⁻¹ = (A⁻¹)ᵀ",
+    "lean": "`isInvertible_transpose_iff`, `IsInvertible.transpose`, `transpose_inv` (L04)"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "A = [1 2; 3 5]: A⁻¹ = [-5 2; 3 -1], (Aᵀ)⁻¹ = (A⁻¹)ᵀ",
+    "lean": "`Les6.inv_example`, `Les6.transpose_inv_example`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "שחלוף והופכית הופכים סדר; הן מתחלפות",
+    "lean": "the theorem above (`transpose_inv`)"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (1)",
+    "wording": "המטריצות של Rᵢ ↔ R_k ושל Rᵢ → cRᵢ סימטריות",
+    "lean": "`RowOp.isSymmetric_swap_apply_one`, `RowOp.isSymmetric_scale_apply_one`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim (2)",
+    "wording": "המשוחלפת של Rᵢ → Rᵢ + cR_k: R_k → R_k + cRᵢ; בפרט: המשוחלפת של אלמנטרית אלמנטרית",
+    "lean": "`RowOp.transpose_add_apply_one`, `IsElementary.transpose`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "(Iₙ is symmetric entry by entry)",
+    "lean": "`one_apply_comm`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "Ax = Σⱼ xⱼCⱼ(A), yᵀA = Σᵢ yᵢRᵢ(A)",
+    "lean": "`mulVec_eq_sum_col` (L04), `vecMul_eq_sum_row`, `rowMat_mul_eq_sum_row`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "צירוף לינארי; טריוויאלי אם c₁ = ⋯ = c_k = 0; Ax, yᵀA צירופים של העמודות, של השורות",
+    "lean": "`IsLinComb`, `isLinComb_def` (L07), trivial: `c = 0` in the statements below, `isLinComb_mulVec`, `isLinComb_vecMul`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "(1) A הפיכה (2) Aᵀ הפיכה (3) עמודות (4) שורות",
+    "lean": "`isInvertible_tfae_transpose`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "(1) ⟺ (3): (3) אומר S₀(A) = {0}; Aᵀy = 0 ⟺ yᵀA = 0 ⟺ Σᵢ yᵢRᵢ(A) = 0; (2) ⟺ (4); (in the words of L07: linear independence)",
+    "lean": "`isInvertible_iff_cols`, `transpose_mulVec_eq_zero_iff`, `isInvertible_transpose_iff_rows`, `isInvertible_iff_linIndep_cols`, `isInvertible_iff_linIndep_rows`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "[1 2 3; 4 5 6; 7 8 9]: R₁ - 2R₂ + R₃ = 0; C₁ - 2C₂ + C₃ = 0",
+    "lean": "`Les6.M₃`, `Les6.M₃_rows`, `Les6.M₃_not_isInvertible`, `Les6.M₃_cols`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "פעולות עמודה (I) Cᵢ ↔ C_k (II) Cᵢ → cCᵢ (III) Cᵢ → Cᵢ + cC_k",
+    "lean": "`ColOp`, `ColOp.apply`, `swapCols`, `scaleCol`, `addCol`, `swapCols_apply`, `scaleCol_apply`, `addCol_apply`, `ColOp.apply_swap`, `ColOp.apply_scale`, `ColOp.apply_add`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "f \"מאותה צורה\"; (∗) g(A) = (f(Aᵀ))ᵀ",
+    "lean": "`ColOp.toRowOp`, `RowOp.toColOp`, `ColOp.toRowOp_swap`, `ColOp.toRowOp_scale`, `ColOp.toRowOp_add`, `ColOp.apply_eq_transpose`, `ColOp.toRowOp_toColOp`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "g(A) = A g(Iₙ): כפל מימין",
+    "lean": "`ColOp.apply_eq_mul`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "g(Iₙ) = f(Iₙ)ᵀ",
+    "lean": "`ColOp.apply_one`"
+   },
+   {
+    "kind": "note",
+    "label": "which",
+    "wording": "g(Iₙ) אלמנטרית; (I), (II) אותה מטריצה; (III): c במקום (k, i), המטריצה של R_k → R_k + cRᵢ",
+    "lean": "`ColOp.isElementary_apply_one`, `ColOp.swap_apply_one`, `ColOp.scale_apply_one`, `ColOp.add_apply_one`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "E = [1 0; 2 1]: EA ו-AE",
+    "lean": "`Les6.E_eq`, `Les6.E_mul`, `Les6.mul_E`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary",
+    "wording": "g₁, …, g_k ⇒ B = AF₁F₂ ⋯ F_k",
+    "lean": "`ColOp.applyAll`, `ColOp.prodMat`, `ColOp.applyAll_eq_mul`, `ColOp.applyAll_nil`, `ColOp.applyAll_cons`, `ColOp.applyAll_append`, `ColOp.prodMat_nil`, `ColOp.prodMat_cons`"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "שקולות עמודה; (through the transpose; an equivalence)",
+    "lean": "`ColStep`, `ColEquiv`, `colStep_def`, `colEquiv_def`, `ColStep.colEquiv`, `colEquiv_iff_exists_applyAll`, `ColStep.swap_of_eq`, `ColStep.scale_of_eq`, `ColStep.add_of_eq`, `colStep_iff_rowStep_transpose`, `colEquiv_iff_rowEquiv_transpose`, `colEquiv_equivalence`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem (1)",
+    "wording": "A ∼ B ⟺ B = QA, Q הפיכה",
+    "lean": "`rowEquiv_iff_exists_isInvertible`, `rowEquiv_list_prod_mul`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem (2)",
+    "wording": "שקולות עמודה ⟺ B = AP, P הפיכה; (כל אלמנטרית היא g(Iₙ))",
+    "lean": "`colEquiv_iff_exists_isInvertible`, `IsElementary.exists_colOp`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "g₁, …, g_k: A → Iₙ ⇒ A הפיכה, Iₙ → A⁻¹",
+    "lean": "`ColOp.applyAll_one_eq_inv`"
+   },
+   {
+    "kind": "note",
+    "label": "algorithm",
+    "wording": "[A; Iₙ] → [Iₙ; A⁻¹] בפעולות עמודה; A = [1 2; 3 5]",
+    "lean": "`vcat`, `vcat_def`, `vcat_castAdd`, `vcat_natAdd`, `vcat_mul`, `vcat_inj`, `ColOp.applyAll_vcat`, `inverse_algorithm_cols`, `Les6.col_algorithm_example`, `Les6.col_algorithm_inv`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "לא לערבב; QAP = Iₙ ⇒ A⁻¹ = PQ",
+    "lean": "`inv_eq_mul_of_mul_mul_eq_one`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "QAP = [I_r 0; 0 0], r מספר האיברים המובילים",
+    "lean": "`normalForm`, `normalForm_apply`, `exists_mul_mul_eq_normalForm`, `exists_normalForm`"
+   },
+   {
+    "kind": "proof",
+    "label": "proof",
+    "wording": "R = QA",
+    "lean": "`rowEquiv_iff_exists_isInvertible`"
+   },
+   {
+    "kind": "proof",
+    "label": "step 1",
+    "wording": "ניקוי השורות: Cⱼ → Cⱼ - rᵢⱼC_{jᵢ}; העמודה jᵢ היא eᵢ; (several (III) operations with one column)",
+    "lean": "`IsReducedEchelonWith.colEquiv_clear`, `IsReducedEchelonWith.apply_leading_col`, `colEquiv_addMultiples`"
+   },
+   {
+    "kind": "proof",
+    "label": "step 2",
+    "wording": "סידור העמודות בהחלפות; (Lean: one permutation matrix, a product of the swaps); RP = [I_r 0; 0 0], QAP = [I_r 0; 0 0]",
+    "lean": "`IsReducedEchelonWith.exists_mul_eq_normalForm`, `exists_mul_mul_eq_normalForm`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "R = [1 2 0 3; 0 0 1 4], J = {1, 3}, r = 2",
+    "lean": "`Les6.R`, `Les6.normalForm_example`"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "(בהמשך: s = r, הדרגה של A)",
+    "lean": "not formalized here: it is the rank, taught later"
+   },
+   {
+    "kind": "def",
+    "label": "def",
+    "wording": "העקבה tr(A) = Σᵢ aᵢᵢ",
+    "lean": "`tr`, `tr_def`, `tr_eq_trace` (L04)"
+   },
+   {
+    "kind": "example",
+    "label": "examples",
+    "wording": "tr [1 2; 3 4] = 5; tr(Iₙ) = n · 1; מעל ℤ_p: tr(I_p) = 0",
+    "lean": "`Les6.tr_example`, `tr_one`, `tr_one_zmod`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "tr(A + B), tr(αA), tr(Aᵀ)",
+    "lean": "`tr_add`, `tr_smul`, `tr_transpose` (L04)"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "העקבה אינה כפלית: tr(I₂I₂) = 2, tr(I₂)tr(I₂) = 4",
+    "lean": "`Les6.tr_not_mul`"
+   },
+   {
+    "kind": "thm",
+    "label": "theorem",
+    "wording": "tr(AB) = tr(BA)",
+    "lean": "`tr_mul_comm` (L04)"
+   },
+   {
+    "kind": "note",
+    "label": "remark",
+    "wording": "AB ∈ M_m, BA ∈ M_n",
+    "lean": "enforced by the types"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "[1 2 3], [4; 5; 6]: 32 = 4 + 10 + 18",
+    "lean": "`Les6.tr_mul_example`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary (1)",
+    "wording": "tr(ABC) = tr(BCA) = tr(CAB)",
+    "lean": "`tr_mul_mul_rotate`, `tr_mul_mul_cycle`"
+   },
+   {
+    "kind": "cor",
+    "label": "corollary (2)",
+    "wording": "tr(P⁻¹AP) = tr(A)",
+    "lean": "`tr_inv_mul_mul`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "רק סיבוב מעגלי: tr(ABC) = 1, tr(BAC) = 0",
+    "lean": "`Les6.A₁`, `Les6.B₁`, `Les6.C₁`, `Les6.tr_not_any_order`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "n · 1 ≠ 0 ⇒ אין AB - BA = Iₙ",
+    "lean": "`not_exists_mul_sub_mul_eq_one`, `tr_sub`"
+   },
+   {
+    "kind": "example",
+    "label": "example",
+    "wording": "ההנחה הכרחית: ℤ₂, n = 2",
+    "lean": "`Les6.commutator_zmod2`"
+   },
+   {
+    "kind": "claim",
+    "label": "claim",
+    "wording": "מעל ℝ: tr(AᵀA) = Σᵢ Σⱼ aᵢⱼ²; בפרט AᵀA = 0 ⇒ A = 0",
+    "lean": "`transpose_mul_self_apply`, `tr_transpose_mul_self`, `eq_zero_of_transpose_mul_self_eq_zero`"
+   },
+   {
+    "kind": "note",
+    "label": "note",
+    "wording": "מעל ℂ: A = [1 i]; מעל ℤ₂: A = [1 1]",
+    "lean": "`Les6.complex_counterexample`, `Les6.zmod2_counterexample`"
+   }
+  ]
+ }
+]
