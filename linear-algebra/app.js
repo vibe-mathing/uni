@@ -4,6 +4,7 @@ import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
 import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
+import { elimination, eliminationLink, eliminationList, viewElimination, bindElimination } from './game/elimination-view.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -218,6 +219,7 @@ function viewLesson(n, sectionId) {
   <section class="section" style="padding-top:6px"><div class="wrap">
     ${sections.length ? `${lesson3Navigation(sections, selected, l.items.length)}
       <h2 id="lesson-topic" tabindex="-1">${esc(L(selected ? selected.title : T.fullList))}</h2>` : ''}
+    ${n === 3 && (!selected || ['row-operations', 'gaussian-elimination', 'solution-set'].includes(selected.id)) ? eliminationLink() : ''}
     <div class="chips" role="group" aria-label="${esc(L(T.itemType))}">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>
     ${lang() === 'en' ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
     ${items.length ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
@@ -285,6 +287,7 @@ function viewSheet(id) {
       ${p.bullets.claim ? `<div class="field claim"><b>${esc(L(T.claim))}</b><div class="v">${m(p.bullets.claim)}</div></div>` : ''}
       ${p.bullets.reasons ? `<div class="field"><b>${esc(L(T.mainReasons))}</b><div class="v">${reasonChips(p.bullets.reasons)}</div></div>` : ''}
       ${p.bullets.grading ? `<div class="field"><b>${esc(L(T.grading))}</b><div class="v" lang="he" dir="rtl">${m(p.bullets.grading)}</div></div>` : ''}
+      ${s.id === elimination.sheet && p.id === elimination.part ? eliminationLink() : ''}
       ${gameForPart(s.id, p.id) ? `<p style="margin:12px 0 0"><a class="btn-ghost play-btn" href="#/play/${gameForPart(s.id, p.id).id}">${esc(L(T.solveInGame))}</a></p>` : ''}
       ${p.bullets.outline ? `<details class="outline"><summary>${esc(L(T.outline))}${lang() === 'en' ? esc(T.outlineHe.en) : ''}</summary>
         <div lang="he" dir="rtl">${m(p.bullets.outline)}</div></details>` : ''}
@@ -344,7 +347,11 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   else if (seg[0] === 'lesson') { active = 'lesson'; html = viewLesson(Number(seg[1]) || 1, params.get('section')); }
   else if (seg[0] === 'sheet') { active = 'sheet'; html = viewSheet(seg[1] || 'ex1'); }
   else if (seg[0] === 'reasons') { active = 'reasons'; html = viewReasons(params); }
-  else if (seg[0] === 'play') { active = 'play'; html = seg[1] ? viewPlay(seg[1]) || viewNotFound() : viewPlayList(); }
+  else if (seg[0] === 'play') {
+    active = 'play';
+    if (seg[1] === elimination.id) html = viewElimination();
+    else html = seg[1] ? viewPlay(seg[1]) || viewNotFound() : viewPlayList() + eliminationList();
+  }
   else html = viewNotFound();
   nav(active);
   document.title = `${L(T.course)} · vibe-mathing`;
@@ -352,6 +359,8 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   footer(document.getElementById('footer'));
   const playRoot = document.getElementById('play-root');
   if (playRoot) bindPlay(playRoot, seg[1], data.reasons);
+  const eliminationRoot = document.getElementById('elim-root');
+  if (eliminationRoot) bindElimination(eliminationRoot);
 
   app.querySelectorAll('[data-filter]').forEach((b) => {
     b.onclick = () => { ui.lessonFilter = b.dataset.filter; render({ keepScroll: true }); };

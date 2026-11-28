@@ -8,6 +8,7 @@
 //    WSL to confirm Lean accepts what the browser checker accepted.
 
 import './lesson-3-sections.mjs';
+import './gaussian.mjs';
 import './reason-search.mjs';
 import './step-assistance.mjs';
 import './lesson-practice.mjs';

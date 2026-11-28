@@ -130,6 +130,35 @@ code {
 }
 .btn-ghost:hover { border-color: var(--pen); color: var(--pen); }
 
+/* Keep matrix columns in mathematical order in both interface languages. */
+.elim .wrap { max-width: 760px; }
+.elim-equations { width: fit-content; font: 1.25rem/1.55 var(--font-math);
+  padding-inline-start: 1rem; border-inline-start: 2px solid var(--pen); }
+.elim form { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: clamp(.8rem, 3vw, 1.7rem); }
+.elim h3 { margin-block: 1rem .65rem; }
+.elim form > h3:first-child { margin-top: 0; }
+.elim-matrix { border-collapse: collapse; table-layout: fixed; width: min(100%, 24rem);
+  text-align: center; font: 1.05rem/1.5 var(--font-mono); margin-block: .65rem 1rem; }
+.elim-matrix td, .elim-matrix th { padding: .25rem; }
+.elim-matrix th { color: var(--muted); font-size: .85rem; font-weight: 500; }
+.elim-matrix td:last-child, .elim-matrix thead th:last-child { border-left: 2px solid var(--pen); }
+.elim-matrix tbody td { border-block-end: 1px solid var(--line); overflow-wrap: anywhere; }
+.elim input, .elim select { font: inherit; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--muted); border-radius: .35rem; padding: .35rem; }
+.elim-matrix input, .elim-vector input { width: 100%; min-width: 0; text-align: center; }
+.elim input[aria-invalid="true"] { border: 2px solid var(--goal); }
+.elim-controls, .elim-vector { display: flex; flex-wrap: wrap; gap: .65rem; align-items: end; }
+.elim-controls label, .elim-vector label { display: grid; gap: .2rem; }
+.elim-controls input, .elim-vector label { width: 4.5rem; }
+.elim fieldset { border: 1px solid var(--line); border-radius: .5rem; margin-block: .6rem; }
+.elim .btn { display: block; cursor: pointer; background: var(--pen); color: var(--pen-ink);
+  font: inherit; font-weight: 600; border: 0; border-radius: .5rem; padding: .55rem 1rem; margin-top: .9rem; }
+.elim details { margin-block: .6rem; }
+.elim-feedback { color: var(--goal); }
+.elim-feedback:empty { margin: 0; }
+.elim-success { color: var(--ok); font-weight: 600; }
+
 /* ---------- hero ---------- */
 .hero { padding: 54px 0 26px; }
 .eyebrow {
