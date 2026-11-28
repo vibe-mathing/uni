@@ -14,7 +14,8 @@ for (const lesson of catalog('lessons').slice(0,3)) {
   const accessible = new Set();
   for (const item of items) {
     for (const language of ['he','en']) assert.ok(content.wording(item)[language].length > 15, item.wording);
-    const links = [...earlyLinks(content.key(item)),...practiceForItem(n,item).map(q => q.id)];
+    const attached = workbook.filter(q => q.lesson === n && q.concept && item.lean.includes('`'+q.concept+'`'));
+    const links = [...earlyLinks(content.key(item)),...practiceForItem(n,item).map(q => q.id),...attached.map(q => q.id)];
     links.forEach(id => { assert.ok(activities.some(q => q.id === id && (q.lesson || 3) === n),id); accessible.add(id); });
     if (item.kind === 'exercise') assert.ok(links.length, item.wording);
   }
@@ -31,3 +32,6 @@ assert.ok(checkAnswer(ids[2],['-a','b']));
 const fields = workbook.find(q => q.id === 'les1-residue-fields').steps[1].answers;
 assert.equal(checkAnswer(fields[2],['true']),null);
 assert.ok(checkAnswer(fields[3],['true']));
+const pair = workbook.find(q => q.id === 'les1-residue-fields').steps[2].answers[1];
+for (const v of [['6','2'],['3','4'],['-8','3']]) assert.equal(checkAnswer(pair,v),null);
+for (const v of [['0','1'],['2','4'],['1/2','4']]) assert.ok(checkAnswer(pair,v));

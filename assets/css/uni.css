@@ -188,6 +188,27 @@ code {
 .read-equations label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .35rem; }
 .read-equations input { max-width: 100%; min-height: 44px; }
 .calc-givens { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+.course-figure { margin-block: 1rem; color: var(--ink); font: 1rem/1.3 var(--font-ui); }
+.number-line { border-top: 2px solid currentColor; margin: 1.5rem 1rem 0; height: 1.7rem; position: relative; max-width: 19rem; }
+.number-line span { border-left: 2px solid currentColor; height: .6rem; position: absolute; top: -.35rem; }
+.number-line b { display: block; margin-top: .6rem; transform: translateX(-50%); }
+.number-set { display: inline-block; border: 1px solid currentColor; padding: .25rem .4rem; border-radius: .35rem; }
+.number-set .number-set { display: block; margin: .15rem 0 0 .5rem; }
+.prime-strip { display: flex; flex-wrap: wrap; gap: .15rem; }
+.prime-strip span { width: 1.8rem; text-align: center; padding-block: .15rem; border: 1px solid transparent; }
+.prime-strip .prime { border-color: currentColor; border-radius: 50%; font-weight: 700; }
+.complex-axes { height: 10rem; width: 12rem; max-width: 100%; position: relative; }
+.complex-axes::before, .complex-axes::after { content: ''; position: absolute; }
+.complex-axes::before { border-top: 1px solid currentColor; top: 75%; left: 0; width: 100%; }
+.complex-axes::after { border-left: 1px solid currentColor; left: 25%; top: 0; height: 100%; }
+.complex-axes span, .complex-axes b { position: absolute; padding: .05rem .25rem; }
+.complex-axes .re { right: 0; top: 75%; }
+.complex-axes .im { left: 25%; top: 0; }
+.complex-origin { right: 75%; top: 75%; }
+.complex-point { left: calc(25% + 2.5rem); bottom: 75%; white-space: nowrap; }
+.complex-point::before { content: ''; position: absolute; left: -.22rem; bottom: -.22rem; border-radius: 50%; width: .44rem; height: .44rem; background: currentColor; }
+.imag-value { right: 75%; top: 25%; transform: translateY(-50%); }
+.real-value { left: calc(25% + 2.5rem); top: 75%; transform: translateX(-50%); }
 [data-column-workspace] .column-block-start td { border-top: 2px solid var(--pen); }
 [data-column-workspace] [data-scalar] { width: 6em; }
 [data-column-workspace] [data-formula] { margin-inline: .65rem; }

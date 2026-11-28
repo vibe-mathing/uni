@@ -6,6 +6,7 @@ import { practiceIndex } from './game/practice-index.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
 import { earlyContent, earlyLinks } from './early-lessons.js';
+import { earlyFigure } from './early-figures.js';
 import { groupLesson4, lesson4Key, lesson4Wording, lesson4Matrices } from './lesson-4.js';
 import { groupLesson5, lesson5Key, lesson5Wording, lesson5Matrices } from './lesson-5.js';
 import { groupLesson6, lesson6Key, lesson6Wording, lesson6Matrices } from './lesson-6.js';
@@ -277,7 +278,7 @@ function viewLesson(n, sectionId) {
         <div class="lbl"><span class="badge k-${it.kind}">${esc(L(KIND[it.kind]))}</span>
           ${label ? `<span class="raw" dir="auto">${esc(label)}</span>` : ''}</div>
         ${field ? `<p class="source">${md(L(field))}</p>` : ''}
-        ${wording ? `<div class="words">${m(L(wording))}${matrices ? `<div class="calc-givens">${matrixGivens(matrices)}</div>` : ''}</div>`
+        ${wording ? `<div class="words">${m(L(wording))}${n <= 3 ? earlyFigure(key) : ''}${matrices ? `<div class="calc-givens">${matrixGivens(matrices)}</div>` : ''}</div>`
           : `<div class="words" lang="he" dir="rtl">${m(it.wording)}</div>`}
         <div class="lean">${m(it.lean)}</div>
         ${conceptPractice(n, it, key)}
