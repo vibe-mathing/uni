@@ -9,3 +9,14 @@ export function groupLessonItems(items, topics) {
   }
   return groups;
 }
+
+const labels = {
+  intro: { he: 'מבוא', en: 'Introduction' }, notation: { he: 'סימונים', en: 'Notation' },
+  types: { he: 'שלושת הסוגים', en: 'Three types' }, explicit: { he: 'פעולות הפוכות', en: 'Inverse operations' },
+  moreover: { he: 'פעולות על מטריצת היחידה', en: 'Operations on the identity' },
+  algorithm: { he: 'האלגוריתם', en: 'Algorithm' }, correctness: { he: 'נכונות האלגוריתם', en: 'Correctness' },
+  summary: { he: 'סיכום', en: 'Summary' },
+};
+export function lessonItemLabel(item) {
+  return labels[item.label] || item.label.match(/\(\d\).*|\d+$/)?.[0] || '';
+}

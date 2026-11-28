@@ -131,17 +131,6 @@ export function lesson5Wording(item) {
   return entries[lesson5Key(item)];
 }
 
-const labels = {
-  intro: text('מבוא', 'Introduction'), notation: text('סימונים', 'Notation'),
-  types: text('שלושת הסוגים', 'Three types'), explicit: text('פעולות הפוכות', 'Inverse operations'),
-  moreover: text('פעולות על מטריצת היחידה', 'Operations on the identity'),
-  algorithm: text('האלגוריתם', 'Algorithm'), correctness: text('נכונות האלגוריתם', 'Correctness'),
-  summary: text('סיכום', 'Summary'),
-};
-export function lesson5Label(item) {
-  return labels[item.label] || item.label.match(/\(\d\).*|\d+$/)?.[0] || '';
-}
-
 export const lesson5Matrices = {
   'Les5.A': { A: [[1,-1,2],[0,3,1]], B: [[2,1],[1,0],[0,4]], AB: [[1,9],[3,4]], BA: [[2,1,5],[1,-1,2],[0,12,4]] },
   'Les5.N': { N: [[0,1],[0,0]] },

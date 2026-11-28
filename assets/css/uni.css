@@ -188,6 +188,9 @@ code {
 .read-equations label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .35rem; }
 .read-equations input { max-width: 100%; min-height: 44px; }
 .calc-givens { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+[data-column-workspace] .column-block-start td { border-top: 2px solid var(--pen); }
+[data-column-workspace] [data-scalar] { width: 6em; }
+[data-column-workspace] [data-formula] { margin-inline: .65rem; }
 .calc-given { display: inline-flex; align-items: center; gap: .4rem; }
 .calc-given table, .calc-answer table { border-inline: 2px solid var(--pen); border-radius: .4rem;
   text-align: center; font-family: var(--font-mono); border-spacing: .2rem; }

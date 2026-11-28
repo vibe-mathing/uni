@@ -4,7 +4,9 @@ import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
 import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart, sheetProofLink } from './game/play.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
-import { groupLesson5, lesson5Key, lesson5Label, lesson5Wording, lesson5Matrices } from './lesson-5.js';
+import { groupLesson5, lesson5Key, lesson5Wording, lesson5Matrices } from './lesson-5.js';
+import { groupLesson6, lesson6Key, lesson6Wording, lesson6Matrices } from './lesson-6.js';
+import { lessonItemLabel } from './lesson-sections.js';
 import { productConcepts } from './lesson-5-practice.js';
 import { matrixGivens } from './matrix-givens.js';
 import { worksheetField, systemConvention, lessonSystemText, solutionCountWording } from './system-fields.js';
@@ -198,9 +200,14 @@ function reasonCard(r, hit) {
   </div>`;
 }
 
-function conceptPractice(n, item) {
+const lessonContent = {
+  5: { key: lesson5Key, wording: lesson5Wording, matrices: lesson5Matrices },
+  6: { key: lesson6Key, wording: lesson6Wording, matrices: lesson6Matrices },
+};
+
+function conceptPractice(n, item, key) {
   const proofs = practiceForItem(n, item);
-  const drills = n === 5 ? calculations.filter(q => q.lesson === n && q.concept === lesson5Key(item)) : [];
+  const drills = key ? calculations.filter(q => q.lesson === n && q.concept === key) : [];
   if (!proofs.length && !drills.length) return '';
   return `<div class="concept-practice"><span>${esc(L(T.conceptPractice))}</span>
     ${proofs.map((q) => `<a href="#/play/${esc(q.id)}">${esc(L(q.title))}</a>`).join(' ')}
@@ -224,7 +231,8 @@ function viewLesson(n, sectionId) {
   const l = data.lessons.find((x) => x.n === n);
   if (!l) return viewNotFound();
   const f = FILTERS.find((x) => x.id === ui.lessonFilter) || FILTERS[0];
-  const sections = ({ 3: groupLesson3, 5: groupLesson5 })[n]?.(l.items) || [];
+  const content = lessonContent[n];
+  const sections = ({ 3: groupLesson3, 5: groupLesson5, 6: groupLesson6 })[n]?.(l.items) || [];
   const selected = sectionId === 'full' ? null : sections.find((s) => s.id === sectionId) || sections[0];
   const sourceItems = selected ? selected.items : l.items;
   const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
@@ -247,14 +255,15 @@ function viewLesson(n, sectionId) {
     ${n === 3 && (!selected || ['row-operations', 'gaussian-elimination', 'solution-set'].includes(selected.id)) ? eliminations.map(eliminationLink).join(' ') : ''}
     ${drills.length ? `<div class="chips"><span>${esc(L(T.conceptPractice))}</span>${drills.map(workbookLink).join(' ')}</div>` : ''}
     <div class="chips" role="group" aria-label="${esc(L(T.itemType))}">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>
-    ${lang() === 'en' && n !== 5 ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
+    ${lang() === 'en' && !content ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
     ${items.length ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
     <div class="items">${items.map((it) => {
       const systemText = lessonSystemText(it);
-      const wording = n === 5 ? lesson5Wording(it) : systemText.wording;
+      const key = content?.key(it);
+      const wording = content?.wording(it) || systemText.wording;
       const field = systemText.field;
-      const matrices = n === 5 && lesson5Matrices[lesson5Key(it)];
-      const label = n === 5 ? L(lesson5Label(it)) : it.label;
+      const matrices = content?.matrices[key];
+      const label = content ? L(lessonItemLabel(it)) : it.label;
       return `
       <div class="item">
         <div class="lbl"><span class="badge k-${it.kind}">${esc(L(KIND[it.kind]))}</span>
@@ -263,7 +272,7 @@ function viewLesson(n, sectionId) {
         ${wording ? `<div class="words">${m(L(wording))}${matrices ? `<div class="calc-givens">${matrixGivens(matrices)}</div>` : ''}</div>`
           : `<div class="words" lang="he" dir="rtl">${m(it.wording)}</div>`}
         <div class="lean">${m(it.lean)}</div>
-        ${conceptPractice(n, it)}
+        ${conceptPractice(n, it, key)}
       </div>`; }).join('')}</div>
   </div></section>
   <section class="section"><div class="wrap">

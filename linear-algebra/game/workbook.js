@@ -1,5 +1,6 @@
 import { number, satisfies } from './gaussian.js';
 import { lesson5Practice } from '../lesson-5-practice.js';
+import { lesson6Practice } from '../lesson-6-practice.js';
 import { words, grid, step, choice, ex } from './workbook-items.js';
 import { matchesSystemRow } from './sheet-three.js';
 import { fieldSheetWorkbook } from './field-sheets.js';
@@ -92,17 +93,18 @@ export const workbook = [
       grid('(PQ)x',product(product(P,Q),x)),grid('P(Qx)',product(P,product(Q,x)))),
   ],{P,Q,x},real),
   ...lesson5Practice,
-  {id:'les6-transpose',lesson:6,title:words('שחלוף מטריצה מלבנית','Transposing a rectangular matrix'),context:real,
+  {id:'les6-transpose',lesson:6,section:'transpose',concept:'transpose_apply',title:words('שחלוף מטריצה מלבנית','Transposing a rectangular matrix'),context:real,
     matrices:{A:[[1,-1,2],[0,3,1]]},steps:[
       step('מה סדר המטריצה המשוחלפת?', 'What are the dimensions of the transpose?', dimensions('Aᵀ',3,2)),
       step('כתבו את Aᵀ.', 'Enter Aᵀ.',grid('Aᵀ',[[1,0],[-1,3],[2,1]]))]},
-  {id:'les6-trace',lesson:6,title:words('עקבה במאפיינים שונים','Trace in different characteristics'),
+  ...lesson6Practice,
+  {id:'les6-trace',lesson:6,section:'trace',concept:'tr',title:words('עקבה במאפיינים שונים','Trace in different characteristics'),
     steps:[{...step('חשבו את העקבה של A מעל ℝ.', 'Find the trace of A over ℝ.',grid('tr(A)',[[5]])),matrices:{A:square}},
       step('חשבו את העקבה של מטריצת היחידה I₃ בשדה ℤ₃. כתבו נציג בין 0 ל־2.',
         'Find the trace of the identity I₃ over ℤ₃. Use a representative between 0 and 2.', grid('tr(I₃)',[[0]]))]},
 ];
 
-export const answerShape = a => a.witness ? [a.rows.length, 1] : [a.entries.length, a.entries[0].length];
+export const answerShape = a => a.witness || a.nonzeroKernel ? [a.rows.length, 1] : [a.entries.length, a.entries[0].length];
 export function checkAnswer(answer, values) {
   if (answer.check) return answer.check(values);
   if (answer.options) return values[0] === answer.correct ? null : {index:0, code:'choice'};
@@ -113,11 +115,14 @@ export function checkAnswer(answer, values) {
   for (let index=0; index < height*width; index++) {
     let v;
     try { v = number(values[index]); } catch { return {index, code:'number'}; }
-    if (answer.witness) vector.push(v);
+    if (answer.witness || answer.nonzeroKernel) vector.push(v);
     else if (v !== number(answer.entries[Math.floor(index/width)][index%width])) return {index, code:'value'};
   }
+  const solves = matrix => satisfies(matrix.map(row => [...row.map(String),'0']), vector, true);
+  if (answer.nonzeroKernel && (vector.every(v => v === '0') || !solves(answer.nonzeroKernel))) {
+    return {index:0, code:'nonzeroKernel'};
+  }
   if (answer.witness) {
-    const solves = matrix => satisfies(matrix.map(row => [...row.map(String),'0']), vector, true);
     if (solves(answer.witness.A) === solves(answer.witness.B)) return {index:0, code:'witness'};
   }
   return null;

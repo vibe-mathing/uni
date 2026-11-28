@@ -1,6 +1,7 @@
 import { L, esc, md } from '../../assets/js/shell.js';
 import { checkAnswer, answerShape } from './workbook.js';
 import { matrixGivens } from '../matrix-givens.js';
+import { bindColumnWorkspace, columnHistory, reachedColumnGoal } from './column-workspace.js';
 
 const t = (he,en) => L({he,en});
 const key = q => 'uni.la.workbook.' + q.id + '.v1';
@@ -29,7 +30,8 @@ function complexPlane(answer, cellId, values, readonly) {
 export function workbookLink(q) {
   const state = read(q);
   const progress = state.step === q.steps.length ? t('הושלם','Completed') :
-    state.step || Object.keys(state.values).length ? t('בתהליך','In progress') : '';
+    state.step || Object.keys(state.values).length || Object.values(state.columnSteps || {}).some(steps => steps.length)
+      ? t('בתהליך','In progress') : '';
   return `<a class="btn-ghost" href="#/play/${esc(q.id)}">${esc(L(q.source))} · ${esc(L(q.title))}${progress ? ' · '+progress : ''}</a>`;
 }
 export function workbookPage(q) {
@@ -80,6 +82,8 @@ export function bindWorkbook(root, q) {
   function stage(s, readonly) {
     const item = q.steps[s];
     return `<p>${md(L(item.prompt))}</p><div class="calc-givens">${matrixGivens(item.matrices)}</div>
+      ${item.columnWorkspace && !readonly ? '<div data-column-workspace></div>' : ''}
+      ${readonly ? columnHistory(state.columnSteps?.[s] || []) : ''}
       ${item.answers.map((_,a)=> block(s,a,readonly)).join('')}`;
   }
   function draw(focus) {
@@ -89,6 +93,13 @@ export function bindWorkbook(root, q) {
       ? `<h2 tabindex="-1">✓ ${t('התרגיל הושלם','Exercise completed')}</h2>${history}<a class="btn-ghost" href="#/play">${t('חזרה למשחק','Back to the game')}</a>`
       : `<form novalidate><h2 tabindex="-1">${t('שלב','Step')} ${s+1}/${q.steps.length}</h2>${stage(s,false)}
         <button class="btn">${t('בדיקת התשובה','Check answer')}</button><p role="status" class="elim-feedback"></p></form>${history}`;
+    const columnRoot = root.querySelector('[data-column-workspace]');
+    if (columnRoot) bindColumnWorkspace(columnRoot, q.steps[s].columnWorkspace, state.columnSteps?.[s] || [], steps => {
+      state.columnSteps ??= {};
+      state.columnSteps[s] = steps;
+      root.querySelector('[role="status"]').textContent = '';
+      save();
+    });
     if (focus) root.querySelector('h2').focus();
   }
   function record({target}) {
@@ -105,6 +116,13 @@ export function bindWorkbook(root, q) {
   root.onsubmit = e => {
     e.preventDefault();
     const s = state.step;
+    const workspace = q.steps[s].columnWorkspace;
+    if (workspace && !reachedColumnGoal(workspace, state.columnSteps?.[s] || [])) {
+      root.querySelector('[role="status"]').textContent = workspace.split
+        ? t('המשיכו בפעולות העמודה עד שהחלק העליון יהיה מטריצת היחידה.', 'Continue the column operations until the top block is the identity.')
+        : t('המשיכו בפעולות עד שבלוק היחידה יופיע משמאל וכל שאר האיברים יהיו אפס.', 'Continue until the identity block is on the left and all other entries are zero.');
+      return;
+    }
     for (const [a,answer] of q.steps[s].answers.entries()) {
       const inputs = [...root.querySelectorAll(`[data-cell^="${s}-${a}-"]`)];
       const values = inputs.filter(input => input.type !== 'radio' || input.checked)
@@ -120,6 +138,7 @@ export function bindWorkbook(root, q) {
           roots:t('בדקו שכל שורה מתארת פתרון שונה ושכל הפתרונות מופיעים.', 'Enter each distinct solution exactly once.'),
           plane:t('בדקו את מיקום השורשים לפי הרדיוס והזוויות שמצאתם.', 'Check the points against the radius and angles you found.'),
           witness:t('הציבו את הווקטור בשתי המערכות. הוא צריך לקיים בדיוק אחת מהן.', 'Substitute the vector in both systems. It must satisfy exactly one of them.'),
+          nonzeroKernel:t('בדקו שלפחות מקדם אחד שונה מאפס ושצירוף העמודות מתאפס בכל רכיב.', 'Check that at least one coefficient is nonzero and that the column combination vanishes in every coordinate.'),
         };
         root.querySelector('[role="status"]').textContent = msg[error.code];
         const field = answer.options ? inputs.find(input => input.checked) || inputs[0] : inputs[error.index];

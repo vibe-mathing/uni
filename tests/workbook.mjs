@@ -34,6 +34,15 @@ const solutions = {
   'les5-kernel-test':[['1,1,-1'],['false']],
   'quiz1-2a':[['1,0,0,0,1,0,0,0,1'],['true'],['-2/8,.25,1/4,0,-1/2,.25,1/4,.25,0']],
   'les6-trace':[['5'],['0']],
+  'les6-transpose-product':[['1,9,3,4'],['1,3,9,4']],
+  'les6-symmetric-parts':[['1,1,1,3','0,1,-1,0']],
+  'les6-column-relation':[['-1/2,1,-1/2'],['false']],
+  'les6-left-right':[['1,2,5,9','5,2,13,5']],
+  'les6-column-inverse':[['-5,2,3,-1']],
+  'les6-normal-form':[['2'],['1,0,0,0,0,1,0,0']],
+  'les6-trace-products':[['32','4,10,18'],['32','32']],
+  'les6-cyclic-trace':[['1','1','0']],
+  'les6-commutator':[['1,0,0,-1','0'],['1,0,0,1','true']],
 };
 for (const [id,steps] of Object.entries(solutions)) for (const [s,step] of workbook.find(q => q.id === id).steps.entries()) {
   assert.equal(step.answers.length, steps[s].length);
