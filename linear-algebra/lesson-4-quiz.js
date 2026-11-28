@@ -56,7 +56,7 @@ export const lesson4Quiz = [
       scalar('מספר צירים מרבי','Maximum pivots',2),scalar('מספר משתנים חופשיים מזערי','Minimum free variables',2)),
     step('בחרו שני משתנים חופשיים, תנו לכל אחד ערך 0 או 1 וקבעו את יתר החופשיים לאפס. לכמה פתרונות שונים לפחות זה מבטיח שנגיע בכל שדה?',
       'Give two free variables the values 0 or 1 independently and set the other free variables to zero. How many distinct solutions does this guarantee in every field?',
-      scalar('חסם תחתון המתקבל מארבע הבחירות','Lower bound from these choices',4)),
+      scalar('מספר הפתרונות המובטח','Guaranteed number of solutions',4)),
   ]),
   quiz('3b1','3ב(1)','zero_mem_homSolutions','homogeneous',[
     step('האם ייתכן שאין פתרון? כתבו וקטור שיפתור את המערכת לכל מטריצה A כזאת.',
