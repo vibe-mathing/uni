@@ -224,7 +224,7 @@ function reasonChips(text) {
   return [...new Set(ids)].map((id) => `<a class="badge" href="#/reasons?id=${encodeURIComponent(id)}">${esc(byId.get(id).en)}</a>`).join(' ');
 }
 
-function viewSheet(id, params) {
+function viewSheet(id) {
   const s = data.sheets.find((x) => x.id === id);
   if (!s) return viewNotFound();
   const i = data.sheets.indexOf(s);
@@ -254,7 +254,7 @@ function viewSheet(id, params) {
       ${p.bullets.reasons ? `<div class="field"><b>${esc(L(T.mainReasons))}</b><div class="v">${reasonChips(p.bullets.reasons)}</div></div>` : ''}
       ${p.bullets.grading ? `<div class="field"><b>${esc(L(T.grading))}</b><div class="v" lang="he" dir="rtl">${m(p.bullets.grading)}</div></div>` : ''}
       ${gameForPart(s.id, p.id) ? `<p style="margin:12px 0 0"><a class="btn-ghost play-btn" href="#/play/${gameForPart(s.id, p.id).id}">${esc(L(T.solveInGame))}</a></p>` : ''}
-      ${p.bullets.outline ? `<details class="outline"${params.get('part') === p.id ? ' open' : ''}><summary>${esc(L(T.outline))}${lang() === 'en' ? esc(T.outlineHe.en) : ''}</summary>
+      ${p.bullets.outline ? `<details class="outline"><summary>${esc(L(T.outline))}${lang() === 'en' ? esc(T.outlineHe.en) : ''}</summary>
         <div lang="he" dir="rtl">${m(p.bullets.outline)}</div></details>` : ''}
     </article>`).join('')}
   </div></div></section>
@@ -310,7 +310,7 @@ function render({ keepScroll = false } = {}) {
   let html;
   if (!seg.length) html = viewHome();
   else if (seg[0] === 'lesson') { active = 'lesson'; html = viewLesson(Number(seg[1]) || 1); }
-  else if (seg[0] === 'sheet') { active = 'sheet'; html = viewSheet(seg[1] || 'ex1', params); }
+  else if (seg[0] === 'sheet') { active = 'sheet'; html = viewSheet(seg[1] || 'ex1'); }
   else if (seg[0] === 'reasons') { active = 'reasons'; html = viewReasons(params); }
   else if (seg[0] === 'play') { active = 'play'; html = seg[1] ? viewPlay(seg[1]) || viewNotFound() : viewPlayList(); }
   else html = viewNotFound();
