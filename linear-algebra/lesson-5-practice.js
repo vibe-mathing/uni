@@ -1,17 +1,18 @@
 import { lesson5Matrices } from './lesson-5.js';
+import { sheet5ProductMatrices as worksheetMatrices } from './game/sheet5-products.js';
 
 const text = (he, en) => ({ he, en });
 const real = text('המטריצות בתרגיל הן מעל ℝ.', 'The matrices in this exercise are over ℝ.');
-const worksheetMatrices = {
-  A: [[2,1,0,3],[1,-1,2,0],[0,4,1,1]],
-  B: [[1,0,2],[3,1,0],[0,2,1],[1,1,1]],
-};
 const grid = (label, entries) => ({ label, entries });
 const step = (he, en, ...answers) => ({ prompt: text(he, en), answers });
-// The first four parts of Sheet 5 are in the course-wide workbook.
+// Concept links for worksheet activities defined in the course-wide workbook.
 export const productConcepts = {
   'ex5-1a': 'Les5.A', 'ex5-1b': 'mat_mul_apply_eq_dot',
   'ex5-1c': 'row', 'ex5-1d': 'theorem (1)/mat_mul_assoc',
+  'ex5-3a': 'remark/mat_mul_assoc', 'ex5-3b': 'remark/mat_mul_assoc',
+  'ex5-3c': 'remark/mat_mul_assoc', 'ex5-3d': 'remark/mat_mul_assoc',
+  'ex5-4a': 'RowOp.apply_eq_mul', 'ex5-4b': 'RowOp.apply_eq_mul', 'ex5-4c': 'Les5.A',
+  'ex5-5a': 'Les5.N', 'ex5-5b': 'Les5.A', 'ex5-5c': 'mat_one_mul', 'ex5-5d': 'mat_mul_add',
 };
 export const lesson5Practice = [
   {

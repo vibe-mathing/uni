@@ -12,6 +12,9 @@ import { matrixSheet } from './matrix-sheet.js';
 import { sheet4Homogeneous } from './sheet4-homogeneous.js';
 import { sheet4Equivalence } from './sheet4-equivalence.js';
 import { sheet4Gauss } from './sheet4-gauss.js';
+import { sheet5Products } from './sheet5-products.js';
+import { sheet5Powers } from './sheet5-powers.js';
+import { sheet5Examples } from './sheet5-examples.js';
 import { reductionDone } from './workbook-reduction.js';
 
 const complex = (label, re, im) => grid(label, [[re, im]], ['Re','Im']);
@@ -100,7 +103,7 @@ export const workbook = [
       grid('(PQ)x',product(product(P,Q),x)),grid('P(Qx)',product(P,product(Q,x)))),
   ],{P,Q,x},real),
   ...lesson4Practice, ...lesson4Quiz,
-  ...lesson5Practice,
+  ...sheet5Products, ...sheet5Powers, ...sheet5Examples, ...lesson5Practice,
   {id:'les6-transpose',lesson:6,section:'transpose',concept:'transpose_apply',title:words('שחלוף מטריצה מלבנית','Transposing a rectangular matrix'),context:real,
     matrices:{A:[[1,-1,2],[0,3,1]]},steps:[
       step('מה סדר המטריצה המשוחלפת?', 'What are the dimensions of the transpose?', dimensions('Aᵀ',3,2)),

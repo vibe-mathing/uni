@@ -34,7 +34,7 @@ function formula(source, letters) {
   return {coefficients:toPoly(top,new Map()), bottom};
 }
 
-function expression(label, letters, entries, columns) {
+export function expression(label, letters, entries, columns) {
   const expected = entries.map(v => formula(v,letters));
   return {...grid(label,[entries],columns), check(values) {
     for (const [index,target] of expected.entries()) {
