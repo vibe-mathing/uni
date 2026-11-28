@@ -5,7 +5,9 @@ import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart } fro
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
 import { worksheetField, systemConvention, lessonSystemText, solutionCountWording } from './system-fields.js';
-import { eliminations, eliminationLink, eliminationList, viewElimination, bindElimination } from './game/elimination-view.js';
+import { eliminations, eliminationLink, viewElimination, bindElimination } from './game/elimination-view.js';
+import { workbook } from './game/workbook.js';
+import { workbookLink, workbookPage, bindWorkbook } from './game/workbook-view.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -94,6 +96,7 @@ const STAGES = ['les1', 'les2', 'les3', 'les4', 'les5', 'les6', 'later'];
 const stageName = (s) => (s === 'later' ? L(T.later) : `${L(T.lesson)} ${s.replace('les', '')}`);
 
 let data = null;
+let calculations = [];
 let reasonIds = new Set();
 const ui = { lessonFilter: 'all' };
 
@@ -101,6 +104,13 @@ async function load() {
   const get = (f) => fetch(`data/${f}.json`).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
   const [lessons, sheets, reasons] = await Promise.all([get('lessons'), get('sheets'), get('reasons')]);
   data = { lessons, sheets, reasons };
+  calculations = workbook.map(q => {
+    const sheet = sheets.find(s => s.id === q.sheet);
+    const part = sheet?.parts.find(p => p.id === q.part);
+    const source = sheet ? {he: sheet.name.he + ' · ' + q.part, en: sheet.name.en + ' · ' + q.id.split('-')[1]}
+      : {he:'שיעור ' + q.lesson, en:'Lesson ' + q.lesson};
+    return {...q, title:q.title || part.title, source};
+  });
   reasonIds = new Set(reasons.map((r) => r.id));
 }
 
@@ -212,10 +222,12 @@ function viewLesson(n, sectionId) {
   const sourceItems = selected ? selected.items : l.items;
   const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
   const unlocks = data.reasons.filter((r) => r.stage === `les${n}`);
-  const practice = data.sheets.flatMap((s) => s.parts.map((p) => ({ s, p, exercise: eliminationForPart(s.id, p.id) }))
+  const practice = data.sheets.flatMap((s) => s.parts.map((p) => ({ s, p, exercise: eliminationForPart(s.id, p.id),
+    calculation: calculations.find(q => q.sheet === s.id && q.part === p.id) }))
     .filter(({ p, exercise }) => p.stage === `les${n}` || (n === 3 && exercise)));
   const prev = data.lessons.find((x) => x.n === n - 1);
   const next = data.lessons.find((x) => x.n === n + 1);
+  const drills = calculations.filter(q => q.lesson === n);
   return `
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.lesson))} ${n}</p>
@@ -226,6 +238,7 @@ function viewLesson(n, sectionId) {
     ${sections.length ? `${lesson3Navigation(sections, selected, l.items.length)}
       <h2 id="lesson-topic" tabindex="-1">${esc(L(selected ? selected.title : T.fullList))}</h2>` : ''}
     ${n === 3 && (!selected || ['row-operations', 'gaussian-elimination', 'solution-set'].includes(selected.id)) ? eliminations.map(eliminationLink).join(' ') : ''}
+    ${drills.length ? `<div class="chips"><span>${esc(L(T.conceptPractice))}</span>${drills.map(workbookLink).join(' ')}</div>` : ''}
     <div class="chips" role="group" aria-label="${esc(L(T.itemType))}">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>
     ${lang() === 'en' ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
     ${items.length ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
@@ -248,8 +261,8 @@ function viewLesson(n, sectionId) {
   </div></section>
   ${practice.length ? `<section class="section"><div class="wrap">
     <div class="section-head"><h2>${esc(L(T.practice))}</h2><p>${practice.length}</p></div>
-    <div class="grid">${practice.map(({ s, p, exercise }) => `
-      <a class="card" href="${exercise ? `#/play/${esc(exercise.id)}` : `#/sheet/${s.id}?part=${encodeURIComponent(p.id)}`}">
+    <div class="grid">${practice.map(({ s, p, exercise, calculation }) => `
+      <a class="card" href="${exercise || calculation ? `#/play/${esc((exercise || calculation).id)}` : `#/sheet/${s.id}?part=${encodeURIComponent(p.id)}`}">
         <span class="num">${esc(L(s.name))} · ${esc(p.id)}</span>
         <h3 style="font-size:1.05rem">${esc(L(exercise ? exercise.title : p.title))}</h3></a>`).join('')}</div>
   </div></section>` : ''}
@@ -289,6 +302,7 @@ function viewSheet(id) {
   <section class="section" style="padding-top:6px"><div class="wrap"><div class="parts">
     ${s.parts.map((p) => {
       const exercise = eliminationForPart(s.id, p.id);
+      const calculation = calculations.find(q => q.sheet === s.id && q.part === p.id);
       const field = worksheetField(s.id, p.id);
       return `
     <article class="part" id="p-${esc(p.id)}">
@@ -298,11 +312,12 @@ function viewSheet(id) {
       ${p.source ? `<p class="source" lang="he" dir="rtl">${esc(p.source)}</p>` : ''}
       ${field ? `<p class="q">${md(L(field))}</p>` : ''}
       ${(lang() === 'he' ? p.text.he : p.text.en).map((t) => `<p class="q"${lang() === 'he' ? '' : ' dir="ltr"'}>${m(t)}</p>`).join('')}
-      ${p.bullets.claim && exercise ? `<details class="outline"><summary>${esc(L(T.claim))}</summary><div class="v">${m(p.bullets.claim)}</div></details>`
+      ${p.bullets.claim && (exercise || calculation || gameForPart(s.id,p.id)) ? `<details class="outline"><summary>${esc(L(T.claim))}</summary><div class="v">${m(p.bullets.claim)}</div></details>`
         : p.bullets.claim ? `<div class="field claim"><b>${esc(L(T.claim))}</b><div class="v">${m(p.bullets.claim)}</div></div>` : ''}
       ${p.bullets.reasons ? `<div class="field"><b>${esc(L(T.mainReasons))}</b><div class="v">${reasonChips(p.bullets.reasons)}</div></div>` : ''}
       ${p.bullets.grading ? `<div class="field"><b>${esc(L(T.grading))}</b><div class="v" lang="he" dir="rtl">${m(p.bullets.grading)}</div></div>` : ''}
       ${exercise ? eliminationLink(exercise) : ''}
+      ${calculation ? workbookLink(calculation) : ''}
       ${gameForPart(s.id, p.id) ? `<p style="margin:12px 0 0"><a class="btn-ghost play-btn" href="#/play/${gameForPart(s.id, p.id).id}">${esc(L(T.solveInGame))}</a></p>` : ''}
       ${p.bullets.outline ? `<details class="outline"><summary>${esc(L(T.outline))}${lang() === 'en' ? esc(T.outlineHe.en) : ''}</summary>
         <div lang="he" dir="rtl">${m(p.bullets.outline)}</div></details>` : ''}
@@ -358,7 +373,7 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   const app = document.getElementById('app');
   let active = 'home';
   let html;
-  let elimination;
+  let elimination, calculation;
   if (!seg.length) html = viewHome();
   else if (seg[0] === 'lesson') { active = 'lesson'; html = viewLesson(Number(seg[1]) || 1, params.get('section')); }
   else if (seg[0] === 'sheet') { active = 'sheet'; html = viewSheet(seg[1] || 'ex1'); }
@@ -366,8 +381,18 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   else if (seg[0] === 'play') {
     active = 'play';
     elimination = eliminations.find((exercise) => exercise.id === seg[1]);
+    calculation = calculations.find(q => q.id === seg[1]);
     if (elimination) html = viewElimination(elimination);
-    else html = seg[1] ? viewPlay(seg[1]) || viewNotFound() : viewPlayList() + eliminationList();
+    else if (calculation) html = workbookPage(calculation);
+    else if (seg[1]) html = viewPlay(seg[1]) || viewNotFound();
+    else {
+      const groups = data.lessons.map(l => {
+        const links = calculations.filter(q => q.lesson === l.n).map(workbookLink);
+        if (l.n === 3) links.push(...eliminations.map(eliminationLink));
+        return links.length ? `<details class="outline"><summary>${esc(L(T.lesson))} ${l.n} · ${esc(L(l.title))}</summary><div class="chips">${links.join(' ')}</div></details>` : '';
+      }).join('');
+      html = viewPlayList(`<section class="section"><div class="wrap"><h2>${esc(L({he:'תרגול לפי שיעור',en:'Practice by lesson'}))}</h2>${groups}</div></section>`);
+    }
   }
   else html = viewNotFound();
   nav(active);
@@ -378,6 +403,8 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   if (playRoot) bindPlay(playRoot, seg[1], data.reasons);
   const eliminationRoot = document.getElementById('elim-root');
   if (eliminationRoot) bindElimination(eliminationRoot, elimination);
+  const workbookRoot = document.getElementById('workbook-root');
+  if (workbookRoot) bindWorkbook(workbookRoot, calculation);
 
   app.querySelectorAll('[data-filter]').forEach((b) => {
     b.onclick = () => { ui.lessonFilter = b.dataset.filter; render({ keepScroll: true }); };

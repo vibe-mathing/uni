@@ -184,6 +184,19 @@ code {
   .elim-matrix tr[data-answer-row]:hover { background: var(--pen-soft); }
 }
 .elim-formula { font: 1.25rem var(--font-math); }
+.elim-matrix.plain-matrix td:last-child, .elim-matrix.plain-matrix thead th:last-child { border-left: 0; }
+.read-equations label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .35rem; }
+.read-equations input { max-width: 100%; min-height: 44px; }
+.calc-givens { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+.calc-given { display: inline-flex; align-items: center; gap: .4rem; }
+.calc-given table, .calc-answer table { border-inline: 2px solid var(--pen); border-radius: .4rem;
+  text-align: center; font-family: var(--font-mono); border-spacing: .2rem; }
+.calc-given td { padding-inline: .45rem; }
+.calc-answer { min-width: 0; }
+.calc-answer table { max-width: 100%; }
+.calc-answer td, .calc-answer th { padding: .1rem; }
+.calc-answer input { width: min(12vw, 4.5rem); min-width: 0; min-height: 44px; text-align: center; }
+.calc-choice { display: flex; align-items: center; gap: .75rem; margin-block: .5rem; }
 .general-element { display: grid; gap: .35rem; margin-block: .6rem; }
 .general-element textarea { width: 100%; max-width: 38rem; box-sizing: border-box; resize: vertical;
   padding: .5rem; color: var(--ink); background: var(--paper); border: 1px solid var(--muted);

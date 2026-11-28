@@ -10,6 +10,7 @@
 import './lesson-3-sections.mjs';
 import './gaussian.mjs';
 import './free-coordinates.mjs';
+import './workbook.mjs';
 import './system-answer-fields.mjs';
 import './explicit-laws.mjs';
 import './field-membership-notation.mjs';

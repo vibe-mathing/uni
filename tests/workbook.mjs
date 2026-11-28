@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { workbook, checkAnswer } from '../linear-algebra/game/workbook.js';
+import { matchesSystemRow, sheetThree } from '../linear-algebra/game/sheet-three.js';
+import { reduced, operated } from '../linear-algebra/game/gaussian.js';
+import { checkGeneralElement } from '../linear-algebra/game/general-element.js';
+
+const sheets = JSON.parse(readFileSync(new URL('../linear-algebra/data/sheets.json', import.meta.url)));
+const qs = [...workbook,...sheetThree];
+assert.equal(new Set(qs.map(q => q.id)).size, qs.length);
+for (const q of qs.filter(q => q.sheet)) {
+  assert.ok(sheets.find(s => s.id === q.sheet)?.parts.some(p => p.id === q.part), q.id);
+}
+const solutions = {
+  'ex1-4a':[['3,-1','8,1'],['2,3','13']],
+  'ex1-4b':[['.20,-2/5'],['-4/5,-1.40']],
+  'ex1-4c':[['2'],['-1,0']],
+  'ex2-4a':[['7,5','0,6','14,2']],
+  'ex2-5a':[['0,1,2,3,1,2,3,0,2,3,0,1,3,0,1,2'],['0,0,0,0,0,1,2,3,0,2,0,2,0,3,2,1']],
+  'ex2-5c':[['1,4,5,2,3,6']],
+  'ex2-5b':[['true','false','true'],['false']],
+  'ex2-5e':[['0,2,4,0,2,4'],['false']],
+  'ex4-2b':[['1,-2,1'],['-2,1,1']],
+  'ex5-1a':[['7,2,3,1','1,2,3,7'],['false']],
+  'ex5-1b':[['2,2','3,3'],['7,0,2,0','-1,6,4,-1,3,1,4,-3,5']],
+  'ex5-1c':[['32','4,5,6,8,10,12,12,15,18']],
+  'ex5-1d':[['true','false','true','false','true','true'],['-2,1,-1,1,2,1','-1,1','-1,3,4','1,0,1,2,1,1,2,2,1'],['-5,1','-5,1']],
+  'les6-transpose':[['3,2'],['1,0,-1,3,2,1']],
+  'les6-trace':[['5'],['0']],
+};
+for (const q of workbook) for (const [s,step] of q.steps.entries()) {
+  assert.equal(step.answers.length, solutions[q.id][s].length);
+  for (const [a,answer] of step.answers.entries()) {
+    assert.equal(checkAnswer(answer,solutions[q.id][s][a].split(',')),null,q.id);
+    assert.ok(checkAnswer(answer,[]),q.id);
+  }
+}
+const witness = workbook.find(q => q.id === 'ex4-2b').steps[0].answers[0];
+assert.equal(checkAnswer(witness,['2','-6','2']), null); // belongs to B only
+assert.equal(checkAnswer(witness,['0','0','0']).code,'witness');
+assert.equal(checkAnswer(witness,['1','1','1']).code,'witness');
+const [a,b,c,d,f,g] = sheetThree.map(q => q.systems[0].matrix);
+for (const [m,source] of [[a,'(3-2t,1+t,t)'],[b,'(2-3s,s,-1,5)'],[c,'(u,1-2v,4+v,v)'],[d,'(5,0,-2)']]) {
+  assert.ok(reduced(m));
+  assert.equal(checkGeneralElement(m,source),'');
+}
+assert.equal(matchesSystemRow('3 = 2x₃ + x_1', a[0]),true);
+assert.equal(matchesSystemRow('x1 = 3 - 2x_{3}', a[0]),true);
+assert.equal(matchesSystemRow('x1 = 3 + 2x3', a[0]),false);
+assert.equal(matchesSystemRow('x1 + 2x4 = 3', a[0]),false);
+assert.equal(matchesSystemRow('0 = 2',sheetThree[2].systems[1].matrix[2]),true);
+assert.equal(matchesSystemRow('0 = 0',sheetThree[2].systems[1].matrix[2]),false);
+const add = (target,source,factor) => ({kind:'add',target,source,factor});
+assert.deepEqual([{kind:'scale',target:0,factor:'1/2'},add(1,0,'-1'),add(0,1,'-2')].reduce(operated,f),
+  [['1','0','-5'],['0','1','2']]);
+assert.deepEqual([{kind:'swap',target:0,source:1},add(2,0,'-2'),add(2,1,'1'),add(0,1,'-2')].reduce(operated,g),
+  [['1','0','-1','2'],['0','1','2','1'],['0','0','0','0']]);

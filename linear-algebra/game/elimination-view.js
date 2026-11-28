@@ -5,10 +5,12 @@ import { freeColumns, coordinatePicker, correctFreeColumns, guidedElementForm, g
 import { checkGeneralElement } from './general-element.js';
 import { generalElementInput, generalElementMessage, generalElementResult } from './general-element-view.js';
 import { parameterSystem, parameterMatrix, readyForCases } from './parameter.js';
+import { sheetThree, matchesSystemRow } from './sheet-three.js';
 import { parameterAnswer, checkParameterAnswer, parameterResult, insertParameterSymbol } from './parameter-answer.js';
 import { solutionForm, solutionResult as parameterSolutionResult, checkSolutionAnswer, focusSolutionInput, advanceSolutionInput } from './parameter-solution-form.js';
 
 export const eliminations = [
+  ...sheetThree,
   { id: 'ex3-5c', sheet: 'ex3', part: '5ג', systems,
     title: { he: 'פתרון מערכת בדירוג', en: 'Solving a system by row reduction' },
     source: { he: 'תרגיל 3 · שאלה 5ג', en: 'Sheet 3 · Question 5c' } },
@@ -47,10 +49,6 @@ export function eliminationLink(exercise) {
   const status = saved?.parts?.every(p => p.solved) ? t('הושלם', 'Completed') : saved ? t('בתהליך', 'In progress') : '';
   return `<a class="btn-ghost" href="#/play/${exercise.id}">${esc(L(exercise.title))} · ${esc(L(exercise.source))}${status ? ' · ' + status : ''}</a>`;
 }
-export function eliminationList() {
-  return `<section class="section"><div class="wrap"><h2>${t('שיעור 3 · דירוג גאוס', 'Lesson 3 · Gaussian elimination')}</h2>
-    <div class="chips">${eliminations.map(eliminationLink).join(' ')}</div></div></section>`;
-}
 export function viewElimination(exercise) {
   return `<section class="hero"><div class="wrap"><p class="crumbs"><a href="#/lesson/3?section=gaussian-elimination">${t('שיעור 3 · אלגוריתם גאוס','Lesson 3 · Gaussian elimination')}</a> · ${esc(L(exercise.source))}</p>
     <h1>${esc(L(exercise.title))}</h1></div></section><section class="section elim"><div class="wrap" id="elim-root"></div></section>`;
@@ -87,6 +85,7 @@ export function bindElimination(root, exercise) {
   const save = () => { try { localStorage.setItem(storageKey(exercise), JSON.stringify(state)); } catch { /* session still works */ } };
   const matrix = () => system().parameter ? parameterMatrix(part().steps) : part().steps.reduce(operated, system().matrix);
   function readyForAnswer(m) {
+    if (system().matrixOnly) return reduced(m);
     if (system().selectContradiction) return m.some(isContradictionRow);
     return system().parameter ? readyForCases(m) : echelon(m);
   }
@@ -116,7 +115,8 @@ export function bindElimination(root, exercise) {
       const cells = row.map((v, c) => `<td${mode === 'answer' ? ` id="answer-cell-${r}-${c}"` : ''}>${editable.includes(r) ? field(`m${r}${c}`, pos(r,c)) : esc(v)}</td>`);
       return `<tr${attributes}><th scope="row">${header}</th>${cells.join('')}</tr>`;
     }
-    return `<table class="elim-matrix" dir="ltr"><thead><tr><td></td>${[...coordinates(), 'b'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead>
+    const headings = system().matrixOnly ? m[0].map((_, col) => col + 1) : [...coordinates(), 'b'];
+    return `<table class="elim-matrix${system().matrixOnly ? ' plain-matrix' : ''}" dir="ltr"><thead><tr><td></td>${headings.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead>
       <tbody>${m.map(renderRow).join('')}</tbody></table>`;
   }
   function select(key, label, options, selected) {
@@ -171,14 +171,18 @@ export function bindElimination(root, exercise) {
       ${picked || kind === 'empty' ? `<button class="btn">${t('בדיקת קבוצת הפתרונות','Check solution set')}</button>` : ''}`;
   }
   function draw(focus = false) {
-    const i = state.current, p = part(), s = system(), m = matrix(), ready = !s.manualEntries || p.ready;
+    const i = state.current, p = part(), s = system(), m = matrix();
+    const reading = s.readSystem && !p.equationsEntered;
+    const ready = (!s.manualEntries || p.ready) && !reading;
     const complete = p.solved, canAnswer = ready && readyForAnswer(m);
     const doneReducing = complete || (canAnswer && !p.continueReduction);
     const paired = exercise.systems.length === 2;
-    const systemTitle = paired ? `${i + 1}/2 · ${i === 0 ? t('המערכת המקורית','Original system') : t('המערכת עם המשוואה השלישית החדשה','System with the new third equation')}` : t('מערכת המשוואות','System of equations');
+    const systemTitle = paired ? `${i + 1}/2 · ${i === 0 ? t('המערכת המקורית','Original system') : t('המערכת עם המשוואה השלישית החדשה','System with the new third equation')}` : s.matrixOnly ? t('המטריצה','Matrix') : t('מערכת המשוואות','System of equations');
     const next = paired ? button('switch', i === 0 ? t('המשך למערכת השנייה','Continue to the second system') : t('בחזרה למערכת המקורית','Review original system'))
       : `<a class="btn-ghost" href="#/lesson/3?section=gaussian-elimination">${t('בחזרה לשיעור 3','Back to Lesson 3')}</a>`;
-    const instructions = s.basicSolutions ? t('דרגו את המטריצה המורחבת והזינו פתרון פרטי ושני פתרונות יסודיים של המערכת ההומוגנית. אפשר להמשיך עד לצורה מדורגת קנונית.',
+    const instructions = s.readSystem ? t('קראו את [A | b], כתבו את המשוואות וקבעו את קבוצת הפתרונות.', 'Read [A | b], write the equations and determine the solution set.')
+      : s.matrixOnly ? t('הביאו את המטריצה לצורה מדורגת קנונית בעזרת פעולות שורה לבחירתכם.', 'Use row operations of your choice to bring the matrix to reduced row echelon form.')
+      : s.basicSolutions ? t('דרגו את המטריצה המורחבת והזינו פתרון פרטי ושני פתרונות יסודיים של המערכת ההומוגנית. אפשר להמשיך עד לצורה מדורגת קנונית.',
       'Put the augmented matrix in echelon form and enter a particular solution and two basic solutions of the homogeneous system. You may continue to reduced row echelon form.')
       : s.selectContradiction ? t('בחרו פעולות שורה כדי לחשוף סתירה במערכת. המחשב יבצע כל פעולה שתבחרו.', 'Choose row operations to expose a contradiction in the system. The computer calculates each operation.')
       : s.parameter
@@ -188,7 +192,9 @@ export function bindElimination(root, exercise) {
     let controls;
     const pickingRow = s.selectContradiction && doneReducing && !complete;
     const tableMode = pickingRow ? 'answer' : s.selectContradiction && complete ? 'solved-row' : 'read';
-    if (complete && s.selectContradiction) {
+    if (complete && s.matrixOnly) {
+      controls = `<p class="elim-success">✓ ${t('המטריצה מדורגת קנונית.', 'The matrix is in reduced row echelon form.')}</p>${next}`;
+    } else if (complete && s.selectContradiction) {
       const r = p.values.contradictionRow;
       const label = `<bdi dir="ltr">${rowName(r)}</bdi>`;
       const equation = `<bdi dir="ltr">0 = ${esc(m[r].at(-1).replace('-', '−'))}</bdi>`;
@@ -199,6 +205,11 @@ export function bindElimination(root, exercise) {
       const success = s.parameter ? t('הסיווג ושני הפתרונות נכונים.', 'Your classification and both solution descriptions are correct.')
         : i === 0 ? t('קבוצת הפתרונות נכונה.', 'Correct solution set.') : t('שתי המערכות נפתרו.', 'Both systems solved.');
       controls = `<p class="elim-success">✓ ${success}</p>${s.parameter ? parameterResult(p.values) + parameterSolutionResult(p.values) : solutionResult()}${next}`;
+    } else if (reading) {
+      controls = `<fieldset class="read-equations"><legend>${t('כתבו משוואה לכל שורה','Write an equation for each row')}</legend>
+        <p>${t('אפשר לכתוב x1 עבור x₁.', 'You can type x1 for x₁.')}</p>
+        ${m.map((_, r) => { const label = t('משוואה ' + (r+1),'Equation ' + (r+1)); return `<label>${label} ${field('eq'+r, label)}</label>`; }).join('')}
+        </fieldset><button class="btn">${t('בדיקת המשוואות','Check equations')}</button>`;
     } else if (!ready) {
       controls = `<button class="btn">${t('בדיקת המטריצה','Check matrix')}</button>`;
     } else if (doneReducing && s.parameter && p.classified) {
@@ -218,11 +229,11 @@ export function bindElimination(root, exercise) {
     const matrixStatus = canAnswer && !s.parameter && !s.selectContradiction && !complete
       ? (reduced(m) ? t('המטריצה מדורגת קנונית.', 'The matrix is in reduced row echelon form.') : t('המטריצה מדורגת. אפשר להזין תשובה או להמשיך לדירוג קנוני.', 'The matrix is in echelon form. You can enter an answer or continue to reduced row echelon form.')) : '';
     root.innerHTML = `<h2 tabindex="-1">${systemTitle} · ${t('מעל ℝ','over ℝ')}</h2>
-      <div class="elim-equations" dir="ltr">${s.equations.map(eq => `<div>${eq}</div>`).join('')}</div>
+      ${s.equations ? `<div class="elim-equations" dir="ltr">${s.equations.map(eq => `<div>${esc(eq)}</div>`).join('')}</div>` : ''}
       <p>${instructions}</p>
       <form novalidate>${pickingRow ? `<h3 data-answer-prompt tabindex="-1">${t('סמנו את השורה שמראה שאין פתרון', 'Select the row that shows there is no solution')}</h3>`
-        : `<h3${ready && !doneReducing ? ' hidden' : ''}>${ready ? t('המטריצה הנוכחית','Current matrix') : t('הזינו את המטריצה המורחבת','Enter the augmented matrix')}</h3>`}
-      ${ready && !doneReducing ? '' : table(m, ready ? [] : [0,1,2], tableMode)}
+        : `<h3${ready && !doneReducing ? ' hidden' : ''}>${reading ? t('המטריצה המורחבת','Augmented matrix') : ready ? t('המטריצה הנוכחית','Current matrix') : t('הזינו את המטריצה המורחבת','Enter the augmented matrix')}</h3>`}
+      ${ready && !doneReducing ? '' : table(m, ready || reading ? [] : [0,1,2], tableMode)}
       ${matrixStatus ? `<p>${matrixStatus}</p>` : ''}${reductionChoice}
       ${pickingRow ? controls : ''}
       ${p.steps.length ? `<details><summary>${t('פעולות שבוצעו','Operation history')} (${p.steps.length})</summary><ol>${p.steps.map(op => `<li><bdi dir="ltr">${esc(notation(op))}</bdi></li>`).join('')}</ol></details>` : ''}
@@ -357,7 +368,12 @@ export function bindElimination(root, exercise) {
     const p = part(), m = matrix();
     if (p.solved) return;
     try {
-      if (system().manualEntries && !p.ready) {
+      if (system().readSystem && !p.equationsEntered) {
+        for (const [r, row] of m.entries()) {
+          if (!matchesSystemRow(value('eq'+r), row)) return feedback(t('בדקו את המקדמים ואת אגף ימין בשורה הזאת.', 'Check the coefficients and the right-hand side in this row.'), root.querySelector(`[data-key="eq${r}"]`));
+        }
+        p.equationsEntered = true;
+      } else if (system().manualEntries && !p.ready) {
         if (!checkEntries(m, [0,1,2])) return;
         p.ready = true;
       } else if (readyForAnswer(m) && !p.continueReduction) {
@@ -394,6 +410,7 @@ export function bindElimination(root, exercise) {
         const next = system().parameter ? parameterMatrix([...p.steps, p.op]) : operated(m, p.op);
         if (system().manualEntries && !checkEntries(next, affected(p.op))) return;
         p.steps.push({...p.op});
+        if (system().matrixOnly && reduced(next)) p.solved = true;
         p.op = freshOperation();
         delete p.values.contradictionRow;
       }

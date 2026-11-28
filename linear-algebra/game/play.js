@@ -11,12 +11,11 @@ import { QUESTIONS, LEVELS, LESSONS, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
 const T = {
-  play: { he: 'משחק ההוכחות', en: 'The proof game' },
+  play: { he: 'משחק האלגברה הלינארית', en: 'The linear algebra game' },
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
-  pilot: { he: 'פיילוט: הוכחות בשדה', en: 'Pilot: proofs in a field' },
   lede: {
-    he: 'בונים הוכחה בטבלת טענה ונימוק. כל שורה היא צעד אחד: אקסיומה, הגדרה או טענה שכבר הוכחה, מופעלת פעם אחת, או כלל היסק כמו טרנזיטיביות. כל שורה נבדקת מיד, לפי אותם כללים שבהם Lean בודק את ההוכחה.',
-    en: 'Build a proof in a claim | reason table. Each row is one step: an axiom, a definition or a claim already proved, applied once, or a rule of inference such as transitivity. Every row is checked at once, by the same rules Lean uses to check the proof.',
+    he: 'בחרו שאלה מתוך השיעורים ודפי התרגילים. אפשר לבנות הוכחה בטבלת טענה ונימוק, לדרג מטריצה בפעולות שורה או לפתור תרגיל חישוב.',
+    en: 'Choose a question from the lessons and exercise sheets. Build a proof one claim and reason at a time, reduce a matrix using row operations, or work through a calculation.',
   },
   levelText: {
     1: { he: 'הוכחה מלאה: כל שורה היא צעד אחד, אקסיומה אחת או טענה אחת שמופעלת פעם אחת.', en: 'A full proof: each row is one step, one axiom or claim applied once.' },
@@ -183,17 +182,18 @@ export function viewContinueProofs(proofs = proofsWithProgress()) {
   </div></section>`;
 }
 
-export function viewPlayList() {
+export function viewPlayList(coursePractice = '') {
   const proofs = proofsWithProgress();
   return `
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.play))}</p>
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(T.play))}</h1>
-    <p class="eyebrow" style="margin-top:10px">${esc(L(T.pilot))}</p>
     <p class="lede">${esc(L(T.lede))}</p>
   </div></section>
   ${viewContinueProofs(proofs)}
+  ${coursePractice}
   <section class="section" style="padding-top:0"><div class="wrap">
+    <h2>${esc(L({he:'הוכחות בטבלת טענה ונימוק',en:'Proofs with claims and reasons'}))}</h2>
     <ul class="rlist">${Object.keys(LEVELS).map((lv) => `<li><b>${esc(L(LEVELS[lv]))}:</b> ${esc(L(T.levelText[lv]))}</li>`).join('')}</ul>
   </div></section>
   ${Object.keys(LESSONS).map((ls) => {
