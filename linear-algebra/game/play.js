@@ -11,7 +11,7 @@ import { QUESTIONS, LEVELS, LESSONS, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
 const T = {
-  play: { he: 'משחק האלגברה הלינארית', en: 'The linear algebra game' },
+  play: { he: 'תרגול באלגברה לינארית', en: 'Linear algebra practice' },
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
   lede: {
     he: 'בחרו שאלה מתוך השיעורים ודפי התרגילים. אפשר לבנות הוכחה בטבלת טענה ונימוק, לדרג מטריצה בפעולות שורה או לפתור תרגיל חישוב.',
@@ -39,7 +39,7 @@ const T = {
   helpKinds: {
     autoGiven: { he: 'הטענה זוהתה כנתון של השאלה', en: 'claim matched a given of the question' },
     autoAxiom: { he: 'הנימוק הושלם לפי אקסיומות השדה', en: 'reason filled in from the field axioms' },
-    enterReason: { he: 'המשחק מצא את הנימוק', en: 'reason found automatically' },
+    enterReason: { he: 'הנימוק נמצא אוטומטית', en: 'reason found automatically' },
     several: { he: 'כמה חוקים בשורה אחת', en: 'several laws in one row' },
     order: { he: 'סדר וסוגריים (חילוף וקיבוץ: 1, 2, 5, 6)', en: 'order and brackets (commutativity and associativity: 1, 2, 5, 6)' },
     zero: { he: 'השמטת 0 בסכום (אקסיומה 3)', en: 'dropping 0 in a sum (axiom 3)' },

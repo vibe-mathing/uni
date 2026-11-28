@@ -35,7 +35,7 @@ assert.ok(checkAnswer(complexSheet[6].steps[1].answers[0],Array(6).fill('true'))
 const sheets = JSON.parse(readFileSync(new URL('../linear-algebra/data/sheets.json',import.meta.url)));
 const activities = [...QUESTIONS,...workbook,...eliminations];
 assert.equal(new Set(activities.map(q => q.id)).size,activities.length);
-for (const sheet of sheets.filter(s => ['ex1','ex2','ex3'].includes(s.id))) for (const part of sheet.parts) {
+for (const sheet of sheets.filter(s => ['ex1','ex2','ex3','ex4'].includes(s.id))) for (const part of sheet.parts) {
   const matches = activities.filter(q => q.sheet === sheet.id && q.part === part.id);
   assert.equal(matches.length,1,`${sheet.id} ${part.id} should have one playable activity`);
   if (workbook.includes(matches[0])) assert.equal('les'+matches[0].lesson,part.stage);

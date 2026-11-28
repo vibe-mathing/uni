@@ -1,3 +1,4 @@
+import { subscript, rowName, freshOperation, notation, rowOperationForm } from './row-operation-form.js';
 import { L, esc } from '../../assets/js/shell.js';
 import { systems, uniqueSystem, basicSystem, planeSystem, contradictionSystem, isContradictionRow, number, operated, echelon, reduced, checkSet } from './gaussian.js';
 import { basicAnswer, basicResult, checkBasicAnswer, columnVector } from './basic-answer.js';
@@ -54,10 +55,7 @@ export function viewElimination(exercise) {
     <h1>${esc(L(exercise.title))}</h1></div></section><section class="section elim"><div class="wrap" id="elim-root"></div></section>`;
 }
 
-const subscript = n => String(n).replace(/\d/g, digit => '₀₁₂₃₄₅₆₇₈₉'[digit]);
-const rowName = i => Number.isInteger(i) ? 'R' + subscript(i + 1) : '□';
 const pos = (r, c) => t(`שורה ${r + 1}, עמודה ${c + 1}`, `Row ${r + 1}, column ${c + 1}`);
-const freshOperation = () => ({ kind: '', target: null, source: null, factor: '' });
 const freshPart = () => ({ ready: false, steps: [], op: freshOperation(), values: {}, solved: false });
 const errors = {
   number: ['הזינו מספר שלם, שבר או מספר עשרוני.', 'Enter an integer, a fraction or a decimal.'],
@@ -69,13 +67,6 @@ const errors = {
   secondDirection: ['וקטור הכיוון w צריך להיות שונה מאפס ולקיים את המערכת ההומוגנית.', 'Direction w must be nonzero and satisfy the homogeneous system.'],
   dependentDirections: ['שני הכיוונים נמצאים על אותו ישר. בחרו שני וקטורי כיוון בלתי תלויים.', 'These directions lie on the same line. Choose two linearly independent direction vectors.'],
 };
-function notation(op) {
-  const d = rowName(op.target), s = rowName(op.source);
-  if (op.kind === 'swap') return `${d} ↔ ${s}`;
-  const c = op.factor.trim() || 'c';
-  const coefficient = c === 'c' || /^\d+$/.test(c) ? c : `(${c})`;
-  return op.kind === 'scale' ? `${d} → ${coefficient}${d}` : `${d} → ${d} + ${coefficient}${s}`;
-}
 const button = (action, label) => `<button class="btn-ghost" type="button" data-action="${action}">${label}</button>`;
 
 export function bindElimination(root, exercise) {
@@ -126,21 +117,9 @@ export function bindElimination(root, exercise) {
   const affected = op => op.kind === 'swap' ? [op.target, op.source] : [op.target];
   function operationForm(m) {
     const op = part().op;
-    const kinds = [['add',t('הוספת כפולה של שורה','Add a multiple')], ['scale',t('כפל שורה בסקלר','Scale a row')], ['swap',t('החלפת שורות','Swap rows')]];
-    const selected = op.target != null && (op.kind === 'scale' || op.source != null);
-    const prompt = op.target == null
-      ? t('בחרו במטריצה את השורה שתרצו לשנות.', 'Select the row you want to change.')
-      : op.kind === 'swap' ? t('בחרו את השורה שתרצו להחליף איתה.', 'Select the row to swap with it.')
-      : t('הזינו את הסקלר c ואז בחרו את השורה שאת כפולתה תוסיפו.', 'Enter the scalar c, then select the row whose multiple you want to add.');
-    return `<h3>${t('פעולת השורה הבאה','Next row operation')}</h3>
-      <div class="elim-controls" role="group" aria-label="${t('סוג הפעולה','Operation type')}">${kinds.map(([id,label]) =>
-        `<button type="button" class="chip" data-kind="${id}" aria-pressed="${id === op.kind}">${label}</button>`).join('')}</div>
-      ${op.kind && !selected ? `<p aria-live="polite">${prompt}</p>` : ''}
-      ${op.target != null && op.kind !== 'swap' ? `<label>${t('סקלר c','Scalar c')} <input dir="ltr" data-control="factor" autocomplete="off" value="${esc(op.factor)}"${op.kind === 'add' && op.source == null ? ' enterkeyhint="next"' : ''}></label>` : ''}
-      ${table(m, [], op.kind ? 'operation' : 'read')}
-      ${op.kind ? `<p class="elim-formula"><bdi dir="ltr" data-formula>${esc(notation(op))}</bdi></p>` : ''}
-      ${selected && system().manualEntries ? `<p>${t('הזינו את הערכים החדשים בשורות שבחרתם.', 'Enter the new values in the rows you selected.')}</p>${table(m, affected(op))}` : ''}
-      ${selected ? `<button class="btn">${system().manualEntries ? t('בדיקת הפעולה','Check operation') : t('ביצוע הפעולה','Apply operation')}</button>` : ''}`;
+    const current = table(m, [], op.kind ? 'operation' : 'read');
+    const manual = system().manualEntries ? table(m, affected(op)) : '';
+    return rowOperationForm(op, current, manual, true);
   }
   const answerMode = () => value('answerMode') || (Object.hasOwn(part().values, 'p0') ? 'columns' : 'guided');
   const kindForCount = n => ['one','line','plane'][n] || `free-${n}`;

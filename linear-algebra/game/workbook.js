@@ -7,6 +7,10 @@ import { fieldSheetWorkbook } from './field-sheets.js';
 import { complexSheet } from './complex-sheet.js';
 import { residueSheet } from './residue-sheet.js';
 import { matrixSheet } from './matrix-sheet.js';
+import { sheet4Homogeneous } from './sheet4-homogeneous.js';
+import { sheet4Equivalence } from './sheet4-equivalence.js';
+import { sheet4Gauss } from './sheet4-gauss.js';
+import { reductionDone } from './workbook-reduction.js';
 
 const complex = (label, re, im) => grid(label, [[re, im]], ['Re','Im']);
 const dimensions = (label, m, n) => grid(label, [[m,n]], [words('שורות','Rows'),words('עמודות','Columns')]);
@@ -27,6 +31,7 @@ const kernels = [
 
 export const workbook = [
   ...fieldSheetWorkbook, ...complexSheet, ...residueSheet, ...matrixSheet,
+  ...sheet4Homogeneous, ...sheet4Equivalence, ...sheet4Gauss,
   ex('ex1-4a',1,'4א',[
     step('חשבו את הסכום והמכפלה. הזינו את החלק הממשי ואת החלק המדומה של כל תוצאה.',
       'Find the sum and product. Enter the real and imaginary parts of each result.', complex('z + w',3,-1),complex('zw',8,1)),
@@ -106,6 +111,7 @@ export const workbook = [
 
 export const answerShape = a => a.witness || a.nonzeroKernel ? [a.rows.length, 1] : [a.entries.length, a.entries[0].length];
 export function checkAnswer(answer, values) {
+  if (answer.reduction) return reductionDone(answer.reduction,values[0]) ? null : {index:0,code:'reduction'};
   if (answer.check) return answer.check(values);
   if (answer.options) return values[0] === answer.correct ? null : {index:0, code:'choice'};
   if (answer.equationRow) return matchesSystemRow(values[0],answer.equationRow) ? null : {index:0, code:'equation'};

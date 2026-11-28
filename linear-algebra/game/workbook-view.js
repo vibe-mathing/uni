@@ -2,6 +2,7 @@ import { L, esc, md } from '../../assets/js/shell.js';
 import { checkAnswer, answerShape } from './workbook.js';
 import { matrixGivens } from '../matrix-givens.js';
 import { bindColumnWorkspace, columnHistory, reachedColumnGoal } from './column-workspace.js';
+import { reductionBlock, bindReduction } from './workbook-reduction-view.js';
 
 const t = (he,en) => L({he,en});
 const key = q => 'uni.la.workbook.' + q.id + '.v1';
@@ -37,7 +38,7 @@ export function workbookLink(q) {
 export function workbookPage(q) {
   const back = q.sheet ? `#/sheet/${q.sheet}?part=${encodeURIComponent(q.part)}`
     : `#/lesson/${q.lesson}${q.section ? '?section=' + encodeURIComponent(q.section) : ''}`;
-  return `<section class="hero"><div class="wrap"><p class="crumbs"><a href="#/play">${t('משחק','Game')}</a> · <a href="${back}">${esc(L(q.source))}</a></p>
+  return `<section class="hero"><div class="wrap"><p class="crumbs"><a href="#/play">${t('תרגול','Practice')}</a> · <a href="${back}">${esc(L(q.source))}</a></p>
     <h1>${esc(L(q.title))}</h1>${q.context ? `<p class="lede">${md(L(q.context))}</p>` : ''}<div class="calc-givens">${matrixGivens(q.matrices)}</div></div></section>
     <section class="section elim"><div class="wrap" id="workbook-root"></div></section>`;
 }
@@ -49,6 +50,9 @@ export function bindWorkbook(root, q) {
     const answer = q.steps[s].answers[a];
     const label = typeof answer.label === 'object' ? L(answer.label) : answer.label;
     const id = cellId(s,a,0), value = state.values[id] ?? '';
+    if (answer.reduction) return reductionBlock(id,label,answer.reduction,value,readonly);
+    if (answer.longText) return readonly ? `<p>${md(label)} · <bdi dir="ltr">${esc(value)}</bdi></p>` :
+      `<label class="general-element">${md(label)}<textarea dir="ltr" rows="2" maxlength="480" autocomplete="off" spellcheck="false" data-cell="${id}">${esc(value)}</textarea></label>`;
     if (answer.options) {
       if (readonly) return `<p>${md(label)} · ${md(L(answer.options.find(o => o.value === value)?.label))}</p>`;
       return `<fieldset class="calc-options"><legend>${md(label)}</legend>${answer.options.map(o =>
@@ -90,15 +94,25 @@ export function bindWorkbook(root, q) {
     const s = state.step;
     const history = s ? `<details class="outline"><summary>${t('התשובות שנבדקו','Checked answers')} (${s})</summary>${q.steps.slice(0,s).map((_,i)=>stage(i,true)).join('')}</details>` : '';
     root.innerHTML = s === q.steps.length
-      ? `<h2 tabindex="-1">✓ ${t('התרגיל הושלם','Exercise completed')}</h2>${history}<a class="btn-ghost" href="#/play">${t('חזרה למשחק','Back to the game')}</a>`
+      ? `<h2 tabindex="-1">✓ ${t('התרגיל הושלם','Exercise completed')}</h2>${history}<a class="btn-ghost" href="#/play">${t('חזרה לתרגול','Back to practice')}</a>`
       : `<form novalidate><h2 tabindex="-1">${t('שלב','Step')} ${s+1}/${q.steps.length}</h2>${stage(s,false)}
-        <button class="btn">${t('בדיקת התשובה','Check answer')}</button><p role="status" class="elim-feedback"></p></form>${history}`;
+        <button class="btn">${t('בדיקת התשובה','Check answer')}</button><p role="status" data-workbook-status class="elim-feedback"></p></form>${history}`;
     const columnRoot = root.querySelector('[data-column-workspace]');
     if (columnRoot) bindColumnWorkspace(columnRoot, q.steps[s].columnWorkspace, state.columnSteps?.[s] || [], steps => {
       state.columnSteps ??= {};
       state.columnSteps[s] = steps;
-      root.querySelector('[role="status"]').textContent = '';
+      root.querySelector('[data-workbook-status]').textContent = '';
       save();
+    });
+    q.steps[s]?.answers.forEach((answer,a) => {
+      if (!answer.reduction) return;
+      const id = cellId(s,a,0);
+      const field = root.querySelector(`[data-reduction="${id}"]`);
+      bindReduction(field, answer.reduction, state.values[id], draft => {
+        state.values[id] = draft; save();
+        field.removeAttribute('aria-invalid');
+        root.querySelector('[data-workbook-status]').textContent = '';
+      });
     });
     if (focus) root.querySelector('h2').focus();
   }
@@ -108,7 +122,7 @@ export function bindWorkbook(root, q) {
     if (target.type === 'radio') {
       target.closest('fieldset').querySelectorAll('[aria-invalid]').forEach(input => input.removeAttribute('aria-invalid'));
     } else target.removeAttribute('aria-invalid');
-    root.querySelector('[role="status"]').textContent = '';
+    root.querySelector('[data-workbook-status]').textContent = '';
     save();
   }
   root.oninput = record;
@@ -125,7 +139,8 @@ export function bindWorkbook(root, q) {
     }
     for (const [a,answer] of q.steps[s].answers.entries()) {
       const inputs = [...root.querySelectorAll(`[data-cell^="${s}-${a}-"]`)];
-      const values = inputs.filter(input => input.type !== 'radio' || input.checked)
+      const id = cellId(s,a,0);
+      const values = answer.reduction ? [state.values[id]?.steps || []] : inputs.filter(input => input.type !== 'radio' || input.checked)
         .map(input => input.type === 'checkbox' ? String(input.checked) : input.value);
       const error = checkAnswer(answer,values);
       if (error) {
@@ -133,6 +148,8 @@ export function bindWorkbook(root, q) {
           number:t('הזינו מספר שלם, שבר או מספר עשרוני.', 'Enter an integer, a fraction or a decimal.'),
           value:t('בדקו שוב את הערך המסומן.', 'Check the highlighted entry.'),
           choice:t('בדקו שוב את הבחירה המסומנת.', 'Check the highlighted choice.'),
+          reduction:answer.reduction?.target ? t('המשיכו בפעולות השורה עד שתתקבל מטריצת היעד.', 'Continue until you reach the target matrix.')
+            : t('המשיכו בדירוג עד לצורה המדורגת הקנונית.', 'Continue to reduced row echelon form.'),
           equation:t('בדקו את המקדמים ואת אגף ימין של המשוואה.', 'Check the coefficients and right-hand side of the equation.'),
           formula:t('הזינו ביטוי פולינומי במשתנים הנתונים.', 'Enter a polynomial in the given variables.'),
           roots:t('בדקו שכל שורה מתארת פתרון שונה ושכל הפתרונות מופיעים.', 'Enter each distinct solution exactly once.'),
@@ -140,8 +157,9 @@ export function bindWorkbook(root, q) {
           witness:t('הציבו את הווקטור בשתי המערכות. הוא צריך לקיים בדיוק אחת מהן.', 'Substitute the vector in both systems. It must satisfy exactly one of them.'),
           nonzeroKernel:t('בדקו שלפחות מקדם אחד שונה מאפס ושצירוף העמודות מתאפס בכל רכיב.', 'Check that at least one coefficient is nonzero and that the column combination vanishes in every coordinate.'),
         };
-        root.querySelector('[role="status"]').textContent = msg[error.code];
-        const field = answer.options ? inputs.find(input => input.checked) || inputs[0] : inputs[error.index];
+        root.querySelector('[data-workbook-status]').textContent = error.detail ? L(error.detail) : msg[error.code];
+        const field = answer.reduction ? root.querySelector(`[data-reduction="${id}"]`)
+          : answer.options ? inputs.find(input => input.checked) || inputs[0] : inputs[error.index];
         field.setAttribute('aria-invalid','true');
         field.focus(); return;
       }
