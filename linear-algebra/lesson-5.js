@@ -1,0 +1,153 @@
+import { groupLessonItems } from './lesson-sections.js';
+
+const text = (he, en) => ({ he, en });
+const topics = [
+  { id: 'products', title: text('כפל מטריצות וחוקי החשבון', 'Matrix products and their laws') },
+  { id: 'elementary', start: 'RowOp', title: text('פעולות שורה כמטריצות אלמנטריות', 'Row operations as elementary matrices') },
+  { id: 'inverses', start: 'IsRightInverse', title: text('הופכית מימין ומשמאל', 'Right and left inverses') },
+  { id: 'criteria', start: 'isInvertible_tfae', title: text('ארבעה תנאים שקולים להפיכות', 'Four equivalent tests for invertibility') },
+  { id: 'algorithm', start: 'hcat', title: text('מציאת ההופכית בדירוג', 'Finding an inverse by row reduction') },
+  { id: 'one-sided', start: 'mul_eq_one_symm', title: text('הופכית חד־צדדית למטריצה ריבועית', 'A one-sided inverse of a square matrix') },
+];
+export const groupLesson5 = (items) => groupLessonItems(items, topics);
+
+// Use the declaration and, where a result is revisited, its course label.
+// The generated lesson owns the order, item types and links to Lean.
+const entries = {
+  'variable [Field F]': text('לאורך השיעור איברי המטריצות שייכים לשדה F. בדוגמאות המספריות נעבוד מעל ℝ.',
+    'Matrix entries belong to a field F throughout the lesson. The numerical lecture examples use ℝ.'),
+  row: text('נסמן את השורה ה־i של A ב־Rᵢ(A) ואת העמודה ה־j ב־Cⱼ(A). וקטור היחידה eⱼ הוא עמודה עם 1 במקום j ואפסים בשאר המקומות. εᵢ הוא וקטור היחידה כשורה.',
+    'Write Rᵢ(A) for row i and Cⱼ(A) for column j. The unit column eⱼ has a 1 at position j and zeros elsewhere. Write εᵢ for the corresponding unit row at i.'),
+  mat_mul_apply: text('כדי לחשב את (AB)ᵢⱼ, עוברים לאורך השורה ה־i של A ובמורד העמודה ה־j של B. כופלים כל זוג איברים מתאימים ומחברים לפי הנוסחה (AB)ᵢⱼ = Σₗ aᵢₗ bₗⱼ.',
+    'To find (AB)ᵢⱼ, read across row i of A and down column j of B. Multiply corresponding entries and sum them using (AB)ᵢⱼ = Σₗ aᵢₗ bₗⱼ.'),
+  mat_mul_apply_eq_dot: text('כאשר A מסדר m×n ו־B מסדר n×p, המכפלה AB מסדר m×p. כל איבר בה הוא סכום של n מכפלות. בפרט, אם B היא עמודה x, מתקבלת המכפלה Ax משיעור 3.',
+    'If A is m×n and B is n×p, then AB is m×p. Each entry is a sum of n products. Taking B to be a single column x recovers Ax from Lesson 3.'),
+  'Les5.A': text('בדוגמה, האיבר במקום (1,2) של AB הוא 1·1 + (−1)·0 + 2·4 = 9. החלפת סדר הגורמים משנה כאן אפילו את סדר המטריצה. גם עבור מטריצות ריבועיות הכפל אינו חילופי. למשל, נסמן ב־Eᵢⱼ מטריצה עם 1 במקום (i,j) ואפסים בשאר המקומות. אז E₁₂E₂₁ = E₁₁ ואילו E₂₁E₁₂ = E₂₂.',
+    'Here the entry at (1,2) of AB is 1·1 + (−1)·0 + 2·4 = 9. Reversing the factors even changes the dimensions. Square matrices need not commute either. For the matrix unit Eᵢⱼ with a single 1 at (i,j), we have E₁₂E₂₁ = E₁₁ and E₂₁E₁₂ = E₂₂.'),
+  'Les5.N': text('למטריצה N שלהלן יש איבר שונה מאפס, אבל כל איבר של N² הוא אפס. לכן מתוך N² = 0 אי אפשר להסיק ש־N = 0.',
+    'The matrix N below has a nonzero entry, yet every entry of N² is zero. A matrix whose square is zero can itself be nonzero.'),
+  col_mul: text('העמודה ה־j של AB מתקבלת מכפל A בעמודה ה־j של B. לכן לחישוב עמודה אחת די לחשב Cⱼ(AB) = A Cⱼ(B).',
+    'Column j of AB is A times column j of B. To find just this column, compute Cⱼ(AB) = A Cⱼ(B).'),
+  row_mul: text('השורה ה־i של AB היא Rᵢ(A)B. אפשר לחשב אותה כצירוף של שורות B, כאשר המקדמים הם האיברים של Rᵢ(A) לפי סדרם.',
+    'Row i of AB is Rᵢ(A)B. It is a linear combination of the rows of B with coefficients taken, in order, from row i of A.'),
+  remark: text('בדוגמה שלעיל, השורה השנייה של A היא (0,3,1). לכן השורה השנייה של AB היא שלוש פעמים השורה השנייה של B ועוד השורה השלישית שלה, ומקבלים (3,4).',
+    'In the example above, row 2 of A is (0,3,1). Row 2 of AB is therefore three times row 2 of B plus row 3 of B, giving (3,4).'),
+  mat_one_apply: text('במטריצת היחידה Iₙ יש 1 בכל מקום באלכסון ואפסים בשאר המקומות. שורותיה הן εᵢ ועמודותיה הן eⱼ.',
+    'The identity matrix Iₙ has ones on the diagonal and zeros elsewhere. Its rows are the unit rows εᵢ and its columns are the unit columns eⱼ.'),
+  mat_one_mul: text('לכל A מסדר m×n מתקיים IₘA = A = AIₙ. סדר מטריצת היחידה נקבע לפי הצד שבו כופלים.',
+    'For every m×n matrix A, we have IₘA = A = AIₙ. The size of the identity depends on which side it multiplies.'),
+  mulVec_stdVec: text('בעמודה ה־j של AIₙ מקבלים Aeⱼ. ה־1 היחיד ב־eⱼ בוחר את העמודה ה־j של A, ולכן AIₙ ו־A שוות עמודה־עמודה.',
+    'Column j of AIₙ is Aeⱼ. The single 1 in eⱼ selects column j of A, so AIₙ and A agree column by column.'),
+  'theorem (1)/mat_mul_assoc': text('חוק הקיבוץ מאפשר לחשב (AB)C = A(BC) לכל שלוש מטריצות בסדרים מתאימים. סדר הגורמים נשמר.',
+    'Associativity gives (AB)C = A(BC) whenever the dimensions match. The factors stay in the same order.'),
+  mat_mul_add: text('הכפל מתפלג משני הצדדים. מתקיים A(B + C) = AB + AC, וכן (A + B)C = AC + BC, כאשר הסדרים מתאימים.',
+    'Multiplication distributes on both sides. For compatible dimensions, A(B + C) = AB + AC and (A + B)C = AC + BC.'),
+  mat_smul_mul: text('לכל סקלר α ∈ F מתקיים α(AB) = (αA)B = A(αB). אפשר להצמיד את הסקלר לכל אחד מהגורמים.',
+    'For a scalar α ∈ F, we have α(AB) = (αA)B = A(αB). The scalar can be applied to either factor.'),
+  'remark/mat_mul_assoc': text('חוק הקיבוץ מצדיק את הכתיב ABC. למטריצה ריבועית כותבים A² = AA ו־A³ = AAA. עבור עמודה x מתקיים (AB)x = A(Bx).',
+    'Associativity justifies writing ABC. For square A we write A² = AA and A³ = AAA. For a column x, (AB)x = A(Bx).'),
+  RowOp: text('מבצעים פעולת שורה אלמנטרית אחת f על Iₘ. המטריצה E = f(Iₘ) נקראת המטריצה האלמנטרית של הפעולה.',
+    'Apply one elementary row operation f to Iₘ. The resulting E = f(Iₘ) is the elementary matrix of that operation.'),
+  'RowOp.apply_swap': text('החלפה מחליפה שתי שורות של Iₘ. כפל שורה i בסקלר c ≠ 0 מחליף את ה־1 במקום (i,i) ב־c. הוספת c פעמים שורה k לשורה i מוסיפה את c במקום (i,k), כאשר i ≠ k.',
+    'A swap interchanges two rows of Iₘ. Scaling row i by c ≠ 0 replaces its diagonal 1 by c. Adding c times row k to row i inserts c at position (i,k), with i ≠ k.'),
+  'Les5.elem_swap': text('התחילו ב־I₃. החליפו את השורה הראשונה והשלישית כדי לקבל את מטריצת ההחלפה. בשתי דוגמאות נפרדות, כפל השורה השנייה ב־5 מציב 5 במקום (2,2), והוספת פעמיים השורה הראשונה לשלישית מציבה 2 במקום (3,1).',
+    'Start from I₃. Swapping rows 1 and 3 gives the swap matrix. In two separate examples, scaling row 2 by 5 places 5 at (2,2), and adding twice row 1 to row 3 places 2 at (3,1).'),
+  'RowOp.apply_eq_mul': text('אותה מטריצה E פועלת על כל A בעלת m שורות. הכפל משמאל נותן EA = f(A), כלומר מבצע על A את פעולת השורה שביצענו על Iₘ.',
+    'The same E acts on every A with m rows. Left multiplication gives EA = f(A), performing on A the row operation used to form E from Iₘ.'),
+  row_mul_eq_sum: text('השורה ה־j של E נותנת את המקדמים לצירוף שורות A. למשל, שורת יחידה משאירה את השורה המתאימה של A במקומה. תוספת c בעמודה k מוסיפה לה c פעמים השורה ה־k של A.',
+    'Row j of E supplies the coefficients for combining the rows of A. A unit row copies the matching row of A. An extra entry c in column k adds c times row k of A to it.'),
+  'Les5.C': text('בפעולה R₃ → R₃ + 2R₁ מתקבלת בשורה השלישית השורה (5,6) + 2(1,2) = (7,10). שתי השורות הראשונות נשארות במקומן.',
+    'Under R₃ → R₃ + 2R₁ the third row becomes (5,6) + 2(1,2) = (7,10). The first two rows stay in place.'),
+  'RowOp.applyAll': text('אם הפעולות f₁,…,fₖ מעבירות את A ל־B, הכפל הראשון נותן E₁A והשני נותן E₂(E₁A). בסוף מתקבל B = Eₖ⋯E₂E₁A.',
+    'If f₁,…,fₖ carry A to B, the first multiplication gives E₁A and the second gives E₂(E₁A). The result is B = Eₖ⋯E₂E₁A.'),
+  'RowOp.prodMat': text('קוראים את סדר הפעולות החל בגורם הצמוד ל־A. הפעולה האחרונה מופיעה משמאל. בשיעור 6 נלמד כיצד כפל מימין מתאר פעולות עמודה.',
+    'Read the operations starting with the factor next to A. The last operation appears on the left. Lesson 6 uses multiplication on the right for column operations.'),
+  IsRightInverse: text('תהי A מסדר m×n. מטריצה B היא הופכית מימין אם AB = Iₘ, ומטריצה C היא הופכית משמאל אם CA = Iₙ. מטריצה ריבועית A נקראת הפיכה אם קיימת B המקיימת AB = BA = Iₙ.',
+    'Let A be m×n. A right inverse B satisfies AB = Iₘ, and a left inverse C satisfies CA = Iₙ. A square A is invertible if some B satisfies AB = BA = Iₙ.'),
+  'Les5.A₀': text('לשורה A שלהלן יש הופכית מימין לכל t ∈ ℝ, כי ABₜ = [1]. לעומת זאת, לכל עמודה C העמודה השנייה של CA היא אפס, ולכן CA אינה יכולה להיות I₂.',
+    'For the row A below, every t ∈ ℝ gives a right inverse since ABₜ = [1]. For every column C, the second column of CA is zero, so CA cannot equal I₂.'),
+  'IsLeftInverse.eq_of_isRightInverse': text('אם CA = Iₙ וגם AB = Iₘ, מחשבים את אותה מכפלה בשני קיבוצים ומקבלים C = C(AB) = (CA)B = B.',
+    'If CA = Iₙ and AB = Iₘ, evaluate the same product with both bracketings to obtain C = C(AB) = (CA)B = B.'),
+  inverse_unique: text('שתי הופכיות של A חייבות להיות שוות. אפשר לקחת אחת כהופכית משמאל ואת השנייה כהופכית מימין ולהפעיל את הטענה הקודמת. לכן הסימון A⁻¹ חד־משמעי.',
+    'Two inverses of A must agree. Use the first as a left inverse and the second as a right inverse in the preceding argument. This makes A⁻¹ unambiguous.'),
+  'IsInvertible.inv': text('אם A הפיכה, אז גם A⁻¹ הפיכה. שני השוויונות המגדירים הופכית מראים כי (A⁻¹)⁻¹ = A.',
+    'If A is invertible, then A⁻¹ is invertible as well. The two inverse identities give (A⁻¹)⁻¹ = A.'),
+  'IsInvertible.mul': text('אם A ו־B הפיכות מאותו סדר, אז (AB)⁻¹ = B⁻¹A⁻¹. למשל, (AB)(B⁻¹A⁻¹) = A(BB⁻¹)A⁻¹ = Iₙ. באותו אופן כל מכפלה סופית של מטריצות הפיכות היא הפיכה.',
+    'For invertible A and B of the same size, (AB)⁻¹ = B⁻¹A⁻¹. For example, (AB)(B⁻¹A⁻¹) = A(BB⁻¹)A⁻¹ = Iₙ. Every finite product of invertible matrices is invertible.'),
+  'Les5.mul_inv_ne': text('במכפלה AB הגורם B פועל ראשון על וקטור ואחריו A. כדי לבטל את הפעולות, מפעילים תחילה את A⁻¹ ואחריו את B⁻¹.',
+    'In AB, the factor B acts on a vector first, followed by A. To undo these actions, apply A⁻¹ first and then B⁻¹.'),
+  isInvertible_one: text('מטריצת היחידה היא ההופכית של עצמה. למטריצה מסדר 2 עם שורות (a,b) ו־(c,d), נסמן Δ = ad − bc. כפל במטריצה ששורותיה (d,−b) ו־(−c,a) נותן ΔI₂ בשני הסדרים. כאשר Δ ≠ 0, חלוקה ב־Δ נותנת את ההופכית. כאשר Δ = 0 המטריצה אינה הפיכה. גם שורת אפסים מעידה על אי־הפיכות, כי היא נשארת שורת אפסים בכל כפל מימין. כך למשל רואים ש־N אינה הפיכה.',
+    'The identity is its own inverse. For a 2×2 matrix with rows (a,b) and (c,d), put Δ = ad − bc. Multiplication by the matrix with rows (d,−b) and (−c,a) gives ΔI₂ in either order. When Δ ≠ 0, division by Δ gives the inverse. When Δ = 0 the matrix is singular. A zero row also proves singularity, since it stays zero in every product on the right. This applies to the earlier matrix N.'),
+  'RowOp.isInvertible_apply_one': text('תהי g הפעולה ההפוכה ל־f. ההופכית של המטריצה האלמנטרית f(Iₘ) היא g(Iₘ), ולכן גם ההופכית היא מטריצה אלמנטרית.',
+    'Let g undo the operation f. The inverse of the elementary matrix f(Iₘ) is g(Iₘ), so its inverse is elementary too.'),
+  'RowOp.inv': text('הרכבת f ו־g בכל אחד משני הסדרים מחזירה את Iₘ. לפי המשפט על כפל משמאל מתקבלים g(Iₘ)f(Iₘ) = Iₘ וגם f(Iₘ)g(Iₘ) = Iₘ.',
+    'Applying f and g to Iₘ in either order returns Iₘ. By the left multiplication theorem, g(Iₘ)f(Iₘ) = Iₘ and f(Iₘ)g(Iₘ) = Iₘ.'),
+  'RowOp.inv_swap': text('מבטלים החלפת שורות באותה החלפה, כפל ב־c בכפל ב־c⁻¹, והוספת c פעמים שורה אחרת בהוספת (−c) פעמים אותה שורה.',
+    'Undo a swap with the same swap, scaling by c with scaling by c⁻¹, and adding c times another row by adding −c times that same row.'),
+  'Les5.elem_inv_example': text('למשל, את R₃ → R₃ + 2R₁ מבטלים בעזרת R₃ → R₃ − 2R₁. במכפלת שתי המטריצות האלמנטריות המקדמים 2 ו־−2 מתבטלים ומתקבלת I₃.',
+    'For instance, undo R₃ → R₃ + 2R₁ with R₃ → R₃ − 2R₁. Multiplying the two elementary matrices cancels the coefficients 2 and −2 and gives I₃.'),
+  isInvertible_tfae: text('למטריצה ריבועית A מסדר n שקולים ארבעה תנאים. (1) A שקולת שורה ל־Iₙ. (2) A היא מכפלה של מטריצות אלמנטריות. (3) A הפיכה. (4) למערכת Ax = 0 יש רק פתרון האפס.',
+    'For a square matrix A of size n, four conditions are equivalent. (1) A is row equivalent to Iₙ. (2) A is a product of elementary matrices. (3) A is invertible. (4) Ax = 0 has only the zero solution.'),
+  rowEquiv_one_iff_rref_eq_one: text('אפשר להעביר את A ל־Iₙ בפעולות שורה. במילים אחרות, הצורה המדורגת הקנונית של A היא Iₙ.',
+    'Row operations carry A to Iₙ. Equivalently, its reduced row echelon form is Iₙ.'),
+  IsProdElementary: text('אפשר לכתוב את A כמכפלה של מטריצות אלמנטריות.', 'A is a product of elementary matrices.'),
+  IsInvertible: text('התנאי השלישי הוא ש־A הפיכה. התנאי הרביעי הוא שלמערכת ההומוגנית Ax = 0 יש רק פתרון האפס, כלומר S₀(A) = {0}.',
+    'The third condition says A is invertible. The fourth says Ax = 0 has only the zero solution, that is, S₀(A) = {0}.'),
+  'RowOp.applyAll_one_eq_inv': text('אותן פעולות שורה שמעבירות את A ל־Iₙ מעבירות את Iₙ ל־A⁻¹. כך אפשר לחשב את ההופכית תוך כדי דירוג.',
+    'The row operations taking A to Iₙ also take Iₙ to A⁻¹. This lets us compute the inverse while reducing A.'),
+  'IsProdElementary.of_rowEquiv_one': text('אם Eₖ⋯E₁A = Iₙ, מבטלים את הפעולות ומקבלים A = E₁⁻¹⋯Eₖ⁻¹. כל גורם במכפלה זו אלמנטרי.',
+    'If Eₖ⋯E₁A = Iₙ, undoing the operations gives A = E₁⁻¹⋯Eₖ⁻¹. Each factor in this product is elementary.'),
+  'IsProdElementary.isInvertible': text('כל מטריצה אלמנטרית הפיכה. לכן גם מכפלה שלהן הפיכה.', 'Each elementary matrix is invertible, so their product is invertible.'),
+  homSolutions_eq_zero_of_isInvertible: text('אם A הפיכה ו־Ax = 0, כופלים משמאל ב־A⁻¹ ומקבלים x = A⁻¹(Ax) = 0.',
+    'If A is invertible and Ax = 0, left multiplication by A⁻¹ gives x = A⁻¹(Ax) = 0.'),
+  rowEquiv_one_of_homSolutions_eq_zero: text('עמודה חופשית בצורה הקנונית הייתה נותנת פתרון יסודי שונה מאפס. אם S₀(A) = {0}, כל העמודות מובילות. מאחר שהמטריצה ריבועית, הצורה הקנונית היא Iₙ.',
+    'A free column in the reduced form would give a nonzero basic solution. If S₀(A) = {0}, every column is a pivot column. Since A is square, its reduced form is Iₙ.'),
+  hcat: text('מצמידים ל־A את Iₙ מימין. מדרגים את החלק השמאלי לצורה מדורגת קנונית, ומבצעים כל פעולה על השורה כולה. אם מתקבל [Iₙ | P], אז P = A⁻¹. אם החלק השמאלי הקנוני שונה מ־Iₙ, אז A אינה הפיכה.',
+    'Append Iₙ to the right of A. Reduce the left block to reduced row echelon form, applying each operation to the entire row. If the result is [Iₙ | P], then P = A⁻¹. If the reduced left block differs from Iₙ, then A is singular.'),
+  mul_hcat: text('נסמן ב־Q את מכפלת המטריצות האלמנטריות של הפעולות. מתקבל Q[A | Iₙ] = [QA | Q]. כאשר QA = Iₙ, החלק הימני הוא בדיוק המטריצה שביטלה את A.',
+    'Write Q for the product of the elementary matrices used. Then Q[A | Iₙ] = [QA | Q]. When QA = Iₙ, the right block is exactly the matrix that undoes A.'),
+  'Les5.inv_ex1_rowEquiv': text('במטריצה הראשונה, מבצעים R₂ → R₂ − 3R₁, אחר כך R₂ → (−1/2)R₂ ולבסוף R₁ → R₁ − 2R₂. החלק השמאלי נעשה I₂, ובימני קוראים את ההופכית.',
+    'For the first matrix, perform R₂ → R₂ − 3R₁, then R₂ → (−1/2)R₂ and finally R₁ → R₁ − 2R₂. The left block becomes I₂ and the right block gives the inverse.'),
+  'Les5.A₂': text('במטריצה השנייה מבטלים תחילה את האיברים שמתחת לאיבר המוביל בעמודה הראשונה. לאחר השלמת הדירוג מתקבלת ההופכית שלהלן. בדקו למשל ששורה 1 של A כפול עמודה 1 של A⁻¹ נותנת 1.',
+    'For the second matrix, first eliminate the entries below the pivot in column 1. Completing the reduction gives the inverse shown below. For instance, row 1 of A times column 1 of A⁻¹ gives 1.'),
+  'Les5.A₃': text('במטריצה השלישית, שורה 3 היא סכום שתי השורות הראשונות. בדירוג מתקבלת שורת אפסים. גם הווקטור x שלהלן מעיד על כך שהמטריצה אינה הפיכה, כי x ≠ 0 ואילו Ax = 0.',
+    'In the third matrix, row 3 is the sum of the first two rows, so reduction produces a zero row. The column x below also proves singularity since x ≠ 0 and Ax = 0.'),
+  'theorem/mul_eq_one_symm': text('אם A ו־B שתיהן ריבועיות מסדר n ומתקיים AB = Iₙ, אז גם BA = Iₙ. שתי המטריצות הפיכות ו־B = A⁻¹.',
+    'If A and B are both n×n and AB = Iₙ, then BA = Iₙ as well. Both matrices are invertible and B = A⁻¹.'),
+  homSolutions_eq_zero_of_mul_eq_one: text('לכל x המקיים Bx = 0 מתקיים x = (AB)x = A(Bx) = 0. לפי ארבעת התנאים B הפיכה. כפל AB = Iₙ מימין ב־B⁻¹ נותן A = B⁻¹, ולכן BA = Iₙ.',
+    'If Bx = 0, then x = (AB)x = A(Bx) = 0. The four equivalent tests give invertibility of B. Multiply AB = Iₙ on the right by B⁻¹ to get A = B⁻¹, hence BA = Iₙ.'),
+  'remarks/mul_eq_one_symm': text('לבדיקת הופכית של מטריצה ריבועית די לבדוק מכפלה אחת. הדוגמה של השורה (1,0) מראה מדוע הנחת הריבועיות חיונית.',
+    'For a square matrix, one product suffices to verify a proposed inverse. The earlier example with the row (1,0) shows why the square hypothesis matters.'),
+  summary: text('כפל משמאל במטריצה אלמנטרית מבצע פעולת שורה. צירוף הפעולות שמדרגות את A מתאר גם את פעולתן על Iₙ, ומכאן האלגוריתם למציאת הופכית.',
+    'Left multiplication by an elementary matrix performs one row operation. When these operations reduce A to Iₙ, applying them to a second block initially equal to Iₙ produces the inverse.'),
+};
+
+export function lesson5Key(item) {
+  const name = item.lean.match(/`([^`]+)`/)?.[1] || item.label;
+  const qualified = item.label + '/' + name;
+  return Object.hasOwn(entries, qualified) ? qualified : name;
+}
+export function lesson5Wording(item) {
+  return entries[lesson5Key(item)];
+}
+
+const labels = {
+  intro: text('מבוא', 'Introduction'), notation: text('סימונים', 'Notation'),
+  types: text('שלושת הסוגים', 'Three types'), explicit: text('פעולות הפוכות', 'Inverse operations'),
+  moreover: text('פעולות על מטריצת היחידה', 'Operations on the identity'),
+  algorithm: text('האלגוריתם', 'Algorithm'), correctness: text('נכונות האלגוריתם', 'Correctness'),
+  summary: text('סיכום', 'Summary'),
+};
+export function lesson5Label(item) {
+  return labels[item.label] || item.label.match(/\(\d\).*|\d+$/)?.[0] || '';
+}
+
+export const lesson5Matrices = {
+  'Les5.A': { A: [[1,-1,2],[0,3,1]], B: [[2,1],[1,0],[0,4]], AB: [[1,9],[3,4]], BA: [[2,1,5],[1,-1,2],[0,12,4]] },
+  'Les5.N': { N: [[0,1],[0,0]] },
+  'Les5.C': { A: [[1,2],[3,4],[5,6]], E: [[1,0,0],[0,1,0],[2,0,1]], EA: [[1,2],[3,4],[7,10]] },
+  'Les5.A₀': { A: [[1,0]], 'Bₜ': [[1],['t']] },
+  'Les5.inv_ex1_rowEquiv': { A: [[1,2],[3,4]], 'A⁻¹': [[-2,1],['3/2','−1/2']] },
+  'Les5.A₂': { A: [[1,0,2],[2,1,3],[1,1,2]], 'A⁻¹': [[-1,2,-2],[-1,0,1],[1,-1,1]] },
+  'Les5.A₃': { A: [[1,2,3],[0,1,1],[1,3,4]], x: [[1],[1],[-1]] },
+};

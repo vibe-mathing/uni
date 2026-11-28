@@ -1,5 +1,6 @@
 import { L, esc, md } from '../../assets/js/shell.js';
 import { checkAnswer, answerShape } from './workbook.js';
+import { matrixGivens } from '../matrix-givens.js';
 
 const t = (he,en) => L({he,en});
 const key = q => 'uni.la.workbook.' + q.id + '.v1';
@@ -18,14 +19,11 @@ export function workbookLink(q) {
     state.step || Object.keys(state.values).length ? t('בתהליך','In progress') : '';
   return `<a class="btn-ghost" href="#/play/${esc(q.id)}">${esc(L(q.source))} · ${esc(L(q.title))}${progress ? ' · '+progress : ''}</a>`;
 }
-function givens(matrices) {
-  return Object.entries(matrices || {}).map(([name, rows]) => `<div class="calc-given" dir="ltr"><b>${esc(name)} =</b>
-    <table aria-label="${esc(name)}"><tbody>${rows.map(row => `<tr>${row.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
-}
 export function workbookPage(q) {
-  const back = q.sheet ? `#/sheet/${q.sheet}?part=${encodeURIComponent(q.part)}` : `#/lesson/${q.lesson}`;
+  const back = q.sheet ? `#/sheet/${q.sheet}?part=${encodeURIComponent(q.part)}`
+    : `#/lesson/${q.lesson}${q.section ? '?section=' + encodeURIComponent(q.section) : ''}`;
   return `<section class="hero"><div class="wrap"><p class="crumbs"><a href="#/play">${t('משחק','Game')}</a> · <a href="${back}">${esc(L(q.source))}</a></p>
-    <h1>${esc(L(q.title))}</h1>${q.context ? `<p class="lede">${md(L(q.context))}</p>` : ''}<div class="calc-givens">${givens(q.matrices)}</div></div></section>
+    <h1>${esc(L(q.title))}</h1>${q.context ? `<p class="lede">${md(L(q.context))}</p>` : ''}<div class="calc-givens">${matrixGivens(q.matrices)}</div></div></section>
     <section class="section elim"><div class="wrap" id="workbook-root"></div></section>`;
 }
 export function bindWorkbook(root, q) {
@@ -55,7 +53,7 @@ export function bindWorkbook(root, q) {
   }
   function stage(s, readonly) {
     const item = q.steps[s];
-    return `<p>${md(L(item.prompt))}</p><div class="calc-givens">${givens(item.matrices)}</div>
+    return `<p>${md(L(item.prompt))}</p><div class="calc-givens">${matrixGivens(item.matrices)}</div>
       ${item.answers.map((_,a)=> block(s,a,readonly)).join('')}`;
   }
   function draw(focus) {

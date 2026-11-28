@@ -4,6 +4,9 @@ import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
 import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
+import { groupLesson5, lesson5Key, lesson5Label, lesson5Wording, lesson5Matrices } from './lesson-5.js';
+import { productConcepts } from './lesson-5-practice.js';
+import { matrixGivens } from './matrix-givens.js';
 import { worksheetField, systemConvention, lessonSystemText, solutionCountWording } from './system-fields.js';
 import { eliminations, eliminationLink, viewElimination, bindElimination } from './game/elimination-view.js';
 import { workbook } from './game/workbook.js';
@@ -109,7 +112,7 @@ async function load() {
     const part = sheet?.parts.find(p => p.id === q.part);
     const source = sheet ? {he: sheet.name.he + ' · ' + q.part, en: sheet.name.en + ' · ' + q.id.split('-')[1]}
       : {he:'שיעור ' + q.lesson, en:'Lesson ' + q.lesson};
-    return {...q, title:q.title || part.title, source};
+    return {...q, title:q.title || part.title, source, concept: q.concept || productConcepts[q.id]};
   });
   reasonIds = new Set(reasons.map((r) => r.id));
 }
@@ -195,17 +198,19 @@ function reasonCard(r, hit) {
 
 function conceptPractice(n, item) {
   const proofs = practiceForItem(n, item);
-  if (!proofs.length) return '';
+  const drills = n === 5 ? calculations.filter(q => q.lesson === n && q.concept === lesson5Key(item)) : [];
+  if (!proofs.length && !drills.length) return '';
   return `<div class="concept-practice"><span>${esc(L(T.conceptPractice))}</span>
     ${proofs.map((q) => `<a href="#/play/${esc(q.id)}">${esc(L(q.title))}</a>`).join(' ')}
+    ${drills.map(workbookLink).join(' ')}
   </div>`;
 }
 
-function lesson3Navigation(sections, selected, total) {
+function lessonNavigation(n, sections, selected, total) {
   return `<nav class="lesson-topics" aria-labelledby="lesson-sections">
     <div class="section-head"><h2 id="lesson-sections">${esc(L(T.lessonSections))}</h2>
-      <a href="#/lesson/3?section=full"${!selected ? ' aria-current="page"' : ''}>${esc(L(T.fullList))} (${total})</a></div>
-    <ul>${sections.map((s) => `<li><a href="#/lesson/3?section=${s.id}"${s === selected ? ' aria-current="page"' : ''}>${esc(L(s.title))}</a></li>`).join('')}</ul>
+      <a href="#/lesson/${n}?section=full"${!selected ? ' aria-current="page"' : ''}>${esc(L(T.fullList))} (${total})</a></div>
+    <ul>${sections.map((s) => `<li><a href="#/lesson/${n}?section=${s.id}"${s === selected ? ' aria-current="page"' : ''}>${esc(L(s.title))}</a></li>`).join('')}</ul>
   </nav>`;
 }
 
@@ -217,7 +222,7 @@ function viewLesson(n, sectionId) {
   const l = data.lessons.find((x) => x.n === n);
   if (!l) return viewNotFound();
   const f = FILTERS.find((x) => x.id === ui.lessonFilter) || FILTERS[0];
-  const sections = n === 3 ? groupLesson3(l.items) : [];
+  const sections = ({ 3: groupLesson3, 5: groupLesson5 })[n]?.(l.items) || [];
   const selected = sectionId === 'full' ? null : sections.find((s) => s.id === sectionId) || sections[0];
   const sourceItems = selected ? selected.items : l.items;
   const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
@@ -227,7 +232,7 @@ function viewLesson(n, sectionId) {
     .filter(({ p, exercise }) => p.stage === `les${n}` || (n === 3 && exercise)));
   const prev = data.lessons.find((x) => x.n === n - 1);
   const next = data.lessons.find((x) => x.n === n + 1);
-  const drills = calculations.filter(q => q.lesson === n);
+  const drills = calculations.filter(q => q.lesson === n && !q.concept);
   return `
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.lesson))} ${n}</p>
@@ -235,21 +240,25 @@ function viewLesson(n, sectionId) {
     ${n === 3 || n === 4 ? `<p class="lede">${md(L(systemConvention))}</p>` : ''}
   </div></section>
   <section class="section" style="padding-top:6px"><div class="wrap">
-    ${sections.length ? `${lesson3Navigation(sections, selected, l.items.length)}
+    ${sections.length ? `${lessonNavigation(n, sections, selected, l.items.length)}
       <h2 id="lesson-topic" tabindex="-1">${esc(L(selected ? selected.title : T.fullList))}</h2>` : ''}
     ${n === 3 && (!selected || ['row-operations', 'gaussian-elimination', 'solution-set'].includes(selected.id)) ? eliminations.map(eliminationLink).join(' ') : ''}
     ${drills.length ? `<div class="chips"><span>${esc(L(T.conceptPractice))}</span>${drills.map(workbookLink).join(' ')}</div>` : ''}
     <div class="chips" role="group" aria-label="${esc(L(T.itemType))}">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>
-    ${lang() === 'en' ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
+    ${lang() === 'en' && n !== 5 ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
     ${items.length ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
     <div class="items">${items.map((it) => {
-      const { wording, field } = lessonSystemText(it);
+      const systemText = lessonSystemText(it);
+      const wording = n === 5 ? lesson5Wording(it) : systemText.wording;
+      const field = systemText.field;
+      const matrices = n === 5 && lesson5Matrices[lesson5Key(it)];
+      const label = n === 5 ? L(lesson5Label(it)) : it.label;
       return `
       <div class="item">
         <div class="lbl"><span class="badge k-${it.kind}">${esc(L(KIND[it.kind]))}</span>
-          <span class="raw">${esc(it.label)}</span></div>
+          ${label ? `<span class="raw" dir="auto">${esc(label)}</span>` : ''}</div>
         ${field ? `<p class="source">${md(L(field))}</p>` : ''}
-        ${wording ? `<div class="words">${m(L(wording))}</div>`
+        ${wording ? `<div class="words">${m(L(wording))}${matrices ? `<div class="calc-givens">${matrixGivens(matrices)}</div>` : ''}</div>`
           : `<div class="words" lang="he" dir="rtl">${m(it.wording)}</div>`}
         <div class="lean">${m(it.lean)}</div>
         ${conceptPractice(n, it)}

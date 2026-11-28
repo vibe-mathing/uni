@@ -1,3 +1,5 @@
+import { groupLessonItems } from './lesson-sections.js';
+
 // Each topic starts at a declaration in the course mapping. Intervening remarks,
 // examples and proofs stay in their original order, including after data regeneration.
 const topics = [
@@ -17,12 +19,5 @@ const topics = [
 ];
 
 export function groupLesson3(items) {
-  const groups = topics.map((topic) => ({ ...topic, items: [] }));
-  let current = groups[0];
-  for (const item of items) {
-    const start = groups.find((g) => g.start && item.lean.startsWith('`' + g.start + '`'));
-    if (start) current = start;
-    current.items.push(item);
-  }
-  return groups;
+  return groupLessonItems(items, topics);
 }

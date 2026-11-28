@@ -34,7 +34,7 @@ export const esc = (s) => String(s ?? '')
 // punctuation and spaces around it.
 const HEB_WORD = /[א-תװ-״][א-תװ-״־"'׳״]*-?/g;
 const MATH_START = /[A-Za-z0-9Ͱ-Ͽ⁰-₟℀-⅏←-⋿①-⓿⟀-⟯⦀-⫿([{|\u0000√∑∏−±&]/u;
-const MATH_END = /[A-Za-z0-9Ͱ-Ͽ⁰-₟℀-⅏←-⋿①-⓿⟀-⟯⦀-⫿)\]}|\u0000;′²³…]/u;
+const MATH_END = /[A-Za-z0-9Ͱ-Ͽ⁰-₟℀-⅏←-⋿①-⓿⟀-⟯⦀-⫿\p{Lm})\]}|\u0000;′¹²³…]/u;
 
 function wrapGap(gap) {
   let a = 0;
