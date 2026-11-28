@@ -13,6 +13,16 @@ export const isTerm = (t) => TERM_KINDS.has(t.k);
 
 // ---------- tokens ----------
 
+// A v at position i reads as "or" when it stands alone between spaces, an equation (or ≠)
+// ends just before it, and another one follows.
+function loneV(s, i, out) {
+  if (!/[vV]/.test(s[i]) || !/\s/.test(s[i - 1] || '') || !/^\s/.test(s.slice(i + 1))) return false;
+  const lastOr = out.map((t) => t.t).lastIndexOf('or');
+  const since = out.slice(lastOr + 1);
+  const ends = since.length && ['var', 'num', '0', '1', ')', 'inv', 'sq', 'cube'].includes(since[since.length - 1].t);
+  return Boolean(ends && since.some((t) => t.t === 'eq' || t.t === 'ne') && /=|≠|!=/.test(s.slice(i + 1)));
+}
+
 function tokenize(src) {
   const s = src.replace(/−/g, '-').replace(/[⋅×∙]/g, '·');
   const out = [];
@@ -22,11 +32,14 @@ function tokenize(src) {
     if (/\s/.test(c)) { i++; continue; }
     const rest = s.slice(i);
     let m;
-    if ((m = rest.match(/^(⁻¹|\^\s*\(?\s*-\s*1\s*\)?)/))) { out.push({ t: 'inv', i }); i += m[0].length; continue; }
-    if ((m = rest.match(/^(²|\^\s*2)/))) { out.push({ t: 'sq', i }); i += m[0].length; continue; }
-    if ((m = rest.match(/^(³|\^\s*3)/))) { out.push({ t: 'cube', i }); i += m[0].length; continue; }
-    if ((m = rest.match(/^(≠|!=|=\/=)/))) { out.push({ t: 'ne', i }); i += m[0].length; continue; }
-    if ((m = rest.match(/^(∨|\|\||או(?=[\s(]|$)|or(?=[\s(]|$))/i))) { out.push({ t: 'or', i }); i += m[0].length; continue; }
+    if ((m = rest.match(/^(⁻¹|\^\s*[({]?\s*-\s*1\s*[)}]?)/))) { out.push({ t: 'inv', i }); i += m[0].length; continue; }
+    if ((m = rest.match(/^(²|\^\s*[({]?\s*2\s*[)}]?)/))) { out.push({ t: 'sq', i }); i += m[0].length; continue; }
+    if ((m = rest.match(/^(³|\^\s*[({]?\s*3\s*[)}]?)/))) { out.push({ t: 'cube', i }); i += m[0].length; continue; }
+    if ((m = rest.match(/^(≠|!=|=\/=|\/=|<>|=!)/))) { out.push({ t: 'ne', i }); i += m[0].length; continue; }
+    // "or": ∨, או, or, ||, |, \/, and a lone v or V between two equations (a = 1 v a = −1).
+    if ((m = rest.match(/^(∨|או|\|\||\||\\\/|or(?=[\s(]|$))/i)) || (loneV(s, i, out) && (m = [c]))) {
+      out.push({ t: 'or', i }); i += m[0].length; continue;
+    }
     if ((m = rest.match(/^(\d+)(_F|_\{F\}|F)?/))) {
       const v = Number(m[1]);
       out.push(v <= 1 ? { t: String(v), i } : { t: "num", v, i });
@@ -169,7 +182,12 @@ export function show(e) {
     case 'inv': return `${isAtomic(e.a) ? show(e.a) : `(${show(e.a)})`}⁻¹`;
     case '+': {
       const l = e.a.k === 'neg' ? `(${show(e.a)})` : show(e.a);
-      const r = e.b.k === '+' || e.b.k === 'neg' ? `(${show(e.b)})` : show(e.b);
+      // a + (−b) is written a − b, as in the course (a − b := a + (−b)).
+      if (e.b.k === 'neg') {
+        const t = e.b.a;
+        return `${l} − ${t.k === '+' || t.k === 'neg' ? `(${show(t)})` : show(t)}`;
+      }
+      const r = e.b.k === '+' ? `(${show(e.b)})` : show(e.b);
       return `${l} + ${r}`;
     }
     case '*': {

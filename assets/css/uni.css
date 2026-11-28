@@ -323,3 +323,13 @@ pre.lean { background: var(--band); color: var(--band-ink); border-radius: var(-
 .footer .wrap { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Proof game: the symbol bar and the givens that type themselves into a row. */
+.g-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.g-key { font-family: var(--font-math); font-size: 1rem; min-width: 2.4em; padding: 5px 10px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); }
+.g-key:hover { border-color: var(--pen); }
+.g-key:active { background: var(--pen-soft); }
+.g-ins { font: inherit; border: 1px dashed var(--line); border-radius: var(--radius-sm); background: none; color: inherit;
+  padding: 1px 8px; cursor: pointer; }
+.g-ins:hover { border-color: var(--pen); background: var(--pen-soft); }

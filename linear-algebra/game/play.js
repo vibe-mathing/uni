@@ -43,6 +43,12 @@ const T = {
   groups: { tool: { he: 'כלים', en: 'Tools' }, logic: { he: 'כללי היסק', en: 'Rules of inference' }, axiom: { he: 'אקסיומות השדה', en: 'Field axioms' },
     theorem: { he: 'טענות שכבר הוכחו', en: 'Claims already proved' } },
   typing: { he: 'איך כותבים', en: 'How to type' },
+  keys: { he: 'סימנים', en: 'Symbols' },
+  tapToInsert: { he: 'לחיצה על נתון או על מה שצריך להוכיח מכניסה אותו לשורה.', en: 'Tap a given or the goal to put it into the row.' },
+  copyNote: {
+    he: 'הכפתורים מכניסים סימן לשורה שבעריכה. שורה חדשה (Enter או "+ שורה") מתחילה כהעתק של השורה הקודמת, כדי לשנות רק את מה שמשתנה.',
+    en: 'The buttons put a symbol into the row being edited. A new row (Enter or "+ Row") starts as a copy of the previous one, so you change only what changes.',
+  },
   typingText: {
     he: 'מינוס: ‎-‎ · כפל: ‎*‎ או נקודה, או בלי סימן (ab) · הפכי: ‎^-1‎ · ריבוע, חזקה שלישית: ‎^2‎, ‎^3‎ · שונה: ‎!=‎ · או: ‎או‎ או ‎or‎ · מספרים ‎2, 3‎ (בשלב 3) · שורות: מספרים מופרדים בפסיק, למשל ‎2, 5‎',
     en: 'minus: - · times: * or a dot, or nothing (ab) · inverse: ^-1 · square, cube: ^2, ^3 · not equal: != · or: or · numbers 2, 3 (at level 3) · rows: numbers separated by commas, e.g. 2, 5',
@@ -69,6 +75,20 @@ const solvedKey = (id) => `uni.la.solved.${id}`;
 export const gameForPart = (sheet, part) => QUESTIONS.find((q) => q.sheet === sheet && q.part === part);
 
 const mathSpan = (claim) => `<span class="mathx" dir="ltr">${esc(show(claim))}</span>`;
+// A given or the goal, as a button that types it into the row being edited.
+const insBtn = (claim) => `<button type="button" class="g-ins" data-ins="${esc(show(claim))}">${mathSpan(claim)}</button>`;
+
+// The symbol bar under the table: [label, text inserted, title].
+const KEYS = [
+  ['או ∨', ' ∨ ', { he: 'או (אפשר גם להקליד: או, or, v)', en: 'or (you can also type: or, v)' }],
+  ['≠', ' ≠ ', { he: 'שונה (אפשר גם להקליד: !=)', en: 'not equal (you can also type: !=)' }],
+  ['=', ' = '],
+  ['x⁻¹', '⁻¹', { he: 'הפכי (אפשר גם להקליד: ^-1)', en: 'inverse (you can also type: ^-1)' }],
+  ['x²', '²', { he: 'ריבוע (אפשר גם להקליד: ^2)', en: 'square (you can also type: ^2)' }],
+  ['x³', '³'],
+  ['·', '·', { he: 'כפל (אפשר גם * או בלי סימן)', en: 'times (or * or nothing)' }],
+  ['−', '−'], ['+', ' + '], ['(', '('], [')', ')'], ['0', '0'], ['1', '1'],
+];
 const tryParse = (s) => { try { return parseClaim(s); } catch { return null; } };
 
 // ---------- list ----------
@@ -116,13 +136,14 @@ export function viewPlay(id) {
   <section class="hero" style="padding-bottom:6px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · <a href="#/play">${esc(L(T.play))}</a> · ${esc(L(q.source))}</p>
     <h1 style="font-size:clamp(1.7rem,4vw,2.4rem)">${i + 1}. ${esc(L(q.title))}</h1>
-    <p class="eyebrow" style="margin-top:6px">${esc(L(LEVELS[q.level]))} · <span style="text-transform:none;letter-spacing:0">${esc(L(T.levelText[q.level]))}</span></p>
+    <p class="count" style="margin:8px 0 0"><b>${esc(L(LEVELS[q.level]))}</b> · ${esc(L(T.levelText[q.level]))}</p>
     <p class="lede">${md(L(q.text))}</p>
   </div></section>
   <section class="section" style="padding-top:4px"><div class="wrap">
     <div class="task">
-      <div><b>${esc(L(T.given))}</b> ${givens.length ? givens.map(mathSpan).join(' , ') : `<span class="count">${esc(L(T.nothingGiven))}</span>`}</div>
-      <div><b>${esc(L(T.prove))}</b> ${mathSpan(goal)}</div>
+      <div><b>${esc(L(T.given))}</b> ${givens.length ? givens.map(insBtn).join(' , ') : `<span class="count">${esc(L(T.nothingGiven))}</span>`}</div>
+      <div><b>${esc(L(T.prove))}</b> ${insBtn(goal)}</div>
+      <p class="count" style="margin:6px 0 0">${esc(L(T.tapToInsert))}</p>
     </div>
     <details class="aside"><summary>${esc(L(T.hint))}</summary><p>${md(L(q.hint))}</p></details>
     <details class="aside"><summary>${esc(L(T.typing))}</summary><p>${esc(L(T.typingText))}</p></details>
@@ -136,6 +157,10 @@ export function viewPlay(id) {
     <div class="game" id="game" data-q="${esc(q.id)}">
       <div class="g-head" aria-hidden="true"><span>#</span><span>${esc(L(T.claim))}</span><span>${esc(L(T.reason))}</span><span>${esc(L(T.rows))}</span><span></span></div>
       <div id="g-rows"></div>
+      <div class="g-keys" role="toolbar" aria-label="${esc(L(T.keys))}" dir="ltr">
+        ${KEYS.map(([label, ins, title]) => `<button type="button" class="g-key" data-ins="${esc(ins)}"${title ? ` title="${esc(L(title))}"` : ''}>${esc(label)}</button>`).join('')}
+      </div>
+      <p class="count" style="margin:6px 0 0">${esc(L(T.copyNote))}</p>
       <div class="g-actions">
         <button type="button" class="btn-ghost" data-act="add">${esc(L(T.addRow))}</button>
         <button type="button" class="btn-ghost" data-act="reset">${esc(L(T.reset))}</button>
@@ -188,7 +213,10 @@ export function bindPlay(root, id) {
       </div>`).join('');
     box.querySelectorAll('.g-row').forEach((el, i) => { el.querySelector('select').value = rows[i].reason; });
     evaluate();
-    if (focusIndex != null) box.querySelectorAll('.g-row')[focusIndex]?.querySelector('[data-f="claim"]').focus();
+    if (focusIndex != null) {
+      const el = box.querySelectorAll('.g-row')[focusIndex]?.querySelector('[data-f="claim"]');
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }
   }
 
   function evaluate() {
@@ -273,16 +301,41 @@ export function bindPlay(root, id) {
     save();
     evaluate();
   });
+  // A new row starts as a copy of the row before it: most steps change only part of a claim.
+  const addRow = () => {
+    rows.push({ claim: rows[rows.length - 1]?.claim || '', reason: '', cited: '' });
+    save(); drawRows(rows.length - 1);
+  };
   box.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
     const i = +e.target.closest('.g-row').dataset.i;
-    if (i === rows.length - 1) { rows.push({ claim: '', reason: '', cited: '' }); save(); drawRows(i + 1); }
+    if (i === rows.length - 1) addRow();
     else box.children[i + 1].querySelector('[data-f="claim"]').focus();
   });
+
+  // The symbol bar and the givens insert text at the caret of the claim being edited.
+  let editing = null;
+  box.addEventListener('focusin', (e) => { if (e.target.dataset.f === 'claim') editing = e.target; });
+  root.addEventListener('mousedown', (e) => { if (e.target.closest('[data-ins]')) e.preventDefault(); });
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ins]');
+    if (!b) return;
+    const el = editing && editing.isConnected ? editing : box.querySelector('.g-row:last-child [data-f="claim"]');
+    if (!el) return;
+    const text = b.dataset.ins;
+    // A given or the goal replaces the whole claim; a symbol goes where the caret is.
+    const whole = b.classList.contains('g-ins');
+    const start = whole ? 0 : el.selectionStart ?? el.value.length;
+    const end = whole ? el.value.length : el.selectionEnd ?? el.value.length;
+    el.focus();
+    el.setRangeText(text, start, end, 'end');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
   root.addEventListener('click', (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (!act) return;
-    if (act === 'add') { rows.push({ claim: '', reason: '', cited: '' }); save(); drawRows(rows.length - 1); }
+    if (act === 'add') addRow();
     if (act === 'del') {
       const i = +e.target.closest('.g-row').dataset.i;
       rows.splice(i, 1);
