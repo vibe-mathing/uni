@@ -1,5 +1,6 @@
 // The university hub: the list of courses.
 import { L, esc, topbar, footer, lang, LEANGAME_URL } from './shell.js';
+import { trigPractice } from '../../linear-algebra/game/trig-practice.js';
 
 const T = {
   eyebrow: { he: 'vibe-mathing · אוניברסיטה', en: 'vibe-mathing · university' },
@@ -25,6 +26,7 @@ const T = {
   ],
   soon: { he: 'בקרוב', en: 'Soon' },
   open: { he: 'פתוח', en: 'Open' },
+  trig: { he: 'טריגונומטריה באלגברה לינארית', en: 'Trigonometry in linear algebra' },
   hs: { he: 'מחפשים את התיכון?', en: 'Looking for high school?' },
   hsText: { he: 'משחק ההוכחות בגאומטריה לתיכון נמצא ב-LEANgame.', en: 'The high-school geometry proof game is at LEANgame.' },
 };
@@ -56,7 +58,12 @@ function render() {
           <p>${esc(L(c.text))}</p>
         </div>`).join('')}
       </div>
-      <p class="note">${esc(L(T.hs))} <a href="${LEANGAME_URL}">${esc(L(T.hsText))}</a></p>
+      <div class="section-head"><h2 class="group-title">${esc(L(T.trig))}</h2>
+        <a href="trigonometry/Practice.lean">${esc(L({he:'הוכחות Lean לתרגילים המקוריים', en:'Lean proofs for the original exercises'}))}</a></div>
+      <div class="grid">${trigPractice.map(q => `<a class="card" href="linear-algebra/#/play/${q.id}"><h3>${esc(L(q.title))}</h3><p>${esc(L({he:'תרגול מתוך נושאי שיעור ', en:'Practice from Lesson '}))}${q.lesson}</p></a>`).join('')}
+        <a class="card" href="linear-algebra/#/play/ex2-3a"><h3>${esc(L({he:'הצגה קוטבית של מספרים מרוכבים', en:'Polar form of complex numbers'}))}</h3><p>${esc(L({he:'גיליון 2 · שאלה 3א', en:'Sheet 2 · Question 3a'}))}</p></a>
+      </div>
+      <p class="note">${esc(L(T.hs))} <a href="${LEANGAME_URL}">${esc(L(T.hsText))}</a> · <a href="${location.pathname.startsWith('/uni/') && !location.hostname.endsWith('github.io') ? '../website/' : LEANGAME_URL}#/hs/trigonometry">${esc(L({he:'תרגול בטריגונומטריה לתיכון',en:'High-school trigonometry practice'}))}</a></p>
     </div></section>`;
   footer(document.getElementById('footer'));
 }

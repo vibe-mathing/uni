@@ -262,7 +262,7 @@ function viewLesson(n, sectionId) {
     ${items.length ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
     <div class="items">${items.map((it) => {
       const systemText = lessonSystemText(it);
-      const key = content?.key(it);
+      const key = content?.key(it) || it.lean?.match(/`([^`]+)`/)?.[1];
       const wording = content?.wording(it) || systemText.wording;
       const field = systemText.field;
       const matrices = content?.matrices[key];

@@ -7,6 +7,7 @@ import { words, grid, step, choice, ex } from './workbook-items.js';
 import { matchesSystemRow } from './sheet-three.js';
 import { fieldSheetWorkbook } from './field-sheets.js';
 import { complexSheet } from './complex-sheet.js';
+import { trigPractice } from './trig-practice.js';
 import { residueSheet } from './residue-sheet.js';
 import { matrixSheet } from './matrix-sheet.js';
 import { sheet4Homogeneous } from './sheet4-homogeneous.js';
@@ -35,6 +36,7 @@ const kernels = [
 ];
 
 export const workbook = [
+  ...trigPractice,
   ...fieldSheetWorkbook, ...complexSheet, ...residueSheet, ...matrixSheet,
   ...sheet4Homogeneous, ...sheet4Equivalence, ...sheet4Gauss,
   ex('ex1-4a',1,'4א',[

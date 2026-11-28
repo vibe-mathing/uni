@@ -12,6 +12,8 @@ for (const q of qs.filter(q => q.sheet)) {
   assert.ok(sheets.find(s => s.id === q.sheet)?.parts.some(p => p.id === q.part), q.id);
 }
 const solutions = {
+  'trig-unit-circle': [['5'], ['-6/10,0.8']],
+  'trig-quarter-turn': [['-8/10,0.6'], ['-4,3']],
   'ex1-4a':[['3,-1','8,1'],['2,3','13']],
   'ex1-4b':[['.20,-2/5'],['-4/5,-1.40']],
   'ex1-4c':[['2'],['-1,0']],
