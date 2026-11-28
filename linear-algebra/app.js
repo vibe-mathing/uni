@@ -4,6 +4,7 @@ import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
 import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
+import { worksheetField, systemConvention, lessonSystemText, solutionCountWording } from './system-fields.js';
 import { eliminations, eliminationLink, eliminationList, viewElimination, bindElimination } from './game/elimination-view.js';
 
 const T = {
@@ -176,7 +177,7 @@ function reasonCard(r, hit) {
     <div class="top"><span class="name">${md(lang() === 'he' ? r.he : r.en)}</span>
       <span class="badge ${RKIND_CLASS[r.kind] || 'k-note'}">${esc(L(RKIND[r.kind]))}</span>
       <a class="badge stage" href="${r.stage === 'later' ? '#/reasons?stage=later' : `#/lesson/${r.stage.replace('les', '')}`}">${esc(stageName(r.stage))}</a></div>
-    <p class="st">${md(lang() === 'he' ? r.heStatement : r.enStatement)}</p>
+    <p class="st">${md(L(solutionCountWording(r.id)) || (lang() === 'he' ? r.heStatement : r.enStatement))}</p>
     <div class="ln">${r.lean.length ? r.lean.map((n) => `<code>${esc(n.replace(/^LinAlg\./, ''))}</code>`).join(' ') : '<code>—</code>'}
       · <code>${esc(r.id)}</code></div>
   </div>`;
@@ -219,6 +220,7 @@ function viewLesson(n, sectionId) {
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.lesson))} ${n}</p>
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(T.lesson))} ${n}: ${esc(L(l.title))}</h1>
+    ${n === 3 || n === 4 ? `<p class="lede">${md(L(systemConvention))}</p>` : ''}
   </div></section>
   <section class="section" style="padding-top:6px"><div class="wrap">
     ${sections.length ? `${lesson3Navigation(sections, selected, l.items.length)}
@@ -227,14 +229,18 @@ function viewLesson(n, sectionId) {
     <div class="chips" role="group" aria-label="${esc(L(T.itemType))}">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>
     ${lang() === 'en' ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
     ${items.length ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
-    <div class="items">${items.map((it) => `
+    <div class="items">${items.map((it) => {
+      const { wording, field } = lessonSystemText(it);
+      return `
       <div class="item">
         <div class="lbl"><span class="badge k-${it.kind}">${esc(L(KIND[it.kind]))}</span>
           <span class="raw">${esc(it.label)}</span></div>
-        <div class="words" lang="he" dir="rtl">${m(it.wording)}</div>
+        ${field ? `<p class="source">${md(L(field))}</p>` : ''}
+        ${wording ? `<div class="words">${m(L(wording))}</div>`
+          : `<div class="words" lang="he" dir="rtl">${m(it.wording)}</div>`}
         <div class="lean">${m(it.lean)}</div>
         ${conceptPractice(n, it)}
-      </div>`).join('')}</div>
+      </div>`; }).join('')}</div>
   </div></section>
   <section class="section"><div class="wrap">
     <div class="section-head"><h2>${esc(L(T.unlocks))}</h2><p>${unlocks.length}</p></div>
@@ -283,12 +289,14 @@ function viewSheet(id) {
   <section class="section" style="padding-top:6px"><div class="wrap"><div class="parts">
     ${s.parts.map((p) => {
       const exercise = eliminationForPart(s.id, p.id);
+      const field = worksheetField(s.id, p.id);
       return `
     <article class="part" id="p-${esc(p.id)}">
       <div class="part-head"><span class="part-id">${esc(p.id)}</span>
         <h3>${esc(L(p.title))}</h3>
         <a class="badge stage" href="#/lesson/${esc(p.stage.replace('les', ''))}">${esc(stageName(p.stage))}</a>${pts(p)}</div>
       ${p.source ? `<p class="source" lang="he" dir="rtl">${esc(p.source)}</p>` : ''}
+      ${field ? `<p class="q">${md(L(field))}</p>` : ''}
       ${(lang() === 'he' ? p.text.he : p.text.en).map((t) => `<p class="q"${lang() === 'he' ? '' : ' dir="ltr"'}>${m(t)}</p>`).join('')}
       ${p.bullets.claim && exercise ? `<details class="outline"><summary>${esc(L(T.claim))}</summary><div class="v">${m(p.bullets.claim)}</div></details>`
         : p.bullets.claim ? `<div class="field claim"><b>${esc(L(T.claim))}</b><div class="v">${m(p.bullets.claim)}</div></div>` : ''}

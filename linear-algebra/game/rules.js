@@ -19,6 +19,7 @@ import {
   parseLaw, show, lean, same, positions, match, inst, diffPositions, abstractAt, vars, hasNum,
 } from './expr.js';
 import { eqPoly, combination, leanCombination } from './poly.js';
+import { checkFieldMember, inverseBases, inverseNonzeroRows, missingInverseCondition } from './inverse-conditions.js';
 import { connect, discoverLaws, usesOf, unflat, nkey, bridge, matchAll, withStrict, withMod, collectHelp } from './multi.js';
 
 const L = (s) => parseLaw(s);
@@ -32,6 +33,8 @@ export const REASONS = [
   // ---------- logic ----------
   { id: 'given', group: 'logic', kind: 'given', he: 'נתון', en: 'Given',
     st: { he: 'הטענה היא אחד הנתונים.', en: 'The claim is one of the givens.' } },
+  { id: 'fieldMember', group: 'logic', kind: 'fieldMember', he: 'שייכות לשדה וקיום הפכי', en: 'Field membership and existence of an inverse',
+    st: { he: 'אם x ≠ 0 בשדה F, ההופכי הכפלי שלו קיים ואפשר לכתוב x⁻¹ ∈ F.', en: 'If x ≠ 0 in the field F, its multiplicative inverse exists and you can write x⁻¹ ∈ F.' } },
   { id: 'trans', group: 'logic', kind: 'trans', he: 'טרנזיטיביות', en: 'Transitivity',
     st: { he: 'אם x = y ו-y = z, אז x = z (שרשרת של שורות).', en: 'If x = y and y = z, then x = z (a chain of rows).' } },
   { id: 'symm', group: 'logic', kind: 'symm', he: 'סימטריה', en: 'Symmetry',
@@ -587,7 +590,13 @@ export function inferAxioms(q, claim, rows, opts) {
 }
 
 export function inferLaws(q, claim, rows, opts, axiomsOnly = false) {
-  if (q.level < 2) return '';
+  if (q.level < 2 || claim.k === 'inField') return '';
+  if (rows.some(r => r.claim.k === 'inField')) {
+    const certificates = rows.filter(r => r.claim.k === 'inField');
+    const evidence = inverseNonzeroRows(certificates);
+    if (evidence.length !== certificates.length) return '';
+    rows = [...rows.filter(r => r.claim.k !== 'inField'), ...evidence];
+  }
   const main = rows.filter((r) => r.claim.k !== '≠');
   if (main.length > 1 || (!main.length && claim.k !== '=')) return '';
   const from = main.length ? main[0].claim : claim.a;
@@ -597,7 +606,7 @@ export function inferLaws(q, claim, rows, opts, axiomsOnly = false) {
   // Automatic lookup runs during typing. Large expressions remain available to the manual checker.
   if (terms.length > 48) return '';
   const laws = q.allowed.map(id => REASON[id]).filter(r => r?.kind === 'law' && (!axiomsOnly || r.group === 'axiom'));
-  const passes = (ids) => ids && checkStep(claim, ids, rows, [], opts).ok;
+  const passes = (ids) => ids && checkStep(claim, ids, rows, opts.givens ?? [], opts).ok;
   // Prefer the particular axiom the student wrote, even if tidy mode also proves the equality.
   const direct = laws.find((r) => checkLaw(r, claim, rows).ok);
   // In free mode matching subsets of a long flat sum/product grows exponentially.
@@ -620,12 +629,19 @@ function checkLawsRow(ids, claim, rows, opts) {
   }
   const max = opts.perRow || 3;
   const free = Boolean(opts.free);
+  // connect uses a signed 32-bit mask for the selected reasons. The UI normally has ≤3 slots.
+  if (ids.length > 30) return no('פצלו את רשימת החוקים לכמה שורות.', 'Split this list of laws into several rows.');
+  if (ids.length === 1 && free && AC_LAWS.has(ids[0])) {
+    const direct = checkLaw(reasons[0], claim, rows);
+    if (direct.ok) return direct;
+  }
   if (counted(ids, free).length > max) {
     return max === 1
       ? no('בלי ההקלה "עד 3 חוקים בשורה" כל שורה היא חוק אחד. פצלו את השורה.', 'Without the help "up to 3 laws per row", each row is one law. Split the row.')
       : no(`בשורה אחת אפשר לבחור עד ${max} חוקים. פצלו לשתי שורות.`, `A row may list at most ${max} laws. Split it into two rows.`);
   }
-  const laws = counted(ids, free).map((id) => ({ id, uses: usesOf(REASON[id]) }));
+  // A named bookkeeping law is free against the limit, but must witness an actual change.
+  const laws = ids.map((id) => ({ id, uses: usesOf(REASON[id]) }));
   const neRows = rows.filter((r) => r.claim.k === '≠');
   const main = rows.filter((r) => r.claim.k !== '≠');
   if (main.length > 1) return citation('חוקים מופעלים על שורה אחת לכל היותר.', 'Laws apply to at most one row.');
@@ -636,9 +652,16 @@ function checkLawsRow(ids, claim, rows, opts) {
       return p && (p === 'rfl' ? main[0].name : `Eq.mp (${p}) ${main[0].name}`);
     }
     return claim.k === '=' ? connect(claim.a, claim.b, ls, ctx) : null;
-  });
+  }, ids);
   const res = attempt(laws);
   if (res) return ok(res);
+  const from = main.length ? main[0].claim : claim.a;
+  const to = main.length ? claim : claim.b;
+  if (free && ids.length === 1 && (ids[0] === 'ax2' || ids[0] === 'ax6') &&
+      from && to && nkey(from) === nkey(to)) {
+    return no('חוק הקיבוץ משנה את הסוגריים ושומר על הסדר. בדקו אם השורה מחליפה בין איברים.',
+      'Associativity changes the parentheses and preserves order. Check whether this step swaps operands.');
+  }
   // Every listed law must be used: say which one the row does not need.
   for (let i = 0; laws.length > 1 && i < laws.length; i++) {
     if (attempt(laws.filter((_, j) => j !== i))) {
@@ -676,6 +699,38 @@ export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
   const opts = typeof mode === 'string' ? { ctx: mode } : { ctx: 'axioms', ...mode };
   if (opts.free === undefined) opts.free = Boolean(opts.multi);
   const ids = String(reasonId || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const verified = opts.verified ?? rows;
+  if (ids.length === 1 && ids[0] === 'fieldMember') {
+    const result = checkFieldMember(claim, rows, verified, givens, opts);
+    return result.ok ? { ...result, help: [] } : result;
+  }
+  if (claim.k === 'inField' && !(ids.length === 1 && ids[0] === 'given')) {
+    return no('לטענת שייכות בחרו בנימוק שייכות לשדה.', 'For a membership claim, choose field membership.');
+  }
+  const bases = inverseBases(claim);
+  // Membership can supply a side condition, never an equality premise.
+  const usesInverseLaw = ids.includes('ax8');
+  if (rows.some(r => r.claim.k === 'inField')) {
+    const single = ids.length === 1 && REASON[ids[0]];
+    const takesNonzero = single && (single.kind === 'elim' || [].concat(single.thm || []).some(form => form.premises.some(p => p.k === '≠')));
+    if (!usesInverseLaw && !takesNonzero && ids[0] !== 'mulBoth') return citation('הנימוק שבחרתם אינו מקבל שורת שייכות.', 'This reason does not take a membership row.');
+    const certificates = rows.filter(r => r.claim.k === 'inField');
+    const evidence = inverseNonzeroRows(certificates);
+    if (evidence.length !== certificates.length) return citation('נדרש נימוק לקיום ההופכי.', 'This inverse needs an existence proof.');
+    rows = [...rows.filter(r => r.claim.k !== 'inField'), ...evidence];
+  }
+  if (ids.length === 1 && ids[0] === 'mulBoth' && bases.length) {
+    rows = rows.filter(r => !inverseNonzeroRows([r]).some(p => bases.some(t => same(t, p.claim.a))));
+  }
+  if (usesInverseLaw) {
+    // Explicit side conditions retain their force, even when another row would work.
+    const explicit = rows.filter(r => r.claim.k === '≠');
+    const sources = explicit.length || opts.explicitInverse ? explicit : verified;
+    rows = [...rows.filter(r => r.claim.k !== '≠'), ...inverseNonzeroRows(sources)];
+    if (!explicit.length && bases.some(t => t.k === '1')) {
+      rows.push({ name: 'h.zero_ne_one.symm', claim: { k: '≠', a: { k: '1' }, b: { k: '0' } } });
+    }
+  }
   let [res, used] = collectHelp(() => withMod(opts.mod, () => checkStepInner(claim, ids, rows, givens, opts)));
   // An equation may be written either way round: x = y and y = x are the same statement (so are
   // x ≠ y and y ≠ x). Each try keeps its own record of the help used.
@@ -686,10 +741,13 @@ export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
     if (r2.ok) { res = ok(`(${r2.lean}).symm`); used = u2; }
     else if (r2.nonzero && !res.nonzero) res = r2;
   }
+  if (bases.length && claim.k !== 'inField' && (res.ok || (res.nonzero && bases.some(t => same(t, res.nonzero))))) {
+    const missing = missingInverseCondition(claim, verified, givens, opts);
+    if (missing) return missing;
+  }
   if (res.ok) {
-    // Bookkeeping the student wrote out (by listing its axiom) is their own step, not help.
-    const own = { order: ['ax1', 'ax2', 'ax5', 'ax6'], zero: ['ax3', 'zeroAdd'], one: ['ax7', 'mulOne'] };
-    const kinds = ['order', 'zero', 'one', 'arith'].filter((k) => used.has(k) && !(own[k] || []).some((id) => ids.includes(id)));
+    // Named rewrites have their own proof terms. Only bridges actually used are help.
+    const kinds = ['order', 'zero', 'one', 'arith'].filter((k) => used.has(k));
     res.help = [...(counted(ids, opts.free).length > 1 ? ['several'] : []), ...kinds];
   }
   return res;
@@ -741,6 +799,7 @@ function checkOriented(reason, claim, rows, givens, ctx, loose = false, opts = {
  */
 export function closesGoal(claim, goal, rowName, mode = null) {
   if (same(claim, goal)) return rowName;
+  if (claim.k === 'inField' || goal.k === 'inField') return null;
   const swapped = claim.k === '=' ? { k: '=', a: claim.b, b: claim.a } : null;
   if (swapped && same(swapped, goal)) return `${rowName}.symm`;
   if (!mode || !(mode.free ?? mode.multi)) return null;
@@ -762,6 +821,7 @@ export function exportLean(thmName, givens, goal, steps, finish, mode = 'axioms'
   const vs = new Set();
   for (const g of givens) vars(g.claim, vs);
   vars(goal, vs);
+  for (const step of steps) vars(step.claim, vs);
   const varList = [...vs].sort().join(' ');
   // Concrete modular facts used in a contradiction proof can be proved directly in Lean.
   const numericGivens = ctx === 'zmod' && assume ? givens.filter((g) => checkEvalZn(g.claim, [], mod).ok) : [];
@@ -770,6 +830,11 @@ export function exportLean(thmName, givens, goal, steps, finish, mode = 'axioms'
   const lines = steps.map((s, i) => `  have r${i + 1} : ${lean(s.claim)} := ${s.lean}`);
   if (ctx === 'zmod') {
     const prime = `have : Fact (Nat.Prime ${mod}) := ⟨by decide⟩`;
+    const inverseProof = assume ? [
+      '    intro x hx',
+      '    obtain ⟨b, hb⟩ := h.exists_inv x hx',
+      '    exact ZMod.mul_inv_of_unit x ⟨⟨x, b, hb, (mul_comm b x).trans hb⟩, rfl⟩',
+    ] : [`    ${prime}`, '    exact fun x hx => mul_inv_cancel₀ hx'];
     return [
       'section',
       `local notation "F" => ZMod ${mod}`,
@@ -782,11 +847,10 @@ export function exportLean(thmName, givens, goal, steps, finish, mode = 'axioms'
         '    exact LinAlg.fieldAxioms F',
       ]),
       '  have hneg : ∀ x : F, x + -x = 0 := fun x => add_neg_cancel x',
-      ...(assume ? [] : [
+      ...(!assume || steps.some(s => s.lean.includes('hinv')) ? [
         '  have hinv : ∀ x : F, x ≠ 0 → x * x⁻¹ = 1 := by',
-        `    ${prime}`,
-        '    exact fun x hx => mul_inv_cancel₀ hx',
-      ]),
+        ...inverseProof,
+      ] : []),
       ...lines,
       `  exact ${finish}`,
       'end',

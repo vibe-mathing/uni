@@ -25,9 +25,10 @@ const T = {
 };
 
 // Symbols that the playable statements spell out, and short examples independent of the model proofs.
-const symbols = { ax8: 'x⁻¹', elim: '∨', noZeroDiv: '∨', evalZn: 'ℤₙ mod' };
+const symbols = { ax8: 'x⁻¹', fieldMember: '∈', elim: '∨', noZeroDiv: '∨', evalZn: 'ℤₙ mod' };
 export const reasonExamples = {
   given: 'u = v ⇒ u = v', trans: 'u = v, v = w ⇒ u = w', symm: 'u = v ⇒ v = u',
+  fieldMember: 'x ≠ 0 ⇒ x⁻¹ ∈ F',
   subst: 'u = v, w = u + 1 ⇒ w = v + 1', addBoth: 'u = v ⇒ u + w = v + w',
   mulBoth: 'u = v ⇒ u·w = v·w', elim: 'u = 0 ∨ v = 0, u ≠ 0 ⇒ v = 0',
   contra: 'u = v, u ≠ v ⇒ ⊥', evalZn: 'ℤ₅ ∶ 3 + 4 = 2', rearrange: '(u + 0) + v = v + u',
@@ -86,7 +87,7 @@ export function searchReasons(index, query, q, mode, lawsOnly) {
     if (!term && status !== 'available') continue;
     let rank = 0;
     if (term && !entry.titles.includes(term)) {
-      if (entry.titles.some((s) => s.includes(term))) rank = 1;
+      if (entry.titles.some((s) => s.includes(term)) || (symbolQuery && normalized(symbols[entry.rule?.id]).includes(term))) rank = 1;
       else if (entry.terms.some((s) => s.includes(term))) rank = 2;
       else continue;
     }

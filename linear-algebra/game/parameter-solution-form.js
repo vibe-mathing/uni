@@ -1,13 +1,29 @@
 import { L, esc } from '../../assets/js/shell.js';
-import { checkParameterExpressions } from './parameter-expressions.js';
+import { checkUniqueSolution, checkParameterExpressions } from './parameter-expressions.js';
+import { checkGeneralElement } from './general-element.js';
+import { generalElementInput, generalElementMessage, generalElementResult } from './general-element-view.js';
+import { columnVector } from './basic-answer.js';
 
 const text = (he, en) => L({ he, en });
 const axes = ['x₁', 'x₂', 'x₃'];
 const sections = [
-  { part: 'unique', variable: 'a', title: { he: 'הפתרון היחיד', en: 'Unique solution' }, when: 'a ≠ ±1' },
+  { part: 'unique', variable: 'a', title: { he: 'הפתרון היחיד', en: 'Unique solution' }, when: 'a ∈ ℝ ∖ {−1, 1}' },
   { part: 'family', variable: 't', title: { he: 'קבוצת הפתרונות', en: 'Solution set' }, when: 'a = 1' },
 ];
 const keyOf = (part, i) => part + 'X' + (i + 1);
+const fixedParameter = { a: '1' };
+const familyMatrix = [['1','1','1','1'], ['0','1','2','1'], ['0','0','0','0']];
+function coordinateFamily(values) {
+  if (values.familyMode) return values.familyMode === 'coordinates';
+  return axes.some((_, i) => Boolean(values[keyOf('family', i)]));
+}
+function familySelector(coordinates) {
+  return `<label>${text('אופן הזנת קבוצת הפתרונות', 'How to enter the solution set')}
+    <select data-control="familyMode">
+      <option value="element"${coordinates ? '' : ' selected'}>${text('ביטוי לאיבר כללי', 'General element in one expression')}</option>
+      <option value="coordinates"${coordinates ? ' selected' : ''}>${text('קואורדינטה אחר קואורדינטה', 'One coordinate at a time')}</option>
+    </select></label>`;
+}
 const symbols = [
   ['+', 'חיבור', 'Add'], ['−', 'חיסור', 'Subtract'], ['·', 'כפל', 'Multiply'],
   ['/', 'קו שבר', 'Fraction slash'], ['(', 'סוגר פותח', 'Open parenthesis'],
@@ -17,8 +33,15 @@ const symbols = [
 export function solutionForm(values) {
   const fields = sections.map(({ part, variable, title, when }) => {
     const name = L(title);
+    const isFamily = part === 'family';
+    const selector = isFamily ? familySelector(coordinateFamily(values)) : '';
+    const legend = `<legend>${name} · <bdi dir="ltr">${when}</bdi></legend>`;
+    if (isFamily && !coordinateFamily(values)) {
+      return `<fieldset class="param-case expression-case">${legend}${selector}
+        ${generalElementInput('familyElement', values.familyElement ?? '', axes.length)}</fieldset>`;
+    }
     const instructions = part === 'unique'
-      ? text('כתבו כל קואורדינטה כביטוי ב־a.', 'Write each coordinate as an expression in a.')
+      ? text('כתבו את שלוש הקואורדינטות של הפתרון ב־ℝ³ כביטויים ב־a.', 'Write the three coordinates of the solution in ℝ³ as expressions in a.')
       : text('תארו את כל הפתרונות בעזרת פרמטר חופשי <bdi dir="ltr">t ∈ ℝ</bdi>. כתבו כל קואורדינטה בצורה <bdi dir="ltr">mt + b</bdi> עם מקדמים קבועים.',
           'Describe the whole solution set using a free parameter t ∈ ℝ. Write each coordinate in the form mt + b with constant coefficients.');
     const coordinates = axes.map((axis, i) => {
@@ -34,7 +57,7 @@ export function solutionForm(values) {
     const keys = [[variable, variable, variable], ...symbols].map(([symbol, he, en]) =>
       `<button type="button" class="btn-ghost" data-parameter-symbol="${symbol}"
         aria-controls="param-${keyOf(part, 0)}" aria-label="${name} · ${text(he, en)}">${symbol}</button>`).join('');
-    return `<fieldset class="param-case expression-case"><legend>${name} · <bdi dir="ltr">${when}</bdi></legend>
+    return `<fieldset class="param-case expression-case">${legend}${selector}
       <p>${instructions}</p>${coordinates}
       <div class="expression-target">${text('מקשים עבור', 'Keys for')} <bdi dir="ltr" data-keypad-axis>${axes[0]}</bdi></div>
       <div class="expression-keys" dir="ltr" role="group" aria-label="${name} · ${text('מקשי ביטויים', 'Expression keys')}">${keys}</div>
@@ -52,7 +75,7 @@ export function focusSolutionInput(input) {
 
 export function advanceSolutionInput(event) {
   if (event.key !== 'Enter' || event.isComposing || !event.target.matches('input[data-axis]')) return;
-  const inputs = Array.from(event.target.form.querySelectorAll('input[data-axis]'));
+  const inputs = Array.from(event.target.form.querySelectorAll('input[data-axis], [data-key="familyElement"]'));
   const next = inputs[inputs.indexOf(event.target) + 1];
   if (next) {
     event.preventDefault();
@@ -62,7 +85,12 @@ export function advanceSolutionInput(event) {
 
 export function checkSolutionAnswer(values) {
   const [unique, family] = sections.map(({ part }) => axes.map((_, i) => values[keyOf(part, i)] ?? ''));
-  const error = checkParameterExpressions(unique, family);
+  const coordinates = coordinateFamily(values);
+  const error = coordinates ? checkParameterExpressions(unique, family) : checkUniqueSolution(unique);
+  if (!error && !coordinates) {
+    const code = checkGeneralElement(familyMatrix, values.familyElement, fixedParameter);
+    return code ? { key: 'familyElement', message: generalElementMessage(code) } : null;
+  }
   if (!error) return null;
   const { part, index, code } = error;
   const variable = part === 'unique' ? 'a' : 't';
@@ -84,8 +112,12 @@ export function checkSolutionAnswer(values) {
 
 export function solutionResult(values) {
   return sections.map(({ part, title, when }) => {
-    const tuple = '(' + axes.map((_, i) => esc(values[keyOf(part, i)])).join(', ') + ')';
-    const math = part === 'unique' ? `(x₁, x₂, x₃) = ${tuple}` : `S = { ${tuple} | t ∈ ℝ }`;
-    return `<h3>${L(title)} · <bdi dir="ltr">${when}</bdi></h3><p class="elim-set" dir="ltr">${math}</p>`;
+    const heading = `<h3>${L(title)} · <bdi dir="ltr">${when}</bdi></h3>`;
+    if (part === 'family' && !coordinateFamily(values)) {
+      return heading + generalElementResult(values.familyElement, fixedParameter);
+    }
+    const column = columnVector(axes.map((_, i) => values[keyOf(part, i)]));
+    const math = part === 'unique' ? `x = ${column}` : `S = { ${column} | t ∈ ℝ }`;
+    return heading + `<p class="elim-set" dir="ltr">${math}</p>`;
   }).join('');
 }

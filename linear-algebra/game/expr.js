@@ -2,7 +2,8 @@
 //
 // Terms:  { k: 'var', n }  { k: '0' }  { k: '1' }  { k: '+', a, b }  { k: '*', a, b }
 //         { k: "neg", a }  { k: "inv", a }  { k: "num", v } (a numeral 2, 3, …)
-// Claims: { k: '=', a, b }  { k: '≠', a, b }  { k: 'or', a, b }  { k: 'false' } (a contradiction, ⊥)
+// Claims: { k: '=', a, b }  { k: '≠', a, b }  { k: 'or', a, b }  { k: 'false' } (⊥)
+//         { k: 'inField', a } (membership of a single term in the field F)
 // Pattern variables (in laws): { k: 'pv', n }.
 //
 // Notation follows the course: a − b means a + (−b), a² means a·a, ab means a·b,
@@ -19,7 +20,7 @@ function loneV(s, i, out) {
   if (!/[vV]/.test(s[i]) || !/\s/.test(s[i - 1] || '') || !/^\s/.test(s.slice(i + 1))) return false;
   const lastOr = out.map((t) => t.t).lastIndexOf('or');
   const since = out.slice(lastOr + 1);
-  const ends = since.length && ['var', 'num', '0', '1', ')', 'inv', 'sq', 'cube'].includes(since[since.length - 1].t);
+  const ends = since.length && ['var', 'num', '0', '1', ')', 'inv', 'sq', 'cube', 'pow'].includes(since[since.length - 1].t);
   return Boolean(ends && since.some((t) => t.t === 'eq' || t.t === 'ne') && /=|≠|!=/.test(s.slice(i + 1)));
 }
 
@@ -32,34 +33,40 @@ function tokenize(src) {
     if (/\s/.test(c)) { i++; continue; }
     const rest = s.slice(i);
     let m;
-    if ((m = rest.match(/^(⁻¹|\^\s*[({]?\s*-\s*1\s*[)}]?)/))) { out.push({ t: 'inv', i }); i += m[0].length; continue; }
-    if ((m = rest.match(/^(²|\^\s*[({]?\s*2\s*[)}]?)/))) { out.push({ t: 'sq', i }); i += m[0].length; continue; }
-    if ((m = rest.match(/^(³|\^\s*[({]?\s*3\s*[)}]?)/))) { out.push({ t: 'cube', i }); i += m[0].length; continue; }
-    // Other powers a^k (k ≥ 4, up to 12) and the superscripts ⁴ … ⁹.
-    if ((m = rest.match(/^\^\s*[({]?\s*(\d+)\s*[)}]?/))) {
-      const k = Number(m[1]);
-      if (k < 1 || k > 12) throw new ParseError('powers from 1 to 12 only', i, 'power');
-      out.push({ t: 'pow', k, i }); i += m[0].length; continue;
+    if (rest.startsWith('⁻¹')) { out.push({ t: 'inv', i }); i += 2; continue; }
+    if (c === '²' || c === '³') { out.push({ t: c === '²' ? 'sq' : 'cube', i }); i++; continue; }
+    if (c === '^') {
+      m = rest.match(/^\^\s*(?:\(\s*(-?\s*\d+)\s*\)|\{\s*(-?\s*\d+)\s*\}|(-?\s*\d+))/);
+      if (!m) throw new ParseError('expected an exponent', i, 'power');
+      const k = Number((m[1] ?? m[2] ?? m[3]).replace(/\s/g, ''));
+      if (k !== -1 && (k < 1 || k > 12)) throw new ParseError('unsupported power', i, 'power');
+      out.push({ t: k === -1 ? 'inv' : 'pow', k, i }); i += m[0].length; continue;
     }
     if ((m = rest.match(/^[⁴⁵⁶⁷⁸⁹]/))) { out.push({ t: 'pow', k: '⁴⁵⁶⁷⁸⁹'.indexOf(m[0]) + 4, i }); i++; continue; }
     // A contradiction: ⊥, סתירה, or "false".
     if ((m = rest.match(/^(⊥|סתירה|false(?![a-z])|contradiction)/i))) { out.push({ t: 'false', i }); i += m[0].length; continue; }
     if ((m = rest.match(/^(≠|!=|=\/=|\/=|<>|=!)/))) { out.push({ t: 'ne', i }); i += m[0].length; continue; }
+    if (c === '∈' || (/^in\b/i.test(rest) && !/[a-zA-Z\d]/.test(s[i - 1] || ''))) {
+      out.push({ t: 'member', i }); i += c === '∈' ? 1 : 2; continue;
+    }
     // "or": ∨, או, or, ||, |, \/, and a lone v or V between two equations (a = 1 v a = −1).
     if ((m = rest.match(/^(∨|או|\|\||\||\\\/|or(?=[\s(]|$))/i)) || (loneV(s, i, out) && (m = [c]))) {
       out.push({ t: 'or', i }); i += m[0].length; continue;
     }
     if ((m = rest.match(/^(\d+)(_F|_\{F\}|F)?/))) {
       const v = Number(m[1]);
+      if (!Number.isSafeInteger(v)) throw new ParseError('numeral too large', i, 'numeral');
       out.push(v <= 1 ? { t: String(v), i } : { t: "num", v, i });
       i += m[0].length;
       continue;
     }
+    if (c === 'F') { out.push({ t: 'field', i }); i++; continue; }
     if (/[a-zA-Z]/.test(c)) { out.push({ t: 'var', n: c, i }); i++; continue; }
     if (c === '=') { out.push({ t: 'eq', i }); i++; continue; }
     if (c === '+') { out.push({ t: '+', i }); i++; continue; }
     if (c === '-') { out.push({ t: '-', i }); i++; continue; }
     if (c === '·' || c === '*') { out.push({ t: '*', i }); i++; continue; }
+    if (c === '/' || c === '÷') { out.push({ t: '/', i }); i++; continue; }
     if (c === '(' || c === ')') { out.push({ t: c, i }); i++; continue; }
     throw new ParseError(`unexpected "${c}"`, i, 'symbol');
   }
@@ -121,6 +128,11 @@ function parser(tokens) {
     let e = unary();
     for (;;) {
       if (peek().t === '*') { next(); e = mul(e, unary()); }
+      else if (peek().t === '/') {
+        next();
+        const inverse = inv(unary());
+        e = e.k === '1' ? inverse : mul(e, inverse);
+      }
       else if (startsAtom(peek())) e = mul(e, postfix());
       else return e;
     }
@@ -133,23 +145,30 @@ function parser(tokens) {
       else return e;
     }
   }
-  function rel() {
+  function rel(allowMembership = false) {
     const a = sum();
     const t = peek().t;
     if (t === 'eq') { next(); return { k: '=', a, b: sum() }; }
     if (t === 'ne') { next(); return { k: '≠', a, b: sum() }; }
-    throw new ParseError('expected "=" or "≠"', peek().i, 'relation');
+    if (allowMembership && t === 'member') {
+      next();
+      if (peek().t !== 'field') throw new ParseError('expected the field F', peek().i, 'field');
+      next();
+      return { k: 'inField', a };
+    }
+    throw new ParseError('expected a relation', peek().i, 'relation');
   }
   function claim() {
     if (peek().t === 'false') { next(); return { k: 'false' }; }
-    let e = rel();
+    let e = rel(true);
+    if (e.k === 'inField') return e;
     while (peek().t === 'or') { next(); e = { k: 'or', a: e, b: rel() }; }
     return e;
   }
   return { claim, sum, done: () => peek().t === 'end', pos: () => peek().i };
 }
 
-/** Parse a claim (an equation, `≠`, or a disjunction of them). Throws ParseError. */
+/** Parse an equation, inequation, disjunction, contradiction or field membership claim. */
 export function parseClaim(src) {
   const ps = parser(tokenize(src));
   const e = ps.claim();
@@ -227,6 +246,7 @@ export function show(e) {
     case '≠': return `${show(e.a)} ≠ ${show(e.b)}`;
     case 'or': return `${show(e.a)} ∨ ${show(e.b)}`;
     case 'false': return '⊥';
+    case 'inField': return `${show(e.a)} ∈ F`;
     default: throw new Error(`show: ${e.k}`);
   }
 }
@@ -246,6 +266,15 @@ export function lean(e) {
     case '≠': return `(${lean(e.a)} ≠ ${lean(e.b)})`;
     case 'or': return `(${lean(e.a)} ∨ ${lean(e.b)})`;
     case 'false': return 'False';
+    case 'inField': {
+      // In the course, existence of the multiplicative inverse includes the nonzero
+      // condition and the inverse law. Lean has a total inverse even at zero.
+      if (e.a.k === 'inv') {
+        const x = lean(e.a.a);
+        return `(${x} ≠ (0 : F) ∧ ${x} * ${lean(e.a)} = (1 : F))`;
+      }
+      return `(${lean(e.a)} ∈ (Set.univ : Set F))`;
+    }
     default: throw new Error(`lean: ${e.k}`);
   }
 }

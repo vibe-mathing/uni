@@ -8,7 +8,7 @@
 // reason "calculation in ℤₙ". For n prime ℤₙ is a field; with `assume: true` the question
 // assumes the field axioms for ℤₙ and asks for a contradiction (⊥), which shows ℤₙ is no field.
 
-const LOGIC = ['given', 'trans', 'symm', 'subst', 'addBoth', 'mulBoth', 'elim'];
+const LOGIC = ['given', 'fieldMember', 'trans', 'symm', 'subst', 'addBoth', 'mulBoth', 'elim'];
 const AXIOMS = ['ax1', 'ax2', 'ax3', 'ax4', 'ax5', 'ax6', 'ax7', 'ax8', 'ax9'];
 const BASIC = [...LOGIC, ...AXIOMS];
 const THMS = ['cancelAdd', 'zeroAdd', 'mulOne', 'addMul', 'mulZero', 'negDef', 'negNeg', 'signs',

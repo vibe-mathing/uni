@@ -9,6 +9,11 @@
 
 import './lesson-3-sections.mjs';
 import './gaussian.mjs';
+import './free-coordinates.mjs';
+import './system-answer-fields.mjs';
+import './explicit-laws.mjs';
+import './field-membership-notation.mjs';
+import './inverse-conditions.mjs';
 import './reason-search.mjs';
 import './step-assistance.mjs';
 import './lesson-practice.mjs';
@@ -23,6 +28,8 @@ let failures = 0;
 const fail = (msg) => { failures++; console.log('FAIL', msg); };
 
 const givensOf = (q) => q.givens.map((g, i) => ({ name: `g${i + 1}`, claim: parseClaim(g) }));
+const checkedRow = (claim, result, steps) => ({ name: 'r' + (steps.length + 1), claim,
+  lean: result.lean, certifiedInverse: result.certifiedInverse });
 
 // Run a table; returns { steps, finish } or throws on the first rejected row.
 function runTable(q, rows) {
@@ -35,11 +42,11 @@ function runTable(q, rows) {
     if (reason.split(',').some((r) => !q.allowed.includes(r))) throw new Error(`row ${i + 1}: reason ${reason} not allowed`);
     const rowsCited = cited.map((n) => {
       if (n < 1 || n > steps.length) throw new Error(`row ${i + 1}: bad citation ${n}`);
-      return { name: `r${n}`, claim: steps[n - 1].claim };
+      return steps[n - 1];
     });
-    const res = checkStep(claim, reason, rowsCited, givens, modeOf(q));
+    const res = checkStep(claim, reason, rowsCited, givens, { ...modeOf(q), verified: steps });
     if (!res.ok) throw new Error(`row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
-    steps.push({ claim, lean: res.lean });
+    steps.push(checkedRow(claim, res, steps));
     finish = finish || closesGoal(claim, goal, `r${i + 1}`, modeOf(q));
   });
   if (!finish) throw new Error('the goal is never reached');
@@ -118,9 +125,9 @@ function acceptSteps(label, qid, rows) {
   try {
     rows.forEach(([src, reason, cited], i) => {
       const claim = parseClaim(src);
-      const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens, modeOf(q));
+      const res = checkStep(claim, reason, cited.map(n => steps[n - 1]), givens, { ...modeOf(q), verified: steps });
       if (!res.ok) throw new Error(`row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
-      steps.push({ claim, lean: res.lean });
+      steps.push(checkedRow(claim, res, steps));
     });
     const last = steps[steps.length - 1].claim;
     leanThms.push(exportLean(`reversed_${leanThms.length}`, givens, last, steps, `r${steps.length}`, modeOf(q)));
@@ -198,10 +205,10 @@ function rejectLast(label, qid, rows, needle) {
   const steps = [];
   for (const [i, [src, reason, cited]] of rows.entries()) {
     const claim = parseClaim(src);
-    const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens, modeOf(q));
+    const res = checkStep(claim, reason, cited.map(n => steps[n - 1]), givens, { ...modeOf(q), verified: steps });
     if (i < rows.length - 1) {
       if (!res.ok) { fail(`${label}: row ${i + 1} should pass: ${res.msg.en}`); return; }
-      steps.push({ claim, lean: res.lean });
+      steps.push(checkedRow(claim, res, steps));
     } else if (res.ok) fail(`accepted a wrong row: ${label}`);
     else if (!res.msg.en.includes(needle)) fail(`${label}: refused, but with "${res.msg.en}"`);
     else console.log(`ok   rejected: ${label} — ${res.msg.en}`);
@@ -216,9 +223,20 @@ rejectLast('a law missing (the inverse axiom)', 'cancel-mul', [
   ['a ≠ 0', 'given', []], ['a·b = a·c', 'given', []], ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [2]],
   ['b = c', 'ax7', [3, 1]],
 ], 'does not follow');
-rejectLast('the inverse axiom without a ≠ 0, several laws', 'cancel-mul', [
-  ['a·b = a·c', 'given', []], ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [1]], ['b = c', 'ax8', [2]],
-], 'cite a row with a ≠ 0');
+rejectLast('multiplication by an inverse before establishing its existence', 'cancel-mul', [
+  ['a·b = a·c', 'given', []], ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [1]],
+], 'Before using the inverse');
+acceptSteps('declare the inverse of 2 and use the declaration for axiom 8', 'neg-self', [
+  ['a=-a', 'given', []], ['2*a=0', 'calc', [1]], ['2^{-1} in F', 'fieldMember', []],
+  ['(2*a)/2=0/2', 'mulBoth', [2]], ['2*(1/2)=1', 'ax8', [3]],
+  ['a=0', 'calc', [4,5]],
+]);
+acceptSteps('ordinary field membership and the inverse of one', 'cancel-add', [
+  ['x in F', 'fieldMember', []], ['1^-1 in F', 'fieldMember', []], ['1*1^-1=1', 'ax8', []],
+]);
+acceptSteps('declare a unit while assuming the field axioms in ℤ₁₂', { level: 2, zmod: 12, assume: true, givens: ['5!=0'] }, [
+  ['5^{-1} in F', 'fieldMember', []], ['5*(1/5)=1', 'ax8', [1]],
+]);
 rejectLast('a claim with conditions combined with a law', 'cancel-mul', [['a·b = a·c', 'given', []], ['b = c', 'negDef,ax9', [1]]], 'stands alone');
 rejectLast('an inference rule combined with a law', 'cancel-mul', [['a·b = a·c', 'given', []], ['a·b·1 = a·c·1', 'mulBoth,ax9', [1]]], 'stands alone');
 rejectLast('bookkeeping is not distributivity', 'diff-sq', [['a·(b + c) = a·b + a·c', 'rearrange', []]], 'not the same expression');
@@ -244,7 +262,7 @@ acceptSteps('order and brackets need no law', 'neg-sum', [['(a + b) + ((-a) + (-
 acceptSteps('one instance at two places counts once', { level: 2, givens: ['a ≠ 0', 'a·a⁻¹·b = a·a⁻¹·c'] }, [
   ['a ≠ 0', 'given', []], ['a·a⁻¹·b = a·a⁻¹·c', 'given', []], ['1·b = 1·c', 'ax8', [2, 1]],
 ]);
-acceptSteps('commutativity listed is free', 'neg-neg', [['a + (-a) = 0', 'ax4,ax1', []]]);
+acceptSteps('listed commutativity supplies the swap', 'neg-neg', [['(-a) + a = 0', 'ax4,ax1', []]]);
 acceptSteps('a law used backwards (factoring)', 'zero-mul', [['b·0 + b·0 = b·(0 + 0)', 'ax9', []]]);
 
 // ---------- the two helps, switched off and on; the help each row reports ----------
@@ -263,9 +281,9 @@ function runEase(label, qid, rows, ease) {
   let finishRow = 0;
   for (const [i, [src, reason, cited]] of rows.entries()) {
     const claim = parseClaim(src);
-    const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens, mode);
+    const res = checkStep(claim, reason, cited.map(n => steps[n - 1]), givens, { ...mode, verified: steps });
     if (!res.ok) throw new Error(`${label}: row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
-    steps.push({ claim, lean: res.lean });
+    steps.push(checkedRow(claim, res, steps));
     help.push(res.help);
     if (!finish) {
       finish = closesGoal(claim, goal, `r${i + 1}`, mode);

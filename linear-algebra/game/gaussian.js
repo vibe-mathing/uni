@@ -57,14 +57,19 @@ function parts(s) {
   return [BigInt(n), BigInt(d)];
 }
 
-function add(a, b) {
+export function add(a, b) {
   const [n, d] = parts(a), [m, e] = parts(b);
   return fraction(n * e + m * d, d * e);
 }
 
-function times(a, b) {
+export function times(a, b) {
   const [n, d] = parts(a), [m, e] = parts(b);
   return fraction(n * m, d * e);
+}
+
+export function reciprocal(value) {
+  const [n, d] = parts(value);
+  return fraction(d, n);
 }
 
 export function operated(matrix, { kind, target, source, factor }) {
@@ -81,16 +86,23 @@ export function operated(matrix, { kind, target, source, factor }) {
   return next;
 }
 
-export function reduced(matrix) {
+export function echelon(matrix) {
   let lastPivot = -1;
   for (const row of matrix) {
     const pivot = row.findIndex(v => v !== '0');
     if (pivot === -1) { lastPivot = row.length; continue; }
-    if (pivot <= lastPivot || row[pivot] !== '1' ||
-        matrix.some(other => other !== row && other[pivot] !== '0')) return false;
+    if (pivot <= lastPivot) return false;
     lastPivot = pivot;
   }
   return true;
+}
+
+export function reduced(matrix) {
+  return echelon(matrix) && matrix.every(row => {
+    const pivot = row.findIndex(v => v !== '0');
+    return pivot === -1 || (row[pivot] === '1' &&
+      matrix.every(other => other === row || other[pivot] === '0'));
+  });
 }
 
 export function isContradictionRow(row) {
@@ -98,12 +110,12 @@ export function isContradictionRow(row) {
     row.slice(0, -1).every(value => number(value) === '0') && number(row.at(-1)) !== '0';
 }
 
-function satisfies(matrix, vector, homogeneous) {
+export function satisfies(matrix, vector, homogeneous) {
   return matrix.every(row => row.slice(0, -1).reduce((sum, a, i) =>
     add(sum, times(a, vector[i])), '0') === (homogeneous ? '0' : row.at(-1)));
 }
 
-// In a reduced matrix each basic solution has a single 1 among its free
+// In echelon form each basic solution has a single 1 among its free
 // coordinates, with 0 in all the other free positions (the course's basicSol).
 export function checkBasicSolutions(matrix, point, first, second) {
   const variables = matrix[0].length - 1;
@@ -130,7 +142,7 @@ export function checkBasicSolutions(matrix, point, first, second) {
   return null;
 }
 
-// A consistent reduced system has n − rank free variables. Its solution set is
+// A consistent echelon system has n − rank free variables. Its solution set is
 // any particular solution plus the span of a basis of its kernel.
 export function checkSet(matrix, kind, point = [], direction = [], secondDirection = []) {
   if (matrix.some(isContradictionRow)) return kind === 'empty' ? '' : 'setKind';

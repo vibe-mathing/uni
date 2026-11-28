@@ -3,6 +3,7 @@ import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
 import { notationIssue, citationIssue, checkerIssue, feedbackMarkup } from './step-feedback.js';
 import { findTypingReason } from './enter-reason.js';
+import { checkFieldMember, missingInverseCondition } from './inverse-conditions.js';
 import { collectHelp } from './multi.js';
 import { bindReasonSearch, reasonDialog, reasonSearchButton, reasonStatus } from './reason-search.js';
 import { blankRow, citationTokens, insertIntermediateRows, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
@@ -145,6 +146,9 @@ const KEYS = [
   ['או ∨', ' ∨ ', { he: 'או (אפשר גם להקליד: או, or, v)', en: 'or (you can also type: or, v)' }],
   ['≠', ' ≠ ', { he: 'שונה (אפשר גם להקליד: !=)', en: 'not equal (you can also type: !=)' }],
   ['=', ' = '],
+  ['∈', ' ∈ ', { he: 'שייך לשדה (אפשר להקליד in F)', en: 'field membership (you can type in F)' }],
+  ['F', 'F', { he: 'השדה F', en: 'the field F' }],
+  ['/', '/', { he: 'חילוק', en: 'division' }],
   ['x⁻¹', '⁻¹', { he: 'הפכי (אפשר גם להקליד: ^-1)', en: 'inverse (you can also type: ^-1)' }],
   ['x²', '²', { he: 'ריבוע (אפשר גם להקליד: ^2)', en: 'square (you can also type: ^2)' }],
   ['x³', '³'],
@@ -421,34 +425,34 @@ export function bindPlay(root, id, catalog = []) {
           if (!Number.isInteger(n) || n < 1) { citeErr = L(T.badCite); break; }
           if (n > i) { citeErr = L(T.citeLater); break; }
           if (!results[n - 1] || results[n - 1].state !== 'ok') { citeErr = `${L(T.citeWrong)} (${n})`; break; }
-          cited.push({ name: `r${n}`, claim: results[n - 1].claim });
+          cited.push({ name: `r${n}`, claim: results[n - 1].claim, certifiedInverse: results[n - 1].certifiedInverse });
         }
         if (citeErr) res = { state: 'bad', issue: citationIssue(citeErr, i) };
         else {
-          let missingPremise;
+          const verified = results.flatMap((step, j) => step.state === 'ok' && ['≠', 'inField'].includes(step.claim.k)
+            ? [{ name: 'r' + (j + 1), claim: step.claim, certifiedInverse: step.certifiedInverse }] : []);
+          const rowMode = { ...mode, verified };
+          const missingPremise = claim.k === 'inField'
+            ? checkFieldMember(claim, cited, verified, givens, mode) : missingInverseCondition(claim, verified, givens, mode);
           if (!r.reason && q.level >= 2 && ease.autoAxiom) {
-            const key = JSON.stringify([r.claim, cited, mode]);
+            const key = JSON.stringify([r.claim, cited, rowMode]);
             if (inferred.get(r)?.key !== key) {
-              const id = findTypingReason(q, claim, cited, givens, mode);
-              // A direct inverse step may be recognizable before its nonzero premise is cited.
-              const inverse = !id && q.allowed.includes('ax8') && /⁻¹|\^/.test(r.claim)
-                ? checkStep(claim, 'ax8', cited, givens, { ...mode, multi: false, free: false }) : null;
-              inferred.set(r, { key, id, missingPremise: inverse?.nonzero ? inverse : null });
+              inferred.set(r, { key, id: findTypingReason(q, claim, cited, givens, rowMode) });
             }
-            ({ id: auto, missingPremise } = inferred.get(r));
+            auto = inferred.get(r).id;
           }
           const reason = r.reason || auto;
           if (reason) {
-            const c = checkStep(claim, reason, cited, givens, mode);
-            const help = r.byEnter ? 'enterReason' : auto === 'given' ? 'autoGiven' : auto ? 'autoAxiom' : null;
-            res = c.ok ? { state: 'ok', claim, lean: c.lean, help: help ? [...c.help, help] : c.help }
+            const c = checkStep(claim, reason, cited, givens, rowMode);
+            const help = r.byEnter || auto === 'fieldMember' ? 'enterReason' : auto === 'given' ? 'autoGiven' : auto ? 'autoAxiom' : null;
+            res = c.ok ? { state: 'ok', claim, lean: c.lean, certifiedInverse: c.certifiedInverse, help: help ? [...c.help, help] : c.help }
               : { state: 'bad', issue: checkerIssue(c, reason, results, givens) };
             if (!c.ok && !allHelpOn()) {
-              const c2 = checkStep(claim, reason, cited, givens, modeOf(q, EASE_ON));
+              const c2 = checkStep(claim, reason, cited, givens, { ...modeOf(q, EASE_ON), verified });
               if (c2.ok && c2.help?.length) res.issue.message += ` · ${L(T.wouldPass)}${helpText(c2.help)}.`;
             }
-          } else if (missingPremise) {
-            res = { state: 'bad', issue: checkerIssue(missingPremise, 'ax8', results, givens) };
+          } else if (missingPremise && !missingPremise.ok) {
+            res = { state: 'bad', issue: checkerIssue(missingPremise, 'fieldMember', results, givens) };
           } else {
             res = { state: 'pending' };
           }
@@ -523,7 +527,7 @@ export function bindPlay(root, id, catalog = []) {
     const explicit = r.autoCited ? [] : tokens.map(Number);
     if (explicit.some(n => !Number.isInteger(n) || n < 1 || n > i)) return;
     const earlier = checkedRows.slice(0,i).flatMap((step,j) => step.state === 'ok'
-      ? [{number:j+1, name:'r'+(j+1), claim:step.claim}] : []);
+      ? [{number:j+1, name:'r'+(j+1), claim:step.claim, certifiedInverse:step.certifiedInverse}] : []);
     const work = {q:{level:q.level, allowed:q.allowed}, claim, earlier, explicit, givens, mode, rowNumber:i+1};
     const msg = box.children[i].querySelector('.g-help');
     const apply = (plan, commit) => {

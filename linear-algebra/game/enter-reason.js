@@ -1,5 +1,6 @@
 import { same, show, positions, setAt, match, inst } from './expr.js';
 import { withMod } from './multi.js';
+import { missingInverseCondition } from './inverse-conditions.js';
 import { checkStep, inferAxioms, inferLaws, REASON, transPath, dropCase } from './rules.js';
 
 /** While typing, recognize a given before trying to justify it as an axiom. */
@@ -7,7 +8,8 @@ export function findTypingReason(q, claim, refs, givens, mode) {
   if (q.level < 2) return '';
   if (!refs.length && givens.length && q.allowed.includes('given')
       && checkStep(claim, 'given', [], givens, mode).ok) return 'given';
-  return inferAxioms(q, claim, refs, mode);
+  if (claim.k === 'inField') return q.allowed.includes('fieldMember') && checkStep(claim, 'fieldMember', refs, givens, mode).ok ? 'fieldMember' : '';
+  return inferAxioms(q, claim, refs, { ...mode, givens });
 }
 
 // Only try signatures the row checker supports. It still decides every proposed match.
@@ -16,9 +18,10 @@ function acceptsInputs(rule, claim, refs) {
   if (claim.k === 'false') return rule.kind === 'contra' && n === 2;
   switch (rule.kind) {
     case 'given': case 'evalZn': return n === 0;
-    case 'symm': case 'both': return n === 1 && claim.k === '=' && refs[0].claim.k === '=';
+    case 'symm': return n === 1 && claim.k === '=' && refs[0].claim.k === '=';
+    case 'both': return claim.k === '=' && refs.filter(r => r.claim.k === '=').length === 1;
     case 'subst': return n === 2;
-    case 'elim': return n === 2 && refs.some((r) => r.claim.k === 'or') && refs.some((r) => r.claim.k === '≠');
+    case 'elim': return n === 2 && refs.some((r) => r.claim.k === 'or') && refs.some((r) => r.claim.k === '≠' || r.certifiedInverse);
     case 'thm': return n === (Array.isArray(rule.thm) ? rule.thm[0] : rule.thm).premises.length;
     case 'law': case 'rearrange': return n <= 1;
     case 'trans': return n > 0 && claim.k === '=' && refs.every((r) => r.claim.k === '=');
@@ -30,6 +33,8 @@ function acceptsInputs(rule, claim, refs) {
 /** Earlier rows are already checked. Explicit citations must be honored as written. */
 export function findEnterReason(q, claim, earlier, explicit, givens, mode) {
   if (q.level < 2) return null;
+  mode = { ...mode, verified: mode.verified ?? earlier, givens, explicitInverse: true };
+  if (claim.k !== 'inField' && missingInverseCondition(claim, mode.verified, givens, mode)) return null;
   const allowed = q.allowed.map((id) => REASON[id]);
   function tryRefs(refs) {
     const hit = (reason) => ({ reason, cited: refs.map((r) => r.number) });
@@ -39,8 +44,9 @@ export function findEnterReason(q, claim, earlier, explicit, givens, mode) {
         if (q.allowed.includes(id) && passes(id)) return hit(id);
       }
     }
+    if (claim.k === 'inField') return q.allowed.includes('fieldMember') && passes('fieldMember') ? hit('fieldMember') : null;
     if (refs.length === 1 && q.allowed.includes('symm') && passes('symm')) return hit('symm');
-    if (claim.k !== 'false' && (refs.length < 2 || (refs.length === 2 && refs.some((r) => r.claim.k === '≠')))) {
+    if (claim.k !== 'false' && (refs.length < 2 || (refs.length === 2 && refs.some((r) => r.claim.k === '≠' || r.claim.k === 'inField')))) {
       const laws = inferLaws(q, claim, refs, mode);
       if (laws) return hit(laws);
     }
@@ -161,8 +167,11 @@ function forwardPlan(q, goal, refs, explicit, givens, mode, rowNumber, limit) {
 
 export function findReasonPlan(q, goal, earlier, explicit, givens, mode, rowNumber) {
   if (q.level < 2) return null;
+  mode = { ...mode, verified: earlier, givens };
+  if (goal.k !== 'inField' && missingInverseCondition(goal, earlier, givens, mode)) return null;
   const hit = findEnterReason(q, goal, earlier, explicit, givens, mode);
   const direct = hit ? [{...hit, claim:show(goal)}] : null;
+  if (goal.k === 'inField') return direct;
   if (direct && hit.reason !== 'calc') return direct;
   if (!mode.multi || mode.perRow < 2 || positions(goal).length > 48) return direct;
   const refs = explicit.length ? explicit.map(n => earlier.find(r => r.number === n)) : earlier;

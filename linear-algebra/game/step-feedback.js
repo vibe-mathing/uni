@@ -9,16 +9,18 @@ const names = {
   step: { he: 'בדקו את הצעד המתמטי', en: 'Check the mathematical step' },
 };
 const syntax = {
-  relation: { he: 'כתבו = או ≠ בין שני אגפי הטענה.', en: 'Put = or ≠ between the two sides of the claim.' },
+  relation: { he: 'השלימו את הטענה בעזרת =, ≠ או ∈ F.', en: 'Complete the claim using =, ≠ or ∈ F.' },
+  field: { he: 'אחרי סימן השייכות כתבו את שם השדה F.', en: 'Write the field name F after the membership symbol.' },
   term: { he: 'במקום הזה חסר ביטוי, למשל משתנה או מספר.', en: 'A term is missing here. Enter a variable, a number or a parenthesized expression.' },
   parenthesis: { he: 'בדקו היכן נסגרים הסוגריים שפתחתם.', en: 'Check where the opening parenthesis should close.' },
   power: { he: 'לחזקות חיוביות אפשר להקליד מעריך בין 1 ל־12.', en: 'For a positive power, use an exponent from 1 to 12.' },
+  numeral: { he: 'המספר השלם הגדול ביותר שאפשר להזין הוא 9007199254740991.', en: 'The largest supported integer literal is 9007199254740991.' },
   symbol: { he: 'החליפו את הסימן בסימן מסרגל הסימנים.', en: 'Replace the unrecognized character with a symbol from the toolbar.' },
   trailing: { he: 'בדקו את ההמשך אחרי הטענה. כל שורה מתארת צעד אחד.', en: 'Check the text after the claim. Each row describes one step.' },
 };
 const syntaxExample = {
   relation: 'a + 0 = a', term: 'a·(b + c) = a·b + a·c', parenthesis: '(a + b) + c = a + (b + c)',
-  power: 'a^2 = a·a', symbol: 'a != 0', trailing: 'a + b = b + a',
+  power: 'a^2 = a·a', field: 'a ∈ F', numeral: '2 ∈ F', symbol: 'a != 0', trailing: 'a + b = b + a',
 };
 const exampleLabel = { he: 'דוגמה', en: 'Example' };
 
@@ -27,9 +29,7 @@ export function notationIssue(error, source) {
   const location = error.pos === source.length
     ? { he: 'בדקו את סוף הטענה.', en: 'Look at the end of the claim.' }
     : { he: `בדקו את התו במיקום ${at} (⁦${source[error.pos]}⁩).`, en: `Look at character ${at} (⁦${source[error.pos]}⁩).` };
-  const division = source[error.pos] === '/';
-  const prompt = division ? { he: 'כתבו חילוק ככפל בהפכי.', en: 'Write division as multiplication by the inverse.' } : syntax[error.code];
-  return { kind: 'notation', message: L(prompt), hint: L(location), example: division ? 'a/b → a·b⁻¹' : syntaxExample[error.code] };
+  return { kind: 'notation', message: L(syntax[error.code]), hint: L(location), example: syntaxExample[error.code] };
 }
 
 export function citationIssue(message, i) {
@@ -48,6 +48,13 @@ export function checkerIssue(result, ids, earlier, givens) {
   if (result.nonzero) {
     const needed = { k: '≠', a: result.nonzero, b: { k: '0' } };
     const condition = show(needed);
+    if (result.inverseUse) {
+      const declaration = show({ k: 'inField', a: { k: 'inv', a: result.nonzero } });
+      return { kind, message: L({ he: `לפני השימוש בהופכי, כתבו שורה המוכיחה ⁦${condition}⁩ או ⁦${declaration}⁩.`,
+        en: `Before using the inverse, enter a row establishing ${condition} or ${declaration}.` }),
+        hint: message, detail: L({ he: 'אם התנאי מופיע בנתונים, אפשר לכתוב אותו בנימוק ״נתון״, או להשתמש בו ישירות בנימוק ״שייכות לשדה וקיום הפכי״.',
+          en: 'If the nonzero condition is given, enter it with Given, or use it directly with Field membership and existence of an inverse.' }) };
+    }
     const index = earlier.findIndex((r) => r.state === 'ok' && same(r.claim, needed));
     const detail = index >= 0 ? { he: `שורה ${index + 1} מוכיחה את התנאי. הוסיפו את המספר שלה לשדה ״שורות״.`, en: `Row ${index + 1} establishes the condition. Add its number to Rows.` }
       : givens.some((g) => same(g.claim, needed)) ? { he: 'התנאי מופיע בנתוני השאלה. כתבו אותו בשורה קודמת עם הנימוק ״נתון״ והפנו אליה.', en: 'The condition is a given. Enter it in an earlier row with the reason Given, then cite that row.' }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import './parameter-expressions.mjs';
-import { systems, uniqueSystem, basicSystem, contradictionSystem, planeSystem, number, operated, reduced, isContradictionRow, checkSet, checkBasicSolutions } from '../linear-algebra/game/gaussian.js';
+import './general-element.mjs';
+import { systems, uniqueSystem, basicSystem, contradictionSystem, planeSystem, number, operated, echelon, reduced, isContradictionRow, checkSet, checkBasicSolutions } from '../linear-algebra/game/gaussian.js';
 import { parameterSystem, parameterMatrix, readyForCases, checkParameterCase } from '../linear-algebra/game/parameter.js';
 
 const add = (target, source, factor) => ({kind: 'add', target, source, factor});
@@ -23,6 +24,13 @@ assert.deepEqual([swap(0,1),scale(0,'.5'),add(1,0,'-1'),scale(1,'-2/3'),
   add(2,0,'-3'),add(2,1,'3/2'),add(0,1,'-1/2')].reduce(operated, original), expected);
 assert.equal(reduced(original), false);
 assert.equal(reduced(rref), true);
+const ref = [add(1,0,'-2'), add(2,0,'-3'), add(2,1,'-1')].reduce(operated, original);
+assert.equal(echelon(ref), true);
+assert.equal(reduced(ref), false);
+assert.equal(checkSet(ref,'line',['2','1','0'],['-1','1','1']), '');
+assert.equal(echelon(original), false);
+assert.equal(echelon([ref[0], ref[2], ref[1]]), false);
+assert.equal(echelon(rref), true);
 assert.equal(reduced([rref[2], rref[1], rref[0]]), false);
 assert.equal(checkSet(rref,'empty'), 'setKind');
 assert.equal(checkSet(rref,'line',['2','1','0'],['-1','1','1']), '');
@@ -139,9 +147,9 @@ assert.deepEqual(parameterSystem.matrix[2], ['1', '3', 'a² + 4', 'a + 2']);
 const parameterRoute = [add(1,0,'-1'), add(2,0,'-1'), add(2,1,'-2')];
 assert.equal(readyForCases(parameterSystem.matrix), false);
 assert.equal(readyForCases(parameterMatrix(parameterRoute.slice(0,2))), false);
-const echelon = parameterMatrix(parameterRoute);
-assert.deepEqual(echelon, [['1','1','1','1'], ['0','1','2','1'], ['0','0','a² − 1','a − 1']]);
-assert.ok(readyForCases(echelon));
+const parameterEchelon = parameterMatrix(parameterRoute);
+assert.deepEqual(parameterEchelon, [['1','1','1','1'], ['0','1','2','1'], ['0','0','a² − 1','a − 1']]);
+assert.ok(readyForCases(parameterEchelon));
 const altRoute = [swap(0,2), ...parameterRoute, scale(2,'−.5')];
 const otherEchelon = parameterMatrix(altRoute);
 assert.ok(readyForCases(otherEchelon));

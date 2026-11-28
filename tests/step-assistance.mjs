@@ -43,7 +43,7 @@ assert.equal(show(check('b=c', 'cancelMul', ['a*b=a*c']).nonzero), 'a');
 assert.equal(check('b=c', 'cancelMul', ['a*b=a*c']).ok, false);
 assert.equal(check('b=c', 'cancelMul', ['a*b=a*c','a!=0']).ok, true);
 assert.equal(check('a*a^-1=b', 'ax8', []).nonzero, undefined);
-for (const [src, code] of [['a/', 'symbol'], ['a +', 'term'], ['(a+b', 'parenthesis'], ['a+b', 'relation']]) {
+for (const [src, code] of [['a#', 'symbol'], ['a/', 'term'], ['a +', 'term'], ['(a+b', 'parenthesis'], ['a+b', 'relation']]) {
   assert.throws(() => parseClaim(src), (e) => e instanceof ParseError && e.code === code);
 }
 

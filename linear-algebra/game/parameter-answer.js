@@ -43,7 +43,7 @@ export function parameterAnswer(values) {
       <p class="elim-feedback" data-param-error id="param-error-${kind}"></p></fieldset>`;
   }).join('');
   return `<h3>${text('מספר הפתרונות לפי הפרמטר', 'Number of solutions by parameter value')}</h3>
-    <p>${text('לכל מקרה בחרו תנאי על a. אם יש כמה ערכים, הפרידו ביניהם בפסיק.', 'Choose a condition on a for each case. Separate multiple values with a comma.')}</p>
+    <p>${text('עבור המערכת מעל ℝ, בחרו בכל מקרה את התנאי על <bdi dir="ltr">a ∈ ℝ</bdi>. אם יש כמה ערכים, הפרידו ביניהם בפסיק.', 'For this system over ℝ, choose the condition on a ∈ ℝ for each case. Separate multiple values with a comma.')}</p>
     ${conditions}<button type="submit" class="btn">${text('בדיקת הסיווג', 'Check classification')}</button>`;
 }
 
@@ -81,7 +81,7 @@ export function parameterResult(values) {
     const numbers = parameterValues(values[kind + 'Values']);
     const condition = numbers.length === 1
       ? `a ${mode === 'only' ? '=' : '≠'} ${numbers[0]}`
-      : `a ${mode === 'only' ? '∈' : '∉'} { ${numbers.join(', ')} }`;
+      : `a ∈ ${mode === 'except' ? 'ℝ ∖ ' : ''}{ ${numbers.join(', ')} }`;
     return `<li>${text(he, en)} · <bdi dir="ltr">${esc(condition)}</bdi></li>`;
   });
   return `<ul>${rows.join('')}</ul>`;

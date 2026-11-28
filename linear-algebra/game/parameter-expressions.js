@@ -168,19 +168,30 @@ function parseExpression(source, part) {
   return result;
 }
 
-// LinAlg.Ex4.q4_d_other and q4_d_one. Values for the infinite case must
-// describe the whole line with a freely chosen affine coordinate x₃(t).
-export function checkParameterExpressions(unique, family) {
+// LinAlg.Ex4.q4_d_other, with each expression defined for every permitted real a.
+export function checkUniqueSolution(unique) {
   const denominator = [1n, 1n];
-  const x = [];
-  let part = 'unique', index = 0;
+  let index = 0;
   try {
     for (index = 0; index < 3; index++) {
       const expected = { n: index === 1 ? [-1n, 1n] : one, d: denominator };
-      if (!equals(parseExpression(unique[index], part), expected)) fail('coordinate');
+      if (!equals(parseExpression(unique[index], 'unique'), expected)) fail('coordinate');
     }
-    part = 'family';
-    for (index = 0; index < 3; index++) x.push(parseExpression(family[index], part));
+    return null;
+  } catch (error) {
+    if (!(error instanceof ExpressionError)) throw error;
+    return { part: 'unique', index, code: error.message };
+  }
+}
+
+// LinAlg.Ex4.q4_d_one. The freely chosen affine coordinate x₃(t) must cover the whole line.
+export function checkParameterExpressions(unique, family) {
+  const error = checkUniqueSolution(unique);
+  if (error) return error;
+  const x = [];
+  let index = 0;
+  try {
+    for (index = 0; index < 3; index++) x.push(parseExpression(family[index], 'family'));
     index = 2;
     if (x[2].n.length !== x[2].d.length + 1 || remainder(x[2].n, x[2].d).length) fail('line');
     index = 0;
@@ -190,6 +201,6 @@ export function checkParameterExpressions(unique, family) {
     return null;
   } catch (error) {
     if (!(error instanceof ExpressionError)) throw error;
-    return { part, index, code: error.message };
+    return { part: 'family', index, code: error.message };
   }
 }

@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { parseClaim, parseTerm, show } from '../linear-algebra/game/expr.js';
+import { checkFieldMember, inverseNonzeroRows, missingInverseCondition } from '../linear-algebra/game/inverse-conditions.js';
+import { checkStep, closesGoal } from '../linear-algebra/game/rules.js';
+import { findEnterReason, findReasonPlan, findTypingReason } from '../linear-algebra/game/enter-reason.js';
+import { QUESTIONS, modeOf } from '../linear-algebra/game/questions.js';
+
+const row = (name, claim) => ({ name, claim: typeof claim === 'string' ? parseClaim(claim) : claim });
+const member = term => ({ k: 'inField', a: parseTerm(term) });
+const use = parseClaim('2⁻¹*(2*a)=2⁻¹*0');
+const field = { ctx: 'field' }, mod = n => ({ ctx: 'zmod', mod: n });
+const hypothesis = row('g1', '2!=0');
+const established = row('r1', '0!=2');
+const declaration = member('2⁻¹');
+assert.equal(show(missingInverseCondition(use, [], [hypothesis], field).nonzero), '2');
+assert.equal(missingInverseCondition(use, [established], [hypothesis], field), null);
+assert.equal(show(missingInverseCondition(use, [row('r1','3!=0')], [], field).nonzero), '2');
+assert.equal(show(missingInverseCondition(use, [row('r1','2*2⁻¹=1')], [], field).nonzero), '2');
+assert.equal(checkFieldMember(declaration, [], [], [], field).ok, false);
+assert.equal(checkFieldMember(declaration, [], [], [hypothesis], field).lean, '⟨g1, hinv (2 : F) g1⟩');
+assert.equal(checkFieldMember(declaration, [established], [], [], field).lean, '⟨(r1).symm, hinv (2 : F) (r1).symm⟩');
+assert.equal(checkFieldMember(declaration, [row('r1','3!=0')], [], [hypothesis], field).ok, false);
+const witness = { ...row('r2', declaration), certifiedInverse: true };
+assert.equal(missingInverseCondition(use, [witness], [], field), null);
+assert.equal(inverseNonzeroRows([witness])[0].name, '(r2).1');
+assert.equal(missingInverseCondition(use, [], [row('g2', declaration)], field).ok, false);
+assert.equal(missingInverseCondition(use, [row('r2', declaration)], [row('g2', declaration)], field).ok, false);
+assert.equal(checkFieldMember(member('a'), [], [], [], field).lean, 'Set.mem_univ _');
+assert.equal(checkFieldMember(member('a*2⁻¹'), [], [], [hypothesis], field).ok, false);
+assert.equal(checkFieldMember(member('a*2⁻¹'), [], [established], [], field).ok, true);
+assert.equal(checkFieldMember(member('1⁻¹'), [], [], [], field).ok, true);
+assert.equal(checkFieldMember(member('0⁻¹'), [], [], [], field).nonzero, undefined);
+assert.equal(checkFieldMember(declaration, [], [], [hypothesis], mod(2)).ok, false);
+assert.equal(missingInverseCondition(use, [established], [], mod(2)).ok, false);
+assert.equal(missingInverseCondition(use, [established], [], mod(5)), null);
+assert.equal(checkFieldMember(member('(-5+1)⁻¹'), [], [], [row('g','-5+1!=0')], mod(2)).ok, false);
+assert.equal(checkFieldMember(declaration, [], [], [hypothesis], {...mod(12),assume:true}).ok, false);
+assert.equal(checkFieldMember(member('5⁻¹'), [], [], [row('g','5!=0')], {...mod(12),assume:true}).lean, '⟨g, hinv (5 : F) g⟩');
+assert.equal(show(missingInverseCondition(parseClaim('a⁻¹*b⁻¹=1'), [row('r1','a!=0')], [], field).nonzero), 'b');
+assert.equal(show(missingInverseCondition(parseClaim('(a⁻¹)⁻¹=a'), [], [], field).nonzero), 'a');
+
+const exercise = QUESTIONS.find(q => q.id === 'neg-self');
+const mode = modeOf(exercise);
+const givens = exercise.givens.map((s, i) => row('g' + (i + 1), s));
+const eq = { ...row('r1', '2*a=0'), number: 1 };
+const nonzero = { ...row('r2', '0!=2'), number: 2 };
+const parsed = parseClaim('1/2 in F');
+const memberRow = { ...row('r2', parsed), certifiedInverse: true, number: 2 };
+const step = (claim, reason, refs, verified) => checkStep(parseClaim(claim), reason, refs, givens, { ...mode, verified });
+const lookup = (claim, earlier, explicit = []) => findEnterReason(exercise, parseClaim(claim), earlier, explicit, givens, mode);
+for (const spelling of ['2^{-1}*(2*a)=2^{-1}*0','(2*a)/2=0/2']) {
+  const denied = step(spelling, 'mulBoth', [eq], [eq]);
+  assert.equal(show(denied.nonzero), '2');
+  assert.equal(denied.inverseUse, true);
+  assert.equal(lookup(spelling, [eq]), null);
+  assert.equal(findReasonPlan(exercise, parseClaim(spelling), [eq], [], givens, mode, 2), null);
+  for (const condition of [nonzero, memberRow]) {
+    assert.equal(step(spelling, 'mulBoth', [eq], [eq, condition]).ok, true);
+    assert.equal(step(spelling, 'mulBoth', [eq, condition], [eq, condition]).ok, true);
+    assert.deepEqual(lookup(spelling, [eq, condition], [1]), { reason: 'mulBoth', cited: [1] });
+  }
+}
+assert.equal(step('2⁻¹ in F', 'fieldMember', [], []).certifiedInverse, true);
+assert.equal(findTypingReason(exercise, parsed, [], givens, mode), 'fieldMember');
+assert.deepEqual(lookup('2^{-1} in F', []), { reason: 'fieldMember', cited: [] });
+assert.equal(step('2*(1/2)=1', 'ax8', [], [memberRow]).lean.includes('(r2).1'), true);
+assert.equal(step('2*(1/2)=1', 'ax8', [memberRow], [memberRow]).ok, true);
+assert.equal(step('2*(1/2)=1', 'ax8', [row('r3','3!=0')], [memberRow]).ok, false);
+assert.deepEqual(lookup('2*(1/2)=1', [eq, memberRow]), { reason: 'ax8', cited: [2] });
+assert.equal(closesGoal(parsed, parseClaim('a=0'), 'r1', mode), null);
+assert.equal(closesGoal(parsed, member('3⁻¹'), 'r1', mode), null);
+const bareMembership = checkStep(parsed, 'given', [], [row('g1', parsed)], mode);
+assert.equal(bareMembership.ok, true);
+assert.equal(bareMembership.certifiedInverse, undefined);
+assert.equal(step('(2*a)/2=0/2', 'mulBoth', [eq], [eq, { ...memberRow, certifiedInverse: false }]).ok, false);

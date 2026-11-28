@@ -27,11 +27,22 @@ const TERM = new Set(['var', '0', '1', 'num', '+', '*', 'neg', 'inv']);
 // ---------- modes ----------
 
 let STRICT = false;
-/** Run fn with the bookkeeping help off (strict) or on. */
-export function withStrict(strict, fn) {
-  const old = STRICT;
+let orderedOps = new Set();
+let explicitUnits = new Set();
+const ordered = op => STRICT || orderedOps.has(op);
+/** Preserve the structure needed to witness a named law, even with tidy help on. */
+export function withStrict(strict, fn, named = []) {
+  const old = [STRICT, orderedOps, explicitUnits];
   STRICT = strict;
-  try { return fn(); } finally { STRICT = old; }
+  orderedOps = new Set();
+  explicitUnits = new Set();
+  for (const id of named) {
+    if (id === 'ax1' || id === 'ax2') orderedOps.add('+');
+    if (id === 'ax5' || id === 'ax6') orderedOps.add('*');
+    if (id === 'ax3' || id === 'zeroAdd') explicitUnits.add('+');
+    if (id === 'ax7' || id === 'mulOne') explicitUnits.add('*');
+  }
+  try { return fn(); } finally { [STRICT, orderedOps, explicitUnits] = old; }
 }
 
 let MOD = 0;
@@ -91,17 +102,23 @@ function node(op, items) {
  */
 export function flat(e) {
   if (AC.has(e.k)) {
-    if (STRICT) return { k: e.k, items: [flat(e.a), flat(e.b)] };
     const unit = e.k === '+' ? '0' : '1';
+    const keepUnit = STRICT || explicitUnits.has(e.k);
+    if (ordered(e.k)) {
+      const a = flat(e.a), b = flat(e.b);
+      if (!keepUnit && a.k === unit) return b;
+      if (!keepUnit && b.k === unit) return a;
+      return { k: e.k, items: [a, b] };
+    }
     const items = [];
     const go = (x) => {
       if (x.k === e.k) { go(x.a); go(x.b); return; }
       const f = flat(x);
       if (f.k === e.k) items.push(...f.items);
-      else if (f.k !== unit) items.push(f);
+      else if (keepUnit || f.k !== unit) items.push(f);
     };
     go(e);
-    const kept = MOD ? foldNumerals(e.k, items) : items;
+    const kept = MOD && !keepUnit ? foldNumerals(e.k, items) : items;
     if (!kept.length) return { k: unit };
     if (kept.length === 1) return kept[0];
     return { k: e.k, items: kept.sort(cmp) };
@@ -153,7 +170,7 @@ function amatch(p, t, σ, out, units = false) {
     return;
   }
   if (AC.has(p.k)) {
-    if (STRICT) {
+    if (ordered(p.k)) {
       if (t.k !== p.k) return;
       const mids = [];
       amatch(p.a, t.items[0], σ, mids);
@@ -192,7 +209,7 @@ const popcount = (m) => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c
 // of a sum or product that form the match (null: the whole node).
 function redexes(f, p, path = [], out = []) {
   if (TERM.has(f.k)) {
-    if (AC.has(f.k) && p.k === f.k && !STRICT) {
+    if (AC.has(f.k) && p.k === f.k && !ordered(f.k)) {
       const n = f.items.length;
       for (let mask = 3; mask < (1 << n); mask++) {
         if (popcount(mask) < 2) continue;
@@ -203,7 +220,7 @@ function redexes(f, p, path = [], out = []) {
         amatch(p, whole ? f : node(f.k, U.map((i) => f.items[i])), new Map(), σs);
         for (const σ of σs) out.push({ path, U: whole ? null : U, σ });
       }
-    } else if (!AC.has(f.k) || STRICT) {
+    } else if (!AC.has(f.k) || ordered(f.k)) {
       const σs = [];
       amatch(p, f, new Map(), σs);
       for (const σ of σs) out.push({ path, U: null, σ });
@@ -357,6 +374,7 @@ function step(st, uses, ctx) {
         links = [...links, { x: cur.bin, y: w.term }, motive];
         cur = { bin: after, flat: flat(after) };
         const k = fkey(cur.flat);
+        if (k === fkey(st.flat)) break;
         if (!seen.has(k)) { seen.add(k); out.push({ ...cur, links }); }
         const again = redexes(cur.flat, d.from).find((r) => {
           const σb = new Map([...r.σ].map(([kk, v]) => [kk, unflat(v)]));

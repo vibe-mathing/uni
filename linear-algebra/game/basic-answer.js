@@ -14,6 +14,11 @@ const symbols = [
 const keyOf = (part, index) => part + 'X' + (index + 1);
 const entries = (values, part) => axes.map((_, i) => values[keyOf(part, i)] ?? '');
 
+export function columnVector(values) {
+  const rows = values.map(value => `<mtr><mtd><mtext>${esc(value)}</mtext></mtd></mtr>`).join('');
+  return `<math dir="ltr"><mrow><mo>(</mo><mtable>${rows}</mtable><mo>)</mo></mrow></math>`;
+}
+
 export function basicAnswer(values) {
   const groups = vectors.map(([part, he, en]) => {
     const title = text(he, en);
@@ -36,9 +41,9 @@ export function basicAnswer(values) {
       </div></fieldset>`;
   }).join('');
   return `<h3>${text('פתרון פרטי ופתרונות יסודיים', 'Particular and basic solutions')}</h3>
-    <p>${text('הזינו פתרון פרטי של המערכת ושני פתרונות יסודיים של המערכת ההומוגנית, אחד לכל משתנה חופשי. אפשר להזין את הפתרונות היסודיים בכל סדר.',
-      'Enter a particular solution and two basic solutions of the homogeneous system, one for each free variable. Either order is accepted for the basic solutions.')}</p>
-    ${groups}<button type="submit" class="btn">${text('בדיקת הפתרונות', 'Check solutions')}</button>`;
+    <p>${text('הזינו שלושה וקטורים ב־ℝ⁴. הראשון הוא פתרון פרטי של המערכת, והשניים האחרים הם פתרונות יסודיים של המערכת ההומוגנית, אחד לכל משתנה חופשי. אפשר להזין את הפתרונות היסודיים בכל סדר.',
+      'Enter three vectors in ℝ⁴. The first is a particular solution of the system. The other two are basic solutions of the homogeneous system, one for each free variable, in either order.')}</p>
+    <div class="basic-vectors">${groups}</div><button type="submit" class="btn">${text('בדיקת הפתרונות', 'Check solutions')}</button>`;
 }
 
 export function checkBasicAnswer(matrix, values) {
@@ -58,6 +63,6 @@ export function checkBasicAnswer(matrix, values) {
 }
 
 export function basicResult(values) {
-  const [p, v, w] = vectors.map(([part]) => '(' + entries(values, part).map(esc).join(', ') + ')');
+  const [p, v, w] = vectors.map(([part]) => columnVector(entries(values, part)));
   return `<p class="elim-set" dir="ltr">S = { ${p} + t·${v} + u·${w} | t, u ∈ ℝ }</p>`;
 }
