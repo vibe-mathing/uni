@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict';
-import { blankRow, citationTokens, deleteRow, undoDeletion } from '../linear-algebra/game/proof-rows.js';
+import { blankRow, citationTokens, deleteRow, undoDeletion, hasDraftWork } from '../linear-algebra/game/proof-rows.js';
+
+// Only the student's current table counts, including an unfinished claim or a reason alone.
+assert.equal(hasDraftWork(null), false);
+assert.equal(hasDraftWork([blankRow(), { ...blankRow(), claim: '   ' }]), false);
+assert.equal(hasDraftWork({ rows: [blankRow()], deletions: [{ row: { claim: 'a = b' } }] }), false);
+for (const field of ['claim', 'reason', 'cited']) {
+  const draft = [{ ...blankRow(), [field]: '1' }];
+  assert.equal(hasDraftWork(draft), true);
+  assert.equal(hasDraftWork({ rows: draft, deletions: [] }), true);
+}
 
 const row = (claim, cited = '') => ({ claim, reason: 'given', cited });
 const rows = [row('a'), row('b'), row('c', '1'), row('d', '1, 2; 3  2, unfinished')];

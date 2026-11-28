@@ -3,6 +3,17 @@
 export const blankRow = () => ({ claim: '', reason: '', cited: '' });
 export const citationTokens = (text) => text.split(/[\s,;]+/).filter(Boolean);
 
+// Early drafts stored the rows directly. Current drafts also store undo history.
+export function savedRows(draft) {
+  const rows = Array.isArray(draft) ? draft : draft?.rows;
+  return Array.isArray(rows) ? rows : [];
+}
+
+export function hasDraftWork(draft) {
+  return savedRows(draft).some((row) => [row?.claim, row?.reason, row?.cited]
+    .some((field) => typeof field === 'string' && field.trim() !== ''));
+}
+
 function rewriteCitations(rows, change) {
   for (const row of rows) {
     row.cited = row.cited.replace(/[^\s,;]+/g, change);

@@ -1,7 +1,7 @@
 // Linear Algebra 1: the course home, the lessons, the question sheets and the reason catalog.
 // Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
-import { viewPlayList, viewPlay, bindPlay, gameForPart } from './game/play.js';
+import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -137,6 +137,7 @@ function viewHome() {
       <span class="play-go">${esc(L(T.playStart))}</span>
     </a>
   </div></section>
+  ${viewContinueProofs()}
   <section class="section"><div class="wrap">
     <div class="section-head"><h2>${esc(L(T.lessons))}</h2></div>
     <div class="grid">${data.lessons.map((l) => `
@@ -347,7 +348,10 @@ function render({ keepScroll = false } = {}) {
   }
   const target = params.get('id') ? document.getElementById(`r-${params.get('id')}`)
     : params.get('part') ? document.getElementById(`p-${params.get('part')}`) : null;
-  if (target) target.scrollIntoView({ block: 'center' });
+  if (playRoot && params.get('resume') === '1') {
+    const row = playRoot.querySelector('.g-row:not([data-state="ok"])') || playRoot.querySelector('.g-row:last-child');
+    row?.querySelector('[data-f="claim"]').focus();
+  } else if (target) target.scrollIntoView({ block: 'center' });
   else if (!keepScroll) window.scrollTo(0, 0);
 }
 

@@ -2,7 +2,7 @@
 import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
 import { collectHelp } from './multi.js';
-import { blankRow, citationTokens, deleteRow, undoDeletion } from './proof-rows.js';
+import { blankRow, citationTokens, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
 import { QUESTIONS, LEVELS, LESSONS, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
@@ -101,6 +101,8 @@ const T = {
   parseErr: { he: 'לא הצלחתי לקרוא את הטענה', en: 'Could not read the claim' },
   rowsN: { he: 'שורות', en: 'rows' },
   solvedBadge: { he: 'נפתר', en: 'Solved' },
+  inProgress: { he: 'בתהליך', en: 'In progress' },
+  continueProof: { he: 'המשך עבודה על הוכחה', en: 'Continue a proof' },
   open: { he: 'לשאלה', en: 'Open' },
   next: { he: 'לשאלה הבאה', en: 'Next question' },
   back: { he: 'כל השאלות', en: 'All questions' },
@@ -139,7 +141,31 @@ const tryParse = (s) => { try { return parseClaim(s); } catch { return null; } }
 
 // ---------- list ----------
 
+function proofsWithProgress() {
+  return QUESTIONS.map((q, index) => {
+    const solved = store.get(solvedKey(q.id), false);
+    return {
+      q, number: index + 1, solved,
+      inProgress: !solved && hasDraftWork(store.get(rowsKey(q.id), null)),
+      modelLoaded: store.get(modelLoadedKey(q.id), false),
+    };
+  });
+}
+
+export function viewContinueProofs(proofs = proofsWithProgress()) {
+  const drafts = proofs.filter((proof) => proof.inProgress);
+  if (!drafts.length) return '';
+  return `<section class="section" aria-labelledby="continue-proofs"><div class="wrap">
+    <h2 id="continue-proofs">${esc(L(T.continueProof))}</h2>
+    <ul class="rlist">${drafts.map(({ q, modelLoaded }) => `<li>
+      <a href="#/play/${q.id}?resume=1">${esc(L(q.title))}</a>
+      ${modelLoaded ? `<span class="badge">${esc(L(T.modelLoaded))}</span>` : ''}
+    </li>`).join('')}</ul>
+  </div></section>`;
+}
+
 export function viewPlayList() {
+  const proofs = proofsWithProgress();
   return `
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.play))}</p>
@@ -147,25 +173,26 @@ export function viewPlayList() {
     <p class="eyebrow" style="margin-top:10px">${esc(L(T.pilot))}</p>
     <p class="lede">${esc(L(T.lede))}</p>
   </div></section>
+  ${viewContinueProofs(proofs)}
   <section class="section" style="padding-top:0"><div class="wrap">
     <ul class="rlist">${Object.keys(LEVELS).map((lv) => `<li><b>${esc(L(LEVELS[lv]))}:</b> ${esc(L(T.levelText[lv]))}</li>`).join('')}</ul>
   </div></section>
   ${Object.keys(LESSONS).map((ls) => {
-    const qs = QUESTIONS.filter((q) => String(q.lesson) === ls);
+    const qs = proofs.filter(({ q }) => String(q.lesson) === ls);
     if (!qs.length) return '';
     return `<section class="section" style="padding-top:6px"><div class="wrap">
     <h2 style="margin-bottom:10px">${esc(L(LESSONS[ls]))}</h2>
     <div class="grid">
-    ${qs.map((q) => {
-      const i = QUESTIONS.indexOf(q);
+    ${qs.map(({ q, number, solved, modelLoaded, inProgress }) => {
       const goal = tryParse(q.goal);
-      const done = store.get(solvedKey(q.id), false);
-      const modelLoaded = store.get(modelLoadedKey(q.id), false);
-      return `<a class="card" href="#/play/${q.id}">
-        <span class="num">${i + 1} · ${esc(L(q.source))}</span>
+      return `<a class="card" href="#/play/${q.id}${inProgress ? '?resume=1' : ''}">
+        <span class="num">${number} · ${esc(L(q.source))}</span>
         <h3>${esc(L(q.title))}</h3>
         <p>${goal ? mathSpan(goal) : ''}</p>
-        <div class="meta"><span class="badge">${esc(L(T.levelShort))} ${q.level}</span>${q.zmod ? ` <span class="badge">ℤ${sub(q.zmod)}</span>` : ''} <span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>${done ? ` <span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}${modelLoaded ? ` <span class="badge">${esc(L(T.modelLoaded))}</span>` : ''}</div>
+        <div class="meta"><span class="badge">${esc(L(T.levelShort))} ${q.level}</span>${q.zmod ? ` <span class="badge">ℤ${sub(q.zmod)}</span>` : ''} <span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>
+          ${inProgress ? `<span class="badge stage">${esc(L(T.inProgress))}</span>` : ''}
+          ${solved ? `<span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}
+          ${modelLoaded ? `<span class="badge">${esc(L(T.modelLoaded))}</span>` : ''}</div>
       </a>`;
     }).join('')}
     </div></div></section>`;
@@ -246,8 +273,8 @@ export function bindPlay(root, id) {
   const givens = q.givens.map((g, i) => ({ name: `g${i + 1}`, claim: parseClaim(g) }));
   const goal = parseClaim(q.goal);
   const saved = store.get(rowsKey(id), null);
-  // Older drafts store just the rows. Save edits and their undo history together.
-  let rows = (Array.isArray(saved) ? saved : saved?.rows) || [blankRow()];
+  let rows = savedRows(saved);
+  if (!rows.length) rows = [blankRow()];
   let deletions = saved?.deletions || [];
   // A model practice table lives only in memory. Returning or reloading restores the student's rows.
   let studentDraft = null;
