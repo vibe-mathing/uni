@@ -350,7 +350,7 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   app.innerHTML = html;
   footer(document.getElementById('footer'));
   const playRoot = document.getElementById('play-root');
-  if (playRoot) bindPlay(playRoot, seg[1]);
+  if (playRoot) bindPlay(playRoot, seg[1], data.reasons);
 
   app.querySelectorAll('[data-filter]').forEach((b) => {
     b.onclick = () => { ui.lessonFilter = b.dataset.filter; render({ keepScroll: true }); };

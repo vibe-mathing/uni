@@ -354,6 +354,19 @@ pre.lean { background: var(--band); color: var(--band-ink); border-radius: var(-
 .g-ins:hover { border-color: var(--pen); background: var(--pen-soft); }
 .g-reasons { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .g-reasons select { width: 100%; }
+.g-reason-slot { display: grid; gap: 2px; }
+.g-find { justify-self: start; padding: 3px 0; border: 0; background: none; color: var(--pen);
+  font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+.g-lookup { width: min(38rem, 94vw); max-height: 82vh; box-sizing: border-box; overflow: auto;
+  padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--card); }
+.g-lookup::backdrop { background: rgb(17 24 39 / .5); }
+.g-lookup header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.g-lookup h2 { margin: 0; font-size: 1.25rem; }
+.g-lookup .search { display: block; min-width: 0; width: 100%; margin-top: 4px; }
+.g-lookup .rlist { list-style: none; padding: 0; }
+.g-lookup .rlist li { padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.g-lookup .rlist p, .g-lookup .rlist details { margin: 4px 0; }
+.g-lookup summary { cursor: pointer; }
 .g-addlaw { align-self: flex-start; font: inherit; font-size: .82rem; color: var(--pen); background: none;
   border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 2px 10px; cursor: pointer; }
 .g-addlaw:hover { border-color: var(--pen); background: var(--pen-soft); }

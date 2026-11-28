@@ -2,6 +2,7 @@
 import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
 import { collectHelp } from './multi.js';
+import { bindReasonSearch, reasonDialog, reasonSearchButton, reasonStatus } from './reason-search.js';
 import { blankRow, citationTokens, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
 import { QUESTIONS, LEVELS, LESSONS, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
@@ -244,6 +245,7 @@ export function viewPlay(id) {
       </div>` : `<div class="g-ease"><b>${esc(L(T.ease))}</b> <span class="count">${esc(L(T.easeNone))}</span></div>`}
       <div class="g-head" aria-hidden="true"><span>#</span><span>${esc(L(T.claim))}</span><span>${esc(L(T.reason))}</span><span>${esc(L(T.rows))}</span><span></span></div>
       <div id="g-rows"></div>
+      ${reasonDialog()}
       <div class="g-keys" role="toolbar" aria-label="${esc(L(T.keys))}" dir="ltr">
         ${KEYS.map(([label, ins, title]) => `<button type="button" class="g-key" data-ins="${esc(ins)}"${title ? ` title="${esc(L(title))}"` : ''}>${esc(label)}</button>`).join('')}
       </div>
@@ -267,7 +269,7 @@ export function viewPlay(id) {
 }
 
 /** Attach the table to a rendered question page. */
-export function bindPlay(root, id) {
+export function bindPlay(root, id, catalog = []) {
   const q = QUESTIONS.find((x) => x.id === id);
   if (!q) return;
   const givens = q.givens.map((g, i) => ({ name: `g${i + 1}`, claim: parseClaim(g) }));
@@ -300,13 +302,14 @@ export function bindPlay(root, id) {
   const helpText = (kinds) => kinds.map((k) => L(T.helpKinds[k])).join(' · ');
 
   const isLaw = (rid) => REASON[rid]?.kind === 'law';
+  bindReasonSearch(root, q, catalog, () => mode);
   // The first reason of a row may be anything allowed; the extra ones (from level 2) only laws.
   // The order-and-simplification tool is the tidy help, so it is offered only while that is on.
   const options = (lawsOnly) => {
     const groups = lawsOnly ? ['axiom', 'theorem'] : ['tool', 'zn', 'logic', 'axiom', 'theorem'];
     return `<option value="">${esc(L(lawsOnly ? T.removeLaw : T.pick))}</option>` + groups.map((g) => {
-      const rs = q.allowed.map((r) => REASON[r]).filter((r) => r.group === g && (!lawsOnly || r.kind === 'law')
-        && (r.id !== 'rearrange' || mode.free));
+      const rs = q.allowed.map((r) => REASON[r]).filter((r) =>
+        r.group === g && reasonStatus(r, q, mode, lawsOnly) === 'available');
       return rs.length ? `<optgroup label="${esc(L(T.groups[g]))}">${rs.map((r) =>
         `<option value="${r.id}" title="${esc(L(r.st))}">${esc(lang() === 'he' ? r.he : r.en)}</option>`).join('')}</optgroup>` : '';
     }).join('');
@@ -317,7 +320,8 @@ export function bindPlay(root, id) {
     const slots = slotsOf(r);
     const canAdd = mode.multi && slots.length < mode.perRow && slots.every((x) => isLaw(x));
     return `<div class="g-reasons">${slots.map((_, k) =>
-      `<select aria-label="${esc(L(T.reason))} ${i + 1}${k ? `.${k + 1}` : ''}" data-f="reason" data-k="${k}">${options(k > 0)}</select>`).join('')}
+      `<div class="g-reason-slot"><select aria-label="${esc(L(T.reason))} ${i + 1}${k ? `.${k + 1}` : ''}" data-f="reason" data-k="${k}">${options(k > 0)}</select>
+        ${reasonSearchButton(i, k)}</div>`).join('')}
       ${canAdd ? `<button type="button" class="g-addlaw" data-act="addLaw" title="${esc(L(T.addLawTitle))}">${esc(L(T.addLaw))}</button>` : ''}</div>`;
   };
 

@@ -8,6 +8,7 @@
 //    WSL to confirm Lean accepts what the browser checker accepted.
 
 import './lesson-3-sections.mjs';
+import './reason-search.mjs';
 import './lesson-practice.mjs';
 import './proof-rows.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
