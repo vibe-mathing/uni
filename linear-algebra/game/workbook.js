@@ -18,6 +18,7 @@ import { sheet5Powers } from './sheet5-powers.js';
 import { sheet5Examples } from './sheet5-examples.js';
 import { quiz1Constraints } from './quiz1-constraints.js';
 import { quiz1Transpose } from './quiz1-transpose.js';
+import { quiz2Practice } from './quiz2-practice.js';
 import { reductionDone } from './workbook-reduction.js';
 
 const complex = (label, re, im) => grid(label, [[re, im]], ['Re','Im']);
@@ -41,7 +42,7 @@ export const workbook = [
   ...trigPractice,
   ...fieldSheetWorkbook, ...complexSheet, ...residueSheet, ...matrixSheet,
   ...sheet4Homogeneous, ...sheet4Equivalence, ...sheet4Gauss,
-  ...quiz1Constraints, quiz1Transpose,
+  ...quiz1Constraints, quiz1Transpose, ...quiz2Practice,
   ex('ex1-4a',1,'4א',[
     step('חשבו את הסכום והמכפלה. הזינו את החלק הממשי ואת החלק המדומה של כל תוצאה.',
       'Find the sum and product. Enter the real and imaginary parts of each result.', complex('z + w',3,-1),complex('zw',8,1)),

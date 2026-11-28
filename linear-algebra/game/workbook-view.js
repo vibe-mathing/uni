@@ -28,11 +28,14 @@ function complexPlane(answer, cellId, values, readonly) {
     <div class="complex-plane" dir="ltr"><span class="plot-circle"></span><span class="axis-real">Re</span><span class="axis-imag">Im</span><span class="plot-origin">0</span>${points.join('')}</div>
     ${readonly ? `<p dir="ltr">${answer.plane.filter((_,i) => values[cellId(i)] === 'true').map(p => esc(p.coordinates)).join(' · ')}</p>` : ''}</fieldset>`;
 }
-export function workbookLink(q) {
+export function workbookProgress(q) {
   const state = read(q);
-  const progress = state.step === q.steps.length ? t('הושלם','Completed') :
+  return state.step === q.steps.length ? t('הושלם','Completed') :
     state.step || Object.keys(state.values).length || Object.values(state.columnSteps || {}).some(steps => steps.length)
       ? t('בתהליך','In progress') : '';
+}
+export function workbookLink(q) {
+  const progress = workbookProgress(q);
   return `<a class="btn-ghost" href="#/play/${esc(q.id)}">${esc(L(q.source))} · ${esc(L(q.title))}${progress ? ' · '+progress : ''}</a>`;
 }
 export function workbookPage(q) {

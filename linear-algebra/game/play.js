@@ -7,7 +7,7 @@ import { checkFieldMember, missingInverseCondition } from './inverse-conditions.
 import { collectHelp } from './multi.js';
 import { bindReasonSearch, reasonDialog, reasonSearchButton, reasonStatus } from './reason-search.js';
 import { blankRow, citationTokens, insertIntermediateRows, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
-import { QUESTIONS, LEVELS, LESSONS, modeOf, EASE_ON } from './questions.js';
+import { QUESTIONS, LEVELS, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
 const T = {
@@ -165,7 +165,7 @@ function proofProgress(id) {
     modelLoaded: store.get(modelLoadedKey(id), false)};
 }
 function proofsWithProgress() {
-  return QUESTIONS.map((q, i) => ({q, number:i+1, ...proofProgress(q.id)}));
+  return QUESTIONS.map(q => ({q, ...proofProgress(q.id)}));
 }
 
 export function sheetProofLink(q, source) {
@@ -189,40 +189,35 @@ export function viewContinueProofs(proofs = proofsWithProgress()) {
   </div></section>`;
 }
 
-export function viewPlayList(coursePractice = '') {
-  const proofs = proofsWithProgress();
+export function viewPlayList(navigation, coursePractice) {
   return `
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.play))}</p>
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(T.play))}</h1>
     <p class="lede">${esc(L(T.lede))}</p>
+    ${navigation}
   </div></section>
-  ${viewContinueProofs(proofs)}
+  ${viewContinueProofs()}
   ${coursePractice}
   <section class="section" style="padding-top:0"><div class="wrap">
     <h2>${esc(L({he:'הוכחות בטבלת טענה ונימוק',en:'Proofs with claims and reasons'}))}</h2>
     <ul class="rlist">${Object.keys(LEVELS).map((lv) => `<li><b>${esc(L(LEVELS[lv]))}:</b> ${esc(L(T.levelText[lv]))}</li>`).join('')}</ul>
-  </div></section>
-  ${Object.keys(LESSONS).map((ls) => {
-    const qs = proofs.filter(({ q }) => String(q.lesson) === ls);
-    if (!qs.length) return '';
-    return `<section class="section" style="padding-top:6px"><div class="wrap">
-    <h2 style="margin-bottom:10px">${esc(L(LESSONS[ls]))}</h2>
-    <div class="grid">
-    ${qs.map(({ q, number, solved, modelLoaded, inProgress }) => {
-      const goal = tryParse(q.goal);
-      return `<a class="card" href="#/play/${q.id}${inProgress ? '?resume=1' : ''}">
-        <span class="num">${number} · ${esc(L(q.source))}</span>
-        <h3>${esc(L(q.title))}</h3>
-        <p>${goal ? mathSpan(goal) : ''}</p>
-        <div class="meta"><span class="badge">${esc(L(T.levelShort))} ${q.level}</span>${q.zmod ? ` <span class="badge">ℤ${sub(q.zmod)}</span>` : ''} <span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>
-          ${inProgress ? `<span class="badge stage">${esc(L(T.inProgress))}</span>` : ''}
-          ${solved ? `<span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}
-          ${modelLoaded ? `<span class="badge">${esc(L(T.modelLoaded))}</span>` : ''}</div>
-      </a>`;
-    }).join('')}
-    </div></div></section>`;
-  }).join('')}`;
+  </div></section>`;
+}
+
+export function proofCard(q) {
+  const { solved, modelLoaded, inProgress } = proofProgress(q.id);
+  const number = QUESTIONS.indexOf(q) + 1;
+  const goal = tryParse(q.goal);
+  return `<a class="card" href="#/play/${esc(q.id)}${inProgress ? '?resume=1' : ''}">
+    <span class="num">${number} · ${esc(L(q.source))}</span>
+    <h3>${esc(L(q.title))}</h3>
+    <p>${goal ? mathSpan(goal) : ''}</p>
+    <div class="meta"><span class="badge">${esc(L(T.levelShort))} ${q.level}</span>${q.zmod ? ` <span class="badge">ℤ${sub(q.zmod)}</span>` : ''} <span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>
+      ${inProgress ? `<span class="badge stage">${esc(L(T.inProgress))}</span>` : ''}
+      ${solved ? `<span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}
+      ${modelLoaded ? `<span class="badge">${esc(L(T.modelLoaded))}</span>` : ''}</div>
+  </a>`;
 }
 const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
 

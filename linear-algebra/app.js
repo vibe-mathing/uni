@@ -1,7 +1,8 @@
 // Linear Algebra 1: the course home, the lessons, the question sheets and the reason catalog.
 // Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
-import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart, sheetProofLink } from './game/play.js';
+import { viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
+import { practiceIndex } from './game/practice-index.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
 import { groupLesson4, lesson4Key, lesson4Wording, lesson4Matrices } from './lesson-4.js';
@@ -409,23 +410,7 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
     if (elimination) html = viewElimination(elimination);
     else if (calculation) html = workbookPage(calculation);
     else if (seg[1]) html = viewPlay(seg[1]) || viewNotFound();
-    else {
-      const groups = data.lessons.map(l => {
-        const links = [];
-        for (const sheet of data.sheets) for (const part of sheet.parts) {
-          if (part.stage !== 'les' + l.n) continue;
-          const calc = calculations.find(q => q.sheet === sheet.id && q.part === part.id);
-          const elim = eliminationForPart(sheet.id,part.id);
-          const proof = gameForPart(sheet.id,part.id);
-          if (calc) links.push(workbookLink(calc));
-          else if (elim) links.push(eliminationLink(elim));
-          else if (proof) links.push(sheetProofLink(proof, L(sheet.name) + ' · ' + part.id));
-        }
-        links.push(...calculations.filter(q => !q.sheet && q.lesson === l.n).map(workbookLink));
-        return links.length ? `<details class="outline"><summary>${esc(L(T.lesson))} ${l.n} · ${esc(L(l.title))}</summary><div class="chips">${links.join(' ')}</div></details>` : '';
-      }).join('');
-      html = viewPlayList(`<section class="section"><div class="wrap"><h2>${esc(L({he:'תרגול לפי שיעור',en:'Practice by lesson'}))}</h2>${groups}</div></section>`);
-    }
+    else html = practiceIndex(data.lessons, data.sheets, calculations, params.get('lesson'));
   }
   else html = viewNotFound();
   nav(active);

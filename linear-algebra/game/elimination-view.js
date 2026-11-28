@@ -47,9 +47,12 @@ function read(exercise) {
     return state;
   } catch { return null; }
 }
-export function eliminationLink(exercise) {
+export function eliminationProgress(exercise) {
   const saved = read(exercise);
-  const status = saved?.parts?.every(p => p.solved) ? t('הושלם', 'Completed') : saved ? t('בתהליך', 'In progress') : '';
+  return saved?.parts?.every(p => p.solved) ? t('הושלם', 'Completed') : saved ? t('בתהליך', 'In progress') : '';
+}
+export function eliminationLink(exercise) {
+  const status = eliminationProgress(exercise);
   return `<a class="btn-ghost" href="#/play/${exercise.id}">${esc(L(exercise.title))} · ${esc(L(exercise.source))}${status ? ' · ' + status : ''}</a>`;
 }
 export function viewElimination(exercise) {
