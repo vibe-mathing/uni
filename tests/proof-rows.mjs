@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { blankRow, citationTokens, deleteRow, undoDeletion } from '../linear-algebra/game/proof-rows.js';
+
+const row = (claim, cited = '') => ({ claim, reason: 'given', cited });
+const rows = [row('a'), row('b'), row('c', '1'), row('d', '1, 2; 3  2, unfinished')];
+const original = structuredClone(rows);
+const history = [];
+deleteRow(rows, history, 1);
+assert.equal(rows[2].cited, '1, ×2; 2  ×2, unfinished');
+deleteRow(rows, history, 1);
+assert.deepEqual(citationTokens(rows[1].cited), ['1', '×2', '×2.2', '×2', 'unfinished']);
+undoDeletion(rows, history);
+undoDeletion(rows, history);
+assert.deepEqual(rows, original);
+
+// Keep repairs and newly added rows when undoing a deletion, including after a reload.
+deleteRow(rows, history, 1);
+rows[2].cited = '1, 2';
+rows.push(row('e', '2, 3'));
+const resumed = JSON.parse(JSON.stringify({ rows, history }));
+assert.equal(undoDeletion(resumed.rows, resumed.history), 1);
+assert.equal(resumed.rows[3].cited, '1, 3');
+assert.equal(resumed.rows[4].cited, '3, 4');
+assert.equal(resumed.rows[4].claim, 'e');
+
+// Undo a final-row deletion with either a pristine or a newly edited placeholder.
+const only = [row('original')];
+const last = [];
+deleteRow(only, last, 0);
+assert.deepEqual(only, [blankRow()]);
+undoDeletion(only, last);
+assert.deepEqual(only, [row('original')]);
+deleteRow(only, last, 0);
+only[0].claim = 'new work';
+undoDeletion(only, last);
+assert.deepEqual(only, [row('original'), { ...blankRow(), claim: 'new work' }]);

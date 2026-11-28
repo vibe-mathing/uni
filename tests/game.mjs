@@ -7,6 +7,7 @@
 // 3. The model solutions, as checked, are written out as Lean theorems; compile that file in
 //    WSL to confirm Lean accepts what the browser checker accepted.
 
+import './proof-rows.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseClaim, show } from '../linear-algebra/game/expr.js';

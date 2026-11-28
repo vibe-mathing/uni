@@ -2,6 +2,7 @@
 import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
 import { collectHelp } from './multi.js';
+import { blankRow, citationTokens, deleteRow, undoDeletion } from './proof-rows.js';
 import { QUESTIONS, LEVELS, LESSONS, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
@@ -59,6 +60,11 @@ const T = {
   reset: { he: 'התחלה מחדש', en: 'Start over' },
   resetAsk: { he: 'למחוק את כל השורות בשאלה הזאת?', en: 'Delete all rows of this question?' },
   del: { he: 'מחיקת השורה', en: 'Delete the row' },
+  undoDelete: { he: (n) => `ביטול מחיקת שורה ${n}`, en: (n) => `Undo deletion of row ${n}` },
+  deletedCitation: {
+    he: (mark) => `השורה שאליה הפנה הסימון ⁦${mark}⁩ נמחקה. החליפו את הסימון במספר של שורה קודמת, או בטלו את המחיקה.`,
+    en: (mark) => `The row cited at ${mark} was deleted. Replace ${mark} with an earlier row number, or undo the deletion.`,
+  },
   solved: { he: 'ההוכחה הושלמה!', en: 'Proof complete!' },
   solvedText: { he: 'כל השורות נכונות, והשורה האחרונה היא מה שצריך להוכיח.',
     en: 'Every row is right, and the last one is what you had to prove.' },
@@ -217,6 +223,7 @@ export function viewPlay(id) {
       <p class="count" style="margin:6px 0 0">${esc(L(T.copyNote))}</p>
       <div class="g-actions">
         <button type="button" class="btn-ghost" data-act="add">${esc(L(T.addRow))}</button>
+        <button type="button" class="btn-ghost" data-act="undo-delete" hidden></button>
         <button type="button" class="btn-ghost" data-act="reset">${esc(L(T.reset))}</button>
       </div>
       <div id="g-done" hidden></div>
@@ -238,13 +245,17 @@ export function bindPlay(root, id) {
   if (!q) return;
   const givens = q.givens.map((g, i) => ({ name: `g${i + 1}`, claim: parseClaim(g) }));
   const goal = parseClaim(q.goal);
-  let rows = store.get(rowsKey(id), null) || [{ claim: '', reason: '', cited: '' }];
+  const saved = store.get(rowsKey(id), null);
+  // Older drafts store just the rows. Save edits and their undo history together.
+  let rows = (Array.isArray(saved) ? saved : saved?.rows) || [blankRow()];
+  let deletions = saved?.deletions || [];
   // A model practice table lives only in memory. Returning or reloading restores the student's rows.
   let studentDraft = null;
   let draftFocusIndex = 0;
   const modelNotice = root.querySelector('#g-model-mode');
   const box = root.querySelector('#g-rows');
   const done = root.querySelector('#g-done');
+  const undoButton = root.querySelector('[data-act="undo-delete"]');
 
   // The two helps (from level 2), switched on or off by the student; kept for all questions.
   let ease = { ...EASE_ON, ...store.get(EASE_KEY, {}) };
@@ -284,6 +295,9 @@ export function bindPlay(root, id) {
   };
 
   function drawRows(focusIndex, focusReason) {
+    const lastDeletion = deletions.at(-1);
+    undoButton.hidden = !lastDeletion;
+    undoButton.textContent = lastDeletion ? L(T.undoDelete)(lastDeletion.index + 1) : '';
     box.innerHTML = rows.map((r, i) => `
       <div class="g-row" data-i="${i}">
         <span class="g-n">${i + 1}</span>
@@ -292,10 +306,10 @@ export function bindPlay(root, id) {
           <div class="g-preview" dir="ltr"></div>
         </div>
         ${reasonCell(r, i)}
-        <input type="text" dir="ltr" class="g-cite" inputmode="numeric" aria-label="${esc(L(T.rows))} ${i + 1}" value="${esc(r.cited)}" data-f="cited" placeholder="—">
+        <input type="text" dir="ltr" class="g-cite" inputmode="numeric" aria-label="${esc(L(T.rows))} ${i + 1}" aria-describedby="g-msg-${i}" value="${esc(r.cited)}" data-f="cited" placeholder="—">
         <div class="g-status-wrap"><span class="g-status" aria-live="polite"></span>
           <button type="button" class="g-del" data-act="del" aria-label="${esc(L(T.del))} ${i + 1}" title="${esc(L(T.del))}">×</button></div>
-        <div class="g-msg"></div>
+        <div class="g-msg" id="g-msg-${i}"></div>
         <div class="g-help"></div>
       </div>`).join('');
     box.querySelectorAll('.g-row').forEach((el, i) => {
@@ -334,8 +348,12 @@ export function bindPlay(root, id) {
           res = { state: 'bad', msg: L(T.parseErr) };
         }
       } else preview.textContent = '';
-      if (claim && r.reason) {
-        const nums = r.cited.split(/[\s,;]+/).filter(Boolean);
+      const nums = citationTokens(r.cited);
+      const missing = nums.find((token) => /^×\d+(?:\.\d+)?$/.test(token));
+      el.querySelector('[data-f="cited"]').setAttribute('aria-invalid', String(Boolean(missing)));
+      if (missing) {
+        res = { state: 'bad', msg: L(T.deletedCitation)(missing) };
+      } else if (claim && r.reason) {
         const cited = [];
         let citeErr = null;
         for (const s of nums) {
@@ -394,7 +412,7 @@ export function bindPlay(root, id) {
   }
 
   const save = () => {
-    if (studentDraft === null) store.set(rowsKey(id), rows);
+    if (studentDraft === null) store.set(rowsKey(id), { rows, deletions });
   };
 
   box.addEventListener('input', (e) => {
@@ -458,28 +476,33 @@ export function bindPlay(root, id) {
     }
     if (act === 'del') {
       const i = +e.target.closest('.g-row').dataset.i;
-      rows.splice(i, 1);
-      if (!rows.length) rows.push({ claim: '', reason: '', cited: '' });
-      save(); drawRows();
+      deleteRow(rows, deletions, i);
+      save(); drawRows(Math.min(i, rows.length - 1));
+    }
+    if (act === 'undo-delete' && deletions.length) {
+      const index = undoDeletion(rows, deletions);
+      save(); drawRows(index);
     }
     if (act === 'reset' && window.confirm(L(T.resetAsk))) {
-      rows = [{ claim: '', reason: '', cited: '' }];
+      rows = [blankRow()];
+      deletions = [];
       if (studentDraft === null) store.set(solvedKey(id), false);
       save(); drawRows(0);
     }
     if (act === 'model') {
       if (studentDraft === null) {
-        studentDraft = rows;
+        studentDraft = { rows, deletions };
         draftFocusIndex = editing?.isConnected ? Number(editing.closest('.g-row').dataset.i) : rows.length - 1;
       }
       store.set(modelLoadedKey(id), true);
       rows = q.model.map(([c, r, cited]) => ({ claim: show(parseClaim(c)), reason: r, cited: cited.join(', ') }));
+      deletions = [];
       modelNotice.hidden = false;
       drawRows();
       modelNotice.querySelector('button').focus();
     }
     if (act === 'resume' && studentDraft !== null) {
-      rows = studentDraft;
+      ({ rows, deletions } = studentDraft);
       studentDraft = null;
       modelNotice.hidden = true;
       drawRows(draftFocusIndex);
