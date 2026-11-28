@@ -57,5 +57,5 @@ export function practiceIndex(lessons, sheets, calculations, filter) {
       <div class="grid">${others.map(activity => activityCard(activity, sheets)).join('')}</div>
     </div></section>`;
   }).join('');
-  return viewPlayList(nav, sections);
+  return viewPlayList(nav, sections, !selected || selected.activities.some(a => a.type === 'proof'));
 }

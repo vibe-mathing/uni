@@ -65,12 +65,14 @@ function proofRow(q, row, i) {
   const numbered = label => label + ' · ' + number;
   return `<tr data-row="${i}">
     <th scope="row">${number}</th>
-    <td><label><span class="mp-mobile">${claimLabel()}</span><select data-field="claim" dir="auto" aria-label="${numbered(claimLabel())}">
-      ${options(q.claims, row.claim, t('בחרו טענה…', 'Choose a claim…'))}</select></label>
-      <p class="mp-selected" data-full-claim></p></td>
-    <td><label><span class="mp-mobile">${reasonLabel()}</span><select data-field="reason" dir="auto" aria-label="${numbered(reasonLabel())}">
-      ${options(reasonLabels(q), row.reason, t('בחרו נימוק…', 'Choose a reason…'))}</select></label>
-      <p class="mp-selected" data-full-reason></p><div data-refs></div>
+    <td><span class="mp-mobile">${claimLabel()}</span><label class="mp-choice">
+      <select data-field="claim" dir="auto" aria-label="${numbered(claimLabel())}">
+      ${options(q.claims, row.claim, t('בחרו טענה…', 'Choose a claim…'))}</select>
+      <span aria-hidden="true" data-full-claim></span></label></td>
+    <td><span class="mp-mobile">${reasonLabel()}</span><label class="mp-choice">
+      <select data-field="reason" dir="auto" aria-label="${numbered(reasonLabel())}">
+      ${options(reasonLabels(q), row.reason, t('בחרו נימוק…', 'Choose a reason…'))}</select>
+      <span aria-hidden="true" data-full-reason></span></label><div data-refs></div>
       <div class="mp-tools"><button type="button" class="g-find" data-find-reason>${t('חיפוש נימוק', 'Search reasons')}</button>
       <button type="button" class="g-find" data-infer>${t('השלמת נימוק', 'Fill in a reason')}</button></div>
       <div class="mp-status" aria-live="polite" data-status></div></td>
@@ -107,8 +109,8 @@ export function bindMatrixProof(root, q, resume) {
     const {states, solved} = checkMatrixRows(q, rows);
     for (const [i, tr] of Array.from(body.rows).entries()) {
       const row = rows[i];
-      tr.querySelector('[data-full-claim]').innerHTML = proofText(q.claims[row.claim]);
-      tr.querySelector('[data-full-reason]').innerHTML = md(L(reasonLabels(q)[row.reason]));
+      tr.querySelector('[data-full-claim]').innerHTML = proofText(q.claims[row.claim]) || t('בחרו טענה…', 'Choose a claim…');
+      tr.querySelector('[data-full-reason]').innerHTML = md(L(reasonLabels(q)[row.reason])) || t('בחרו נימוק…', 'Choose a reason…');
       const refs = citationTokens(row.cited);
       const citeButtons = rows.slice(0,i).map((prev,j) => prev.claim ? `<button type="button" class="chip" data-cite="${j + 1}"
         aria-label="${esc(t('שורה', 'Row') + ' ' + (j + 1) + ' · ' + L(q.claims[prev.claim]))}"

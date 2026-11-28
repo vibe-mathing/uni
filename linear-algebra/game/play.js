@@ -183,7 +183,7 @@ export function viewContinueProofs(proofs = proofsWithProgress()) {
   </div></section>`;
 }
 
-export function viewPlayList(navigation, coursePractice) {
+export function viewPlayList(navigation, coursePractice, showFieldLevels) {
   return `
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.play))}</p>
@@ -193,10 +193,10 @@ export function viewPlayList(navigation, coursePractice) {
   </div></section>
   ${viewContinueProofs()}
   ${coursePractice}
-  <section class="section" style="padding-top:0"><div class="wrap">
-    <h2>${esc(L({he:'הוכחות בטבלת טענה ונימוק',en:'Proofs with claims and reasons'}))}</h2>
+  ${showFieldLevels ? `<section class="section" style="padding-top:0"><div class="wrap">
+    <h2>${esc(L({he:'שלבי ההוכחה בתרגילי השדות',en:'Proof levels in the field exercises'}))}</h2>
     <ul class="rlist">${Object.keys(LEVELS).map((lv) => `<li><b>${esc(L(LEVELS[lv]))}:</b> ${esc(L(T.levelText[lv]))}</li>`).join('')}</ul>
-  </div></section>`;
+  </div></section>` : ''}`;
 }
 
 export function proofCard(q) {

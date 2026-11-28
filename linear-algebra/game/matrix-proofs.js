@@ -6,12 +6,9 @@ import { citationTokens } from './proof-rows.js';
 export const MATRIX_PROOFS = [...LESSON3_PROOFS, ...LESSON4_PROOFS, ...LESSON56_PROOFS];
 
 export function matrixProofsInLesson(lesson) {
-  const position = question => {
-    const name = question.concept.split('/').at(-1);
-    const rank = lesson.items.findIndex(item => item.lean.includes('`' + name + '`'));
-    return rank < 0 ? Infinity : rank;
-  };
-  return MATRIX_PROOFS.filter(q => q.lesson === lesson.n).sort((a,b) => position(a) - position(b));
+  // Within each topic, the authored list follows the worksheet. Lesson 6 reaches
+  // the transpose before it revisits Sheet 5's products as column operations.
+  return MATRIX_PROOFS.filter(q => q.lesson === lesson.n);
 }
 
 // A worksheet rule licenses a particular inference. Only proved earlier rows
