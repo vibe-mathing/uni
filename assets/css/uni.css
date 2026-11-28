@@ -556,3 +556,36 @@ pre.lean { background: var(--band); color: var(--band-ink); border-radius: var(-
 .g-help { grid-column: 2 / -1; font-size: .84rem; color: var(--pen); }
 .g-help:empty { display: none; }
 .g-help-sum { display: inline-block; margin-top: 4px; font-size: .9rem; color: var(--ink); }
+
+.mp-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
+.mp-table th, .mp-table td { padding: .65rem .4rem; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.mp-table tr { border-bottom: 1px solid var(--line); }
+.mp-table th:first-child, .mp-editor thead th:last-child { width: 2.8rem; }
+.mp-table th { color: var(--muted); }
+.mp-table select { width: 100%; min-height: 44px; font: inherit; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--muted); border-radius: var(--radius-sm); padding: .3rem; }
+.mp-selected { margin: .3rem 0; font-size: .95rem; overflow-wrap: anywhere; }
+.mp-selected:empty { display: none; }
+.mp-refs { display: flex; flex-wrap: wrap; gap: .2rem; align-items: center; margin-block: .3rem; }
+.mp-refs span, .mp-status { font-size: .88rem; }
+.mp-status { color: var(--goal); }
+.mp-table [data-state="ok"] .mp-status { color: var(--ok); }
+.mp-sr, .mp-mobile { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mp-model { margin-block: 1rem; }
+.mp-matrix { display: inline-grid; gap: .08em .55em; vertical-align: middle; text-align: center;
+  margin: .15em .2em; padding: .08em .4em; border-inline: 2px solid currentColor;
+  border-radius: .18em; font: 1em/1.25 var(--font-math); }
+.mp-tools { display: flex; gap: .9rem; flex-wrap: wrap; }
+.mp-editor button[hidden] { display: none; }
+@media (max-width: 650px) {
+  .mp-editor .mp-table, .mp-editor tbody { display: block; }
+  .mp-editor thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .mp-editor tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: .5rem; }
+  .mp-editor tr > th { grid-area: 1 / 1; }
+  .mp-editor td:nth-child(2), .mp-editor td:nth-child(3) { grid-column: 1 / -1; }
+  .mp-editor td:last-child { grid-area: 1 / 2; }
+  .mp-editor :is(td, th) { padding: .2rem; }
+  .mp-mobile { position: static; display: block; width: auto; height: auto; clip-path: none; font-size: .9rem; }
+  .mp-editor :is(button, select) { min-height: 44px; }
+  .mp-editor :is(.chip, .g-del) { min-width: 44px; }
+}

@@ -6,7 +6,9 @@ import { findTypingReason } from './enter-reason.js';
 import { checkFieldMember, missingInverseCondition } from './inverse-conditions.js';
 import { collectHelp } from './multi.js';
 import { bindReasonSearch, reasonDialog, reasonSearchButton, reasonStatus } from './reason-search.js';
-import { blankRow, citationTokens, insertIntermediateRows, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
+import { blankRow, citationTokens, insertIntermediateRows, deleteRow, undoDeletion, savedRows } from './proof-rows.js';
+import { store, rowsKey, solvedKey, modelLoadedKey, proofProgress } from './proof-progress.js';
+import { MATRIX_PROOFS } from './matrix-proofs.js';
 import { QUESTIONS, LEVELS, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
@@ -126,13 +128,6 @@ const T = {
   },
 };
 
-const store = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
-};
-const rowsKey = (id) => `uni.la.play.${id}`;
-const solvedKey = (id) => `uni.la.solved.${id}`;
-const modelLoadedKey = (id) => `uni.la.modelLoaded.${id}`;
 const EASE_KEY = 'uni.la.ease';
 
 export const gameForPart = (sheet, part) => QUESTIONS.find((q) => q.sheet === sheet && q.part === part);
@@ -163,13 +158,8 @@ const tryParse = (s) => { try { return parseClaim(s); } catch { return null; } }
 
 // ---------- list ----------
 
-function proofProgress(id) {
-  const solved = store.get(solvedKey(id), false);
-  return {solved, inProgress: !solved && hasDraftWork(store.get(rowsKey(id), null)),
-    modelLoaded: store.get(modelLoadedKey(id), false)};
-}
 function proofsWithProgress() {
-  return QUESTIONS.map(q => ({q, ...proofProgress(q.id)}));
+  return [...QUESTIONS, ...MATRIX_PROOFS].map(q => ({q, ...proofProgress(q.id)}));
 }
 
 export function sheetProofLink(q, source) {

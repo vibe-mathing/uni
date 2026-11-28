@@ -1,0 +1,160 @@
+import { words } from './workbook-items.js';
+
+const homogeneousDefinition = words('הגדרת S₀(A)', 'Definition of S₀(A)');
+const bothDirections = words('הוכחת שני כיווני השקילות', 'Prove both implications');
+
+export const LESSON4_PROOFS = [
+  {
+    // LinAlg.Ex4.q1_b_add and LinAlg.Ex4.q1_b_smul
+    id: 'proof-ex4-1b', lesson: 4, sheet: 'ex4', part: '1ב', concept: 'homSolutions',
+    title: words('סגירות קבוצת הפתרונות ההומוגנית', 'Closure of the homogeneous solution set'),
+    prompt: words(
+      'תהי A מטריצה מסדר m×n מעל שדה F. נתונים x,y ∈ S₀(A) וסקלר α ∈ F. הוכיחו שגם x + y וגם αx שייכים ל־S₀(A).',
+      'Let A be an m×n matrix over a field F. Given x,y ∈ S₀(A) and a scalar α ∈ F, prove that x + y and αx both belong to S₀(A).'),
+    hint: words('מה פירושה של השייכות ל־S₀(A)? חשבו בנפרד את A(x + y) ואת A(αx).',
+      'What does membership in S₀(A) mean? Compute A(x + y) and A(αx) separately.'),
+    claims: {
+      xIn: 'x ∈ S₀(A)', yIn: 'y ∈ S₀(A)', ax: 'Ax = 0', ay: 'Ay = 0',
+      distribute: 'A(x + y) = Ax + Ay', scale: 'A(αx) = α(Ax)',
+      sumZero: 'A(x + y) = 0', multipleZero: 'A(αx) = 0',
+      sumIn: 'x + y ∈ S₀(A)', multipleIn: 'αx ∈ S₀(A)',
+      closure: 'x + y ∈ S₀(A) ∧ αx ∈ S₀(A)',
+    },
+    reasons: {
+      hom_solutions_def: homogeneousDefinition,
+      mulVec_add: words('כפל מטריצה בסכום וקטורים', 'Matrix times a sum of vectors'),
+      mulVec_smul: words('הוצאת סקלר מכפל מטריצה בווקטור', 'Pull a scalar out of a matrix–vector product'),
+      addZero: words('הצבה וחיבור וקטורי האפס', 'Substitute and add the zero vectors'),
+      smulZero: words('הצבה וכפל וקטור האפס בסקלר', 'Substitute and scale the zero vector'),
+      andIntro: words('צירוף שתי מסקנות', 'Conjunction of the two conclusions'),
+    },
+    rules: [
+      ['xIn', 'given', []], ['yIn', 'given', []],
+      ['ax', 'hom_solutions_def', ['xIn']], ['ay', 'hom_solutions_def', ['yIn']],
+      ['distribute', 'mulVec_add', []], ['scale', 'mulVec_smul', []],
+      ['sumZero', 'addZero', ['distribute', 'ax', 'ay']],
+      ['multipleZero', 'smulZero', ['scale', 'ax']],
+      ['sumIn', 'hom_solutions_def', ['sumZero']], ['multipleIn', 'hom_solutions_def', ['multipleZero']],
+      ['closure', 'andIntro', ['sumIn', 'multipleIn']],
+    ],
+    goal: 'closure',
+  },
+  {
+    // LinAlg.Ex4.q1_c. Implications keep the temporary hypotheses of each inclusion in scope.
+    id: 'proof-ex4-1c', lesson: 4, sheet: 'ex4', part: '1ג', concept: 'homSolutions',
+    title: words('כל פתרון הוא סכום של פתרון פרטי ופתרון הומוגני',
+      'Every solution is a particular solution plus a homogeneous solution'),
+    prompt: words(
+      'תהי A מטריצה מסדר m×n מעל שדה F ויהי b ∈ Fᵐ. נתון פתרון פרטי s, כלומר As = b. נסמן S = {x ∈ Fⁿ | Ax = b} ו־T = {s + y | y ∈ S₀(A)}. הוכיחו S = T.',
+      'Let A be an m×n matrix over a field F, let b ∈ Fᵐ, and suppose As = b. Write S = {x ∈ Fⁿ | Ax = b} and T = {s + y | y ∈ S₀(A)}. Prove S = T.'),
+    hint: words('להכלה בכיוון אחד בדקו את A(s + y). לכיוון השני, חפשו וקטור y המקיים x = s + y.',
+      'For one inclusion, compute A(s + y). For the other, look for a vector y such that x = s + y.'),
+    claims: {
+      solved: 'As = b', expandSum: '∀y ∈ Fⁿ, A(s + y) = As + Ay',
+      translated: '∀y ∈ S₀(A), A(s + y) = b', allTranslated: 'T ⊆ S',
+      expandDifference: '∀x ∈ Fⁿ, A(x − s) = Ax − As', differenceZero: '∀x ∈ S, A(x − s) = 0',
+      homogeneousDifference: '∀x ∈ S, x − s ∈ S₀(A)', rebuild: '∀x ∈ Fⁿ, x = s + (x − s)',
+      everySolution: 'S ⊆ T', equal: 'S = T',
+    },
+    reasons: {
+      mulVec_add: words('כפל מטריצה בסכום וקטורים', 'Matrix times a sum of vectors'),
+      addZero: words('הגדרת S₀(A), הצבה וחיבור אפס', 'Definition of S₀(A), substitution and addition of zero'),
+      subset: words('הגדרת הכלה והגדרות S ו־T', 'Definition of inclusion and definitions of S and T'),
+      mulVec_sub: words('לינאריות הכפל בווקטור, עם הסקלר ‎−1', 'Linearity of the matrix–vector product with scalar −1'),
+      subtract: words('הגדרת S, הצבה וחיסור וקטור מעצמו', 'Definition of S, substitution and subtraction of a vector from itself'),
+      hom_solutions_def: homogeneousDefinition,
+      cancel: words('חוקי החיבור והנגדי של וקטור', 'Vector addition and additive inverses'),
+      witness: words('בחירת y = x − s בהגדרת T', 'Choose y = x − s in the definition of T'),
+      ext: words('שוויון קבוצות לפי הכלה הדדית', 'Equality of sets by mutual inclusion'),
+    },
+    rules: [
+      ['solved', 'given', []], ['expandSum', 'mulVec_add', []],
+      ['translated', 'addZero', ['expandSum', 'solved']], ['allTranslated', 'subset', ['translated']],
+      ['expandDifference', 'mulVec_sub', []], ['differenceZero', 'subtract', ['expandDifference', 'solved']],
+      ['homogeneousDifference', 'hom_solutions_def', ['differenceZero']], ['rebuild', 'cancel', []],
+      ['everySolution', 'witness', ['homogeneousDifference', 'rebuild']],
+      ['equal', 'ext', ['allTranslated', 'everySolution']],
+    ],
+    goal: 'equal',
+  },
+  {
+    // LinAlg.Ex4.q2_c. The uniqueness proof uses homSolutions_one and the lesson's eq_of_homSolutions_eq.
+    id: 'proof-ex4-2c', lesson: 4, sheet: 'ex4', part: '2ג', concept: 'eq_of_homSolutions_eq',
+    title: words('מתי מטריצה מדורגת קנונית היא מטריצת היחידה?',
+      'When is a reduced echelon matrix the identity?'),
+    prompt: words(
+      'תהי A מטריצה ריבועית מסדר n מעל שדה F. נתון ש־A מדורגת קנונית. הוכיחו ש־S₀(A) = {0} אם ורק אם A = Iₙ.',
+      'Let A be a square n×n matrix over a field F, and suppose A is in reduced echelon form. Prove that S₀(A) = {0} if and only if A = Iₙ.'),
+    hint: words('חשבו את S₀(Iₙ). איזה משפט משווה שתי מטריצות מדורגות קנונית בעזרת קבוצות הפתרונות ההומוגניות שלהן?',
+      'Find S₀(Iₙ). Which theorem compares two reduced echelon matrices using their homogeneous solution sets?'),
+    claims: {
+      reduced: words('A מדורגת קנונית.', 'A is in reduced echelon form.'),
+      identityReduced: words('Iₙ מדורגת קנונית.', 'Iₙ is in reduced echelon form.'),
+      identityActs: '∀x ∈ Fⁿ, Iₙx = x', identityHom: 'S₀(Iₙ) = {0}',
+      sameHom: 'S₀(A) = {0} ⇒ S₀(A) = S₀(Iₙ)', unique: 'S₀(A) = {0} ⇒ A = Iₙ',
+      converse: 'A = Iₙ ⇒ S₀(A) = {0}', iff: 'S₀(A) = {0} ⇔ A = Iₙ',
+    },
+    reasons: {
+      identity_def: words('הגדרות מטריצת היחידה ומטריצה מדורגת קנונית',
+        'Definitions of the identity matrix and reduced echelon form'),
+      identity_mulVec: words('כפל וקטור במטריצת היחידה משמאל', 'Multiplication by the identity matrix on the left'),
+      hom_solutions_def: homogeneousDefinition,
+      substitute: words('הצבת שווים', 'Substitution of equals'),
+      uniqueness: words('משפט היחידות לפי קבוצת הפתרונות ההומוגנית',
+        'Uniqueness of a reduced echelon matrix with a given homogeneous solution set'),
+      iffIntro: bothDirections,
+    },
+    rules: [
+      ['reduced', 'given', []], ['identityReduced', 'identity_def', []], ['identityActs', 'identity_mulVec', []],
+      ['identityHom', 'hom_solutions_def', ['identityActs']], ['sameHom', 'substitute', ['identityHom']],
+      ['unique', 'uniqueness', ['reduced', 'identityReduced', 'sameHom']],
+      ['converse', 'substitute', ['identityHom']], ['iff', 'iffIntro', ['unique', 'converse']],
+    ],
+    goal: 'iff',
+  },
+  {
+    // First assertion of LinAlg.Ex4.q3_c. rowStep_col_zero proves the three elementary cases.
+    id: 'proof-ex4-3c', lesson: 4, sheet: 'ex4', part: '3ג', concept: 'RowEquiv.homSolutions_eq',
+    title: words('שקילות שורה שומרת עמודות אפס', 'Row equivalence preserves zero columns'),
+    prompt: words(
+      'יהיו A ו־B מטריצות מסדר m×n מעל שדה F ונתון A ∼ B. נקבע עמודה j. נסמן ב־Z(M) את הטענה שכל איברי עמודה j של M הם אפס. הוכיחו Z(A) ⇔ Z(B).',
+      'Let A and B be m×n matrices over a field F with A ∼ B. Fix a column j. Write Z(M) for the statement that every entry in column j of M is zero. Prove Z(A) ⇔ Z(B).'),
+    hint: words('בדקו בנפרד מה עושה כל אחת משלוש פעולות השורה לעמודה שכל איבריה אפס. כיצד מקבלים את הכיוון ההפוך?',
+      'Check each of the three row operations on an all-zero column. How can you get the reverse implication?'),
+    claims: {
+      equivalent: 'A ∼ B',
+      swap: words('החלפת שתי שורות שומרת עמודת אפסים.', 'Swapping two rows preserves a zero column.'),
+      scale: words('כפל שורה בסקלר שונה מאפס שומר עמודת אפסים.', 'Scaling a row by a nonzero scalar preserves a zero column.'),
+      add: words('הוספת כפולת שורה לשורה אחרת שומרת עמודת אפסים.', 'Adding a multiple of one row to another preserves a zero column.'),
+      oneStep: words('כל פעולת שורה אלמנטרית שומרת עמודת אפסים.',
+        'Every elementary row operation preserves a zero column.'),
+      sequence: words('כל סדרה סופית של פעולות שורה שומרת עמודת אפסים.',
+        'Every finite sequence of elementary row operations preserves a zero column.'),
+      reverse: 'B ∼ A', forwardZero: 'Z(A) ⇒ Z(B)', backwardZero: 'Z(B) ⇒ Z(A)', iff: 'Z(A) ⇔ Z(B)',
+    },
+    reasons: {
+      swap_entries: words('בהחלפת שורות מחליפים שני אפסים בעמודה', 'Row swap exchanges two zero entries'),
+      scale_entries: words('בכפל שורה מתקבל c·0 = 0', 'Row scaling gives c·0 = 0'),
+      add_entries: words('בהוספת כפולת שורה מתקבל ‎0 + c·0 = 0', 'Row addition gives 0 + c·0 = 0'),
+      induction: words('אינדוקציה על אורך הסדרה לפי שלושת סוגי הפעולות',
+        'Induction on the sequence length using the three types of row operation'),
+      cases: words('חלוקה לשלושת המקרים בהגדרת פעולת שורה', 'Split into the three cases in the definition of a row operation'),
+      iterate: words('אינדוקציה על אורך הסדרה באמצעות הטענה על פעולה אחת',
+        'Induction on the sequence length using the single-operation result'),
+      row_equiv_def: words('הגדרת שקילות שורה והפעלת התכונה לאורך הסדרה',
+        'Use the definition of row equivalence and apply the property along the sequence'),
+      symmetry: words('סימטריות שקילות שורה', 'Symmetry of row equivalence'),
+      iffIntro: bothDirections,
+    },
+    rules: [
+      ['equivalent', 'given', []],
+      ['swap', 'swap_entries', []], ['scale', 'scale_entries', []], ['add', 'add_entries', []],
+      ['sequence', 'induction', ['swap', 'scale', 'add']],
+      ['oneStep', 'cases', ['swap', 'scale', 'add']], ['sequence', 'iterate', ['oneStep']],
+      ['reverse', 'symmetry', ['equivalent']],
+      ['forwardZero', 'row_equiv_def', ['sequence', 'equivalent']], ['backwardZero', 'row_equiv_def', ['sequence', 'reverse']],
+      ['iff', 'iffIntro', ['forwardZero', 'backwardZero']],
+    ],
+    goal: 'iff',
+  },
+];

@@ -1,7 +1,9 @@
 // Linear Algebra 1: the course home, the lessons, the question sheets and the reason catalog.
 // Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
-import { viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
+import { viewContinueProofs, viewPlay, bindPlay, gameForPart, sheetProofLink } from './game/play.js';
+import { MATRIX_PROOFS, matrixProofsInLesson } from './game/matrix-proofs.js';
+import { matrixProofPage, matrixProofCard, bindMatrixProof, tableLabel } from './game/matrix-proof-view.js';
 import { practiceIndex } from './game/practice-index.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
@@ -154,7 +156,7 @@ function viewHome() {
   const nItems = data.lessons.reduce((a, l) => a + l.items.length, 0);
   const nParts = data.sheets.reduce((a, s) => a + s.parts.length, 0);
   const stats = [
-    [data.lessons.length, T.statLessons], [QUESTIONS.length, T.statProofs], [data.reasons.length, T.statReasons],
+    [data.lessons.length, T.statLessons], [QUESTIONS.length + MATRIX_PROOFS.length, T.statProofs], [data.reasons.length, T.statReasons],
     [nItems, T.statItems], [nParts, T.statParts],
   ];
   return `
@@ -219,10 +221,12 @@ function conceptPractice(n, item, key) {
   const proofs = [...practiceForItem(n, item), ...QUESTIONS.filter(q => linked.includes(q.id))];
   const drills = calculations.filter(q => q.lesson === n && (linked.includes(q.id) ||
     (q.concept && (q.concept === key || (n <= 3 && item.lean.includes('`' + q.concept + '`'))))));
-  if (!proofs.length && !drills.length) return '';
+  const tables = MATRIX_PROOFS.filter(q => q.lesson === n && (q.concept === key || item.lean.includes('`' + q.concept + '`')));
+  if (!proofs.length && !drills.length && !tables.length) return '';
   return `<div class="concept-practice"><span>${esc(L(T.conceptPractice))}</span>
     ${proofs.map((q) => `<a href="#/play/${esc(q.id)}">${esc(L(q.title))}</a>`).join(' ')}
     ${drills.map(workbookLink).join(' ')}
+    ${tables.map(q => sheetProofLink(q, tableLabel())).join(' ')}
   </div>`;
 }
 
@@ -252,6 +256,7 @@ function viewLesson(n, sectionId) {
     calculation: calculations.find(q => q.sheet === s.id && q.part === p.id) || gameForPart(s.id,p.id) }))
     .filter(({ p, exercise }) => p.stage === `les${n}` || (n === 3 && exercise)));
   const prev = data.lessons.find((x) => x.n === n - 1);
+  const tables = matrixProofsInLesson(l);
   const next = data.lessons.find((x) => x.n === n + 1);
   const drills = calculations.filter(q => q.lesson === n && !q.concept && (n > 3 || (!q.sheet && !l.items.some(it => earlyLinks(content.key(it)).includes(q.id)))));
   return `
@@ -292,8 +297,8 @@ function viewLesson(n, sectionId) {
     <div class="reasons">${unlocks.map((r) => reasonCard(r)).join('')}</div>
   </div></section>
   ${practice.length ? `<section class="section"><div class="wrap">
-    <div class="section-head"><h2>${esc(L(T.practice))}</h2><p>${practice.length}</p></div>
-    <div class="grid">${practice.map(({ s, p, exercise, calculation }) => `
+    <div class="section-head"><h2>${esc(L(T.practice))}</h2><p>${practice.length + tables.length}</p></div>
+    <div class="grid">${tables.map(q => matrixProofCard(q, data.sheets.find(s => s.id === q.sheet))).join('')}${practice.map(({ s, p, exercise, calculation }) => `
       <a class="card" href="${exercise || calculation ? `#/play/${esc((exercise || calculation).id)}` : `#/sheet/${s.id}?part=${encodeURIComponent(p.id)}`}">
         <span class="num">${esc(L(s.name))} · ${esc(p.id)}</span>
         <h3 style="font-size:1.05rem">${esc(L(exercise ? exercise.title : p.title))}</h3></a>`).join('')}</div>
@@ -336,6 +341,7 @@ function viewSheet(id) {
       const exercise = eliminationForPart(s.id, p.id);
       const calculation = calculations.find(q => q.sheet === s.id && q.part === p.id);
       const field = worksheetField(s.id, p.id);
+      const tables = MATRIX_PROOFS.filter(q => q.sheet === s.id && q.part === p.id);
       return `
     <article class="part" id="p-${esc(p.id)}">
       <div class="part-head"><span class="part-id">${esc(p.id)}</span>
@@ -350,6 +356,7 @@ function viewSheet(id) {
       ${p.bullets.grading ? `<div class="field"><b>${esc(L(T.grading))}</b><div class="v" lang="he" dir="rtl">${m(p.bullets.grading)}</div></div>` : ''}
       ${exercise ? eliminationLink(exercise) : ''}
       ${calculation ? workbookLink(calculation) : ''}
+      ${tables.map(q => sheetProofLink(q, tableLabel())).join(' ')}
       ${gameForPart(s.id, p.id) ? `<p style="margin:12px 0 0"><a class="btn-ghost play-btn" href="#/play/${gameForPart(s.id, p.id).id}">${esc(L(T.solveInGame))}</a></p>` : ''}
       ${p.bullets.outline ? `<details class="outline"><summary>${esc(L(T.outline))}${lang() === 'en' ? esc(T.outlineHe.en) : ''}</summary>
         <div lang="he" dir="rtl">${m(p.bullets.outline)}</div></details>` : ''}
@@ -405,7 +412,7 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   const app = document.getElementById('app');
   let active = 'home';
   let html;
-  let elimination, calculation;
+  let elimination, calculation, table;
   if (!seg.length) html = viewHome();
   else if (seg.join('/') === 'private-lesson/1') {
     active = 'lesson';
@@ -418,8 +425,10 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
     active = 'play';
     elimination = eliminations.find((exercise) => exercise.id === seg[1]);
     calculation = calculations.find(q => q.id === seg[1]);
+    table = MATRIX_PROOFS.find(q => q.id === seg[1]);
     if (elimination) html = viewElimination(elimination);
     else if (calculation) html = workbookPage(calculation);
+    else if (table) html = matrixProofPage(table, data.sheets.find(s => s.id === table.sheet));
     else if (seg[1]) html = viewPlay(seg[1]) || viewNotFound();
     else html = practiceIndex(data.lessons, data.sheets, calculations, params.get('lesson'));
   }
@@ -436,6 +445,7 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   if (eliminationRoot) bindElimination(eliminationRoot, elimination);
   const workbookRoot = document.getElementById('workbook-root');
   if (workbookRoot) bindWorkbook(workbookRoot, calculation);
+  if (table) bindMatrixProof(document.getElementById('matrix-proof'), table, params.get('resume') === '1');
 
   app.querySelectorAll('[data-filter]').forEach((b) => {
     b.onclick = () => { ui.lessonFilter = b.dataset.filter; render({ keepScroll: true }); };
@@ -468,7 +478,7 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
     row?.querySelector('[data-f="claim"]').focus();
   } else if (focusTopic && document.getElementById('lesson-topic')) document.getElementById('lesson-topic').focus();
   else if (target) target.scrollIntoView({ block: 'center' });
-  else if (!keepScroll) window.scrollTo(0, 0);
+  else if (!keepScroll && !(table && params.get('resume') === '1')) window.scrollTo(0, 0);
 }
 
 window.addEventListener('hashchange', () => {

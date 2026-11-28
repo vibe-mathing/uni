@@ -3,6 +3,8 @@ import { QUESTIONS } from './questions.js';
 import { proofCard, viewPlayList } from './play.js';
 import { eliminations, eliminationProgress } from './elimination-view.js';
 import { workbookProgress } from './workbook-view.js';
+import { MATRIX_PROOFS, matrixProofsInLesson } from './matrix-proofs.js';
+import { matrixProofCard } from './matrix-proof-view.js';
 
 // Source parts supply the order and lesson for worksheets and quizzes.
 // Standalone lecture exercises follow the worksheet activities of their lesson.
@@ -12,7 +14,7 @@ export function practiceGroups(lessons, sheets, calculations) {
     parts.set(sheet.id + '/' + part.id, {order:parts.size, lesson:Number(part.stage.replace('les',''))});
   }
   const groups = new Map(lessons.map(lesson => [lesson.n, {...lesson, activities:[]}]));
-  for (const [type, questions] of [['proof', QUESTIONS], ['workbook', calculations], ['elimination', eliminations]]) {
+  for (const [type, questions] of [['proof', QUESTIONS], ['matrix-proof', MATRIX_PROOFS], ['workbook', calculations], ['elimination', eliminations]]) {
     for (const question of questions) {
       const part = parts.get(question.sheet + '/' + question.part);
       const group = groups.get(question.lesson ?? part?.lesson);
@@ -23,8 +25,9 @@ export function practiceGroups(lessons, sheets, calculations) {
   return [...groups.values()];
 }
 
-function activityCard({question, type}) {
+function activityCard({question, type}, sheets) {
   if (type === 'proof') return proofCard(question);
+  if (type === 'matrix-proof') return matrixProofCard(question, sheets.find(s => s.id === question.sheet));
   const status = type === 'elimination' ? eliminationProgress(question) : workbookProgress(question);
   return `<a class="card" href="#/play/${esc(question.id)}">
     <span class="num">${esc(L(question.source))}</span><h3>${esc(L(question.title))}</h3>
@@ -43,10 +46,16 @@ export function practiceIndex(lessons, sheets, calculations, filter) {
       <a href="#/play"${!selected ? ' aria-current="page"' : ''}>${esc(all)} (${groups.reduce((n,g) => n + g.activities.length, 0)})</a></div>
     <ul>${groups.map(g => `<li><a href="#/play?lesson=${g.n}"${g === selected ? ' aria-current="page"' : ''}>${esc(label(g))} (${g.activities.length})</a></li>`).join('')}</ul>
   </nav>`;
-  const sections = (selected ? [selected] : groups).map(g =>
-    `<section class="section" aria-labelledby="practice-lesson-${g.n}"><div class="wrap">
+  const sections = (selected ? [selected] : groups).map(g => {
+    const tables = matrixProofsInLesson(g);
+    const others = g.activities.filter(a => a.type !== 'matrix-proof');
+    return `<section class="section" aria-labelledby="practice-lesson-${g.n}"><div class="wrap">
       <div class="section-head"><h2 id="practice-lesson-${g.n}">${esc(label(g))}</h2></div>
-      <div class="grid">${g.activities.map(activityCard).join('')}</div>
-    </div></section>`).join('');
+      ${tables.length ? `<h3>${L({he:'הוכחות בטבלת טענה ונימוק', en:'Claim–reason proofs'})}</h3>
+        <div class="grid">${tables.map(q => activityCard({question:q, type:'matrix-proof'}, sheets)).join('')}</div>
+        <h3>${L({he:'תרגילים נוספים', en:'More exercises'})}</h3>` : ''}
+      <div class="grid">${others.map(activity => activityCard(activity, sheets)).join('')}</div>
+    </div></section>`;
+  }).join('');
   return viewPlayList(nav, sections);
 }
