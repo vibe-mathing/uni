@@ -18,6 +18,7 @@ import { worksheetField, systemConvention, lessonSystemText, solutionCountWordin
 import { eliminations, eliminationLink, viewElimination, bindElimination } from './game/elimination-view.js';
 import { workbook } from './game/workbook.js';
 import { workbookLink, workbookPage, bindWorkbook } from './game/workbook-view.js';
+import { privateLessonLink, bindPrivateLesson } from './private-lesson.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -161,6 +162,7 @@ function viewHome() {
     <p class="eyebrow"><a href="../">${esc(L(T.uni))}</a> · vibe-mathing</p>
     <h1>${esc(L(T.course))}</h1>
     <p class="lede">${esc(L(T.lede))}</p>
+    ${privateLessonLink()}
     <div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(L(l))}</span></div>`).join('')}</div>
     <a class="card play-card" href="#/play">
       <span class="badge stage">${esc(L(T.play))}</span>
@@ -256,6 +258,7 @@ function viewLesson(n, sectionId) {
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.lesson))} ${n}</p>
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(T.lesson))} ${n}: ${esc(L(l.title))}</h1>
+    ${n === 1 ? privateLessonLink() : ''}
     ${n === 3 || n === 4 ? `<p class="lede">${md(L(systemConvention))}</p>` : ''}
   </div></section>
   <section class="section" style="padding-top:6px"><div class="wrap">
@@ -404,6 +407,10 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   let html;
   let elimination, calculation;
   if (!seg.length) html = viewHome();
+  else if (seg.join('/') === 'private-lesson/1') {
+    active = 'lesson';
+    html = '<section id="private-lesson" class="tutor wrap"></section>';
+  }
   else if (seg[0] === 'lesson') { active = 'lesson'; html = viewLesson(Number(seg[1]) || 1, params.get('section')); }
   else if (seg[0] === 'sheet') { active = 'sheet'; html = viewSheet(seg[1] || 'ex1'); }
   else if (seg[0] === 'reasons') { active = 'reasons'; html = viewReasons(params); }
@@ -420,6 +427,8 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   nav(active);
   document.title = `${L(T.course)} · vibe-mathing`;
   app.innerHTML = html;
+  const tutor = document.getElementById('private-lesson');
+  if (tutor) bindPrivateLesson(tutor);
   footer(document.getElementById('footer'));
   const playRoot = document.getElementById('play-root');
   if (playRoot) bindPlay(playRoot, seg[1], data.reasons);

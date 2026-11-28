@@ -1,0 +1,115 @@
+.tutor-entry, .tutor .tutor-next, .tutor .tutor-practice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .48rem 1.15rem;
+  border: 1px solid var(--pen);
+  border-radius: var(--radius-sm);
+  background: var(--pen);
+  color: var(--pen-ink);
+  font: 600 1rem/1.45 var(--font-ui);
+  cursor: pointer;
+}
+.tutor-entry { margin-top: 1rem; }
+.tutor-entry:hover, .tutor .tutor-next:hover { text-decoration: underline; }
+.tutor.wrap {
+  max-width: 46rem;
+  padding-block: clamp(1.1rem, 4vw, 2.75rem);
+}
+.tutor-heading, .tutor-links {
+  font-size: .95rem;
+  color: var(--muted);
+}
+.tutor-heading { margin-bottom: .85rem; }
+.tutor-heading span { padding-inline: .3rem; }
+.tutor-sheet {
+  padding: clamp(1.2rem, 5vw, 2.5rem);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-block-start: 4px solid var(--pen);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.tutor-progress {
+  display: flex;
+  gap: .85rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  color: var(--muted);
+  font-size: .92rem;
+}
+.tutor-progress progress {
+  width: 7rem;
+  max-width: 35%;
+  height: .42rem;
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--pen-soft);
+  color: var(--pen);
+}
+.tutor-progress progress::-webkit-progress-bar { background: var(--pen-soft); }
+.tutor-progress progress::-webkit-progress-value { background: var(--pen); }
+.tutor-progress progress::-moz-progress-bar { background: var(--pen); }
+.tutor h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); scroll-margin-block-start: 5rem; }
+.tutor-body { font-size: clamp(1.08rem, 2.3vw, 1.2rem); line-height: 1.75; margin: .65rem 0 1rem; }
+.tutor-board {
+  display: grid;
+  gap: .4rem;
+  text-align: center;
+  padding: clamp(.9rem, 3vw, 1.4rem);
+  background: var(--pen-soft);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font: 500 clamp(1.15rem, 3.2vw, 1.65rem)/1.45 var(--font-math);
+  overflow-wrap: anywhere;
+}
+.tutor-axis { display: flex; position: relative; width: min(100%, 18rem); margin: .25rem auto 0; }
+.tutor-axis::before {
+  content: ''; position: absolute; inset: .34rem 0 auto; height: 1px; background: var(--pen);
+}
+.tutor-axis span { position: relative; flex: 1; font: 1rem/1.35 var(--font-math); }
+.tutor-axis span::before {
+  content: ''; display: block; width: .55rem; height: .55rem; margin: .09rem auto .2rem;
+  border: 1px solid var(--pen); border-radius: 50%; background: var(--pen);
+}
+.tutor-axis .outside::before { background: var(--card); }
+.tutor-question { border-block-start: 1px solid var(--line); margin-top: 1.4rem; padding-top: 1.25rem; }
+.tutor h2 { font-size: clamp(1.25rem, 2.8vw, 1.55rem); line-height: 1.45; }
+.tutor-actions, .tutor-options, .tutor-links { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.tutor-actions, .tutor-options { margin-top: .85rem; }
+.tutor-options[hidden] { display: none; }
+.tutor .tutor-practice { background: var(--card); color: var(--pen); }
+.tutor .tutor-practice:hover, .tutor-options button:hover { background: var(--pen-soft); }
+.tutor-options button {
+  min-height: 44px;
+  min-width: 4rem;
+  padding: .4rem .9rem;
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--muted);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.tutor-options bdi[dir=ltr] { font-family: var(--font-math); font-size: 1.2em; }
+.tutor-options button[aria-pressed=true] { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); }
+.tutor-feedback:not(:empty) {
+  padding: .7rem .9rem;
+  margin-top: .85rem;
+  border-inline-start: 3px solid var(--goal);
+  background: var(--goal-soft);
+}
+.tutor-feedback[data-correct=true] { background: var(--ok-soft); border-color: var(--ok); }
+.tutor-links { justify-content: space-between; margin-top: .5rem; }
+.tutor-links a, .tutor-links button { display: inline-flex; align-items: center; padding-block: .6rem; min-height: 44px; }
+.tutor-links button { font: inherit; border: 0; background: none; color: var(--pen); padding-inline: 0; cursor: pointer; }
+.tutor-links button:hover { text-decoration: underline; }
+.tutor-exercises { padding-inline-start: 1.25rem; }
+.tutor-exercises a { display: inline-block; padding-block: .35rem; }
+@media (max-width: 440px) {
+  .tutor.wrap { padding-inline: .75rem; }
+  .tutor h1 { scroll-margin-block-start: 1rem; }
+}
