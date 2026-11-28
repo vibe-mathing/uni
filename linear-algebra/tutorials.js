@@ -7,8 +7,8 @@ export const tutorials = {
     words('שתי מטריצות מאותו סדר שקולות שורה אם אפשר לעבור מאחת לשנייה בסדרה של פעולות שורה אלמנטריות. צורות קנוניות שוות מוכיחות שקילות. צורות שונות מפריכות אותה.',
       'Two same-sized matrices are row equivalent when elementary row operations connect them. Equal reduced forms prove equivalence. Different reduced forms disprove it.')]},
   5:{title:words('מספרים מרוכבים ומערכות משוואות','Complex numbers and systems of equations'),notes:[
-    words('בהצגה z = a + bi אפשר להשוות חלק ממשי וחלק מדומה בנפרד. לחילוק כופלים מונה ומכנה בצמוד המכנה. לחזקה או לשורשים נוח לכתוב z = r·exp(iθ). השורשים מסדר n של z ≠ 0 הם בעלי רדיוס ⁿ√r וזוויות (θ + 2πk)/n עבור k = 0,…,n−1.',
-      'For z = a + bi, equate real and imaginary parts separately. For division multiply numerator and denominator by the conjugate of the denominator. In polar form z = r·exp(iθ), its nth roots for z ≠ 0 have radius ⁿ√r and arguments (θ + 2πk)/n for k = 0,…,n−1.'),
+    words('בהצגה z = a + bi אפשר להשוות חלק ממשי וחלק מדומה בנפרד. לחילוק כופלים מונה ומכנה בצמוד המכנה. לחזקה או לשורשים נוח לכתוב z = r·exp(iθ), כאשר r = √(a² + b²). אם r > 0, בוחרים זווית θ המקיימת cos θ = a/r וגם sin θ = b/r, כך שהזווית ברביע המתאים. השורשים מסדר n של z ≠ 0 הם בעלי רדיוס ⁿ√r וזוויות (θ + 2πk)/n עבור k = 0,…,n−1.',
+      'For z = a + bi, equate real and imaginary parts separately. For division multiply numerator and denominator by the conjugate of the denominator. In polar form z = r·exp(iθ), where r = √(a² + b²). For r > 0 choose θ with cos θ = a/r and sin θ = b/r to get the correct quadrant. The nth roots of z ≠ 0 have radius ⁿ√r and arguments (θ + 2πk)/n for k = 0,…,n−1.'),
     words('למערכת הומוגנית, קבוצת הפתרונות קובעת את השורות שאינן אפס של הצורה המדורגת הקנונית. במערכת עם פרמטרים יש לבדוק בנפרד כל ערך שעבורו ציר מתאפס.',
       'For a homogeneous system, the solution set determines the nonzero rows of its reduced form. In a system with parameters, check separately each value at which a pivot vanishes.')]},
   6:{title:words('אלגברת המטריצות','Matrix algebra'),notes:[
