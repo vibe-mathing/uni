@@ -165,6 +165,15 @@ code {
 .elim-feedback:empty { margin: 0; }
 .elim-success { color: var(--ok); font-weight: 600; }
 
+.param-case { max-inline-size: 32rem; padding: .45rem .8rem .8rem; }
+.param-case legend { font-weight: 600; }
+.param-case select { inline-size: 100%; }
+.param-case select[aria-invalid="true"] { border: 2px solid var(--goal); }
+.param-case label { display: block; margin-block: .45rem .15rem; }
+.param-values { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 2.75rem); gap: .25rem; }
+.param-values input { min-width: 0; }
+.param-values button { padding-inline: 0; min-height: 44px; font: 1.15rem var(--font-mono); }
+
 @media (max-width: 600px) {
   .elim .wrap { padding-inline: 12px; }
   .elim form { padding: .75rem .6rem; overflow-wrap: anywhere; }

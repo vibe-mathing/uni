@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { systems, uniqueSystem, planeSystem, number, operated, reduced, checkSet } from '../linear-algebra/game/gaussian.js';
+import { parameterSystem, parameterMatrix, readyForCases, checkParameterCase } from '../linear-algebra/game/parameter.js';
 
 const add = (target, source, factor) => ({kind: 'add', target, source, factor});
 const scale = (target, factor) => ({kind: 'scale', target, factor});
@@ -83,3 +84,37 @@ assert.equal(checkSet(plane,'plane',base,u,['1','0','0','0','0']), 'secondDirect
 assert.equal(checkSet(plane,'plane',base,u,[]), 'secondDirection');
 assert.equal(checkSet(plane,'plane',base,u,['−1','1/2','1','-.5','0']), 'dependentDirections');
 assert.equal(checkSet(rref,'plane',base,u,v), 'setKind');
+
+// Sheet 4, 4ד. Retain both exceptional values throughout row reduction.
+assert.deepEqual(parameterSystem.matrix[2], ['1', '3', 'a² + 4', 'a + 2']);
+const parameterRoute = [add(1,0,'-1'), add(2,0,'-1'), add(2,1,'-2')];
+assert.equal(readyForCases(parameterSystem.matrix), false);
+assert.equal(readyForCases(parameterMatrix(parameterRoute.slice(0,2))), false);
+const echelon = parameterMatrix(parameterRoute);
+assert.deepEqual(echelon, [['1','1','1','1'], ['0','1','2','1'], ['0','0','a² − 1','a − 1']]);
+assert.ok(readyForCases(echelon));
+const altRoute = [swap(0,2), ...parameterRoute, scale(2,'−.5')];
+const otherEchelon = parameterMatrix(altRoute);
+assert.ok(readyForCases(otherEchelon));
+assert.deepEqual(otherEchelon[2], ['0', '0', '−1/2·a² + 1/2', '−1/2·a + 1/2']);
+assert.equal(readyForCases(parameterMatrix([...parameterRoute, swap(1,2)])), false);
+assert.throws(() => parameterMatrix([scale(2,'a')]), /number/);
+assert.throws(() => parameterMatrix([scale(2,'0')]), /zero/);
+assert.throws(() => parameterMatrix([add(0,0,'2')]), /distinct/);
+
+assert.equal(checkParameterCase('one','except','−2 / 2, +1.00'), '');
+assert.equal(checkParameterCase('one','except','1 -1/1 1'), '');
+assert.equal(checkParameterCase('none','only','−1'), '');
+assert.equal(checkParameterCase('infinite','only','3/3'), '');
+assert.equal(checkParameterCase('none','only','−9007199254740993/9007199254740992'), 'case');
+assert.equal(checkParameterCase('one','only','−1, 1'), 'case');
+assert.equal(checkParameterCase('one','except','1, -1, 0'), 'case');
+assert.equal(checkParameterCase('one','except','-1'), 'case');
+assert.equal(checkParameterCase('none','only','1'), 'case');
+assert.equal(checkParameterCase('infinite','only','-1'), 'case');
+assert.equal(checkParameterCase('infinite','all',''), 'case');
+assert.equal(checkParameterCase('none','never',''), 'case');
+assert.equal(checkParameterCase('one','',''), 'mode');
+for (const input of [' ', ',', '1 / 0', 'a', '1,+', '2oops']) {
+  assert.equal(checkParameterCase('one','except',input), 'number');
+}
