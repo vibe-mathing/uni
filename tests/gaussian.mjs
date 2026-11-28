@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { systems, uniqueSystem, number, operated, reduced, checkSet } from '../linear-algebra/game/gaussian.js';
+import { systems, uniqueSystem, planeSystem, number, operated, reduced, checkSet } from '../linear-algebra/game/gaussian.js';
 
 const add = (target, source, factor) => ({kind: 'add', target, source, factor});
 const scale = (target, factor) => ({kind: 'scale', target, factor});
@@ -56,3 +56,30 @@ assert.throws(() => checkSet(singleton,'one',['2','','1']), /number/);
 assert.equal(checkSet(singleton,'empty'), 'setKind');
 assert.equal(checkSet(singleton,'line',['2','-1','1'],['1','0','0']), 'setKind');
 assert.equal(checkSet(rref,'one',['2','1','0']), 'setKind');
+
+// Quiz 2, 1א. Swapping the original third equation into the first pivot gives
+// another path, with a different number of operations from the course outline.
+const plane = [['1','0','0','-2','-1','4'], ['0','1','0','1','0','7'], ['0','0','1','2','2','0']];
+assert.ok(!planeSystem.manualEntries);
+assert.ok(!reduced(planeSystem.matrix));
+for (const route of [
+  [add(2,0,'-1'), add(2,1,'-2'), scale(2,'-1'), add(0,2,'-1')],
+  [swap(0,2), add(0,1,'-2'), add(2,0,'-1')],
+]) {
+  assert.deepEqual(route.reduce(operated, planeSystem.matrix), plane);
+}
+assert.ok(reduced(plane));
+const base = ['4','7','0','0','0'];
+const u = ['2','-1','-2','1','0'];
+const v = ['1','0','-2','0','1'];
+assert.equal(checkSet(plane,'plane',base,u,v), '');
+assert.equal(checkSet(plane,'plane',['5','6','0','1','-1'],['3','-1','-4','1','1'],['1','-1','0','1','-1']), '');
+assert.equal(checkSet(plane,'plane',['4','13/2','1','.5','-1'],['0','-1','2','1','-2'],['1','−.5','-1','1/2','0']), '');
+for (const kind of ['empty','one','line']) assert.equal(checkSet(plane,kind,base,u,v), 'setKind');
+assert.equal(checkSet(plane,'plane',['4','7','1','0','0'],u,v), 'point');
+assert.equal(checkSet(plane,'plane',base,['0','0','0','0','0'],v), 'direction');
+assert.equal(checkSet(plane,'plane',base,u,['0','0','0','0','0']), 'secondDirection');
+assert.equal(checkSet(plane,'plane',base,u,['1','0','0','0','0']), 'secondDirection');
+assert.equal(checkSet(plane,'plane',base,u,[]), 'secondDirection');
+assert.equal(checkSet(plane,'plane',base,u,['−1','1/2','1','-.5','0']), 'dependentDirections');
+assert.equal(checkSet(rref,'plane',base,u,v), 'setKind');

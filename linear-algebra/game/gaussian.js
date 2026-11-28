@@ -14,6 +14,12 @@ export const uniqueSystem = {
   matrix: [['1', '1', '2', '3'], ['2', '3', '3', '4'], ['1', '2', '2', '2']],
 };
 
+// Lesson 3, Quiz 2, 1א (LinAlg.Quiz2.q1_a_rowEquiv and LinAlg.Quiz2.q1_a).
+export const planeSystem = {
+  equations: ['x₁ + x₃ + x₅ = 4', 'x₂ + x₄ = 7', 'x₁ + 2x₂ − x₅ = 18'],
+  matrix: [['1','0','1','0','1','4'], ['0','1','0','1','0','7'], ['1','2','0','0','-1','18']],
+};
+
 // Store exact rational numbers in lowest terms as strings, including in saved drafts.
 function fraction(n, d) {
   if (!d) throw new Error('number');
@@ -73,20 +79,26 @@ export function reduced(matrix) {
   return true;
 }
 
-// In reduced form the nonzero coefficient rows give the rank. A singleton
-// needs its point; a line needs a point and a nonzero vector in the kernel.
-export function checkSet(matrix, kind, point = [], direction = []) {
+// A consistent reduced system has n − rank free variables. Its solution set is
+// any particular solution plus the span of a basis of its kernel.
+export function checkSet(matrix, kind, point = [], direction = [], secondDirection = []) {
   const inconsistent = matrix.some(row => row.slice(0, -1).every(v => v === '0') && row.at(-1) !== '0');
   if (inconsistent) return kind === 'empty' ? '' : 'setKind';
   const variables = matrix[0].length - 1;
   const rank = matrix.filter(row => row.some(v => v !== '0')).length;
   const free = variables - rank;
-  if (free > 1 || kind !== (free === 0 ? 'one' : 'line')) return 'setKind';
+  if (free > 2 || kind !== ['one', 'line', 'plane'][free]) return 'setKind';
   const satisfies = (vector, homogeneous) => matrix.every(row =>
     row.slice(0, -1).reduce((sum, a, i) => add(sum, times(a, vector[i])), '0') === (homogeneous ? '0' : row.at(-1)));
   if (point.length !== variables || !satisfies(point.map(number), false)) return 'point';
   if (kind === 'one') return '';
   const v = direction.map(number);
-  if (v.length !== variables || v.every(x => x === '0') || !satisfies(v, true)) return 'direction';
-  return '';
+  const pivot = v.findIndex(x => x !== '0');
+  if (v.length !== variables || pivot === -1 || !satisfies(v, true)) return 'direction';
+  if (kind === 'line') return '';
+  const w = secondDirection.map(number);
+  if (w.length !== variables || w.every(x => x === '0') || !satisfies(w, true)) return 'secondDirection';
+  // With v[pivot] nonzero, one nonzero 2×2 minor proves independence over ℝ.
+  const independent = v.some((x,i) => times(v[pivot], w[i]) !== times(w[pivot], x));
+  return independent ? '' : 'dependentDirections';
 }

@@ -1,5 +1,5 @@
 import { L, esc } from '../../assets/js/shell.js';
-import { systems, uniqueSystem, number, operated, reduced, checkSet } from './gaussian.js';
+import { systems, uniqueSystem, planeSystem, number, operated, reduced, checkSet } from './gaussian.js';
 
 export const eliminations = [
   { id: 'ex3-5c', sheet: 'ex3', part: '5ג', systems,
@@ -8,6 +8,9 @@ export const eliminations = [
   { id: 'ex4-4a', sheet: 'ex4', part: '4א', systems: [uniqueSystem],
     title: { he: 'דירוג מערכת בשלושה נעלמים', en: 'Row reduction with three unknowns' },
     source: { he: 'תרגיל 4 · שאלה 4א', en: 'Sheet 4 · Question 4a' } },
+  { id: 'quiz2-1a', sheet: 'quiz2', part: '1א', systems: [planeSystem],
+    title: { he: 'דירוג מערכת בחמישה נעלמים', en: 'Row reduction with five unknowns' },
+    source: { he: 'בוחן 2 · שאלה 1א', en: 'Quiz 2 · Question 1a' } },
 ];
 const t = (he, en) => L({ he, en });
 const storageKey = exercise => `uni.la.elimination.${exercise.id}.v1`;
@@ -28,8 +31,8 @@ export function viewElimination(exercise) {
     <h1>${esc(L(exercise.title))}</h1></div></section><section class="section elim"><div class="wrap" id="elim-root"></div></section>`;
 }
 
-const cols = ['x₁', 'x₂', 'x₃', 'b'];
-const rowName = i => Number.isInteger(i) ? 'R' + '₁₂₃'[i] : '□';
+const subscript = n => String(n).replace(/\d/g, digit => '₀₁₂₃₄₅₆₇₈₉'[digit]);
+const rowName = i => Number.isInteger(i) ? 'R' + subscript(i + 1) : '□';
 const pos = (r, c) => t(`שורה ${r + 1}, עמודה ${c + 1}`, `Row ${r + 1}, column ${c + 1}`);
 const freshOperation = () => ({ kind: '', target: null, source: null, factor: '' });
 const freshPart = () => ({ ready: false, steps: [], op: freshOperation(), values: {}, solved: false });
@@ -40,6 +43,8 @@ const errors = {
   setKind: ['בדקו את עמודות הציר ואת האגף הימני.', 'Check the pivot columns and the right-hand side.'],
   point: ['הנקודה שבחרתם צריכה לקיים את שלוש המשוואות.', 'Your point must satisfy all three equations.'],
   direction: ['בחרו וקטור כיוון שונה מאפס שמקיים את המערכת ההומוגנית.', 'Use a nonzero direction vector that satisfies the homogeneous system.'],
+  secondDirection: ['וקטור הכיוון w צריך להיות שונה מאפס ולקיים את המערכת ההומוגנית.', 'Direction w must be nonzero and satisfy the homogeneous system.'],
+  dependentDirections: ['שני הכיוונים נמצאים על אותו ישר. בחרו שני וקטורי כיוון בלתי תלויים.', 'These directions lie on the same line. Choose two linearly independent direction vectors.'],
 };
 function notation(op) {
   const d = rowName(op.target), s = rowName(op.source);
@@ -57,6 +62,8 @@ export function bindElimination(root, exercise) {
   const save = () => { try { localStorage.setItem(storageKey(exercise), JSON.stringify(state)); } catch { /* session still works */ } };
   const matrix = () => part().steps.reduce(operated, system().matrix);
   const value = key => part().values[key] || '';
+  const coordinates = () => system().matrix[0].slice(0, -1).map((_, i) => 'x' + subscript(i + 1));
+  const vectorValues = key => coordinates().map((_, i) => value(key + i));
   function field(key, label) {
     return `<input dir="ltr" autocomplete="off" spellcheck="false" aria-label="${esc(label)}" data-key="${key}" value="${esc(value(key))}">`;
   }
@@ -64,7 +71,7 @@ export function bindElimination(root, exercise) {
     const op = part().op;
     const role = r => r === op.target ? 'target' : r === op.source && op.kind !== 'scale' ? 'source' : '';
     const header = r => choosing ? `<button type="button" class="chip" data-row="${r}" aria-pressed="${Boolean(role(r))}">${rowName(r)}</button>` : rowName(r);
-    return `<table class="elim-matrix" dir="ltr"><thead><tr><td></td>${cols.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead>
+    return `<table class="elim-matrix" dir="ltr"><thead><tr><td></td>${[...coordinates(), 'b'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead>
       <tbody>${m.map((row, r) => `<tr${choosing ? ` data-pick="${r}" data-role="${role(r)}"` : ''}><th scope="row">${header(r)}</th>${row.map((v, c) => `<td>${editable.includes(r) ? field(`m${r}${c}`, pos(r,c)) : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
   function select(key, label, options, selected) {
@@ -92,12 +99,14 @@ export function bindElimination(root, exercise) {
   }
   function answerForm() {
     const kind = value('solutionKind');
-    const vector = (key, label) => `<fieldset><legend>${label}</legend><div class="elim-vector" dir="ltr">${cols.slice(0,3).map((x,c) =>
+    const vector = (key, label) => `<fieldset><legend>${label}</legend><div class="elim-vector" dir="ltr">${coordinates().map((x,c) =>
       `<label>${x} ${field(key+c, label+' '+x)}</label>`).join('')}</div></fieldset>`;
     return `<h3>${t('קבוצת הפתרונות','Solution set')}</h3>
-      ${select('solutionKind', t('סוג הקבוצה','Type of solution set'), [['',t('בחרו…','Choose…')],['empty',t('קבוצה ריקה','Empty set')],['one',t('פתרון יחיד','One solution')],['line',t('ישר','A line')]], kind)}
+      ${select('solutionKind', t('סוג הקבוצה','Type of solution set'), [['',t('בחרו…','Choose…')],['empty',t('קבוצה ריקה','Empty set')],['one',t('פתרון יחיד','One solution')],['line',t('ישר','A line')],['plane',t('מישור','A plane')]], kind)}
       ${kind === 'one' ? vector('p',t('נקודת הפתרון','Solution point')) : ''}
-      ${kind === 'line' ? `<p dir="ltr">S = { p + t·v | t ∈ ℝ }</p>${vector('p',t('נקודה p','Point p'))}${vector('v',t('וקטור כיוון v','Direction v'))}` : ''}
+      ${kind === 'line' || kind === 'plane' ? `<p class="elim-set" dir="ltr">${kind === 'line' ? 'S = { p + t·v | t ∈ ℝ }' : 'S = { p + s·v + t·w | s, t ∈ ℝ }'}</p>
+        ${vector('p',t('נקודה p','Point p'))}${vector('v',t('וקטור כיוון v','Direction v'))}` : ''}
+      ${kind === 'plane' ? vector('w',t('וקטור כיוון w','Direction w')) : ''}
       <button class="btn">${t('בדיקת קבוצת הפתרונות','Check solution set')}</button>`;
   }
   function draw(focus = false) {
@@ -107,10 +116,11 @@ export function bindElimination(root, exercise) {
     const systemTitle = paired ? `${i + 1}/2 · ${i === 0 ? t('המערכת המקורית','Original system') : t('המערכת עם המשוואה השלישית החדשה','System with the new third equation')}` : t('מערכת המשוואות','System of equations');
     const next = paired ? button('switch', i === 0 ? t('המשך למערכת השנייה','Continue to the second system') : t('בחזרה למערכת המקורית','Review original system'))
       : `<a class="btn-ghost" href="#/lesson/3?section=gaussian-elimination">${t('בחזרה לשיעור 3','Back to Lesson 3')}</a>`;
-    const tuple = key => '(' + cols.slice(0,3).map((_,c) => value(key+c)).join(', ') + ')';
+    const tuple = key => '(' + vectorValues(key).join(', ') + ')';
     let answer = 'S = ∅';
     if (value('solutionKind') === 'one') answer = `S = { ${tuple('p')} }`;
     if (value('solutionKind') === 'line') answer = `S = { ${tuple('p')} + t·${tuple('v')} | t ∈ ℝ }`;
+    if (value('solutionKind') === 'plane') answer = `S = { ${tuple('p')} + s·${tuple('v')} + t·${tuple('w')} | s, t ∈ ℝ }`;
     root.innerHTML = `<h2 tabindex="-1">${systemTitle}</h2>
       <div class="elim-equations" dir="ltr">${s.equations.map(eq => `<div>${eq}</div>`).join('')}</div>
       <p>${t('דרגו את המטריצה המורחבת מעל ℝ לצורה מדורגת קנונית ומצאו את קבוצת הפתרונות.', 'Reduce the augmented matrix over ℝ to reduced row echelon form and find the solution set.')}</p>
@@ -118,7 +128,7 @@ export function bindElimination(root, exercise) {
       ${ready && !doneReducing ? '' : table(m, ready ? [] : [0,1,2])}
       ${p.steps.length ? `<details><summary>${t('פעולות שבוצעו','Operation history')} (${p.steps.length})</summary><ol>${p.steps.map(op => `<li><bdi dir="ltr">${esc(notation(op))}</bdi></li>`).join('')}</ol></details>` : ''}
       ${p.steps.length && !complete ? button('undo', t('ביטול הפעולה האחרונה','Undo last operation')) : ''}
-      ${complete ? `<p class="elim-success">✓ ${i === 0 ? t('קבוצת הפתרונות נכונה.', 'Correct solution set.') : t('שתי המערכות נפתרו.', 'Both systems solved.')}</p><p dir="ltr">${esc(answer)}</p>${next}`
+      ${complete ? `<p class="elim-success">✓ ${i === 0 ? t('קבוצת הפתרונות נכונה.', 'Correct solution set.') : t('שתי המערכות נפתרו.', 'Both systems solved.')}</p><p class="elim-set" dir="ltr">${esc(answer)}</p>${next}`
         : !ready ? `<button class="btn">${t('בדיקת המטריצה','Check matrix')}</button>` : doneReducing ? answerForm() : operationForm(m)}
       <p role="status" class="elim-feedback"></p></form>`;
     if (focus) (root.querySelector('form [data-kind], form [data-key], form select, form .btn, .elim-success ~ button, .elim-success ~ a') || root.querySelector('h2')).focus();
@@ -192,8 +202,7 @@ export function bindElimination(root, exercise) {
         if (!checkEntries(m, [0,1,2])) return;
         p.ready = true;
       } else if (reduced(m)) {
-        const vec = key => cols.slice(0,3).map((_,c) => value(key+c));
-        const error = checkSet(m, value('solutionKind'), vec('p'), vec('v'));
+        const error = checkSet(m, value('solutionKind'), vectorValues('p'), vectorValues('v'), vectorValues('w'));
         if (error) return feedback(t(...errors[error]));
         p.solved = true;
       } else {

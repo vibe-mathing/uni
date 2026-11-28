@@ -165,6 +165,22 @@ code {
 .elim-feedback:empty { margin: 0; }
 .elim-success { color: var(--ok); font-weight: 600; }
 
+@media (max-width: 600px) {
+  .elim .wrap { padding-inline: 12px; }
+  .elim form { padding: .75rem .6rem; overflow-wrap: anywhere; }
+  .elim-matrix { width: 100%; }
+  .elim-matrix thead td:first-child { width: 3rem; }
+  .elim-matrix td, .elim-matrix th { padding-inline: 2px; }
+  .elim-matrix button[data-row] { width: 100%; padding-inline: 0; }
+  .elim :is(button, input, select, summary, .btn-ghost) { min-height: 44px; }
+  .elim a.btn-ghost { display: inline-flex; align-items: center; }
+  .elim select { max-width: 100%; }
+  .elim fieldset { min-inline-size: 0; margin-inline: 0; padding-inline: .4rem; }
+  .elim-vector { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .25rem; }
+  .elim-vector label { width: auto; min-width: 0; text-align: center; }
+  .elim-vector input { padding-inline: 2px; }
+}
+
 /* ---------- hero ---------- */
 .hero { padding: 54px 0 26px; }
 .eyebrow {
