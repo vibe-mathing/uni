@@ -1,4 +1,6 @@
 import { number, satisfies } from './gaussian.js';
+import { lesson4Practice } from '../lesson-4-practice.js';
+import { lesson4Quiz } from '../lesson-4-quiz.js';
 import { lesson5Practice } from '../lesson-5-practice.js';
 import { lesson6Practice } from '../lesson-6-practice.js';
 import { words, grid, step, choice, ex } from './workbook-items.js';
@@ -97,6 +99,7 @@ export const workbook = [
     step('בדקו את חוק הקיבוץ על ידי חישוב שני האגפים.', 'Verify associativity by calculating both sides.',
       grid('(PQ)x',product(product(P,Q),x)),grid('P(Qx)',product(P,product(Q,x)))),
   ],{P,Q,x},real),
+  ...lesson4Practice, ...lesson4Quiz,
   ...lesson5Practice,
   {id:'les6-transpose',lesson:6,section:'transpose',concept:'transpose_apply',title:words('שחלוף מטריצה מלבנית','Transposing a rectangular matrix'),context:real,
     matrices:{A:[[1,-1,2],[0,3,1]]},steps:[

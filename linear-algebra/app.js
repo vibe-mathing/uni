@@ -4,10 +4,12 @@ import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
 import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart, sheetProofLink } from './game/play.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
+import { groupLesson4, lesson4Key, lesson4Wording, lesson4Matrices } from './lesson-4.js';
 import { groupLesson5, lesson5Key, lesson5Wording, lesson5Matrices } from './lesson-5.js';
 import { groupLesson6, lesson6Key, lesson6Wording, lesson6Matrices } from './lesson-6.js';
 import { lessonItemLabel } from './lesson-sections.js';
 import { productConcepts } from './lesson-5-practice.js';
+import { lesson4SheetConcepts } from './lesson-4-practice.js';
 import { matrixGivens } from './matrix-givens.js';
 import { worksheetField, systemConvention, lessonSystemText, solutionCountWording } from './system-fields.js';
 import { eliminations, eliminationLink, viewElimination, bindElimination } from './game/elimination-view.js';
@@ -116,7 +118,7 @@ async function load() {
     const part = sheet?.parts.find(p => p.id === q.part);
     const source = sheet ? {he: sheet.name.he + ' · ' + q.part, en: sheet.name.en + ' · ' + q.id.split('-')[1]}
       : {he:'שיעור ' + q.lesson, en:'Lesson ' + q.lesson};
-    return {...q, title:q.title || part.title, source, concept: q.concept || productConcepts[q.id]};
+    return {...q, title:q.title || part.title, source, concept: q.concept || lesson4SheetConcepts[q.id] || productConcepts[q.id]};
   }).sort((a,b) => a.lesson - b.lesson || order(a) - order(b));
   reasonIds = new Set(reasons.map((r) => r.id));
 }
@@ -201,6 +203,7 @@ function reasonCard(r, hit) {
 }
 
 const lessonContent = {
+  4: { key: lesson4Key, wording: lesson4Wording, matrices: lesson4Matrices },
   5: { key: lesson5Key, wording: lesson5Wording, matrices: lesson5Matrices },
   6: { key: lesson6Key, wording: lesson6Wording, matrices: lesson6Matrices },
 };
@@ -232,7 +235,7 @@ function viewLesson(n, sectionId) {
   if (!l) return viewNotFound();
   const f = FILTERS.find((x) => x.id === ui.lessonFilter) || FILTERS[0];
   const content = lessonContent[n];
-  const sections = ({ 3: groupLesson3, 5: groupLesson5, 6: groupLesson6 })[n]?.(l.items) || [];
+  const sections = ({ 3: groupLesson3, 4: groupLesson4, 5: groupLesson5, 6: groupLesson6 })[n]?.(l.items) || [];
   const selected = sectionId === 'full' ? null : sections.find((s) => s.id === sectionId) || sections[0];
   const sourceItems = selected ? selected.items : l.items;
   const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
