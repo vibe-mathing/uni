@@ -159,15 +159,22 @@ const tryParse = (s) => { try { return parseClaim(s); } catch { return null; } }
 
 // ---------- list ----------
 
+function proofProgress(id) {
+  const solved = store.get(solvedKey(id), false);
+  return {solved, inProgress: !solved && hasDraftWork(store.get(rowsKey(id), null)),
+    modelLoaded: store.get(modelLoadedKey(id), false)};
+}
 function proofsWithProgress() {
-  return QUESTIONS.map((q, index) => {
-    const solved = store.get(solvedKey(q.id), false);
-    return {
-      q, number: index + 1, solved,
-      inProgress: !solved && hasDraftWork(store.get(rowsKey(q.id), null)),
-      modelLoaded: store.get(modelLoadedKey(q.id), false),
-    };
-  });
+  return QUESTIONS.map((q, i) => ({q, number:i+1, ...proofProgress(q.id)}));
+}
+
+export function sheetProofLink(q, source) {
+  const {solved,inProgress,modelLoaded} = proofProgress(q.id);
+  const text = [source, L(q.title)];
+  if (inProgress) text.push(L(T.inProgress));
+  if (solved) text.push('✓ ' + L(T.solvedBadge));
+  if (modelLoaded) text.push(L(T.modelLoaded));
+  return `<a class="btn-ghost" href="#/play/${esc(q.id)}${inProgress ? '?resume=1' : ''}">${esc(text.join(' · '))}</a>`;
 }
 
 export function viewContinueProofs(proofs = proofsWithProgress()) {

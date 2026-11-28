@@ -13,6 +13,19 @@ function read(q) {
 }
 const rowLabel = i => t('שורה ','Row ') + (i+1);
 const colLabel = j => t('עמודה ','Column ') + (j+1);
+function complexPlane(answer, cellId, values, readonly) {
+  const points = answer.plane.map(({coordinates}, k) => {
+    const id = cellId(k), selected = values[id] === 'true';
+    if (readonly && !selected) return '';
+    const angle = k * Math.PI / 3;
+    const pos = `left:${50 + 35 * Math.cos(angle)}%;top:${50 - 35 * Math.sin(angle)}%`;
+    return readonly ? `<span class="plot-point" style="${pos}">●</span>`
+      : `<label class="plot-point" style="${pos}" title="${esc(coordinates)}"><input type="checkbox" data-cell="${id}" aria-label="${esc(coordinates)}"${selected ? ' checked' : ''}><span></span></label>`;
+  });
+  return `<fieldset class="root-plot"><legend>${md(L(answer.label))}</legend>
+    <div class="complex-plane" dir="ltr"><span class="plot-circle"></span><span class="axis-real">Re</span><span class="axis-imag">Im</span><span class="plot-origin">0</span>${points.join('')}</div>
+    ${readonly ? `<p dir="ltr">${answer.plane.filter((_,i) => values[cellId(i)] === 'true').map(p => esc(p.coordinates)).join(' · ')}</p>` : ''}</fieldset>`;
+}
 export function workbookLink(q) {
   const state = read(q);
   const progress = state.step === q.steps.length ? t('הושלם','Completed') :
@@ -32,6 +45,18 @@ export function bindWorkbook(root, q) {
   const cellId = (s, a, k) => `${s}-${a}-${k}`;
   function block(s, a, readonly) {
     const answer = q.steps[s].answers[a];
+    const label = typeof answer.label === 'object' ? L(answer.label) : answer.label;
+    const id = cellId(s,a,0), value = state.values[id] ?? '';
+    if (answer.options) {
+      if (readonly) return `<p>${md(label)} · ${md(L(answer.options.find(o => o.value === value)?.label))}</p>`;
+      return `<fieldset class="calc-options"><legend>${md(label)}</legend>${answer.options.map(o =>
+        `<label><input type="radio" name="option-${id}" data-cell="${id}" value="${esc(o.value)}"${o.value === value ? ' checked' : ''}><span>${md(L(o.label))}</span></label>`).join('')}</fieldset>`;
+    }
+    if (answer.equationRow) {
+      if (readonly) return `<p>${md(label)} · <bdi dir="ltr">${esc(value)}</bdi></p>`;
+      return `<label class="calc-equation">${md(label)} <input data-cell="${id}" dir="ltr" maxlength="120" autocomplete="off" spellcheck="false" value="${esc(value)}"></label>`;
+    }
+    if (answer.plane) return complexPlane(answer, k => cellId(s,a,k), state.values, readonly);
     if ('choice' in answer) {
       const id = cellId(s,a,0), value = state.values[id];
       const yes = t('כן','Yes'), no = t('לא','No');
@@ -42,13 +67,14 @@ export function bindWorkbook(root, q) {
     }
     const [height,width] = answerShape(answer);
     const rowHead = Boolean(answer.rows);
-    return `<fieldset class="calc-answer"><legend dir="auto">${esc(answer.label)}</legend><table dir="ltr">
+    return `<fieldset class="calc-answer${answer.check ? ' calc-expression' : ''}"><legend dir="auto">${md(label)}</legend><table dir="ltr">
       ${answer.columns ? `<thead><tr>${rowHead ? '<td></td>':''}${answer.columns.map(c => `<th scope="col">${esc(typeof c === 'object' ? L(c) : c)}</th>`).join('')}</tr></thead>` : ''}
-      <tbody>${Array.from({length:height},(_,i)=>`<tr>${rowHead ? `<th scope="row">${esc(answer.rows[i])}</th>` : ''}
+      <tbody>${Array.from({length:height},(_,i)=>`<tr>${rowHead ? `<th scope="row">${esc(typeof answer.rows[i] === 'object' ? L(answer.rows[i]) : answer.rows[i])}</th>` : ''}
         ${Array.from({length:width},(_,j)=>{
           const id = cellId(s,a,i*width+j), val = state.values[id] ?? '';
-          const col = answer.columns?.[j], label = [answer.label, rowHead ? String(answer.rows[i]) : rowLabel(i), col === undefined ? colLabel(j) : typeof col === 'object' ? L(col) : col].join(' · ');
-          return `<td>${readonly ? esc(val) : `<input data-cell="${id}" aria-label="${esc(label)}" dir="ltr" maxlength="64" autocomplete="off" spellcheck="false" value="${esc(val)}">`}</td>`;
+          const col = answer.columns?.[j], row = answer.rows?.[i];
+          const cellLabel = [label, row === undefined ? rowLabel(i) : typeof row === 'object' ? L(row) : row, col === undefined ? colLabel(j) : typeof col === 'object' ? L(col) : col].join(' · ');
+          return `<td>${readonly ? esc(val) : `<input data-cell="${id}" aria-label="${esc(cellLabel)}" dir="ltr" maxlength="64" autocomplete="off" spellcheck="false" value="${esc(val)}">`}</td>`;
         }).join('')}</tr>`).join('')}</tbody></table></fieldset>`;
   }
   function stage(s, readonly) {
@@ -67,8 +93,10 @@ export function bindWorkbook(root, q) {
   }
   function record({target}) {
     if (!target.hasAttribute('data-cell')) return;
-    state.values[target.dataset.cell] = target.value;
-    target.removeAttribute('aria-invalid');
+    state.values[target.dataset.cell] = target.type === 'checkbox' ? String(target.checked) : target.value;
+    if (target.type === 'radio') {
+      target.closest('fieldset').querySelectorAll('[aria-invalid]').forEach(input => input.removeAttribute('aria-invalid'));
+    } else target.removeAttribute('aria-invalid');
     root.querySelector('[role="status"]').textContent = '';
     save();
   }
@@ -79,17 +107,24 @@ export function bindWorkbook(root, q) {
     const s = state.step;
     for (const [a,answer] of q.steps[s].answers.entries()) {
       const inputs = [...root.querySelectorAll(`[data-cell^="${s}-${a}-"]`)];
-      const error = checkAnswer(answer,inputs.map(input => input.value));
+      const values = inputs.filter(input => input.type !== 'radio' || input.checked)
+        .map(input => input.type === 'checkbox' ? String(input.checked) : input.value);
+      const error = checkAnswer(answer,values);
       if (error) {
         const msg = {
           number:t('הזינו מספר שלם, שבר או מספר עשרוני.', 'Enter an integer, a fraction or a decimal.'),
           value:t('בדקו שוב את הערך המסומן.', 'Check the highlighted entry.'),
           choice:t('בדקו שוב את הבחירה המסומנת.', 'Check the highlighted choice.'),
+          equation:t('בדקו את המקדמים ואת אגף ימין של המשוואה.', 'Check the coefficients and right-hand side of the equation.'),
+          formula:t('הזינו ביטוי פולינומי במשתנים הנתונים.', 'Enter a polynomial in the given variables.'),
+          roots:t('בדקו שכל שורה מתארת פתרון שונה ושכל הפתרונות מופיעים.', 'Enter each distinct solution exactly once.'),
+          plane:t('בדקו את מיקום השורשים לפי הרדיוס והזוויות שמצאתם.', 'Check the points against the radius and angles you found.'),
           witness:t('הציבו את הווקטור בשתי המערכות. הוא צריך לקיים בדיוק אחת מהן.', 'Substitute the vector in both systems. It must satisfy exactly one of them.'),
         };
         root.querySelector('[role="status"]').textContent = msg[error.code];
-        inputs[error.index].setAttribute('aria-invalid','true');
-        inputs[error.index].focus(); return;
+        const field = answer.options ? inputs.find(input => input.checked) || inputs[0] : inputs[error.index];
+        field.setAttribute('aria-invalid','true');
+        field.focus(); return;
       }
     }
     state.step++; save(); draw(true);

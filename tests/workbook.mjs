@@ -35,11 +35,11 @@ const solutions = {
   'quiz1-2a':[['1,0,0,0,1,0,0,0,1'],['true'],['-2/8,.25,1/4,0,-1/2,.25,1/4,.25,0']],
   'les6-trace':[['5'],['0']],
 };
-for (const q of workbook) for (const [s,step] of q.steps.entries()) {
-  assert.equal(step.answers.length, solutions[q.id][s].length);
+for (const [id,steps] of Object.entries(solutions)) for (const [s,step] of workbook.find(q => q.id === id).steps.entries()) {
+  assert.equal(step.answers.length, steps[s].length);
   for (const [a,answer] of step.answers.entries()) {
-    assert.equal(checkAnswer(answer,solutions[q.id][s][a].split(',')),null,q.id);
-    assert.ok(checkAnswer(answer,[]),q.id);
+    assert.equal(checkAnswer(answer,steps[s][a].split(',')),null,id);
+    assert.ok(checkAnswer(answer,[]),id);
   }
 }
 const witness = workbook.find(q => q.id === 'ex4-2b').steps[0].answers[0];

@@ -1,7 +1,7 @@
 // Linear Algebra 1: the course home, the lessons, the question sheets and the reason catalog.
 // Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
-import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
+import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart, sheetProofLink } from './game/play.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
 import { groupLesson5, lesson5Key, lesson5Label, lesson5Wording, lesson5Matrices } from './lesson-5.js';
@@ -107,13 +107,15 @@ async function load() {
   const get = (f) => fetch(`data/${f}.json`).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
   const [lessons, sheets, reasons] = await Promise.all([get('lessons'), get('sheets'), get('reasons')]);
   data = { lessons, sheets, reasons };
+  const sheetOrder = new Map(sheets.flatMap(s => s.parts.map(p => s.id + '/' + p.id)).map((key,i) => [key,i]));
+  const order = q => sheetOrder.get(q.sheet + '/' + q.part) ?? Infinity;
   calculations = workbook.map(q => {
     const sheet = sheets.find(s => s.id === q.sheet);
     const part = sheet?.parts.find(p => p.id === q.part);
     const source = sheet ? {he: sheet.name.he + ' · ' + q.part, en: sheet.name.en + ' · ' + q.id.split('-')[1]}
       : {he:'שיעור ' + q.lesson, en:'Lesson ' + q.lesson};
     return {...q, title:q.title || part.title, source, concept: q.concept || productConcepts[q.id]};
-  });
+  }).sort((a,b) => a.lesson - b.lesson || order(a) - order(b));
   reasonIds = new Set(reasons.map((r) => r.id));
 }
 
@@ -396,8 +398,17 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
     else if (seg[1]) html = viewPlay(seg[1]) || viewNotFound();
     else {
       const groups = data.lessons.map(l => {
-        const links = calculations.filter(q => q.lesson === l.n).map(workbookLink);
-        if (l.n === 3) links.push(...eliminations.map(eliminationLink));
+        const links = [];
+        for (const sheet of data.sheets) for (const part of sheet.parts) {
+          if (part.stage !== 'les' + l.n) continue;
+          const calc = calculations.find(q => q.sheet === sheet.id && q.part === part.id);
+          const elim = eliminationForPart(sheet.id,part.id);
+          const proof = gameForPart(sheet.id,part.id);
+          if (calc) links.push(workbookLink(calc));
+          else if (elim) links.push(eliminationLink(elim));
+          else if (proof) links.push(sheetProofLink(proof, L(sheet.name) + ' · ' + part.id));
+        }
+        links.push(...calculations.filter(q => !q.sheet && q.lesson === l.n).map(workbookLink));
         return links.length ? `<details class="outline"><summary>${esc(L(T.lesson))} ${l.n} · ${esc(L(l.title))}</summary><div class="chips">${links.join(' ')}</div></details>` : '';
       }).join('');
       html = viewPlayList(`<section class="section"><div class="wrap"><h2>${esc(L({he:'תרגול לפי שיעור',en:'Practice by lesson'}))}</h2>${groups}</div></section>`);

@@ -1,14 +1,15 @@
 import { number, satisfies } from './gaussian.js';
 import { lesson5Practice } from '../lesson-5-practice.js';
+import { words, grid, step, choice, ex } from './workbook-items.js';
+import { matchesSystemRow } from './sheet-three.js';
+import { fieldSheetWorkbook } from './field-sheets.js';
+import { complexSheet } from './complex-sheet.js';
+import { residueSheet } from './residue-sheet.js';
+import { matrixSheet } from './matrix-sheet.js';
 
-const words = (he, en) => ({he, en});
-const grid = (label, entries, columns, rows) => ({label, entries, columns, rows});
 const complex = (label, re, im) => grid(label, [[re, im]], ['Re','Im']);
-const step = (he, en, ...answers) => ({prompt: words(he, en), answers});
-const choice = (label, expected) => ({label, choice: expected});
 const dimensions = (label, m, n) => grid(label, [[m,n]], [words('שורות','Rows'),words('עמודות','Columns')]);
 const product = (a,b) => a.map(row => b[0].map((_, j) => row.reduce((total, v, k) => total + v*b[k][j], 0)));
-const ex = (id, lesson, part, steps, matrices = {}, context) => ({id, lesson, part, sheet: id.split('-')[0], steps, matrices, context});
 const zw = words('נתונים המספרים המרוכבים z = 2 − 3i ו־w = 1 + 2i.', 'Let z = 2 − 3i and w = 1 + 2i in ℂ.');
 const A = [[1,2],[0,1]], B = [[1,0],[3,1]];
 const C = [[1,0,2],[-1,3,1]], D = [[1,2],[0,1],[3,-1]];
@@ -24,6 +25,7 @@ const kernels = [
 ];
 
 export const workbook = [
+  ...fieldSheetWorkbook, ...complexSheet, ...residueSheet, ...matrixSheet,
   ex('ex1-4a',1,'4א',[
     step('חשבו את הסכום והמכפלה. הזינו את החלק הממשי ואת החלק המדומה של כל תוצאה.',
       'Find the sum and product. Enter the real and imaginary parts of each result.', complex('z + w',3,-1),complex('zw',8,1)),
@@ -102,6 +104,9 @@ export const workbook = [
 
 export const answerShape = a => a.witness ? [a.rows.length, 1] : [a.entries.length, a.entries[0].length];
 export function checkAnswer(answer, values) {
+  if (answer.check) return answer.check(values);
+  if (answer.options) return values[0] === answer.correct ? null : {index:0, code:'choice'};
+  if (answer.equationRow) return matchesSystemRow(values[0],answer.equationRow) ? null : {index:0, code:'equation'};
   if ('choice' in answer) return values[0] === String(answer.choice) ? null : {index:0, code:'choice'};
   const [height, width] = answerShape(answer);
   const vector = [];
