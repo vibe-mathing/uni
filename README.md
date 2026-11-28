@@ -50,7 +50,7 @@ Each question has a level, set by the `level` field in `questions.js`:
 | Level | Tools | Lean context |
 |---|---|---|
 | 1 · one step per row (question 1 only) | none: every row is one axiom or proved claim, applied once | `h : LinAlg.FieldAxioms F` |
-| 2 · up to 3 laws per row | a row lists up to 3 laws (axioms or proved identities), each applied exactly once; order and brackets are free; inference rules and claims with conditions stand alone | same, `ac_rfl` between the law steps |
+| 2 · up to 3 laws per row | a row lists up to 3 laws (axioms or proved identities), each applied exactly once; bookkeeping (order, brackets, 0 in sums, 1 in products) is free and uncounted, also for theorems, transitivity and the last row; inference rules and claims with conditions stand alone | same; `ac_rfl` and `simp only [h.add_zero, …]` for the bookkeeping |
 | 3 · computation | as level 2, plus "computation": expanding, collecting terms, using earlier rows; numerals 2, 3, … | `[Field F]`, `linear_combination` |
 
 - `game/expr.js` reads and prints claims (`a + (−a) = 0`, `a·b = a·c`, `a = 1 ∨ a = −1`; the

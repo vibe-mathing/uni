@@ -34,7 +34,7 @@ function runTable(q, rows) {
     const res = checkStep(claim, reason, rowsCited, givens, modeOf(q));
     if (!res.ok) throw new Error(`row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
     steps.push({ claim, lean: res.lean });
-    finish = finish || closesGoal(claim, goal, `r${i + 1}`);
+    finish = finish || closesGoal(claim, goal, `r${i + 1}`, modeOf(q));
   });
   if (!finish) throw new Error('the goal is never reached');
   return { steps, finish, givens, goal };
@@ -79,7 +79,7 @@ reject('the inverse axiom without a ≠ 0', 'cancel-mul', [['a·a⁻¹ = 1', 'ax
 reject('a wrong substitution', 'sq-self', [['a·a = a', 'given', []], ['a·(a + (-1)) = a·a + a·(-1)', 'ax9', []],
   ['a·(a + (-1)) = a + a', 'subst', [1, 2]]]);
 reject('no zero divisors without a product', 'sq-self', [['a·a = a', 'given', []], ['a = 0 ∨ a = 1', 'noZeroDiv', [1]]]);
-reject('the definition of the negative backwards', 'neg-neg', [['a + (-a) = 0', 'ax4', []], ['a = -(-a)', 'negDef', [1]]]);
+acceptSteps('the definition of the negative, read up to order (level 2)', 'neg-neg', [['a + (-a) = 0', 'ax4', []], ['a = -(-a)', 'negDef', [1]]]);
 reject('the goal never reached', 'neg-neg', [['a + (-a) = 0', 'ax4', []]]);
 
 // Other correct routes are accepted too.
@@ -185,19 +185,55 @@ acceptSteps('ruling out the middle case', { level: 3, givens: ['a ≠ 1', 'a = 0
 
 // The row rule from level 2: up to 3 laws, each used exactly once, order and brackets free;
 // inference rules and claims with conditions stand alone.
+// Every row but the last must pass; the last must be refused with a message containing `needle`.
+function rejectLast(label, qid, rows, needle) {
+  const q = typeof qid === 'string' ? Q[qid] : qid;
+  const givens = givensOf(q);
+  const steps = [];
+  for (const [i, [src, reason, cited]] of rows.entries()) {
+    const claim = parseClaim(src);
+    const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens, modeOf(q));
+    if (i < rows.length - 1) {
+      if (!res.ok) { fail(`${label}: row ${i + 1} should pass: ${res.msg.en}`); return; }
+      steps.push({ claim, lean: res.lean });
+    } else if (res.ok) fail(`accepted a wrong row: ${label}`);
+    else if (!res.msg.en.includes(needle)) fail(`${label}: refused, but with "${res.msg.en}"`);
+    else console.log(`ok   rejected: ${label} — ${res.msg.en}`);
+  }
+}
+
 reject('several reasons at level 1', 'cancel-add', [['b + 0 = b', 'ax3,ax1', []]]);
-reject('the end result, which needs cancellation', 'zero-mul', [['0·b = 0', 'ax9,ax3,ax3', []]]);
-reject('four laws in a row', 'neg-mul-neg', [['(-a)·(-b) = a·b', 'signs,signs,negNeg,ax3', []]]);
-reject('a law listed but not used', 'neg-neg', [['(-a) + a = 0', 'ax4,ax3', []]]);
-reject('a law missing (ax7 used twice, listed once)', 'cancel-mul', [
+rejectLast('the end result, which needs cancellation', 'zero-mul', [['0·b = 0', 'ax9', []]], 'does not follow');
+rejectLast('four counted laws in a row', 'neg-mul-neg', [['(-a)·(-b) = a·b', 'signs,signs,negNeg,ax9', []]], 'at most 3');
+rejectLast('a law listed but not used', 'neg-neg', [['(-a) + a = 0', 'ax4,ax9', []]], 'follows without');
+rejectLast('a law missing (the inverse axiom)', 'cancel-mul', [
   ['a ≠ 0', 'given', []], ['a·b = a·c', 'given', []], ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [2]],
-  ['b = c', 'ax8,ax7', [3, 1]],
+  ['b = c', 'ax7', [3, 1]],
+], 'does not follow');
+rejectLast('the inverse axiom without a ≠ 0, several laws', 'cancel-mul', [
+  ['a·b = a·c', 'given', []], ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [1]], ['b = c', 'ax8', [2]],
+], 'cite a row with a ≠ 0');
+rejectLast('a claim with conditions combined with a law', 'cancel-mul', [['a·b = a·c', 'given', []], ['b = c', 'negDef,ax9', [1]]], 'stands alone');
+rejectLast('an inference rule combined with a law', 'cancel-mul', [['a·b = a·c', 'given', []], ['a·b·1 = a·c·1', 'mulBoth,ax9', [1]]], 'stands alone');
+rejectLast('bookkeeping is not distributivity', 'diff-sq', [['a·(b + c) = a·b + a·c', 'rearrange', []]], 'not the same expression');
+
+// Bookkeeping is free from level 2: 0 in sums and 1 in products, as well as order and brackets.
+acceptSteps('the user\'s −(−a) table, ended in one row', 'neg-neg', [
+  ['a + (-a) = 0', 'ax4', []],
+  ['(-a) + a = 0', 'ax1', [1]],
+  ['-(-a) + ((-a) + a) = -(-a) + 0', 'addBoth', [2]],
+  ['a = -(-a)', 'ax4', [3]],
 ]);
-reject('the inverse axiom without a ≠ 0, several laws', 'cancel-mul', [
-  ['a·b = a·c', 'given', []], ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [1]], ['b = c', 'ax8,ax7,ax7', [2]],
+acceptSteps('neutral elements listed are free', 'cancel-mul', [
+  ['a ≠ 0', 'given', []], ['a·b = a·c', 'given', []], ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [2]],
+  ['b = c', 'ax8,ax7,ax7', [3, 1]],
 ]);
-reject('a claim with conditions combined with a law', 'cancel-mul', [['a·b = a·c', 'given', []], ['b = c', 'negDef,ax3', [1]]]);
-reject('an inference rule combined with a law', 'cancel-mul', [['a·b = a·c', 'given', []], ['a·b·1 = a·c·1', 'mulBoth,ax7', [1]]]);
+acceptSteps('cancellation on b + 0 written as b', { level: 2, givens: ['b·0 + b·0 = b·0'] }, [
+  ['b·0 + b·0 = b·0', 'given', []], ['b·0 = 0', 'cancelAdd', [1]],
+]);
+acceptSteps('a chain whose links differ by + 0', { level: 2, givens: ['a = b + 0', 'b = c'] }, [
+  ['a = b + 0', 'given', []], ['b = c', 'given', []], ['a = c', 'trans', [1, 2]],
+]);
 acceptSteps('order and brackets need no law', 'neg-sum', [['(a + b) + ((-a) + (-b)) = (b + (-a)) + ((-b) + a)', 'rearrange', []]]);
 acceptSteps('one instance at two places counts once', { level: 2, givens: ['a ≠ 0', 'a·a⁻¹·b = a·a⁻¹·c'] }, [
   ['a ≠ 0', 'given', []], ['a·a⁻¹·b = a·a⁻¹·c', 'given', []], ['1·b = 1·c', 'ax8', [2, 1]],
@@ -215,6 +251,10 @@ writeFileSync(`${out}GamePilot.lean`, [
   '/-! The model solutions of the linear algebra pilot, exported by tests/game.mjs. -/',
   '',
   'set_option linter.unusedVariables false',
+  'set_option linter.unusedSimpArgs false',
+  'set_option linter.unusedTactic false',
+  'set_option linter.unreachableTactic false',
+  'set_option linter.unnecessarySeqFocus false',
   '',
   'namespace LinAlg.GamePilot',
   '',

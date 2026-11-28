@@ -19,7 +19,7 @@ import {
   parseLaw, show, lean, same, positions, match, inst, diffPositions, abstractAt, vars, hasNum,
 } from './expr.js';
 import { eqPoly, combination, leanCombination } from './poly.js';
-import { connect, usesOf, unflat } from './multi.js';
+import { connect, usesOf, unflat, nkey, bridge, matchAll } from './multi.js';
 
 const L = (s) => parseLaw(s);
 const law = (l, r, leanFn, cond) => ({ l: L(l), r: L(r), lean: leanFn, cond });
@@ -47,9 +47,9 @@ export const REASONS = [
       en: 'If A or B, and A is false (a row x ≠ y), then B. Cite the "or" row and the ≠ row.' } },
 
   // ---------- tools (levels 2 and 3) ----------
-  { id: 'rearrange', group: 'tool', kind: 'rearrange', he: 'סידור מחדש', en: 'Rearranging',
-    st: { he: 'משנים את הסדר ואת הסוגריים בסכומים ובמכפלות (חוקי החילוף והקיבוץ, כמה פעמים שצריך). בלי שורה: שני אגפי הטענה. עם שורה: כל אגף שלה.',
-      en: 'Change the order and the brackets of sums and products (commutativity and associativity, as often as needed). With no row: the two sides of the claim. With a row: each of its sides.' } },
+  { id: 'rearrange', group: 'tool', kind: 'rearrange', he: 'סידור ופישוט', en: 'Order and simplification',
+    st: { he: 'משנים סדר וסוגריים בסכומים ובמכפלות, ומשמיטים 0 בסכום ו-1 במכפלה (אקסיומות 1, 2, 3, 5, 6, 7), כמה פעמים שצריך. בלי שורה: שני אגפי הטענה. עם שורה: השורה כולה.',
+      en: 'Change order and brackets of sums and products, and drop 0 in sums and 1 in products (axioms 1, 2, 3, 5, 6, 7), as often as needed. With no row: the two sides of the claim. With a row: the whole row.' } },
   { id: 'calc', group: 'tool', kind: 'calc', he: 'חשבון', en: 'Computation',
     st: { he: 'פתיחת סוגריים, כינוס איברים, וחיבור או כפל של השורות שצוינו, בשורה אחת. אסור לחלק במספר (בשדה ℤ₂ מתקיים 2 = 0). את a·a⁻¹ = 1 מציינים כשורה (אקסיומה 8).',
       en: 'Expanding, collecting terms, and adding or multiplying the cited rows, in one row. Dividing by a number is not allowed (in the field ℤ₂, 2 = 0). Cite a·a⁻¹ = 1 as a row (axiom 8).' } },
@@ -210,22 +210,42 @@ function permutations(xs) {
   return xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p]));
 }
 
-function checkThmPlain(reason, claim, rows) {
+// With `loose` (level 2 on), the cited rows and the claim may differ from the theorem's form by
+// bookkeeping: order, brackets, 0 in sums, 1 in products. Lean gets the bridges.
+function checkThmPlain(reason, claim, rows, loose = false) {
   const { premises, concl } = reason.thm;
   if (rows.length !== premises.length) return null;
   for (const perm of permutations(rows)) {
-    let σ = new Map();
-    for (let i = 0; i < premises.length && σ; i++) σ = match(premises[i], perm[i].claim, σ);
-    if (!σ) continue;
-    let c;
-    try { c = inst(concl, σ); } catch { continue; }
-    if (same(c, claim)) return ok(reason.thm.lean(S(σ), perm.map(name)));
+    if (!loose) {
+      let σ = new Map();
+      for (let i = 0; i < premises.length && σ; i++) σ = match(premises[i], perm[i].claim, σ);
+      if (!σ) continue;
+      let c;
+      try { c = inst(concl, σ); } catch { continue; }
+      if (same(c, claim)) return ok(reason.thm.lean(S(σ), perm.map(name)));
+      continue;
+    }
+    let σs = [new Map()];
+    premises.forEach((p, i) => { σs = σs.flatMap((σ) => matchAll(p, perm[i].claim, σ)); });
+    for (const σ of σs) {
+      let c;
+      try { c = inst(concl, σ); } catch { continue; }
+      if (nkey(c) !== nkey(claim)) continue;
+      const args = perm.map((r, i) => {
+        const want = inst(premises[i], σ);
+        const b = bridge(r.claim, want);
+        return b ? `(Eq.mp ${b} ${r.name})` : r.name;
+      });
+      const t = reason.thm.lean(S(σ), args);
+      const b = bridge(c, claim);
+      return ok(b ? `Eq.mp ${b} (${t})` : t);
+    }
   }
   return null;
 }
 
-function checkThm(reason, claim, rows) {
-  const direct = checkThmPlain(reason, claim, rows);
+function checkThm(reason, claim, rows, loose = false) {
+  const direct = checkThmPlain(reason, claim, rows, loose);
   if (direct) return direct;
   // Case by case: apply the theorem to one side of a cited "or" row.
   if (claim.k === 'or') {
@@ -233,7 +253,7 @@ function checkThm(reason, claim, rows) {
       for (const [side, other] of [['a', 'b'], ['b', 'a']]) {
         if (!same(row.claim[other], claim[other])) continue;
         const sub = rows.map((r) => (r === row ? { name: 'hp', claim: row.claim[side] } : r));
-        const res = checkThmPlain(reason, claim[side], sub);
+        const res = checkThmPlain(reason, claim[side], sub, loose);
         if (res) {
           const f = `fun hp => ${res.lean}`;
           return ok(side === 'a' ? `${row.name}.imp (${f}) id` : `${row.name}.imp id (${f})`);
@@ -254,14 +274,17 @@ function checkThm(reason, claim, rows) {
 
 const key = (e) => JSON.stringify(e);
 
-function checkTrans(claim, rows) {
+// With `loose` (level 2 on), the links of the chain need only agree up to bookkeeping (order,
+// brackets, 0 in sums, 1 in products); Lean gets a bridge at each such joint.
+function checkTrans(claim, rows, loose = false) {
   if (claim.k !== '=') return no('טרנזיטיביות נותנת שוויון.', 'Transitivity gives an equation.');
   if (!rows.length || rows.some((r) => r.claim.k !== '=')) {
     return no('בטרנזיטיביות מציינים שורות של שוויונות.', 'Transitivity cites rows that are equations.');
   }
+  const kf = loose ? nkey : key;
   // Breadth-first search from the left side to the right side; each row is an edge.
-  const start = key(claim.a);
-  const goal = key(claim.b);
+  const start = kf(claim.a);
+  const goal = kf(claim.b);
   const prev = new Map([[start, null]]);
   const queue = [start];
   while (queue.length) {
@@ -269,9 +292,9 @@ function checkTrans(claim, rows) {
     if (u === goal) break;
     for (const r of rows) {
       for (const [x, y, sym] of [[r.claim.a, r.claim.b, false], [r.claim.b, r.claim.a, true]]) {
-        if (key(x) !== u || prev.has(key(y))) continue;
-        prev.set(key(y), { from: u, step: sym ? `${r.name}.symm` : r.name });
-        queue.push(key(y));
+        if (kf(x) !== u || prev.has(kf(y))) continue;
+        prev.set(kf(y), { from: u, step: sym ? `${r.name}.symm` : r.name, x, y });
+        queue.push(kf(y));
       }
     }
   }
@@ -279,10 +302,19 @@ function checkTrans(claim, rows) {
     return no('השורות שצוינו לא יוצרות שרשרת מהאגף השמאלי של הטענה לאגף הימני שלה.',
       'The cited rows do not form a chain from the left side of the claim to its right side.');
   }
-  if (start === goal) return ok('rfl');
   const steps = [];
-  for (let v = goal; prev.get(v); v = prev.get(v).from) steps.unshift(prev.get(v).step);
-  return ok(steps.slice(1).reduce((acc, s) => `(${acc}).trans ${s}`, steps[0]));
+  for (let v = goal; prev.get(v); v = prev.get(v).from) steps.unshift(prev.get(v));
+  if (!steps.length) return ok(bridge(claim.a, claim.b) || 'rfl');
+  // The chain, with a bridge wherever one link ends in a different form than the next begins.
+  const links = [];
+  let at = claim.a;
+  for (const s of steps) {
+    links.push(bridge(at, s.x), s.step);
+    at = s.y;
+  }
+  links.push(bridge(at, claim.b));
+  const ls = links.filter(Boolean);
+  return ok(ls.slice(1).reduce((acc, s) => `(${acc}).trans (${s})`, ls[0]));
 }
 
 function checkSymm(claim, rows) {
@@ -374,25 +406,7 @@ function checkElim(claim, rows) {
     'The claim is not the "or" row without the case that the ≠ row rules out.');
 }
 
-// ---------- tools: rearranging and computation ----------
-
-// A normal form up to commutativity and associativity of + and ·.
-function acNorm(e) {
-  switch (e.k) {
-    case '+': case '*': {
-      const items = [];
-      const flat = (x) => { if (x.k === e.k) { flat(x.a); flat(x.b); } else items.push(acNorm(x)); };
-      flat(e);
-      return `${e.k}[${items.sort().join(',')}]`;
-    }
-    case 'neg': return `neg(${acNorm(e.a)})`;
-    case 'inv': return `inv(${acNorm(e.a)})`;
-    case 'var': return `v:${e.n}`;
-    case 'num': return `n:${e.v}`;
-    default: return e.k;
-  }
-}
-const acSame = (x, y) => acNorm(x) === acNorm(y);
+// ---------- tools: order and simplification, and computation ----------
 
 // Prove `claim` from the row `rowClaim` (proved by `name`) case by case: when both are "or"
 // trees of the same shape, each case of the claim comes from the matching case of the row,
@@ -409,31 +423,24 @@ function caseWise(claim, rowClaim, name, leafFn, d = 0) {
 
 const ascribe = (tac, claim) => `(by ${tac} : ${lean(claim)})`;
 
-function checkRearrange(claim, rows, ctx) {
-  const eqAC = (c, p, name) => {
-    if (c.k !== '=' || p.k !== '=') return null;
-    const straight = acSame(c.a, p.a) && acSame(c.b, p.b);
-    const crossed = acSame(c.a, p.b) && acSame(c.b, p.a);
-    if (!straight && !crossed) return null;
-    if (ctx === 'field') return ascribe(`linear_combination ${straight ? '' : '(-1 : F) * '}${name}`, c);
-    // c.a = (row's side) = (row's other side) = c.b, leaving out the links that are no change.
-    const [l, r, mid] = straight ? [p.a, p.b, `(${name})`] : [p.b, p.a, `(${name}).symm`];
-    let t = mid;
-    if (!same(c.a, l)) t = `${ascribe('ac_rfl', { k: '=', a: c.a, b: l })}.trans ${t}`;
-    if (!same(r, c.b)) t = `(${t}).trans ${ascribe('ac_rfl', { k: '=', a: r, b: c.b })}`;
-    return t;
-  };
+// Order and simplification: the claim is the cited row (or its two sides are equal) up to
+// bookkeeping: order, brackets, 0 in sums and 1 in products.
+function checkRearrange(claim, rows) {
   if (rows.length === 0) {
-    if (claim.k === '=' && acSame(claim.a, claim.b)) return ok(ascribe(ctx === 'field' ? 'ring' : 'ac_rfl', claim));
-    return no('שני אגפי הטענה אינם אותו ביטוי בשינוי סדר וסוגריים בלבד.',
-      'The two sides of the claim are not the same expression up to order and brackets.');
+    if (claim.k === '=' && nkey(claim.a) === nkey(claim.b)) return ok(bridge(claim.a, claim.b) || 'rfl');
+    return no('שני אגפי הטענה אינם אותו ביטוי, גם אחרי סידור, סוגריים והשמטת 0 בסכום ו-1 במכפלה.',
+      'The two sides of the claim are not the same expression, even after order, brackets and dropping 0 in sums and 1 in products.');
   }
   if (rows.length === 1) {
-    const res = caseWise(claim, rows[0].claim, rows[0].name, eqAC);
-    if (res) return ok(res);
+    const P = rows[0];
+    if (nkey(P.claim) === nkey(claim)) return ok(`Eq.mp ${bridge(P.claim, claim) || 'rfl'} ${P.name}`);
+    if (P.claim.k === '=' && claim.k === '=') {
+      const swapped = { k: '=', a: P.claim.b, b: P.claim.a };
+      if (nkey(swapped) === nkey(claim)) return ok(`Eq.mp ${bridge(swapped, claim) || 'rfl'} (${P.name}).symm`);
+    }
   }
-  return no('בסידור מחדש מציינים לכל היותר שורה אחת, ומשנים בה רק סדר וסוגריים בסכומים ובמכפלות.',
-    'Rearranging cites at most one row, and changes only the order and brackets of its sums and products.');
+  return no('בסידור ופישוט מציינים לכל היותר שורה אחת, ומשנים בה רק סדר, סוגריים, 0 בסכום ו-1 במכפלה.',
+    'Order and simplification cites at most one row, and changes only order, brackets, 0 in sums and 1 in products.');
 }
 
 function checkCalc(claim, rows, ctx) {
@@ -476,8 +483,9 @@ function checkCalc(claim, rows, ctx) {
 
 // ---------- several laws in one row ----------
 
-// Commutativity and associativity: free from level 2 on, so they are never counted.
-const AC_LAWS = new Set(['ax1', 'ax2', 'ax5', 'ax6']);
+// Bookkeeping, free from level 2 on, so never counted: commutativity and associativity, and the
+// neutral elements (a + 0 = a, 0 + a = a, 1·a = a, a·1 = a).
+const AC_LAWS = new Set(['ax1', 'ax2', 'ax5', 'ax6', 'ax3', 'ax7', 'zeroAdd', 'mulOne']);
 const reasonName = (id, l) => (l === 'he' ? REASON[id].he : REASON[id].en);
 
 function checkLawsRow(ids, claim, rows, opts) {
@@ -487,7 +495,7 @@ function checkLawsRow(ids, claim, rows, opts) {
       'An inference rule or a claim with conditions (like cancellation) stands alone in its row. Only laws (axioms and proved identities) can share a row.');
   }
   const max = opts.perRow || 3;
-  if (ids.length > max) {
+  if (ids.filter((id) => !AC_LAWS.has(id)).length > max) {
     return no(`בשורה אחת אפשר לבחור עד ${max} חוקים. פצלו לשתי שורות.`, `A row may list at most ${max} laws. Split it into two rows.`);
   }
   const laws = ids.filter((id) => !AC_LAWS.has(id)).map((id) => ({ id, uses: usesOf(REASON[id]) }));
@@ -541,7 +549,7 @@ export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
       'Numbers like 2 and 3 appear only at level 3 (computation). Here write 1 + 1.');
   }
   const multi = ids.length > 1 || (opts.multi && reason.kind === 'law');
-  const run = (c) => (multi ? checkLawsRow(ids, c, rows, opts) : checkOriented(reason, c, rows, givens, ctx));
+  const run = (c) => (multi ? checkLawsRow(ids, c, rows, opts) : checkOriented(reason, c, rows, givens, ctx, Boolean(opts.multi)));
   const res = run(claim);
   // An equation may be written either way round: x = y and y = x are the same statement (so are x ≠ y and y ≠ x).
   if (!res.ok && (claim.k === '=' || claim.k === '≠') && reason.kind !== 'symm' && !(multi && !rows.length)) {
@@ -551,30 +559,38 @@ export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
   return res;
 }
 
-function checkOriented(reason, claim, rows, givens, ctx) {
+function checkOriented(reason, claim, rows, givens, ctx, loose = false) {
   switch (reason.kind) {
     case 'given': {
       if (rows.length) return no('לנתון לא מציינים שורות.', 'A given cites no rows.');
       const g = givens.find((x) => same(x.claim, claim));
       return g ? ok(g.name) : no('הטענה אינה אחד הנתונים.', 'The claim is not one of the givens.');
     }
-    case 'trans': return checkTrans(claim, rows);
+    case 'trans': return checkTrans(claim, rows, loose);
     case 'symm': return checkSymm(claim, rows);
     case 'subst': return checkSubst(claim, rows);
     case 'both': return checkBoth(reason.op, claim, rows);
     case 'law': return checkLaw(reason, claim, rows);
-    case 'thm': return checkThm(reason, claim, rows);
+    case 'thm': return checkThm(reason, claim, rows, loose);
     case 'elim': return checkElim(claim, rows);
-    case 'rearrange': return checkRearrange(claim, rows, ctx);
+    case 'rearrange': return checkRearrange(claim, rows);
     case 'calc': return checkCalc(claim, rows, ctx);
     default: return no('נימוק לא מוכר.', 'Unknown reason.');
   }
 }
 
-/** Does the row `claim` finish the proof of `goal`? Returns the Lean term or null. */
-export function closesGoal(claim, goal, rowName) {
+/**
+ * Does the row `claim` finish the proof of `goal`? Returns the Lean term or null. With a `mode`
+ * whose `multi` is set (level 2 on), a row that is the goal up to bookkeeping (order, brackets,
+ * 0 in sums, 1 in products) also finishes it.
+ */
+export function closesGoal(claim, goal, rowName, mode = null) {
   if (same(claim, goal)) return rowName;
-  if (claim.k === '=' && goal.k === '=' && same(claim.a, goal.b) && same(claim.b, goal.a)) return `${rowName}.symm`;
+  const swapped = claim.k === '=' ? { k: '=', a: claim.b, b: claim.a } : null;
+  if (swapped && same(swapped, goal)) return `${rowName}.symm`;
+  if (!mode || !mode.multi) return null;
+  if (nkey(claim) === nkey(goal)) return `Eq.mp ${bridge(claim, goal)} ${rowName}`;
+  if (swapped && nkey(swapped) === nkey(goal)) return `Eq.mp ${bridge(swapped, goal)} (${rowName}).symm`;
   return null;
 }
 

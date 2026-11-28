@@ -14,8 +14,8 @@ const T = {
   },
   levelText: {
     1: { he: 'הוכחה מלאה: כל שורה היא צעד אחד, אקסיומה אחת או טענה אחת שמופעלת פעם אחת.', en: 'A full proof: each row is one step, one axiom or claim applied once.' },
-    2: { he: 'בשורה אחת אפשר לבחור עד 3 חוקים (אקסיומות וזהויות שהוכחו). כל חוק שנבחר מופעל פעם אחת בדיוק; כדי להפעיל חוק פעמיים בוחרים אותו פעמיים. סדר וסוגריים (חילוף וקיבוץ) חופשיים. כללי היסק וטענות עם תנאים (צמצום, הגדרת הנגדי, אין מחלקי אפס) עומדים לבד בשורה.',
-      en: 'A row may list up to 3 laws (axioms and proved identities). Each law listed is applied exactly once; to apply a law twice, list it twice. Order and brackets (commutativity, associativity) are free. Inference rules and claims with conditions (cancellation, definition of the negative, no zero divisors) stand alone in their row.' },
+    2: { he: 'בשורה אחת אפשר לבחור עד 3 חוקים (אקסיומות וזהויות שהוכחו). כל חוק שנבחר מופעל פעם אחת בדיוק; כדי להפעיל חוק פעמיים בוחרים אותו פעמיים. סדר, סוגריים, 0 בסכום ו-1 במכפלה חופשיים ולא נספרים (אקסיומות 1, 2, 3, 5, 6, 7). כללי היסק וטענות עם תנאים (צמצום, הגדרת הנגדי, אין מחלקי אפס) עומדים לבד בשורה.',
+      en: 'A row may list up to 3 laws (axioms and proved identities). Each law listed is applied exactly once; to apply a law twice, list it twice. Order, brackets, 0 in sums and 1 in products are free and not counted (axioms 1, 2, 3, 5, 6, 7). Inference rules and claims with conditions (cancellation, definition of the negative, no zero divisors) stand alone in their row.' },
     3: { he: 'כמו בשלב 2, ונוסף הכלי "חשבון": פתיחת סוגריים, כינוס איברים ושימוש בשורות קודמות בשורה אחת. מותר לכתוב מספרים 2, 3, …',
       en: 'As at level 2, plus the tool "computation": expanding, collecting terms and using earlier rows in one row. Numbers 2, 3, … are allowed.' },
   },
@@ -289,7 +289,7 @@ export function bindPlay(root, id) {
       status.title = res.state === 'ok' ? L(T.ok) : res.msg || '';
       msg.textContent = res.state === 'bad' ? res.msg : '';
       if (!finish && res.state === 'ok') {
-        finish = closesGoal(res.claim, goal, `r${i + 1}`);
+        finish = closesGoal(res.claim, goal, `r${i + 1}`, mode);
         if (finish) finishRow = i;
       }
     });

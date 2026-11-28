@@ -12,7 +12,8 @@ const THMS = ['cancelAdd', 'zeroAdd', 'mulOne', 'addMul', 'mulZero', 'negDef', '
 // Each question has a level, the teacher's choice (one field per question):
 //   1  one step per row: one axiom or proved claim, applied once (the first question only);
 //   2  up to `perRow` laws per row (3 unless the question says otherwise), each applied exactly
-//      once; order and brackets are free;
+//      once; bookkeeping is free (order, brackets, 0 in sums, 1 in products), also for the
+//      claims with conditions, transitivity and the final row;
 //   3  as 2, plus the computation tool and the numerals 2, 3, … (a Mathlib field in Lean).
 // A model solution's reason may list several laws: 'ax9,ax3,ax3'.
 export const LEVELS = {
@@ -55,11 +56,11 @@ const RAW = [
     text: { he: 'הוכיחו: לכל b ∈ F מתקיים 0·b = 0.', en: 'Prove: for every b ∈ F, 0·b = 0.' },
     givens: [], goal: '0·b = 0',
     uses: ['cancelAdd'],
-    hint: { he: 'הראו ש-0·b + 0·b = 0·b + 0 (פילוג, ו-0 + 0 = 0), והשתמשו בצמצום בחיבור.',
-      en: 'Show that 0·b + 0·b = 0·b + 0 (distributivity, and 0 + 0 = 0), and use cancellation for addition.' },
+    hint: { he: 'הראו ש-0·b + 0·b = 0·b (חוק הפילוג, ו-0 + 0 = 0 חופשי), והשתמשו בצמצום בחיבור.',
+      en: 'Show that 0·b + 0·b = 0·b (distributivity; 0 + 0 = 0 is free), and use cancellation for addition.' },
     unlocks: 'mulZero',
     model: [
-      ['0·b + 0·b = 0·b + 0', 'ax9,ax3,ax3', []],
+      ['0·b + 0·b = 0·b + 0', 'ax9', []],
       ['0·b = 0', 'cancelAdd', [1]],
     ],
   },
@@ -101,7 +102,7 @@ const RAW = [
       ['a ≠ 0', 'given', []],
       ['a·b = a·c', 'given', []],
       ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [2]],
-      ['b = c', 'ax8,ax7,ax7', [3, 1]],
+      ['b = c', 'ax8', [3, 1]],
     ],
   },
   {
@@ -113,7 +114,7 @@ const RAW = [
     hint: { he: 'הראו ש-(a + b) + ((−a) + (−b)) = 0, והשתמשו בהגדרת הנגדי.',
       en: 'Show that (a + b) + ((−a) + (−b)) = 0, and use the definition of the negative.' },
     model: [
-      ['(a + b) + ((-a) + (-b)) = 0', 'ax4,ax4,ax3', []],
+      ['(a + b) + ((-a) + (-b)) = 0', 'ax4,ax4', []],
       ['(-a) + (-b) = -(a + b)', 'negDef', [1]],
     ],
   },
@@ -128,7 +129,7 @@ const RAW = [
     model: [
       ['(a - b)·(a + b) = a·a + a·b + (-b)·a + (-b)·b', 'addMul,ax9,ax9', []],
       ['(a - b)·(a + b) = a·a + a·b - b·a - b·b', 'signs,signs', [1]],
-      ['(a - b)·(a + b) = a·a - b·b', 'ax4,ax3', [2]],
+      ['(a - b)·(a + b) = a·a - b·b', 'ax4', [2]],
     ],
   },
   {

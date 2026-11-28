@@ -46,12 +46,23 @@ function node(op, items) {
   return { k: op, items: out.sort(cmp) };
 }
 
-/** A term or claim in flat form. */
+/**
+ * A term or claim in flat form: sums and products as sorted lists, with every 0 in a sum and
+ * every 1 in a product left out (a + 0 = a and 1·a = a are free bookkeeping, like the order).
+ */
 export function flat(e) {
   if (AC.has(e.k)) {
+    const unit = e.k === '+' ? '0' : '1';
     const items = [];
-    const go = (x) => { if (x.k === e.k) { go(x.a); go(x.b); } else items.push(flat(x)); };
+    const go = (x) => {
+      if (x.k === e.k) { go(x.a); go(x.b); return; }
+      const f = flat(x);
+      if (f.k === e.k) items.push(...f.items);
+      else if (f.k !== unit) items.push(f);
+    };
     go(e);
+    if (!items.length) return { k: unit };
+    if (items.length === 1) return items[0];
     return { k: e.k, items: items.sort(cmp) };
   }
   const o = { ...e };
@@ -74,8 +85,10 @@ const itemPath = (n, i) => (i === 0 ? Array(n - 1).fill('a') : [...Array(n - 1 -
 
 // ---------- matching up to order and brackets ----------
 
-// Every way the law pattern p (with pattern variables) matches the flat term t.
-function amatch(p, t, σ, out) {
+// Every way the law pattern p (with pattern variables) matches the flat term t. With `units`,
+// a sum pattern may also take 0 for one part and a product pattern 1 (b = b + 0, b = 1·b):
+// used for the premises of theorems, not for the law search, where it would only add detours.
+function amatch(p, t, σ, out, units = false) {
   if (p.k === 'pv') {
     const b = σ.get(p.n);
     if (b) { if (fkey(b) === fkey(t)) out.push(σ); return; }
@@ -84,26 +97,31 @@ function amatch(p, t, σ, out) {
     out.push(s2);
     return;
   }
-  if (p.k !== t.k) return;
   if (AC.has(p.k)) {
-    const n = t.items.length;
-    for (let mask = 1; mask < (1 << n) - 1; mask++) {
+    const items = t.k === p.k ? t.items : [t];
+    const n = items.length;
+    const lo = units ? 0 : 1;
+    const hi = units ? (1 << n) : (1 << n) - 1;
+    if (t.k !== p.k && !units) return;
+    for (let mask = lo; mask < hi; mask++) {
       const l = [];
       const r = [];
-      t.items.forEach((x, i) => ((mask >> i) & 1 ? l : r).push(x));
+      items.forEach((x, i) => ((mask >> i) & 1 ? l : r).push(x));
+      const unit = { k: p.k === '+' ? '0' : '1' };
       const mids = [];
-      amatch(p.a, node(p.k, l), σ, mids);
-      for (const s of mids) amatch(p.b, node(p.k, r), s, out);
+      amatch(p.a, l.length ? node(p.k, l) : unit, σ, mids, units);
+      for (const s of mids) amatch(p.b, r.length ? node(p.k, r) : unit, s, out, units);
     }
     return;
   }
+  if (p.k !== t.k) return;
   if (p.k === 'var') { if (p.n === t.n) out.push(σ); return; }
   if (p.k === 'num') { if (p.v === t.v) out.push(σ); return; }
   if (p.k === '0' || p.k === '1') { out.push(σ); return; }
   const mids = [];
-  amatch(p.a, t.a, σ, mids);
+  amatch(p.a, t.a, σ, mids, units);
   if (!p.b) { out.push(...mids); return; }
-  for (const s of mids) amatch(p.b, t.b, s, out);
+  for (const s of mids) amatch(p.b, t.b, s, out, units);
 }
 
 const popcount = (m) => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
@@ -158,7 +176,19 @@ function writeOut(f, fpath, U, redex, bpath = []) {
 
 // ---------- Lean ----------
 
-const acLink = (x, y) => (same(x, y) ? null : `(by ac_rfl : ${lean({ k: '=', a: x, b: y })})`);
+// x = y when they differ only by bookkeeping (order, brackets, 0 in sums, 1 in products).
+const TIDY = 'first | ac_rfl | (simp only [h.add_zero, h.zero_add, h.one_mul, h.mul_one] <;> ac_rfl)';
+export const bridge = (x, y) => (same(x, y) ? null : `(by ${TIDY} : ${lean({ k: '=', a: x, b: y })})`);
+const acLink = bridge;
+/** A key that is the same for two terms or claims exactly when they differ only by bookkeeping. */
+export const nkey = (e) => fkey(flat(e));
+/** Every way the pattern p (with pattern variables) matches e up to bookkeeping: Maps to terms. */
+export function matchAll(p, e, σ = new Map()) {
+  const out = [];
+  const σf = new Map([...σ].map(([k, v]) => [k, flat(v)]));
+  amatch(p, flat(e), σf, out, true);
+  return out.map((s) => new Map([...s].map(([k, v]) => [k, unflat(v)])));
+}
 const compose = (links) => {
   const ls = links.filter(Boolean);
   if (!ls.length) return null;
