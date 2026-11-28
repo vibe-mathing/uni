@@ -211,8 +211,8 @@ function viewLesson(n, sectionId) {
   const sourceItems = selected ? selected.items : l.items;
   const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
   const unlocks = data.reasons.filter((r) => r.stage === `les${n}`);
-  const practice = data.sheets.flatMap((s) => s.parts.filter((p) => p.stage === `les${n}`)
-    .map((p) => ({ s, p, exercise: eliminationForPart(s.id, p.id) })));
+  const practice = data.sheets.flatMap((s) => s.parts.map((p) => ({ s, p, exercise: eliminationForPart(s.id, p.id) }))
+    .filter(({ p, exercise }) => p.stage === `les${n}` || (n === 3 && exercise)));
   const prev = data.lessons.find((x) => x.n === n - 1);
   const next = data.lessons.find((x) => x.n === n + 1);
   return `

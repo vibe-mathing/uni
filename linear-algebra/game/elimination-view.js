@@ -1,5 +1,6 @@
 import { L, esc } from '../../assets/js/shell.js';
-import { systems, uniqueSystem, planeSystem, contradictionSystem, isContradictionRow, number, operated, reduced, checkSet } from './gaussian.js';
+import { systems, uniqueSystem, basicSystem, planeSystem, contradictionSystem, isContradictionRow, number, operated, reduced, checkSet } from './gaussian.js';
+import { basicAnswer, basicResult, checkBasicAnswer } from './basic-answer.js';
 import { parameterSystem, parameterMatrix, readyForCases } from './parameter.js';
 import { parameterAnswer, checkParameterAnswer, parameterResult, insertParameterSymbol } from './parameter-answer.js';
 import { solutionForm, solutionResult as parameterSolutionResult, checkSolutionAnswer, focusSolutionInput, advanceSolutionInput } from './parameter-solution-form.js';
@@ -11,6 +12,9 @@ export const eliminations = [
   { id: 'ex4-4a', sheet: 'ex4', part: '4א', systems: [uniqueSystem],
     title: { he: 'דירוג מערכת בשלושה נעלמים', en: 'Row reduction with three unknowns' },
     source: { he: 'תרגיל 4 · שאלה 4א', en: 'Sheet 4 · Question 4a' } },
+  { id: 'ex4-4b', sheet: 'ex4', part: '4ב', systems: [basicSystem],
+    title: { he: 'פתרון פרטי ושני פתרונות יסודיים', en: 'A particular solution and two basic solutions' },
+    source: { he: 'תרגיל 4 · שאלה 4ב', en: 'Sheet 4 · Question 4b' } },
   { id: 'ex4-4c', sheet: 'ex4', part: '4ג', systems: [contradictionSystem],
     title: { he: 'זיהוי שורת סתירה בדירוג', en: 'Finding a contradictory row' },
     source: { he: 'תרגיל 4 · שאלה 4ג', en: 'Sheet 4 · Question 4c' } },
@@ -154,7 +158,9 @@ export function bindElimination(root, exercise) {
     const systemTitle = paired ? `${i + 1}/2 · ${i === 0 ? t('המערכת המקורית','Original system') : t('המערכת עם המשוואה השלישית החדשה','System with the new third equation')}` : t('מערכת המשוואות','System of equations');
     const next = paired ? button('switch', i === 0 ? t('המשך למערכת השנייה','Continue to the second system') : t('בחזרה למערכת המקורית','Review original system'))
       : `<a class="btn-ghost" href="#/lesson/3?section=gaussian-elimination">${t('בחזרה לשיעור 3','Back to Lesson 3')}</a>`;
-    const instructions = s.selectContradiction ? t('בחרו פעולות שורה כדי לחשוף סתירה במערכת. המחשב יבצע כל פעולה שתבחרו.', 'Choose row operations to expose a contradiction in the system. The computer calculates each operation.')
+    const instructions = s.basicSolutions ? t('דרגו את המטריצה המורחבת לצורה מדורגת קנונית. בחרו את הפעולות והשורות והמחשב יבצע את החישוב. לאחר מכן הזינו פתרון פרטי ושני פתרונות יסודיים של המערכת ההומוגנית.',
+      'Reduce the augmented matrix to reduced row echelon form. Choose the operations and rows, and the computer will calculate the entries. Then enter a particular solution and two basic solutions of the homogeneous system.')
+      : s.selectContradiction ? t('בחרו פעולות שורה כדי לחשוף סתירה במערכת. המחשב יבצע כל פעולה שתבחרו.', 'Choose row operations to expose a contradiction in the system. The computer calculates each operation.')
       : s.parameter
       ? t('הפרמטר a ממשי. דרגו את המטריצה לצורה משולשת בעזרת פעולות שורה עם סקלרים מספריים. סווגו את מספר הפתרונות לפי a, ואז כתבו את הפתרון היחיד ואת קבוצת הפתרונות במקרה האינסופי.',
           'The parameter a is real. Use row operations with numeric scalars to reach upper triangular form. Classify the number of solutions by a, then give the unique solution and the full solution set for the infinite case.')
@@ -167,6 +173,8 @@ export function bindElimination(root, exercise) {
       const label = `<bdi dir="ltr">${rowName(r)}</bdi>`;
       const equation = `<bdi dir="ltr">0 = ${esc(m[r].at(-1).replace('-', '−'))}</bdi>`;
       controls = `<p class="elim-success">✓ ${t(`בשורה ${label} מתקבל ${equation}, ולכן למערכת אין פתרון.`, `Row ${label} gives ${equation}, so the system has no solution.`)}</p>${next}`;
+    } else if (complete && s.basicSolutions) {
+      controls = `<p class="elim-success">✓ ${t('הפתרון הפרטי ושני הפתרונות היסודיים נכונים.', 'Your particular solution and both basic solutions are correct.')}</p>${basicResult(p.values)}${next}`;
     } else if (complete) {
       const success = s.parameter ? t('הסיווג ושני הפתרונות נכונים.', 'Your classification and both solution descriptions are correct.')
         : i === 0 ? t('קבוצת הפתרונות נכונה.', 'Correct solution set.') : t('שתי המערכות נפתרו.', 'Both systems solved.');
@@ -177,6 +185,8 @@ export function bindElimination(root, exercise) {
       controls = `<p class="elim-success">✓ ${t('שלושת המקרים נכונים.', 'All three cases are correct.')}</p>${parameterResult(p.values)}${solutionForm(p.values)}`;
     } else if (pickingRow) {
       controls = `<button class="btn">${t('בדיקת השורה','Check selected row')}</button><p role="status" class="elim-feedback"></p>`;
+    } else if (doneReducing && s.basicSolutions) {
+      controls = basicAnswer(p.values);
     } else if (doneReducing) {
       controls = s.parameter ? parameterAnswer(p.values) : answerForm();
     } else {
@@ -227,6 +237,7 @@ export function bindElimination(root, exercise) {
       root.querySelector('[data-formula]').textContent = notation(part().op);
     } else return;
     target.removeAttribute('aria-invalid');
+    target.closest('[data-basic-part]')?.removeAttribute('aria-invalid');
     const inlineError = target.closest('[data-expression-field], fieldset')?.querySelector('[data-param-error]');
     if (inlineError) inlineError.textContent = '';
     root.querySelector('[role="status"]').textContent = '';
@@ -240,7 +251,7 @@ export function bindElimination(root, exercise) {
     save(); draw();
     root.querySelector(`[data-control="${key}"]`)?.focus();
   };
-  if (exercise.systems[0].parameter) {
+  if (exercise.systems[0].parameter || exercise.systems[0].basicSolutions) {
     root.addEventListener('focusin', ({target}) => focusSolutionInput(target));
     root.onkeydown = advanceSolutionInput;
   }
@@ -293,6 +304,9 @@ export function bindElimination(root, exercise) {
           const r = p.values.contradictionRow;
           if (r == null) return feedback(t('בחרו שורה במטריצה.', 'Choose a row in the matrix.'));
           if (!isContradictionRow(m[r])) return feedback(t('בדקו אם כל מקדמי הנעלמים בשורה הם אפס ואגף ימין שונה מאפס.', 'Check whether all variable coefficients in the row are zero and the right-hand side is nonzero.'));
+        } else if (system().basicSolutions) {
+          const error = checkBasicAnswer(m, p.values);
+          if (error) return feedback(error.message, root.querySelector(error.target));
         } else if (system().parameter) {
           const error = p.classified ? checkSolutionAnswer(p.values) : checkParameterAnswer(p.values);
           if (error) return feedback(error.message, root.querySelector(`[data-key="${error.key}"], [data-control="${error.key}"]`));

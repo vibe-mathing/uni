@@ -44,15 +44,15 @@ export function solutionForm(values) {
 }
 
 export function focusSolutionInput(input) {
-  if (!input.matches('[data-expression-field] input')) return;
+  if (!input.matches('input[data-axis]')) return;
   const group = input.closest('fieldset');
   group.querySelector('[data-keypad-axis]').textContent = input.dataset.axis;
   for (const key of group.querySelectorAll('[data-parameter-symbol]')) key.setAttribute('aria-controls', input.id);
 }
 
 export function advanceSolutionInput(event) {
-  if (event.key !== 'Enter' || event.isComposing || !event.target.matches('[data-expression-field] input')) return;
-  const inputs = Array.from(event.target.form.querySelectorAll('[data-expression-field] input'));
+  if (event.key !== 'Enter' || event.isComposing || !event.target.matches('input[data-axis]')) return;
+  const inputs = Array.from(event.target.form.querySelectorAll('input[data-axis]'));
   const next = inputs[inputs.indexOf(event.target) + 1];
   if (next) {
     event.preventDefault();

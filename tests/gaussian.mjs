@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import './parameter-expressions.mjs';
-import { systems, uniqueSystem, contradictionSystem, planeSystem, number, operated, reduced, isContradictionRow, checkSet } from '../linear-algebra/game/gaussian.js';
+import { systems, uniqueSystem, basicSystem, contradictionSystem, planeSystem, number, operated, reduced, isContradictionRow, checkSet, checkBasicSolutions } from '../linear-algebra/game/gaussian.js';
 import { parameterSystem, parameterMatrix, readyForCases, checkParameterCase } from '../linear-algebra/game/parameter.js';
 
 const add = (target, source, factor) => ({kind: 'add', target, source, factor});
@@ -58,6 +58,35 @@ assert.throws(() => checkSet(singleton,'one',['2','','1']), /number/);
 assert.equal(checkSet(singleton,'empty'), 'setKind');
 assert.equal(checkSet(singleton,'line',['2','-1','1'],['1','0','0']), 'setKind');
 assert.equal(checkSet(rref,'one',['2','1','0']), 'setKind');
+
+// Sheet 4, 4ב. In the reduced system x₂ and x₄ are the free coordinates.
+const basicRref = [['1','2','0','2','3'], ['0','0','1','1','2'], ['0','0','0','0','0']];
+assert.ok(basicSystem.basicSolutions && !basicSystem.manualEntries);
+assert.equal(reduced(basicSystem.matrix), false);
+for (const route of [
+  [add(1,0,'-2'), add(2,0,'-1'), add(0,1,'1'), add(2,1,'-2')],
+  [swap(1,2), add(1,0,'-1'), scale(1,'.5'), add(2,0,'-2'), add(2,1,'-1'), add(0,1,'1')],
+]) {
+  const result = route.reduce(operated, basicSystem.matrix);
+  assert.deepEqual(result, basicRref);
+  assert.equal(reduced(result), true);
+}
+const point4b = ['3','0','2','0'];
+const basicX2 = ['-2','1','0','0'];
+const basicX4 = ['-2','0','-1','1'];
+const check4b = (p, v, w) => checkBasicSolutions(basicRref, p, v, w);
+assert.equal(check4b(point4b, basicX2, basicX4), null);
+assert.equal(check4b(['5','−.5','5/2','-1/2'], ['-4/2','−0','−1','3/3'], basicX2), null);
+assert.deepEqual(check4b(['0','0','0','0'], basicX2, basicX4), {part:'point',code:'point'});
+assert.deepEqual(check4b(['3','1/9007199254740993','2','0'], basicX2, basicX4), {part:'point',code:'point'});
+assert.deepEqual(check4b(point4b, point4b, basicX4), {part:'first',code:'homogeneous'});
+assert.deepEqual(check4b(point4b, basicX2, ['0','0','0','0']), {part:'second',code:'basic'});
+assert.deepEqual(check4b(point4b, basicX2, ['-4','1','-1','1']), {part:'second',code:'basic'});
+assert.deepEqual(check4b(point4b, ['-4','2','0','0'], basicX4), {part:'first',code:'basic'});
+assert.deepEqual(check4b(point4b, basicX2, basicX2), {part:'second',code:'duplicate'});
+assert.deepEqual(check4b(['3','','2','0'], basicX2, basicX4), {part:'point',index:1,code:'number'});
+assert.deepEqual(check4b(point4b, ['-2','1','1/0','0'], basicX4), {part:'first',index:2,code:'number'});
+assert.deepEqual(check4b(point4b, basicX2, ['-2','0','-1']), {part:'second',index:3,code:'number'});
 
 // Sheet 4, 4ג. A student can exhibit the contradiction in any row,
 // before reaching echelon form and without normalizing the right-hand side.

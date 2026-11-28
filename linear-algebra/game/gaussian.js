@@ -14,6 +14,13 @@ export const uniqueSystem = {
   matrix: [['1', '1', '2', '3'], ['2', '3', '3', '4'], ['1', '2', '2', '2']],
 };
 
+// Sheet 4, 4ב (LinAlg.Ex4.q4_b_rowEquiv, q4_b_particular and q4_b_basic).
+export const basicSystem = {
+  basicSolutions: true,
+  equations: ['x₁ + 2x₂ − x₃ + x₄ = 1', '2x₁ + 4x₂ − x₃ + 3x₄ = 4', 'x₁ + 2x₂ + x₃ + 3x₄ = 5'],
+  matrix: [['1','2','-1','1','1'], ['2','4','-1','3','4'], ['1','2','1','3','5']],
+};
+
 // Lesson 3, Sheet 4, 4ג (LinAlg.Ex4.q4_c_rowEquiv and LinAlg.Ex4.q4_c).
 export const contradictionSystem = {
   selectContradiction: true,
@@ -91,6 +98,38 @@ export function isContradictionRow(row) {
     row.slice(0, -1).every(value => number(value) === '0') && number(row.at(-1)) !== '0';
 }
 
+function satisfies(matrix, vector, homogeneous) {
+  return matrix.every(row => row.slice(0, -1).reduce((sum, a, i) =>
+    add(sum, times(a, vector[i])), '0') === (homogeneous ? '0' : row.at(-1)));
+}
+
+// In a reduced matrix each basic solution has a single 1 among its free
+// coordinates, with 0 in all the other free positions (the course's basicSol).
+export function checkBasicSolutions(matrix, point, first, second) {
+  const variables = matrix[0].length - 1;
+  const pivots = new Set(matrix.map(row => row.findIndex(a => a !== '0')));
+  const free = matrix[0].slice(0, -1).map((_, i) => i).filter(i => !pivots.has(i));
+  let firstFree;
+  for (const [part, entries] of Object.entries({ point, first, second })) {
+    const vector = [];
+    if (entries?.length > variables) return { part, code: 'number' };
+    for (let index = 0; index < variables; index++) {
+      try { vector.push(number(entries?.[index])); }
+      catch { return { part, index, code: 'number' }; }
+    }
+    if (part === 'point') {
+      if (!satisfies(matrix, vector, false)) return { part, code: 'point' };
+      continue;
+    }
+    if (!satisfies(matrix, vector, true)) return { part, code: 'homogeneous' };
+    const unit = free.find(col => free.every(i => vector[i] === (i === col ? '1' : '0')));
+    if (unit === undefined) return { part, code: 'basic' };
+    if (unit === firstFree) return { part, code: 'duplicate' };
+    firstFree = unit;
+  }
+  return null;
+}
+
 // A consistent reduced system has n − rank free variables. Its solution set is
 // any particular solution plus the span of a basis of its kernel.
 export function checkSet(matrix, kind, point = [], direction = [], secondDirection = []) {
@@ -99,16 +138,14 @@ export function checkSet(matrix, kind, point = [], direction = [], secondDirecti
   const rank = matrix.filter(row => row.some(v => v !== '0')).length;
   const free = variables - rank;
   if (free > 2 || kind !== ['one', 'line', 'plane'][free]) return 'setKind';
-  const satisfies = (vector, homogeneous) => matrix.every(row =>
-    row.slice(0, -1).reduce((sum, a, i) => add(sum, times(a, vector[i])), '0') === (homogeneous ? '0' : row.at(-1)));
-  if (point.length !== variables || !satisfies(point.map(number), false)) return 'point';
+  if (point.length !== variables || !satisfies(matrix, point.map(number), false)) return 'point';
   if (kind === 'one') return '';
   const v = direction.map(number);
   const pivot = v.findIndex(x => x !== '0');
-  if (v.length !== variables || pivot === -1 || !satisfies(v, true)) return 'direction';
+  if (v.length !== variables || pivot === -1 || !satisfies(matrix, v, true)) return 'direction';
   if (kind === 'line') return '';
   const w = secondDirection.map(number);
-  if (w.length !== variables || w.every(x => x === '0') || !satisfies(w, true)) return 'secondDirection';
+  if (w.length !== variables || w.every(x => x === '0') || !satisfies(matrix, w, true)) return 'secondDirection';
   // With v[pivot] nonzero, one nonzero 2×2 minor proves independence over ℝ.
   const independent = v.some((x,i) => times(v[pivot], w[i]) !== times(w[pivot], x));
   return independent ? '' : 'dependentDirections';
