@@ -68,7 +68,12 @@ const T = {
     en: 'Each row of the table becomes one line of the Lean proof. The model solutions of all questions here compile in Lean.',
   },
   model: { he: 'פתרון לדוגמה', en: 'Model solution' },
-  loadModel: { he: 'טעינת הפתרון לטבלה', en: 'Load it into the table' },
+  loadModel: { he: 'טעינת הפתרון לטבלת תרגול', en: 'Load model into a practice table' },
+  modelLoaded: { he: 'נטען פתרון לדוגמה', en: 'Model solution loaded' },
+  modelPractice: { he: 'זו טבלת תרגול עם הפתרון לדוגמה. הטיוטה שלך שמורה בנפרד.', en: 'You’re exploring the model solution. Your own draft is saved separately.' },
+  returnToDraft: { he: 'חזרה להוכחה שלי', en: 'Return to my proof' },
+  modelLean: { he: 'הפתרון לדוגמה ב-Lean', en: 'Model solution in Lean' },
+  helpCredit: { he: 'פתרון בעזרת רמזים והקלות מותרות מזכה בניקוד מלא.', en: 'Solving with hints and allowed simplifications earns full credit.' },
   allowed: { he: 'הנימוקים שמותר להשתמש בהם כאן', en: 'The reasons allowed here' },
   groups: { tool: { he: 'כלים', en: 'Tools' }, zn: { he: 'חשבון ב-ℤₙ', en: 'Arithmetic in ℤₙ' }, logic: { he: 'כללי היסק', en: 'Rules of inference' }, axiom: { he: 'אקסיומות השדה', en: 'Field axioms' },
     theorem: { he: 'טענות שכבר הוכחו', en: 'Claims already proved' } },
@@ -101,6 +106,7 @@ const store = {
 };
 const rowsKey = (id) => `uni.la.play.${id}`;
 const solvedKey = (id) => `uni.la.solved.${id}`;
+const modelLoadedKey = (id) => `uni.la.modelLoaded.${id}`;
 const EASE_KEY = 'uni.la.ease';
 
 export const gameForPart = (sheet, part) => QUESTIONS.find((q) => q.sheet === sheet && q.part === part);
@@ -148,11 +154,12 @@ export function viewPlayList() {
       const i = QUESTIONS.indexOf(q);
       const goal = tryParse(q.goal);
       const done = store.get(solvedKey(q.id), false);
+      const modelLoaded = store.get(modelLoadedKey(q.id), false);
       return `<a class="card" href="#/play/${q.id}">
         <span class="num">${i + 1} · ${esc(L(q.source))}</span>
         <h3>${esc(L(q.title))}</h3>
         <p>${goal ? mathSpan(goal) : ''}</p>
-        <div class="meta"><span class="badge">${esc(L(T.levelShort))} ${q.level}</span>${q.zmod ? ` <span class="badge">ℤ${sub(q.zmod)}</span>` : ''} <span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>${done ? ` <span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}</div>
+        <div class="meta"><span class="badge">${esc(L(T.levelShort))} ${q.level}</span>${q.zmod ? ` <span class="badge">ℤ${sub(q.zmod)}</span>` : ''} <span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>${done ? ` <span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}${modelLoaded ? ` <span class="badge">${esc(L(T.modelLoaded))}</span>` : ''}</div>
       </a>`;
     }).join('')}
     </div></div></section>`;
@@ -182,7 +189,7 @@ export function viewPlay(id) {
       <div><b>${esc(L(T.prove))}</b> ${insBtn(goal)}</div>
       <p class="count" style="margin:6px 0 0">${esc(L(T.tapToInsert))}</p>
     </div>
-    <details class="aside"><summary>${esc(L(T.hint))}</summary><p>${md(L(q.hint))}</p></details>
+    <details class="aside"><summary>${esc(L(T.hint))}</summary><p>${md(L(q.hint))}</p><p class="count">${esc(L(T.helpCredit))}</p></details>
     <details class="aside"><summary>${esc(L(T.typing))}</summary><p>${esc(L(T.typingText))}</p></details>
     <details class="aside"><summary>${esc(L(T.allowed))}</summary>
       ${groups.map((g) => {
@@ -192,6 +199,10 @@ export function viewPlay(id) {
       }).join('')}
     </details>
     <div class="game" id="game" data-q="${esc(q.id)}">
+      <div id="g-model-mode" hidden>
+        <p>${esc(L(T.modelPractice))}</p>
+        <button type="button" class="btn-ghost" data-act="resume">${esc(L(T.returnToDraft))}</button>
+      </div>
       ${LEVELS[q.level].multi ? `<div class="g-ease" role="group" aria-label="${esc(L(T.ease))}">
         <b>${esc(L(T.ease))}</b>
         <label><input type="checkbox" data-ease="several"> ${esc(L(T.easeSeveral))}</label>
@@ -228,6 +239,10 @@ export function bindPlay(root, id) {
   const givens = q.givens.map((g, i) => ({ name: `g${i + 1}`, claim: parseClaim(g) }));
   const goal = parseClaim(q.goal);
   let rows = store.get(rowsKey(id), null) || [{ claim: '', reason: '', cited: '' }];
+  // A model practice table lives only in memory. Returning or reloading restores the student's rows.
+  let studentDraft = null;
+  let draftFocusIndex = 0;
+  const modelNotice = root.querySelector('#g-model-mode');
   const box = root.querySelector('#g-rows');
   const done = root.querySelector('#g-done');
 
@@ -361,15 +376,15 @@ export function bindPlay(root, id) {
       const steps = results.slice(0, finishRow + 1).map((x) => ({ claim: x.claim, lean: x.lean }));
       const allOk = steps.every((s) => s.claim);
       if (allOk) {
-        store.set(solvedKey(id), true);
+        if (studentDraft === null) store.set(solvedKey(id), true);
         const code = exportLean(`my_proof`, givens, goal, steps, finish, mode);
         const helpedRows = results.slice(0, finishRow + 1).filter((x) => x.help?.length).length;
         const helpLine = !LEVELS[q.level].multi ? '' : helpedRows
           ? T.helpCount[lang() === 'he' ? 'he' : 'en'](helpedRows, finishRow + 1)
           : L(T.noHelpUsed);
         done.hidden = false;
-        done.innerHTML = `<div class="g-solved"><b>✓ ${esc(L(T.solved))}</b> ${esc(L(T.solvedText))}${helpLine ? `<br><span class="g-help-sum">${esc(helpLine)}</span>` : ''}</div>
-          <details class="aside"><summary>${esc(L(T.leanProof))}</summary><p class="count">${esc(L(T.leanNote))}</p>
+        done.innerHTML = `<div class="g-solved"><b>✓ ${esc(L(studentDraft === null ? T.solved : T.model))}</b> ${esc(L(T.solvedText))}${helpLine ? `<br><span class="g-help-sum">${esc(helpLine)}</span>` : ''}</div>
+          <details class="aside"><summary>${esc(L(studentDraft === null ? T.leanProof : T.modelLean))}</summary><p class="count">${esc(L(T.leanNote))}</p>
           <pre class="lean" dir="ltr">${esc(code)}</pre></details>`;
         return;
       }
@@ -378,7 +393,9 @@ export function bindPlay(root, id) {
     done.innerHTML = '';
   }
 
-  const save = () => store.set(rowsKey(id), rows);
+  const save = () => {
+    if (studentDraft === null) store.set(rowsKey(id), rows);
+  };
 
   box.addEventListener('input', (e) => {
     const rowEl = e.target.closest('.g-row');
@@ -447,13 +464,25 @@ export function bindPlay(root, id) {
     }
     if (act === 'reset' && window.confirm(L(T.resetAsk))) {
       rows = [{ claim: '', reason: '', cited: '' }];
-      store.set(solvedKey(id), false);
+      if (studentDraft === null) store.set(solvedKey(id), false);
       save(); drawRows(0);
     }
     if (act === 'model') {
+      if (studentDraft === null) {
+        studentDraft = rows;
+        draftFocusIndex = editing?.isConnected ? Number(editing.closest('.g-row').dataset.i) : rows.length - 1;
+      }
+      store.set(modelLoadedKey(id), true);
       rows = q.model.map(([c, r, cited]) => ({ claim: show(parseClaim(c)), reason: r, cited: cited.join(', ') }));
-      save(); drawRows();
-      root.querySelector('#game').scrollIntoView({ block: 'start' });
+      modelNotice.hidden = false;
+      drawRows();
+      modelNotice.querySelector('button').focus();
+    }
+    if (act === 'resume' && studentDraft !== null) {
+      rows = studentDraft;
+      studentDraft = null;
+      modelNotice.hidden = true;
+      drawRows(draftFocusIndex);
     }
   });
 
