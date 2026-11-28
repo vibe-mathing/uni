@@ -2,6 +2,9 @@ import { number, satisfies } from './gaussian.js';
 import { lesson4Practice } from '../lesson-4-practice.js';
 import { lesson4Quiz } from '../lesson-4-quiz.js';
 import { earlyPractice } from '../early-practice.js';
+import { tutorial4 } from './tutorial-4.js';
+import { tutorial5 } from './tutorial-5.js';
+import { tutorial6 } from './tutorial-6.js';
 import { lesson5Practice } from '../lesson-5-practice.js';
 import { lesson6Practice } from '../lesson-6-practice.js';
 import { words, grid, step, choice, ex } from './workbook-items.js';
@@ -40,6 +43,7 @@ const kernels = [
 ];
 
 export const workbook = [
+  ...tutorial4, ...tutorial5, ...tutorial6,
   ...trigPractice,
   ...earlyPractice,
   ...fieldSheetWorkbook, ...complexSheet, ...residueSheet, ...matrixSheet,

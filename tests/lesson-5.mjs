@@ -17,7 +17,7 @@ for (const item of lesson.items) {
   const wording = lesson5Wording(item);
   assert.ok(wording?.he && wording.en, item.lean);
 }
-for (const q of workbook.filter(q => q.lesson === 5)) {
+for (const q of workbook.filter(q => q.lesson === 5 && !q.tutorial)) {
   const placements = sections.flatMap(s => s.items
     .filter(item => lesson5Key(item) === (q.concept || productConcepts[q.id]))
     .map(() => s.id));

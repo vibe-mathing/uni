@@ -17,6 +17,16 @@ export const productConcepts = {
   'ex5-5a': 'Les5.N', 'ex5-5b': 'Les5.A', 'ex5-5c': 'mat_one_mul', 'ex5-5d': 'mat_mul_add',
 };
 export const lesson5Practice = [
+  ...[['les5-inverse-2','Les5.inv_ex1_rowEquiv',2],['les5-inverse-3','Les5.A₂',3]].map(([id,concept,n]) => {
+    const {A,'A⁻¹':inverse} = lesson5Matrices[concept];
+    const augmented = A.map((row,i) => [...row,...row.map((_,j) => Number(i === j))]);
+    return {id,concept,section:'algorithm',matrices:{A},
+      title:text('מציאת ההופכית של מטריצה מסדר '+n+'×'+n,'Finding the inverse of a '+n+'×'+n+' matrix'),
+      steps:[step('בחרו פעולות שורה על המטריצה המורחבת עד לקבלת מטריצת היחידה משמאל.',
+        'Choose row operations on the augmented matrix until its left block is the identity.',
+        {label:'[A | I]',reduction:{matrix:augmented}}),
+        step('הזינו את ההופכית של A.','Enter the inverse of A.',grid('A⁻¹',inverse))]};
+  }),
   {
     id: 'ex5-2b', sheet: 'ex5', part: '2ב', concept: 'mat_mul_apply', matrices: worksheetMatrices,
     steps: [step('חשבו את האיבר בשורה 2 ובעמודה 3 של AB בעזרת שורה אחת ועמודה אחת.',
@@ -61,7 +71,7 @@ export const lesson5Practice = [
     ],
   },
   {
-    id: 'les5-kernel-test', concept: 'homSolutions_eq_zero_of_isInvertible', section: 'criteria',
+    id: 'les5-kernel-test', concept: 'homSolutions_eq_zero_of_isInvertible', relatedConcepts:['Les5.A₃'], section: 'criteria',
     title: text('בדיקת הפיכות בעזרת המערכת ההומוגנית', 'Testing invertibility with a homogeneous system'),
     matrices: { A: lesson5Matrices['Les5.A₃'].A },
     steps: [
@@ -78,7 +88,8 @@ export const lesson5Practice = [
     steps: [
       step('דרגו את [A | I₃] בפעולות שורה לבחירתכם. הזינו את הצורה המדורגת הקנונית של החלק השמאלי.',
         'Reduce [A | I₃] using row operations of your choice. Enter the reduced row echelon form of the left block.',
-        grid('rref(A)', [[1,0,0],[0,1,0],[0,0,1]])),
+        grid('rref(A)', [[1,0,0],[0,1,0],[0,0,1]]),
+        {label:'[A | I₃]',reduction:{matrix:quiz1Matrix.map((row,i) => [...row,...row.map((_,j) => Number(i === j))])}}),
       step('מה מראה החלק השמאלי על הפיכות A?', 'What does the left block tell you about invertibility?',
         { label: text('A הפיכה', 'A is invertible'), choice: true }),
       step('הזינו את ההופכית שמצאתם בחלק הימני.', 'Enter the inverse you found in the right block.',

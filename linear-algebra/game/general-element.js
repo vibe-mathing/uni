@@ -86,7 +86,7 @@ export function parseGeneralElement(input, constants = {}) {
   return {point: coefficients(''), directions: [...names].map(name => ({name, vector: coefficients(name)}))};
 }
 
-function rank(vectors) {
+export function rank(vectors) {
   const rows = vectors.map(row => row.slice());
   let pivots = 0;
   for (let col = 0; pivots < rows.length && col < rows[0].length; col++) {

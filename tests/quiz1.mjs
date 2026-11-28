@@ -7,6 +7,21 @@ import { QUESTIONS } from '../linear-algebra/game/questions.js';
 import { operated } from '../linear-algebra/game/gaussian.js';
 import { checkGeneralElement } from '../linear-algebra/game/general-element.js';
 
+const inverseQuiz = workbook.find(q => q.id === 'quiz1-2a');
+const [identity,workspace] = inverseQuiz.steps[0].answers;
+const ops = [
+  {kind:'scale',target:0,factor:'-1'}, {kind:'add',target:1,source:0,factor:'-1'},
+  {kind:'add',target:2,source:0,factor:'-2'}, {kind:'swap',target:1,source:2},
+  {kind:'scale',target:1,factor:'1/4'}, {kind:'add',target:0,source:1,factor:'1'},
+  {kind:'scale',target:2,factor:'1/4'}, {kind:'add',target:0,source:2,factor:'1'},
+  {kind:'add',target:1,source:2,factor:'-2'},
+];
+assert.equal(checkAnswer(identity,'1,0,0,0,1,0,0,0,1'.split(',')),null);
+assert.equal(checkAnswer(workspace,[ops]),null);
+assert.ok(checkAnswer(workspace,[ops.slice(0,-1)]));
+assert.equal(checkAnswer(inverseQuiz.steps[1].answers[0],['true']),null);
+assert.equal(checkAnswer(inverseQuiz.steps[2].answers[0],'-2/8,.25,1/4,0,-1/2,.25,1/4,.25,0'.split(',')),null);
+
 const quiz = JSON.parse(readFileSync(new URL('../linear-algebra/data/sheets.json', import.meta.url))).find(s => s.id === 'quiz1');
 const routes = [...QUESTIONS, ...workbook, ...eliminations].filter(q => q.sheet === quiz.id);
 assert.equal(routes.length, quiz.parts.length);

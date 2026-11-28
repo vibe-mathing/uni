@@ -53,7 +53,10 @@ export function bindWorkbook(root, q) {
     const answer = q.steps[s].answers[a];
     const label = typeof answer.label === 'object' ? L(answer.label) : answer.label;
     const id = cellId(s,a,0), value = state.values[id] ?? '';
-    if (answer.reduction) return reductionBlock(id,label,answer.reduction,value,readonly);
+    if (answer.reduction) {
+      if (readonly && !value) return ''; // Completed before the row workspace was introduced.
+      return reductionBlock(id,label,answer.reduction,value,readonly);
+    }
     if (answer.longText) return readonly ? `<p>${md(label)} · <bdi dir="ltr">${esc(value)}</bdi></p>` :
       `<label class="general-element">${md(label)}<textarea dir="ltr" rows="2" maxlength="480" autocomplete="off" spellcheck="false" data-cell="${id}">${esc(value)}</textarea></label>`;
     if (answer.options) {

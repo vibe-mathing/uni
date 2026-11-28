@@ -13,7 +13,7 @@ for (const item of items) {
   const wording = lesson6Wording(item);
   assert.ok(wording?.he && wording.en, item.wording);
 }
-const exercises = workbook.filter(q => q.lesson === 6);
+const exercises = workbook.filter(q => q.lesson === 6 && !q.tutorial);
 for (const section of sections) {
   assert.ok(section.items.length && exercises.some(q => q.section === section.id), section.id);
 }

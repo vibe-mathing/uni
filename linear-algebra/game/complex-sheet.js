@@ -2,14 +2,14 @@ import { words, grid, step, ex } from './workbook-items.js';
 import { number } from './gaussian.js';
 
 // Write the argument as a multiple of π. Every full turn represents the same point.
-function turns(value) {
+export function turns(value) {
   const [n, d = 1n] = number(value).split('/').map(BigInt);
   const period = 2n * d;
   return number(`${(n % period + period) % period}/${d}`);
 }
 
 // Roots form a set: accept any order, with each solution present exactly once.
-function rootTable(label, entries, columns, normalize = number) {
+export function rootTable(label, entries, columns, normalize = number) {
   const answer = grid(label, entries, columns);
   answer.check = values => {
     const width = columns.length;

@@ -9,6 +9,7 @@ import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
 import { earlyContent, earlyLinks } from './early-lessons.js';
 import { earlyFigure } from './early-figures.js';
+import { tutorials } from './tutorials.js';
 import { groupLesson4, lesson4Key, lesson4Wording, lesson4Matrices } from './lesson-4.js';
 import { groupLesson5, lesson5Key, lesson5Wording, lesson5Matrices } from './lesson-5.js';
 import { groupLesson6, lesson6Key, lesson6Wording, lesson6Matrices } from './lesson-6.js';
@@ -124,7 +125,7 @@ async function load() {
     const part = sheet?.parts.find(p => p.id === q.part);
     const source = sheet ? {he: sheet.name.he + ' · ' + q.part, en: sheet.name.en + ' · ' + q.id.split('-')[1]}
       : {he:'שיעור ' + q.lesson, en:'Lesson ' + q.lesson};
-    return {...q, title:q.title || part.title, source, concept: q.concept || lesson4SheetConcepts[q.id] || productConcepts[q.id]};
+    return {...q, title:q.title || part.title, source:q.source || source, concept: q.concept || lesson4SheetConcepts[q.id] || productConcepts[q.id]};
   }).sort((a,b) => a.lesson - b.lesson || order(a) - order(b));
   reasonIds = new Set(reasons.map((r) => r.id));
 }
@@ -219,7 +220,7 @@ const lessonContent = {
 function conceptPractice(n, item, key) {
   const linked = n <= 3 ? earlyLinks(key) : [];
   const proofs = [...practiceForItem(n, item), ...QUESTIONS.filter(q => linked.includes(q.id))];
-  const drills = calculations.filter(q => q.lesson === n && (linked.includes(q.id) ||
+  const drills = calculations.filter(q => q.lesson === n && (linked.includes(q.id) || q.relatedConcepts?.includes(key) ||
     (q.concept && (q.concept === key || (n <= 3 && item.lean.includes('`' + q.concept + '`'))))));
   const tables = MATRIX_PROOFS.filter(q => q.lesson === n && (q.concept === key || item.lean.includes('`' + q.concept + '`')));
   if (!proofs.length && !drills.length && !tables.length) return '';
@@ -248,6 +249,9 @@ function viewLesson(n, sectionId) {
   const f = FILTERS.find((x) => x.id === ui.lessonFilter) || FILTERS[0];
   const content = lessonContent[n];
   const sections = ({ 3: groupLesson3, 4: groupLesson4, 5: groupLesson5, 6: groupLesson6 })[n]?.(l.items) || [];
+  const tutorial = tutorials[n];
+  const tutorialTitle = {he:`תרגול ${n} · ${tutorial?.title.he}`,en:`Tutorial ${n} · ${tutorial?.title.en}`};
+  if (tutorial) sections.push({id:'tutorial',title:tutorialTitle,items:[]});
   const selected = sectionId === 'full' ? null : sections.find((s) => s.id === sectionId) || sections[0];
   const sourceItems = selected ? selected.items : l.items;
   const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
@@ -258,7 +262,7 @@ function viewLesson(n, sectionId) {
   const prev = data.lessons.find((x) => x.n === n - 1);
   const tables = matrixProofsInLesson(l);
   const next = data.lessons.find((x) => x.n === n + 1);
-  const drills = calculations.filter(q => q.lesson === n && !q.concept && (n > 3 || (!q.sheet && !l.items.some(it => earlyLinks(content.key(it)).includes(q.id)))));
+  const drills = calculations.filter(q => q.lesson === n && !q.concept && !q.tutorial && (n > 3 || (!q.sheet && !l.items.some(it => earlyLinks(content.key(it)).includes(q.id)))));
   return `
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.lesson))} ${n}</p>
@@ -271,9 +275,9 @@ function viewLesson(n, sectionId) {
       <h2 id="lesson-topic" tabindex="-1">${esc(L(selected ? selected.title : T.fullList))}</h2>` : ''}
     ${n === 3 && (!selected || ['row-operations', 'gaussian-elimination', 'solution-set'].includes(selected.id)) ? eliminations.map(eliminationLink).join(' ') : ''}
     ${drills.length ? `<div class="chips"><span>${esc(L(T.conceptPractice))}</span>${drills.map(workbookLink).join(' ')}</div>` : ''}
-    <div class="chips" role="group" aria-label="${esc(L(T.itemType))}">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>
+    ${selected?.id === 'tutorial' ? '' : `<div class="chips" role="group" aria-label="${esc(L(T.itemType))}">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>`}
     ${lang() === 'en' && !content ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
-    ${items.length ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
+    ${items.length || selected?.id === 'tutorial' ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
     <div class="items">${items.map((it) => {
       const systemText = lessonSystemText(it);
       const key = content?.key(it) || it.lean?.match(/`([^`]+)`/)?.[1];
@@ -291,6 +295,11 @@ function viewLesson(n, sectionId) {
         <div class="lean">${m(it.lean)}</div>
         ${conceptPractice(n, it, key)}
       </div>`; }).join('')}</div>
+    ${tutorial && (!selected || selected.id === 'tutorial') ? `<section class="tutorial-practice">
+      ${!selected ? `<h2>${esc(L(tutorialTitle))}</h2>` : ''}
+      ${tutorial.notes.map(note => `<p>${m(L(note))}</p>`).join('')}
+      <ol>${calculations.filter(q => q.tutorial === n).map(q => `<li>${workbookLink(q)}</li>`).join('')}</ol>
+    </section>` : ''}
   </div></section>
   <section class="section"><div class="wrap">
     <div class="section-head"><h2>${esc(L(T.unlocks))}</h2><p>${unlocks.length}</p></div>
