@@ -2,6 +2,7 @@
 import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean, inferAxioms } from './rules.js';
 import { notationIssue, citationIssue, checkerIssue, feedbackMarkup } from './step-feedback.js';
+import { findEnterReason } from './enter-reason.js';
 import { collectHelp } from './multi.js';
 import { bindReasonSearch, reasonDialog, reasonSearchButton, reasonStatus } from './reason-search.js';
 import { blankRow, citationTokens, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
@@ -24,7 +25,9 @@ const T = {
       en: 'As at level 2, plus the tool "computation": expanding, collecting terms and using earlier rows in one row. Numbers 2, 3, … are allowed.' },
   },
   ease: { he: 'הקלות', en: 'Help' },
-  autoAxiom: { he: 'השלמת נימוק אוטומטית לפי אקסיומות השדה', en: 'Fill in reasons from the field axioms' },
+  autoAxiom: { he: 'השלמת נימוק והפניות בלחיצה על Enter', en: 'Find a reason and its citations on Enter' },
+  noReason: { he: 'לא נמצא נימוק מותר לצעד הזה. בדקו את הטענה, בחרו נימוק או הוסיפו שורת ביניים.', en: 'No allowed reason was found for this step. Check the claim, choose a reason, or add an intermediate row.' },
+  enterClaim: { he: 'הקלידו טענה בשורה זו.', en: 'Enter a claim in this row.' },
   easeSeveral: { he: 'עד 3 חוקים בשורה', en: 'Up to 3 laws per row' },
   easeTidy: { he: 'סידור ופישוט אוטומטיים (סדר, סוגריים, 0 בסכום, 1 במכפלה)', en: 'Automatic order and simplification (order, brackets, 0 in sums, 1 in products)' },
   easeNote: {
@@ -35,6 +38,7 @@ const T = {
   helped: { he: 'עזרנו', en: 'Helped' },
   helpKinds: {
     autoAxiom: { he: 'הנימוק הושלם לפי אקסיומות השדה', en: 'reason filled in from the field axioms' },
+    enterReason: { he: 'הנימוק הושלם בלחיצה על Enter', en: 'reason filled in on Enter' },
     several: { he: 'כמה חוקים בשורה אחת', en: 'several laws in one row' },
     order: { he: 'סדר וסוגריים (חילוף וקיבוץ: 1, 2, 5, 6)', en: 'order and brackets (commutativity and associativity: 1, 2, 5, 6)' },
     zero: { he: 'השמטת 0 בסכום (אקסיומה 3)', en: 'dropping 0 in a sum (axiom 3)' },
@@ -54,6 +58,11 @@ const T = {
   removeLaw: { he: '— הסרת החוק —', en: '— remove this law —' },
   given: { he: 'נתון', en: 'Given' },
   nothingGiven: { he: 'אין נתונים מעבר לאקסיומות.', en: 'Nothing is given beyond the axioms.' },
+  assumption: { he: 'הנחה בשלילה', en: 'Assumption for contradiction' },
+  assumeField: { he: (set) => `נניח ש־${set} הוא שדה.`, en: (set) => `Assume ${set} is a field.` },
+  finalRow: { he: 'בשורה האחרונה', en: 'Final row' },
+  contradiction: { he: 'סתירה', en: 'Contradiction' },
+  citeConflict: { he: 'הפנו לשתי שורות שאחת מהן סותרת את האחרת.', en: 'Cite two rows that contradict each other.' },
   prove: { he: 'צריך להוכיח', en: 'To prove' },
   hint: { he: 'רמז', en: 'Hint' },
   claim: { he: 'טענה', en: 'Claim' },
@@ -90,6 +99,7 @@ const T = {
   typing: { he: 'איך כותבים', en: 'How to type' },
   keys: { he: 'סימנים', en: 'Symbols' },
   tapToInsert: { he: 'לחיצה על נתון או על מה שצריך להוכיח מכניסה אותו לשורה.', en: 'Tap a given or the goal to put it into the row.' },
+  tapContradiction: { he: 'לחצו על נתון או על ״סתירה״ כדי להכניס אותם לשורה שבעריכה.', en: 'Select a given or “Contradiction” to enter it in the current row.' },
   copyNote: {
     he: 'הכפתורים מכניסים סימן לשורה שבעריכה. שורה חדשה (Enter או "+ שורה") מתחילה כהעתק של השורה הקודמת, כדי לשנות רק את מה שמשתנה.',
     en: 'The buttons put a symbol into the row being edited. A new row (Enter or "+ Row") starts as a copy of the previous one, so you change only what changes.',
@@ -122,11 +132,12 @@ const EASE_KEY = 'uni.la.ease';
 
 export const gameForPart = (sheet, part) => QUESTIONS.find((q) => q.sheet === sheet && q.part === part);
 
-const mathSpan = (claim) => `<span class="mathx" dir="ltr">${esc(show(claim))}</span>`;
+const mathSpan = (claim) => claim.k === 'false' ? esc(L(T.contradiction))
+  : `<span class="mathx" dir="ltr">${esc(show(claim))}</span>`;
 // The names of a row's reasons: 'ax9,ax3,ax3' → "Distributivity (9) + Additive identity (3) + …".
 const reasonText = (rid) => rid.split(',').filter(Boolean).map((x) => (lang() === 'he' ? REASON[x].he : REASON[x].en)).join(' + ');
 // A given or the goal, as a button that types it into the row being edited.
-const insBtn = (claim) => `<button type="button" class="g-ins" data-ins="${esc(show(claim))}">${mathSpan(claim)}</button>`;
+const insBtn = (claim) => `<button type="button" class="g-ins" data-ins="${esc(claim.k === 'false' ? L(T.contradiction) : show(claim))}">${mathSpan(claim)}</button>`;
 
 // The symbol bar under the table: [label, text inserted, title].
 const KEYS = [
@@ -222,8 +233,11 @@ export function viewPlay(id) {
   <section class="section" style="padding-top:4px"><div class="wrap">
     <div class="task">
       <div><b>${esc(L(T.given))}</b> ${givens.length ? givens.map(insBtn).join(' , ') : `<span class="count">${esc(L(T.nothingGiven))}</span>`}</div>
-      <div><b>${esc(L(T.prove))}</b> ${insBtn(goal)}</div>
-      <p class="count" style="margin:6px 0 0">${esc(L(T.tapToInsert))}</p>
+      ${q.assume && goal.k === 'false' ? `<div><b>${esc(L(T.prove))}</b> ${esc(L(q.title))}</div>
+        <div><b>${esc(L(T.assumption))}</b> ${md(L(T.assumeField)(`ℤ${sub(q.zmod)}`))}</div>
+        <div><b>${esc(L(T.finalRow))}</b> ${insBtn(goal)} · ${esc(L(T.citeConflict))}</div>`
+        : `<div><b>${esc(L(T.prove))}</b> ${insBtn(goal)}</div>`}
+      <p class="count" style="margin:6px 0 0">${esc(L(goal.k === 'false' ? T.tapContradiction : T.tapToInsert))}</p>
     </div>
     <details class="aside"><summary>${esc(L(T.hint))}</summary><p>${md(L(q.hint))}</p><p class="count">${esc(L(T.helpCredit))}</p></details>
     <details class="aside"><summary>${esc(L(T.typing))}</summary><p>${esc(L(T.typingText))}</p></details>
@@ -250,7 +264,7 @@ export function viewPlay(id) {
       <div id="g-rows"></div>
       ${reasonDialog()}
       <div class="g-keys" role="toolbar" aria-label="${esc(L(T.keys))}" dir="ltr">
-        ${KEYS.map(([label, ins, title]) => `<button type="button" class="g-key" data-ins="${esc(ins)}"${title ? ` title="${esc(L(title))}"` : ''}>${esc(label)}</button>`).join('')}
+        ${KEYS.map(([label, ins, title]) => `<button type="button" class="g-key" data-ins="${esc(ins === '⊥' ? L(T.contradiction) : ins)}"${title ? ` title="${esc(L(title))}"` : ''}>${esc(ins === '⊥' ? L(T.contradiction) : label)}</button>`).join('')}
       </div>
       <p class="count" style="margin:6px 0 0">${esc(L(T.copyNote))}</p>
       <div class="g-actions">
@@ -281,6 +295,7 @@ export function bindPlay(root, id, catalog = []) {
   let rows = savedRows(saved);
   if (!rows.length) rows = [blankRow()];
   let deletions = saved?.deletions || [];
+  let checkedRows = [];
   // A model practice table lives only in memory. Returning or reloading restores the student's rows.
   let studentDraft = null;
   let draftFocusIndex = 0;
@@ -335,7 +350,7 @@ export function bindPlay(root, id, catalog = []) {
     undoButton.hidden = !lastDeletion;
     undoButton.textContent = lastDeletion ? L(T.undoDelete)(lastDeletion.index + 1) : '';
     box.innerHTML = rows.map((r, i) => `
-      <div class="g-row" data-i="${i}">
+      <div class="g-row" data-i="${i}" data-selection="${esc(r.reason || '')}">
         <span class="g-n">${i + 1}</span>
         <div class="g-claim">
           <input type="text" dir="ltr" spellcheck="false" autocomplete="off" aria-label="${esc(L(T.claim))} ${i + 1}" aria-describedby="g-msg-${i}" value="${esc(r.claim)}" data-f="claim">
@@ -346,7 +361,7 @@ export function bindPlay(root, id, catalog = []) {
         <div class="g-status-wrap"><span class="g-status" aria-live="polite"></span>
           <button type="button" class="g-del" data-act="del" aria-label="${esc(L(T.del))} ${i + 1}" title="${esc(L(T.del))}">×</button></div>
         <div class="g-msg" id="g-msg-${i}"></div>
-        <div class="g-help"></div>
+        <div class="g-help" aria-live="polite"></div>
       </div>`).join('');
     box.querySelectorAll('.g-row').forEach((el, i) => {
       const slots = slotsOf(rows[i]);
@@ -377,7 +392,7 @@ export function bindPlay(root, id, catalog = []) {
       if (r.claim.trim()) {
         try {
           claim = parseClaim(r.claim);
-          preview.textContent = show(claim);
+          preview.textContent = claim.k === 'false' ? L(T.contradiction) : show(claim);
           preview.classList.remove('err');
         } catch (e) {
           preview.textContent = '';
@@ -416,7 +431,7 @@ export function bindPlay(root, id, catalog = []) {
           const reason = r.reason || auto;
           if (reason) {
             const c = checkStep(claim, reason, cited, givens, mode);
-            res = c.ok ? { state: 'ok', claim, lean: c.lean, help: [...c.help, ...(auto ? ['autoAxiom'] : [])] }
+            res = c.ok ? { state: 'ok', claim, lean: c.lean, help: [...c.help, ...(r.byEnter ? ['enterReason'] : auto ? ['autoAxiom'] : [])] }
               : { state: 'bad', issue: checkerIssue(c, reason, results, givens) };
             if (!c.ok && !allHelpOn()) {
               const c2 = checkStep(claim, reason, cited, givens, modeOf(q, EASE_ON));
@@ -430,10 +445,11 @@ export function bindPlay(root, id, catalog = []) {
         }
       }
       // Inferred reasons are derived from the draft. Manual selections always take precedence.
-      if ((el.dataset.autoReason || '') !== auto) {
-        el.dataset.autoReason = auto;
-        el.querySelector('.g-reasons').outerHTML = reasonCell({ reason: r.reason || auto }, i);
-        el.querySelectorAll('select[data-f="reason"]').forEach((s, k) => { s.value = (r.reason || auto).split(',')[k]; });
+      const selection = r.reason || auto;
+      if (el.dataset.selection !== selection) {
+        el.dataset.selection = selection;
+        el.querySelector('.g-reasons').outerHTML = reasonCell({ reason: selection }, i);
+        el.querySelectorAll('select[data-f="reason"]').forEach((s, k) => { s.value = selection.split(',')[k]; });
       }
       results.push(res);
       el.dataset.state = res.state;
@@ -458,6 +474,7 @@ export function bindPlay(root, id, catalog = []) {
       const helpEl = el.querySelector('.g-help');
       helpEl.textContent = res.state === 'ok' && res.help.length ? `✦ ${L(T.helped)}: ${helpText(res.help)}` : '';
     });
+    checkedRows = results;
     if (finish) {
       const steps = results.slice(0, finishRow + 1).map((x) => ({ claim: x.claim, lean: x.lean }));
       const allOk = steps.every((s) => s.claim);
@@ -487,7 +504,18 @@ export function bindPlay(root, id, catalog = []) {
     if (e.target.tagName !== 'INPUT') return;
     const rowEl = e.target.closest('.g-row');
     if (!rowEl) return;
-    rows[+rowEl.dataset.i][e.target.dataset.f] = e.target.value;
+    const row = rows[+rowEl.dataset.i];
+    const field = e.target.dataset.f;
+    if (row.byEnter) {
+      row.reason = '';
+      if (row.autoCited && field === 'claim') {
+        row.cited = '';
+        rowEl.querySelector('[data-f="cited"]').value = '';
+      }
+      delete row.byEnter;
+      delete row.autoCited;
+    }
+    row[field] = e.target.value;
     save();
     evaluate();
   });
@@ -500,6 +528,8 @@ export function bindPlay(root, id, catalog = []) {
     if (k > 0 && !e.target.value) slots = slots.filter((_, j) => j !== k); // "remove this law"
     if (!isLaw(slots[0])) slots = [slots[0]]; // a rule or a claim with conditions stands alone
     rows[i].reason = slots.join(',');
+    delete rows[i].byEnter;
+    delete rows[i].autoCited;
     save();
     drawRows(null, i);
   });
@@ -509,8 +539,36 @@ export function bindPlay(root, id, catalog = []) {
     save(); drawRows(rows.length - 1);
   };
   box.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.isComposing || e.repeat) return;
+    e.preventDefault();
     const i = +e.target.closest('.g-row').dataset.i;
+    if (q.level >= 2 && ease.autoAxiom) {
+      const r = rows[i];
+      const rowEl = box.children[i];
+      const claim = tryParse(r.claim);
+      if (claim && (!r.reason || (r.byEnter && checkedRows[i]?.state !== 'ok'))) {
+        const explicit = r.autoCited ? [] : citationTokens(r.cited).map(Number);
+        const earlier = checkedRows.slice(0, i).flatMap((step, j) => step.state === 'ok'
+          ? [{ number: j + 1, name: `r${j + 1}`, claim: step.claim }] : []);
+        const hit = findEnterReason(q, claim, earlier, explicit, givens, mode);
+        if (hit) {
+          r.reason = hit.reason;
+          r.byEnter = true;
+          if (!explicit.length) {
+            r.cited = hit.cited.join(', ');
+            r.autoCited = Boolean(hit.cited.length);
+            rowEl.querySelector('[data-f="cited"]').value = r.cited;
+          }
+          save();
+          evaluate();
+        }
+      }
+      if (checkedRows[i]?.state !== 'ok') {
+        if (!checkedRows[i]?.issue) rowEl.querySelector('.g-help').textContent = L(r.claim.trim() ? T.noReason : T.enterClaim);
+        return;
+      }
+      if (!done.hidden && i === rows.length - 1) return;
+    }
     if (i === rows.length - 1) addRow();
     else box.children[i + 1].querySelector('[data-f="claim"]').focus();
   });
@@ -540,7 +598,9 @@ export function bindPlay(root, id, catalog = []) {
     if (act === 'add') addRow();
     if (act === 'addLaw') {
       const i = +e.target.closest('.g-row').dataset.i;
-      rows[i].reason = (rows[i].reason || box.children[i].dataset.autoReason || '') + ',';
+      rows[i].reason = box.children[i].dataset.selection + ',';
+      delete rows[i].byEnter;
+      delete rows[i].autoCited;
       save(); drawRows(null, i);
     }
     if (act === 'del') {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { parseClaim, ParseError, show } from '../linear-algebra/game/expr.js';
 import { QUESTIONS, modeOf } from '../linear-algebra/game/questions.js';
 import { checkStep, inferAxioms } from '../linear-algebra/game/rules.js';
+import { findEnterReason } from '../linear-algebra/game/enter-reason.js';
 
 const question = (id) => QUESTIONS.find((q) => q.id === id);
 const rows = (claims) => claims.map((s, i) => ({ name: 'r' + (i + 1), claim: parseClaim(s) }));
@@ -45,3 +46,20 @@ assert.equal(check('a*a^-1=b', 'ax8', []).nonzero, undefined);
 for (const [src, code] of [['a/', 'symbol'], ['a +', 'term'], ['(a+b', 'parenthesis'], ['a+b', 'relation']]) {
   assert.throws(() => parseClaim(src), (e) => e instanceof ParseError && e.code === code);
 }
+
+const z12 = question('z12-not-field');
+const givens = rows(z12.givens);
+const earlier = [];
+for (const [text, reason, cited] of z12.model) {
+  const claim = parseClaim(text);
+  assert.deepEqual(findEnterReason(z12, claim, earlier, [], givens, modeOf(z12)), { reason, cited });
+  const number = earlier.length + 1;
+  earlier.push({ number, name: 'r' + number, claim });
+}
+const enter = (text, refs, explicit = []) => findEnterReason(q, parseClaim(text),
+  rows(refs).map((r, i) => ({ ...r, number: i + 1 })), explicit, [], mode);
+assert.equal(enter('a*b=c', []), null);
+assert.equal(enter('a*a^-1=1', [], [5]), null);
+assert.deepEqual(enter('a*a^-1=1', ['a!=0']), { reason: 'ax8', cited: [1] });
+assert.equal(enter('a*a^-1=1', ['a!=0','b!=0'], [2]), null);
+assert.deepEqual(enter('a=d', ['a=b','x=y','b=c','c=d']), { reason: 'trans', cited: [1, 3, 4] });

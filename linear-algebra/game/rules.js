@@ -755,7 +755,9 @@ export function exportLean(thmName, givens, goal, steps, finish, mode = 'axioms'
   for (const g of givens) vars(g.claim, vs);
   vars(goal, vs);
   const varList = [...vs].sort().join(' ');
-  const hyps = givens.map((g) => `(${g.name} : ${lean(g.claim)})`).join(' ');
+  // Concrete modular facts used in a contradiction proof can be proved directly in Lean.
+  const numericGivens = ctx === 'zmod' && assume ? givens.filter((g) => checkEvalZn(g.claim, [], mod).ok) : [];
+  const hyps = givens.filter((g) => !numericGivens.includes(g)).map((g) => `(${g.name} : ${lean(g.claim)})`).join(' ');
   const binders = [varList ? `(${varList} : F)` : '', assume ? '(h : LinAlg.FieldAxioms F)' : '', hyps].filter(Boolean).join(' ');
   const lines = steps.map((s, i) => `  have r${i + 1} : ${lean(s.claim)} := ${s.lean}`);
   if (ctx === 'zmod') {
@@ -765,6 +767,7 @@ export function exportLean(thmName, givens, goal, steps, finish, mode = 'axioms'
       `local notation "F" => ZMod ${mod}`,
       `theorem ${thmName}${binders ? ` ${binders}` : ''} :`,
       `    ${lean(goal)} := by`,
+      ...numericGivens.map((g) => `  have ${g.name} : ${lean(g.claim)} := by decide`),
       ...(assume ? [] : [
         '  have h : LinAlg.FieldAxioms F := by',
         `    ${prime}`,
