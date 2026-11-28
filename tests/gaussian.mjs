@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import './parameter-expressions.mjs';
-import { systems, uniqueSystem, planeSystem, number, operated, reduced, checkSet } from '../linear-algebra/game/gaussian.js';
+import { systems, uniqueSystem, contradictionSystem, planeSystem, number, operated, reduced, isContradictionRow, checkSet } from '../linear-algebra/game/gaussian.js';
 import { parameterSystem, parameterMatrix, readyForCases, checkParameterCase } from '../linear-algebra/game/parameter.js';
 
 const add = (target, source, factor) => ({kind: 'add', target, source, factor});
@@ -58,6 +58,25 @@ assert.throws(() => checkSet(singleton,'one',['2','','1']), /number/);
 assert.equal(checkSet(singleton,'empty'), 'setKind');
 assert.equal(checkSet(singleton,'line',['2','-1','1'],['1','0','0']), 'setKind');
 assert.equal(checkSet(rref,'one',['2','1','0']), 'setKind');
+
+// Sheet 4, 4ג. A student can exhibit the contradiction in any row,
+// before reaching echelon form and without normalizing the right-hand side.
+assert.ok(contradictionSystem.selectContradiction && !contradictionSystem.manualEntries);
+assert.ok(!contradictionSystem.matrix.some(isContradictionRow));
+for (const [route, row, rhs] of [
+  [[add(0,1,'1'), add(0,2,'-1')], 0, '-1'],
+  [[scale(1,'1/2'), add(1,0,'1/2'), add(1,2,'-1/2')], 1, '-1/2'],
+  [[add(1,0,'-1'), add(2,0,'-2'), add(2,1,'-1')], 2, '1'],
+]) {
+  const matrix = route.reduce(operated, contradictionSystem.matrix);
+  assert.deepEqual(matrix[row], ['0','0','0',rhs]);
+  assert.deepEqual(matrix.map(isContradictionRow), matrix.map((_, i) => i === row));
+  assert.equal(checkSet(matrix,'empty'), '');
+}
+assert.equal(isContradictionRow(['0/3','−0.00','0','-1/900719925474099312345']), true);
+assert.equal(isContradictionRow(['0','0','0','0/2']), false);
+assert.equal(isContradictionRow(['0','1/900719925474099312345','0','2']), false);
+assert.equal(isContradictionRow(undefined), false);
 
 // Quiz 2, 1א. Swapping the original third equation into the first pivot gives
 // another path, with a different number of operations from the course outline.

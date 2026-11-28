@@ -14,6 +14,13 @@ export const uniqueSystem = {
   matrix: [['1', '1', '2', '3'], ['2', '3', '3', '4'], ['1', '2', '2', '2']],
 };
 
+// Lesson 3, Sheet 4, 4ג (LinAlg.Ex4.q4_c_rowEquiv and LinAlg.Ex4.q4_c).
+export const contradictionSystem = {
+  selectContradiction: true,
+  equations: ['x₁ + x₂ + x₃ = 1', 'x₁ + 2x₂ + 3x₃ = 2', '2x₁ + 3x₂ + 4x₃ = 4'],
+  matrix: [['1', '1', '1', '1'], ['1', '2', '3', '2'], ['2', '3', '4', '4']],
+};
+
 // Lesson 3, Quiz 2, 1א (LinAlg.Quiz2.q1_a_rowEquiv and LinAlg.Quiz2.q1_a).
 export const planeSystem = {
   equations: ['x₁ + x₃ + x₅ = 4', 'x₂ + x₄ = 7', 'x₁ + 2x₂ − x₅ = 18'],
@@ -79,11 +86,15 @@ export function reduced(matrix) {
   return true;
 }
 
+export function isContradictionRow(row) {
+  return Array.isArray(row) && row.length > 1 &&
+    row.slice(0, -1).every(value => number(value) === '0') && number(row.at(-1)) !== '0';
+}
+
 // A consistent reduced system has n − rank free variables. Its solution set is
 // any particular solution plus the span of a basis of its kernel.
 export function checkSet(matrix, kind, point = [], direction = [], secondDirection = []) {
-  const inconsistent = matrix.some(row => row.slice(0, -1).every(v => v === '0') && row.at(-1) !== '0');
-  if (inconsistent) return kind === 'empty' ? '' : 'setKind';
+  if (matrix.some(isContradictionRow)) return kind === 'empty' ? '' : 'setKind';
   const variables = matrix[0].length - 1;
   const rank = matrix.filter(row => row.some(v => v !== '0')).length;
   const free = variables - rank;

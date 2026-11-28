@@ -1,5 +1,5 @@
 import { L, esc } from '../../assets/js/shell.js';
-import { systems, uniqueSystem, planeSystem, number, operated, reduced, checkSet } from './gaussian.js';
+import { systems, uniqueSystem, planeSystem, contradictionSystem, isContradictionRow, number, operated, reduced, checkSet } from './gaussian.js';
 import { parameterSystem, parameterMatrix, readyForCases } from './parameter.js';
 import { parameterAnswer, checkParameterAnswer, parameterResult, insertParameterSymbol } from './parameter-answer.js';
 import { solutionForm, solutionResult as parameterSolutionResult, checkSolutionAnswer, focusSolutionInput, advanceSolutionInput } from './parameter-solution-form.js';
@@ -11,6 +11,9 @@ export const eliminations = [
   { id: 'ex4-4a', sheet: 'ex4', part: '4א', systems: [uniqueSystem],
     title: { he: 'דירוג מערכת בשלושה נעלמים', en: 'Row reduction with three unknowns' },
     source: { he: 'תרגיל 4 · שאלה 4א', en: 'Sheet 4 · Question 4a' } },
+  { id: 'ex4-4c', sheet: 'ex4', part: '4ג', systems: [contradictionSystem],
+    title: { he: 'זיהוי שורת סתירה בדירוג', en: 'Finding a contradictory row' },
+    source: { he: 'תרגיל 4 · שאלה 4ג', en: 'Sheet 4 · Question 4c' } },
   { id: 'quiz2-1a', sheet: 'quiz2', part: '1א', systems: [planeSystem],
     title: { he: 'דירוג מערכת בחמישה נעלמים', en: 'Row reduction with five unknowns' },
     source: { he: 'בוחן 2 · שאלה 1א', en: 'Quiz 2 · Question 1a' } },
@@ -76,19 +79,38 @@ export function bindElimination(root, exercise) {
   const system = () => exercise.systems[state.current];
   const save = () => { try { localStorage.setItem(storageKey(exercise), JSON.stringify(state)); } catch { /* session still works */ } };
   const matrix = () => system().parameter ? parameterMatrix(part().steps) : part().steps.reduce(operated, system().matrix);
-  const readyForAnswer = m => system().parameter ? readyForCases(m) : reduced(m);
+  function readyForAnswer(m) {
+    if (system().selectContradiction) return m.some(isContradictionRow);
+    return system().parameter ? readyForCases(m) : reduced(m);
+  }
   const value = key => part().values[key] || '';
   const coordinates = () => system().matrix[0].slice(0, -1).map((_, i) => 'x' + subscript(i + 1));
   const vectorValues = key => coordinates().map((_, i) => value(key + i));
   function field(key, label) {
     return `<input dir="ltr" autocomplete="off" spellcheck="false" aria-label="${esc(label)}" data-key="${key}" value="${esc(value(key))}">`;
   }
-  function table(m, editable = [], choosing = false) {
+  function table(m, editable = [], mode = 'read') {
     const op = part().op;
     const role = r => r === op.target ? 'target' : r === op.source && op.kind !== 'scale' ? 'source' : '';
-    const header = r => choosing ? `<button type="button" class="chip" data-row="${r}" aria-pressed="${Boolean(role(r))}">${rowName(r)}</button>` : rowName(r);
+    const selected = part().values.contradictionRow;
+    function renderRow(row, r) {
+      let attributes = '', header = rowName(r);
+      if (mode === 'operation') {
+        attributes = ` data-pick="${r}" data-role="${role(r)}"`;
+        header = `<button type="button" class="chip" data-row="${r}" aria-pressed="${Boolean(role(r))}">${rowName(r)}</button>`;
+      } else if (mode === 'answer') {
+        attributes = ` data-answer-row="${r}" data-selected="${selected === r}"`;
+        const label = t(`בחירת שורה ${r + 1}`, `Select row ${r + 1}`);
+        const cellIds = row.map((_, c) => `answer-cell-${r}-${c}`).join(' ');
+        header = `<button type="button" class="chip" data-row-answer="${r}" aria-label="${label}" aria-describedby="${cellIds}" aria-pressed="${selected === r}">${rowName(r)}</button>`;
+      } else if (mode === 'solved-row' && selected === r) {
+        attributes = ' data-selected="true"';
+      }
+      const cells = row.map((v, c) => `<td${mode === 'answer' ? ` id="answer-cell-${r}-${c}"` : ''}>${editable.includes(r) ? field(`m${r}${c}`, pos(r,c)) : esc(v)}</td>`);
+      return `<tr${attributes}><th scope="row">${header}</th>${cells.join('')}</tr>`;
+    }
     return `<table class="elim-matrix" dir="ltr"><thead><tr><td></td>${[...coordinates(), 'b'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead>
-      <tbody>${m.map((row, r) => `<tr${choosing ? ` data-pick="${r}" data-role="${role(r)}"` : ''}><th scope="row">${header(r)}</th>${row.map((v, c) => `<td>${editable.includes(r) ? field(`m${r}${c}`, pos(r,c)) : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      <tbody>${m.map(renderRow).join('')}</tbody></table>`;
   }
   function select(key, label, options, selected) {
     return `<label>${label} <select data-control="${key}">${options.map(([v, name]) =>
@@ -107,7 +129,7 @@ export function bindElimination(root, exercise) {
       <div class="elim-controls" role="group" aria-label="${t('סוג הפעולה','Operation type')}">${kinds.map(([id,label]) =>
         `<button type="button" class="chip" data-kind="${id}" aria-pressed="${id === op.kind}">${label}</button>`).join('')}</div>
       ${op.kind && !selected ? `<p aria-live="polite">${prompt}</p>` : ''}
-      ${table(m, [], Boolean(op.kind))}
+      ${table(m, [], op.kind ? 'operation' : 'read')}
       ${op.kind ? `<p class="elim-formula"><bdi dir="ltr" data-formula>${esc(notation(op))}</bdi></p>` : ''}
       ${selected && op.kind !== 'swap' ? `<label>${t('סקלר c','Scalar c')} <input dir="ltr" data-control="factor" autocomplete="off" value="${esc(op.factor)}"></label>` : ''}
       ${selected && system().manualEntries ? `<p>${t('הזינו את הערכים החדשים בשורות שבחרתם.', 'Enter the new values in the rows you selected.')}</p>${table(m, affected(op))}` : ''}
@@ -132,12 +154,20 @@ export function bindElimination(root, exercise) {
     const systemTitle = paired ? `${i + 1}/2 · ${i === 0 ? t('המערכת המקורית','Original system') : t('המערכת עם המשוואה השלישית החדשה','System with the new third equation')}` : t('מערכת המשוואות','System of equations');
     const next = paired ? button('switch', i === 0 ? t('המשך למערכת השנייה','Continue to the second system') : t('בחזרה למערכת המקורית','Review original system'))
       : `<a class="btn-ghost" href="#/lesson/3?section=gaussian-elimination">${t('בחזרה לשיעור 3','Back to Lesson 3')}</a>`;
-    const instructions = s.parameter
+    const instructions = s.selectContradiction ? t('בחרו פעולות שורה כדי לחשוף סתירה במערכת. המחשב יבצע כל פעולה שתבחרו.', 'Choose row operations to expose a contradiction in the system. The computer calculates each operation.')
+      : s.parameter
       ? t('הפרמטר a ממשי. דרגו את המטריצה לצורה משולשת בעזרת פעולות שורה עם סקלרים מספריים. סווגו את מספר הפתרונות לפי a, ואז כתבו את הפתרון היחיד ואת קבוצת הפתרונות במקרה האינסופי.',
           'The parameter a is real. Use row operations with numeric scalars to reach upper triangular form. Classify the number of solutions by a, then give the unique solution and the full solution set for the infinite case.')
       : t('דרגו את המטריצה המורחבת מעל ℝ לצורה מדורגת קנונית ומצאו את קבוצת הפתרונות.', 'Reduce the augmented matrix over ℝ to reduced row echelon form and find the solution set.');
     let controls;
-    if (complete) {
+    const pickingRow = s.selectContradiction && doneReducing && !complete;
+    const tableMode = pickingRow ? 'answer' : s.selectContradiction && complete ? 'solved-row' : 'read';
+    if (complete && s.selectContradiction) {
+      const r = p.values.contradictionRow;
+      const label = `<bdi dir="ltr">${rowName(r)}</bdi>`;
+      const equation = `<bdi dir="ltr">0 = ${esc(m[r].at(-1).replace('-', '−'))}</bdi>`;
+      controls = `<p class="elim-success">✓ ${t(`בשורה ${label} מתקבל ${equation}, ולכן למערכת אין פתרון.`, `Row ${label} gives ${equation}, so the system has no solution.`)}</p>${next}`;
+    } else if (complete) {
       const success = s.parameter ? t('הסיווג ושני הפתרונות נכונים.', 'Your classification and both solution descriptions are correct.')
         : i === 0 ? t('קבוצת הפתרונות נכונה.', 'Correct solution set.') : t('שתי המערכות נפתרו.', 'Both systems solved.');
       controls = `<p class="elim-success">✓ ${success}</p>${s.parameter ? parameterResult(p.values) + parameterSolutionResult(p.values) : solutionResult()}${next}`;
@@ -145,6 +175,8 @@ export function bindElimination(root, exercise) {
       controls = `<button class="btn">${t('בדיקת המטריצה','Check matrix')}</button>`;
     } else if (s.parameter && p.classified) {
       controls = `<p class="elim-success">✓ ${t('שלושת המקרים נכונים.', 'All three cases are correct.')}</p>${parameterResult(p.values)}${solutionForm(p.values)}`;
+    } else if (pickingRow) {
+      controls = `<button class="btn">${t('בדיקת השורה','Check selected row')}</button><p role="status" class="elim-feedback"></p>`;
     } else if (doneReducing) {
       controls = s.parameter ? parameterAnswer(p.values) : answerForm();
     } else {
@@ -153,13 +185,15 @@ export function bindElimination(root, exercise) {
     root.innerHTML = `<h2 tabindex="-1">${systemTitle}</h2>
       <div class="elim-equations" dir="ltr">${s.equations.map(eq => `<div>${eq}</div>`).join('')}</div>
       <p>${instructions}</p>
-      <form novalidate><h3${ready && !doneReducing ? ' hidden' : ''}>${ready ? t('המטריצה הנוכחית','Current matrix') : t('הזינו את המטריצה המורחבת','Enter the augmented matrix')}</h3>
-      ${ready && !doneReducing ? '' : table(m, ready ? [] : [0,1,2])}
+      <form novalidate>${pickingRow ? `<h3 data-answer-prompt tabindex="-1">${t('סמנו את השורה שמראה שאין פתרון', 'Select the row that shows there is no solution')}</h3>`
+        : `<h3${ready && !doneReducing ? ' hidden' : ''}>${ready ? t('המטריצה הנוכחית','Current matrix') : t('הזינו את המטריצה המורחבת','Enter the augmented matrix')}</h3>`}
+      ${ready && !doneReducing ? '' : table(m, ready ? [] : [0,1,2], tableMode)}
+      ${pickingRow ? controls : ''}
       ${p.steps.length ? `<details><summary>${t('פעולות שבוצעו','Operation history')} (${p.steps.length})</summary><ol>${p.steps.map(op => `<li><bdi dir="ltr">${esc(notation(op))}</bdi></li>`).join('')}</ol></details>` : ''}
       ${p.steps.length && !complete && !p.classified ? button('undo', t('ביטול הפעולה האחרונה','Undo last operation')) : ''}
-      ${controls}
-      <p role="status" class="elim-feedback"></p></form>`;
-    if (focus) (root.querySelector('form [data-kind], form [data-key], form select, form .btn, .elim-success ~ button, .elim-success ~ a') || root.querySelector('h2')).focus();
+      ${pickingRow ? '' : controls}
+      ${pickingRow ? '' : '<p role="status" class="elim-feedback"></p>'}</form>`;
+    if (focus) (root.querySelector('[data-answer-prompt], form [data-kind], form [data-key], form select, form .btn, .elim-success ~ button, .elim-success ~ a') || root.querySelector('h2')).focus();
   }
   function feedback(message, input) {
     const messageBox = input?.closest('[data-expression-field], fieldset')?.querySelector('[data-param-error]') || root.querySelector('[role="status"]');
@@ -211,6 +245,14 @@ export function bindElimination(root, exercise) {
     root.onkeydown = advanceSolutionInput;
   }
   root.onclick = e => {
+    const answerRow = e.target.closest('[data-answer-row]');
+    if (answerRow) {
+      const r = Number(answerRow.dataset.answerRow);
+      part().values.contradictionRow = r;
+      save(); draw();
+      root.querySelector(`[data-row-answer="${r}"]`).focus({ preventScroll: true });
+      return;
+    }
     const symbol = e.target.closest('[data-parameter-symbol]');
     if (symbol) { insertParameterSymbol(symbol); return; }
     const kind = e.target.closest('[data-kind]')?.dataset.kind;
@@ -247,7 +289,11 @@ export function bindElimination(root, exercise) {
         if (!checkEntries(m, [0,1,2])) return;
         p.ready = true;
       } else if (readyForAnswer(m)) {
-        if (system().parameter) {
+        if (system().selectContradiction) {
+          const r = p.values.contradictionRow;
+          if (r == null) return feedback(t('בחרו שורה במטריצה.', 'Choose a row in the matrix.'));
+          if (!isContradictionRow(m[r])) return feedback(t('בדקו אם כל מקדמי הנעלמים בשורה הם אפס ואגף ימין שונה מאפס.', 'Check whether all variable coefficients in the row are zero and the right-hand side is nonzero.'));
+        } else if (system().parameter) {
           const error = p.classified ? checkSolutionAnswer(p.values) : checkParameterAnswer(p.values);
           if (error) return feedback(error.message, root.querySelector(`[data-key="${error.key}"], [data-control="${error.key}"]`));
           if (!p.classified) {

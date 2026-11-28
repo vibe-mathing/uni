@@ -155,6 +155,14 @@ code {
 .elim tr[data-pick]:hover { background: var(--pen-soft); }
 .elim tr[data-role="target"] { background: var(--pen-soft); box-shadow: inset 3px 0 var(--pen); }
 .elim tr[data-role="source"] { background: var(--ok-soft); box-shadow: inset 3px 0 var(--ok); }
+.elim-matrix tr[data-answer-row] { cursor: pointer; }
+.elim-matrix button[data-row-answer] { min-width: 44px; min-height: 44px; padding-inline: 0; }
+.elim-matrix tr[data-selected="true"] {
+  background: var(--pen-soft); outline: 2px solid var(--pen); outline-offset: -2px;
+}
+@media (hover: hover) {
+  .elim-matrix tr[data-answer-row]:hover { background: var(--pen-soft); }
+}
 .elim-formula { font: 1.25rem var(--font-math); }
 .elim input[data-control="factor"] { width: 6rem; }
 .elim fieldset { border: 1px solid var(--line); border-radius: .5rem; margin-block: .6rem; }
