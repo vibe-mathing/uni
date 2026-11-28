@@ -2,10 +2,10 @@
 import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
 import { notationIssue, citationIssue, checkerIssue, feedbackMarkup } from './step-feedback.js';
-import { findEnterReason, findTypingReason } from './enter-reason.js';
+import { findTypingReason } from './enter-reason.js';
 import { collectHelp } from './multi.js';
 import { bindReasonSearch, reasonDialog, reasonSearchButton, reasonStatus } from './reason-search.js';
-import { blankRow, citationTokens, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
+import { blankRow, citationTokens, insertIntermediateRows, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
 import { QUESTIONS, LEVELS, LESSONS, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
@@ -25,7 +25,7 @@ const T = {
       en: 'As at level 2, plus the tool "computation": expanding, collecting terms and using earlier rows in one row. Numbers 2, 3, … are allowed.' },
   },
   ease: { he: 'הקלות', en: 'Help' },
-  autoAxiom: { he: 'זיהוי נתונים ואקסיומות בזמן ההקלדה וחיפוש נימוק והפניות בלחיצה על Enter', en: 'Recognize givens and axioms as you type and find reasons and citations on Enter' },
+  autoAxiom: { he: 'חיפוש אוטומטי של נימוקים והפניות', en: 'Find reasons and cited rows automatically' },
   noReason: { he: 'לא נמצא נימוק מותר לצעד הזה. בדקו את הטענה, בחרו נימוק או הוסיפו שורת ביניים.', en: 'No allowed reason was found for this step. Check the claim, choose a reason, or add an intermediate row.' },
   enterClaim: { he: 'הקלידו טענה בשורה זו.', en: 'Enter a claim in this row.' },
   easeSeveral: { he: 'עד 3 חוקים בשורה', en: 'Up to 3 laws per row' },
@@ -39,7 +39,7 @@ const T = {
   helpKinds: {
     autoGiven: { he: 'הטענה זוהתה כנתון של השאלה', en: 'claim matched a given of the question' },
     autoAxiom: { he: 'הנימוק הושלם לפי אקסיומות השדה', en: 'reason filled in from the field axioms' },
-    enterReason: { he: 'הנימוק הושלם בלחיצה על Enter', en: 'reason filled in on Enter' },
+    enterReason: { he: 'המשחק מצא את הנימוק', en: 'reason found automatically' },
     several: { he: 'כמה חוקים בשורה אחת', en: 'several laws in one row' },
     order: { he: 'סדר וסוגריים (חילוף וקיבוץ: 1, 2, 5, 6)', en: 'order and brackets (commutativity and associativity: 1, 2, 5, 6)' },
     zero: { he: 'השמטת 0 בסכום (אקסיומה 3)', en: 'dropping 0 in a sum (axiom 3)' },
@@ -307,6 +307,13 @@ export function bindPlay(root, id, catalog = []) {
 
   // Help settings from level 2 onward are kept across questions.
   let ease = { autoAxiom: true, ...EASE_ON, ...store.get(EASE_KEY, {}) };
+  let pendingSearch = null;
+  function cancelSearch() {
+    if (!pendingSearch) return;
+    clearTimeout(pendingSearch.timer);
+    pendingSearch.worker?.terminate();
+    pendingSearch = null;
+  }
   const inferred = new WeakMap();
   const feedback = new WeakMap();
   let mode = modeOf(q, ease);
@@ -347,6 +354,7 @@ export function bindPlay(root, id, catalog = []) {
   };
 
   function drawRows(focusIndex, focusReason) {
+    cancelSearch();
     const lastDeletion = deletions.at(-1);
     undoButton.hidden = !lastDeletion;
     undoButton.textContent = lastDeletion ? L(T.undoDelete)(lastDeletion.index + 1) : '';
@@ -502,12 +510,87 @@ export function bindPlay(root, id, catalog = []) {
     if (studentDraft === null) store.set(rowsKey(id), { rows, deletions });
   };
 
+  function advance(i) {
+    if (!done.hidden && i === rows.length - 1) return;
+    if (i === rows.length - 1) addRow();
+    else box.children[i + 1].querySelector('[data-f="claim"]').focus();
+  }
+
+  function lookUp(i, enter = false) {
+    const r = rows[i], claim = tryParse(r.claim);
+    if (!claim || q.level < 2 || !ease.autoAxiom) return;
+    const tokens = citationTokens(r.cited);
+    const explicit = r.autoCited ? [] : tokens.map(Number);
+    if (explicit.some(n => !Number.isInteger(n) || n < 1 || n > i)) return;
+    const earlier = checkedRows.slice(0,i).flatMap((step,j) => step.state === 'ok'
+      ? [{number:j+1, name:'r'+(j+1), claim:step.claim}] : []);
+    const work = {q:{level:q.level, allowed:q.allowed}, claim, earlier, explicit, givens, mode, rowNumber:i+1};
+    const msg = box.children[i].querySelector('.g-help');
+    const apply = (plan, commit) => {
+      if (!root.isConnected || rows[i] !== r) return;
+      if (!plan) {
+        if (commit && !checkedRows[i]?.issue) msg.textContent = L(T.noReason);
+        return;
+      }
+      if (plan.length > 1 && !commit) {
+        const names = plan.map(step => reasonText(step.reason)).join(' · ');
+        msg.textContent = L({he:`נמצאו ${plan.length} צעדים. לחצו על Enter להצגתם בטבלה. ${names}`,
+          en:`Found ${plan.length} steps. Press Enter to show them in the table. ${names}`});
+        return;
+      }
+      const newRow = step => ({claim:step.claim, reason:step.reason, cited:step.cited.join(', '), byEnter:true, autoCited:true});
+      const middle = plan.slice(0,-1).map(newRow);
+      if (middle.length) insertIntermediateRows(rows, deletions, i, middle);
+      const last = plan.at(-1);
+      r.reason = last.reason;
+      r.byEnter = true;
+      if (!explicit.length || middle.length) {
+        r.cited = last.cited.join(', ');
+        r.autoCited = Boolean(last.cited.length);
+      }
+      save();
+      const lastIndex = i + middle.length;
+      if (middle.length) drawRows(lastIndex);
+      else {
+        box.children[i].querySelector('[data-f="cited"]').value = r.cited;
+        evaluate();
+      }
+      if (commit && checkedRows[lastIndex]?.state === 'ok') advance(lastIndex);
+    };
+    if (pendingSearch?.row === r) {
+      if (enter) pendingSearch.commit = true;
+      if (pendingSearch.plan) apply(pendingSearch.plan,enter);
+      return;
+    }
+    cancelSearch();
+    const job = {row:r, commit:enter};
+    pendingSearch = job;
+    job.timer = setTimeout(() => {
+      if (!root.isConnected || pendingSearch !== job) return;
+      const worker = new Worker(new URL('./reason-worker.js',import.meta.url),{type:'module'});
+      job.worker = worker;
+      worker.onmessage = ({data}) => {
+        worker.terminate();
+        if (pendingSearch !== job || !root.isConnected) return;
+        job.plan = data;
+        if (!data || data.length === 1 || job.commit) pendingSearch = null;
+        apply(data,job.commit);
+      };
+      worker.onerror = () => {
+        worker.terminate();
+        if (pendingSearch === job) { pendingSearch = null; if (root.isConnected) msg.textContent = L(T.noReason); }
+      };
+      worker.postMessage(work);
+    }, enter ? 0 : 180);
+  }
+
   box.addEventListener('input', (e) => {
     if (e.target.tagName !== 'INPUT') return;
     const rowEl = e.target.closest('.g-row');
     if (!rowEl) return;
     const row = rows[+rowEl.dataset.i];
     const field = e.target.dataset.f;
+    cancelSearch();
     if (row.byEnter) {
       row.reason = '';
       if (row.autoCited && field === 'claim') {
@@ -520,6 +603,7 @@ export function bindPlay(root, id, catalog = []) {
     row[field] = e.target.value;
     save();
     evaluate();
+    if (!row.reason && checkedRows[+rowEl.dataset.i]?.state !== 'ok') lookUp(+rowEl.dataset.i);
   });
   box.addEventListener('change', (e) => {
     if (e.target.tagName !== 'SELECT') return;
@@ -545,34 +629,20 @@ export function bindPlay(root, id, catalog = []) {
     e.preventDefault();
     const i = +e.target.closest('.g-row').dataset.i;
     if (q.level >= 2 && ease.autoAxiom) {
-      const r = rows[i];
-      const rowEl = box.children[i];
-      const claim = tryParse(r.claim);
-      if (claim && (!r.reason || (r.byEnter && checkedRows[i]?.state !== 'ok'))) {
-        const explicit = r.autoCited ? [] : citationTokens(r.cited).map(Number);
-        const earlier = checkedRows.slice(0, i).flatMap((step, j) => step.state === 'ok'
-          ? [{ number: j + 1, name: `r${j + 1}`, claim: step.claim }] : []);
-        const hit = findEnterReason(q, claim, earlier, explicit, givens, mode);
-        if (hit) {
-          r.reason = hit.reason;
-          r.byEnter = true;
-          if (!explicit.length) {
-            r.cited = hit.cited.join(', ');
-            r.autoCited = Boolean(hit.cited.length);
-            rowEl.querySelector('[data-f="cited"]').value = r.cited;
-          }
-          save();
-          evaluate();
+      if (checkedRows[i]?.state === 'ok') {
+        // Keep the displayed direct reason on the accepted row.
+        if (!rows[i].reason) {
+          rows[i].reason = box.children[i].dataset.selection;
+          rows[i].byEnter = true;
+          save(); evaluate();
         }
-      }
-      if (checkedRows[i]?.state !== 'ok') {
-        if (!checkedRows[i]?.issue) rowEl.querySelector('.g-help').textContent = L(r.claim.trim() ? T.noReason : T.enterClaim);
+      } else {
+        if (!rows[i].reason || rows[i].byEnter) lookUp(i,true);
+        if (!rows[i].claim.trim()) box.children[i].querySelector('.g-help').textContent = L(T.enterClaim);
         return;
       }
-      if (!done.hidden && i === rows.length - 1) return;
     }
-    if (i === rows.length - 1) addRow();
-    else box.children[i + 1].querySelector('[data-f="claim"]').focus();
+    advance(i);
   });
 
   // The symbol bar and the givens insert text at the caret of the claim being edited.

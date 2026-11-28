@@ -151,6 +151,12 @@ code {
 .elim-controls, .elim-vector { display: flex; flex-wrap: wrap; gap: .65rem; align-items: end; }
 .elim-controls label, .elim-vector label { display: grid; gap: .2rem; }
 .elim-controls input, .elim-vector label { width: 4.5rem; }
+.elim tr[data-pick] { cursor: pointer; }
+.elim tr[data-pick]:hover { background: var(--pen-soft); }
+.elim tr[data-role="target"] { background: var(--pen-soft); box-shadow: inset 3px 0 var(--pen); }
+.elim tr[data-role="source"] { background: var(--ok-soft); box-shadow: inset 3px 0 var(--ok); }
+.elim-formula { font: 1.25rem var(--font-math); }
+.elim input[data-control="factor"] { width: 6rem; }
 .elim fieldset { border: 1px solid var(--line); border-radius: .5rem; margin-block: .6rem; }
 .elim .btn { display: block; cursor: pointer; background: var(--pen); color: var(--pen-ink);
   font: inherit; font-weight: 600; border: 0; border-radius: .5rem; padding: .55rem 1rem; margin-top: .9rem; }

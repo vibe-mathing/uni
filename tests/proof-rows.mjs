@@ -1,3 +1,4 @@
+import { insertIntermediateRows } from '../linear-algebra/game/proof-rows.js';
 import assert from 'node:assert/strict';
 import { blankRow, citationTokens, deleteRow, undoDeletion, hasDraftWork } from '../linear-algebra/game/proof-rows.js';
 
@@ -44,3 +45,13 @@ deleteRow(only, last, 0);
 only[0].claim = 'new work';
 undoDeletion(only, last);
 assert.deepEqual(only, [row('original'), { ...blankRow(), claim: 'new work' }]);
+
+{
+  const rows = ['a','b','c','d'].map((claim,i) => ({claim,reason:'',cited:i === 3 ? '2,3' : ''}));
+  const deleted = [];
+  deleteRow(rows,deleted,1);
+  insertIntermediateRows(rows,deleted,1,[{claim:'intermediate',reason:'',cited:'1'}]);
+  undoDeletion(rows,deleted);
+  assert.deepEqual(rows.map(r => r.claim),['a','intermediate','b','c','d']);
+  assert.equal(rows.at(-1).cited,'3,4');
+}

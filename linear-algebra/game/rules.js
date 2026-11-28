@@ -308,11 +308,7 @@ const key = (e) => JSON.stringify(e);
 
 // With `loose` (level 2 on), the links of the chain need only agree up to bookkeeping (order,
 // brackets, 0 in sums, 1 in products); Lean gets a bridge at each such joint.
-function checkTrans(claim, rows, loose = false) {
-  if (claim.k !== '=') return no('טרנזיטיביות נותנת שוויון.', 'Transitivity gives an equation.');
-  if (!rows.length || rows.some((r) => r.claim.k !== '=')) {
-    return citation('בטרנזיטיביות מציינים שורות של שוויונות.', 'Transitivity cites rows that are equations.');
-  }
+export function transPath(claim, rows, loose) {
   const kf = loose ? nkey : key;
   // Breadth-first search from the left side to the right side; each row is an edge.
   const start = kf(claim.a);
@@ -325,17 +321,25 @@ function checkTrans(claim, rows, loose = false) {
     for (const r of rows) {
       for (const [x, y, sym] of [[r.claim.a, r.claim.b, false], [r.claim.b, r.claim.a, true]]) {
         if (kf(x) !== u || prev.has(kf(y))) continue;
-        prev.set(kf(y), { from: u, step: sym ? `${r.name}.symm` : r.name, x, y });
+        prev.set(kf(y), { from: u, row: r, step: sym ? `${r.name}.symm` : r.name, x, y });
         queue.push(kf(y));
       }
     }
   }
-  if (!prev.has(goal)) {
-    return no('השורות שצוינו לא יוצרות שרשרת מהאגף השמאלי של הטענה לאגף הימני שלה.',
-      'The cited rows do not form a chain from the left side of the claim to its right side.');
-  }
+  if (!prev.has(goal)) return null;
   const steps = [];
   for (let v = goal; prev.get(v); v = prev.get(v).from) steps.unshift(prev.get(v));
+  return steps;
+}
+
+function checkTrans(claim, rows, loose = false) {
+  if (claim.k !== '=') return no('טרנזיטיביות נותנת שוויון.', 'Transitivity gives an equation.');
+  if (!rows.length || rows.some((r) => r.claim.k !== '=')) {
+    return citation('בטרנזיטיביות מציינים שורות של שוויונות.', 'Transitivity cites rows that are equations.');
+  }
+  const steps = transPath(claim, rows, loose);
+  if (!steps) return no('השורות שצוינו לא יוצרות שרשרת מהאגף השמאלי של הטענה לאגף הימני שלה.',
+    'The cited rows do not form a chain from the left side of the claim to its right side.');
   if (!steps.length) return ok(bridge(claim.a, claim.b) || 'rfl');
   // The chain, with a bridge wherever one link ends in a different form than the next begins.
   const links = [];
@@ -411,7 +415,7 @@ function refutes(leaf, ne, neName) {
 }
 
 // Every claim obtained from the "or" tree `tree` (proved by `name`) by dropping one refuted case.
-function dropCase(tree, name, ne, neName, d = 0) {
+export function dropCase(tree, name, ne, neName, d = 0) {
   if (tree.k !== 'or') return [];
   const out = [];
   const na = refutes(tree.a, ne, neName);
@@ -579,6 +583,10 @@ const counted = (ids, free) => ids.filter((id) => !(free && AC_LAWS.has(id)));
 
 /** Suggest an actual reason selection. Only the regular checker can accept the row. */
 export function inferAxioms(q, claim, rows, opts) {
+  return inferLaws(q, claim, rows, opts, true);
+}
+
+export function inferLaws(q, claim, rows, opts, axiomsOnly = false) {
   if (q.level < 2) return '';
   const main = rows.filter((r) => r.claim.k !== '≠');
   if (main.length > 1 || (!main.length && claim.k !== '=')) return '';
@@ -588,19 +596,19 @@ export function inferAxioms(q, claim, rows, opts) {
   const terms = [...positions(from), ...positions(to)];
   // Automatic lookup runs during typing. Large expressions remain available to the manual checker.
   if (terms.length > 48) return '';
-  const axioms = q.allowed.map((id) => REASON[id]).filter((r) => r?.group === 'axiom');
+  const laws = q.allowed.map(id => REASON[id]).filter(r => r?.kind === 'law' && (!axiomsOnly || r.group === 'axiom'));
   const passes = (ids) => ids && checkStep(claim, ids, rows, [], opts).ok;
   // Prefer the particular axiom the student wrote, even if tidy mode also proves the equality.
-  const direct = axioms.find((r) => checkLaw(r, claim, rows).ok);
+  const direct = laws.find((r) => checkLaw(r, claim, rows).ok);
   // In free mode matching subsets of a long flat sum/product grows exponentially.
   const width = (e, op) => e.k === op ? width(e.a, op) + width(e.b, op) : 1;
   const wide = opts.free && terms.some(([, e]) => (e.k === '+' || e.k === '*') && width(e, e.k) > 5);
   if (direct && (!wide || AC_LAWS.has(direct.id)) && passes(direct.id)) return direct.id;
   if (opts.free && q.allowed.includes('rearrange') && nkey(from) === nkey(to) && passes('rearrange')) return 'rearrange';
   if (wide || !opts.multi) return '';
-  const choices = axioms.filter((r) => !opts.free || !AC_LAWS.has(r.id));
+  const choices = laws.filter((r) => !opts.free || !AC_LAWS.has(r.id));
   const neRows = rows.filter((r) => r.claim.k === '≠');
-  const ids = withStrict(!opts.free, () => discoverLaws(from, to, choices, neRows, opts.perRow));
+  const ids = withStrict(!opts.free, () => discoverLaws(from, to, choices, neRows, Math.min(3, opts.perRow)));
   return passes(ids) ? ids : '';
 }
 

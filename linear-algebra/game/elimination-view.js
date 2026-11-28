@@ -23,9 +23,9 @@ export function viewElimination() {
 }
 
 const cols = ['x₁', 'x₂', 'x₃', 'b'];
-const rowName = i => 'R' + '₁₂₃'[i];
+const rowName = i => Number.isInteger(i) ? 'R' + '₁₂₃'[i] : '□';
 const pos = (r, c) => t(`שורה ${r + 1}, עמודה ${c + 1}`, `Row ${r + 1}, column ${c + 1}`);
-const freshOperation = () => ({ kind: 'add', target: 1, source: 0, factor: '' });
+const freshOperation = () => ({ kind: '', target: null, source: null, factor: '' });
 const freshPart = () => ({ ready: false, steps: [], op: freshOperation(), values: {}, solved: false });
 const errors = {
   number: ['הזינו מספר שלם, שבר או מספר עשרוני.', 'Enter an integer, a fraction or a decimal.'],
@@ -38,8 +38,9 @@ const errors = {
 function notation(op) {
   const d = rowName(op.target), s = rowName(op.source);
   if (op.kind === 'swap') return `${d} ↔ ${s}`;
-  const k = op.factor || 'k';
-  return op.kind === 'scale' ? `${d} ← (${k})${d}` : `${d} ← ${d} + (${k})${s}`;
+  const c = op.factor.trim() || 'c';
+  const coefficient = c === 'c' || /^\d+$/.test(c) ? c : `(${c})`;
+  return op.kind === 'scale' ? `${d} → ${coefficient}${d}` : `${d} → ${d} + ${coefficient}${s}`;
 }
 const button = (action, label) => `<button class="btn-ghost" type="button" data-action="${action}">${label}</button>`;
 
@@ -53,9 +54,12 @@ export function bindElimination(root) {
   function field(key, label) {
     return `<input dir="ltr" autocomplete="off" spellcheck="false" aria-label="${esc(label)}" data-key="${key}" value="${esc(value(key))}">`;
   }
-  function table(m, editable = []) {
+  function table(m, editable = [], choosing = false) {
+    const op = part().op;
+    const role = r => r === op.target ? 'target' : r === op.source && op.kind !== 'scale' ? 'source' : '';
+    const header = r => choosing ? `<button type="button" class="chip" data-row="${r}" aria-pressed="${Boolean(role(r))}">${rowName(r)}</button>` : rowName(r);
     return `<table class="elim-matrix" dir="ltr"><thead><tr><td></td>${cols.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead>
-      <tbody>${m.map((row, r) => `<tr><th scope="row">${rowName(r)}</th>${row.map((v, c) => `<td>${editable.includes(r) ? field(`m${r}${c}`, pos(r,c)) : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      <tbody>${m.map((row, r) => `<tr${choosing ? ` data-pick="${r}" data-role="${role(r)}"` : ''}><th scope="row">${header(r)}</th>${row.map((v, c) => `<td>${editable.includes(r) ? field(`m${r}${c}`, pos(r,c)) : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
   function select(key, label, options, selected) {
     return `<label>${label} <select data-control="${key}">${options.map(([v, name]) =>
@@ -63,15 +67,22 @@ export function bindElimination(root) {
   }
   const affected = op => op.kind === 'swap' ? [op.target, op.source] : [op.target];
   function operationForm(m) {
-    const op = part().op, rows = m.map((_, i) => [i, rowName(i)]);
-    return `<h3>${t('פעולת השורה הבאה', 'Next row operation')}</h3><div class="elim-controls">
-      ${select('kind', t('פעולה','Operation'), [['add',t('הוספת כפולה של שורה','Add a multiple of a row')],['scale',t('כפל שורה בסקלר','Scale a row')],['swap',t('החלפת שורות','Swap rows')]], op.kind)}
-      ${select('target', t('שורת יעד','Target row'), rows, op.target)}
-      ${op.kind !== 'scale' ? select('source', t('שורה נוספת','Source row'), rows, op.source) : ''}
-      ${op.kind !== 'swap' ? `<label>${t('סקלר','Factor')} <input dir="ltr" data-control="factor" value="${esc(op.factor)}" autocomplete="off"></label>` : ''}
-      </div><p><bdi dir="ltr" data-formula>${esc(notation(op))}</bdi></p>
-      ${system().manualEntries ? `<p>${t('הזינו את הערכים החדשים בשורות שבחרתם.', 'Enter the new values in the rows you selected.')}</p>${table(m, affected(op))}` : ''}
-      <button class="btn">${system().manualEntries ? t('בדיקת הפעולה','Check operation') : t('ביצוע הפעולה','Apply operation')}</button>`;
+    const op = part().op;
+    const kinds = [['add',t('הוספת כפולה של שורה','Add a multiple')], ['scale',t('כפל שורה בסקלר','Scale a row')], ['swap',t('החלפת שורות','Swap rows')]];
+    const selected = op.target != null && (op.kind === 'scale' || op.source != null);
+    const prompt = op.target == null
+      ? t('בחרו במטריצה את השורה שתרצו לשנות.', 'Select the row you want to change.')
+      : op.kind === 'swap' ? t('בחרו את השורה שתרצו להחליף איתה.', 'Select the row to swap with it.')
+      : t('בחרו את השורה שאת הכפולה שלה תוסיפו.', 'Select the row whose multiple you want to add.');
+    return `<h3>${t('פעולת השורה הבאה','Next row operation')}</h3>
+      <div class="elim-controls" role="group" aria-label="${t('סוג הפעולה','Operation type')}">${kinds.map(([id,label]) =>
+        `<button type="button" class="chip" data-kind="${id}" aria-pressed="${id === op.kind}">${label}</button>`).join('')}</div>
+      ${op.kind && !selected ? `<p aria-live="polite">${prompt}</p>` : ''}
+      ${table(m, [], Boolean(op.kind))}
+      ${op.kind ? `<p class="elim-formula"><bdi dir="ltr" data-formula>${esc(notation(op))}</bdi></p>` : ''}
+      ${selected && op.kind !== 'swap' ? `<label>${t('סקלר c','Scalar c')} <input dir="ltr" data-control="factor" autocomplete="off" value="${esc(op.factor)}"></label>` : ''}
+      ${selected && system().manualEntries ? `<p>${t('הזינו את הערכים החדשים בשורות שבחרתם.', 'Enter the new values in the rows you selected.')}</p>${table(m, affected(op))}` : ''}
+      ${selected ? `<button class="btn">${system().manualEntries ? t('בדיקת הפעולה','Check operation') : t('ביצוע הפעולה','Apply operation')}</button>` : ''}`;
   }
   function answerForm() {
     const kind = value('solutionKind');
@@ -92,14 +103,14 @@ export function bindElimination(root) {
     root.innerHTML = `<h2 tabindex="-1">${i + 1}/2 · ${systemTitle}</h2>
       <div class="elim-equations" dir="ltr">${s.equations.map(eq => `<div>${eq}</div>`).join('')}</div>
       <p>${t('דרגו את המטריצה המורחבת מעל ℝ לצורה מדורגת קנונית ומצאו את קבוצת הפתרונות.', 'Reduce the augmented matrix over ℝ to reduced row echelon form and find the solution set.')}</p>
-      <form novalidate><h3>${ready ? t('המטריצה הנוכחית','Current matrix') : t('הזינו את המטריצה המורחבת','Enter the augmented matrix')}</h3>
-      ${table(m, ready ? [] : [0,1,2])}
+      <form novalidate><h3${ready && !doneReducing ? ' hidden' : ''}>${ready ? t('המטריצה הנוכחית','Current matrix') : t('הזינו את המטריצה המורחבת','Enter the augmented matrix')}</h3>
+      ${ready && !doneReducing ? '' : table(m, ready ? [] : [0,1,2])}
       ${p.steps.length ? `<details><summary>${t('פעולות שבוצעו','Operation history')} (${p.steps.length})</summary><ol>${p.steps.map(op => `<li><bdi dir="ltr">${esc(notation(op))}</bdi></li>`).join('')}</ol></details>` : ''}
       ${p.steps.length && !complete ? button('undo', t('ביטול הפעולה האחרונה','Undo last operation')) : ''}
       ${complete ? `<p class="elim-success">✓ ${i === 0 ? t('קבוצת הפתרונות נכונה.', 'Correct solution set.') : t('שתי המערכות נפתרו.', 'Both systems solved.')}</p><p dir="ltr">${esc(answer)}</p>${next}`
         : !ready ? `<button class="btn">${t('בדיקת המטריצה','Check matrix')}</button>` : doneReducing ? answerForm() : operationForm(m)}
       <p role="status" class="elim-feedback"></p></form>`;
-    if (focus) (root.querySelector('form [data-key], form select, form .btn, .elim-success + button') || root.querySelector('h2')).focus();
+    if (focus) (root.querySelector('form [data-kind], form [data-key], form select, form .btn, .elim-success + button') || root.querySelector('h2')).focus();
   }
   function feedback(message, input) {
     root.querySelector('[role="status"]').textContent = message;
@@ -130,15 +141,31 @@ export function bindElimination(root) {
   root.onchange = ({target}) => {
     const key = target.dataset.control;
     if (target.tagName !== 'SELECT' || !key) return;
-    if (key === 'solutionKind') part().values[key] = target.value;
-    else {
-      part().op[key] = key === 'kind' ? target.value : Number(target.value);
-      part().values = {};
-    }
+    if (key !== 'solutionKind') return;
+    part().values[key] = target.value;
     save(); draw();
     root.querySelector(`[data-control="${key}"]`)?.focus();
   };
   root.onclick = e => {
+    const kind = e.target.closest('[data-kind]')?.dataset.kind;
+    const pick = e.target.closest('[data-pick]')?.dataset.pick;
+    if (kind || pick !== undefined) {
+      const p = part();
+      if (kind) p.op = {...freshOperation(), kind};
+      else {
+        const r = Number(pick), op = p.op;
+        if (op.target == null || op.kind === 'scale' || op.source != null) {
+          op.target = r; op.source = null;
+        } else if (r === op.target) return feedback(t(...errors.distinct));
+        else op.source = r;
+      }
+      p.values = {};
+      save(); draw();
+      const next = root.querySelector('[data-control="factor"], .elim-matrix input')
+        || root.querySelector(`[data-row="${pick ?? 0}"]`);
+      next?.focus();
+      return;
+    }
     const action = e.target.closest('[data-action]')?.dataset.action;
     if (!action) return;
     if (action === 'undo') { part().op = part().steps.pop(); part().values = {}; }
@@ -159,6 +186,7 @@ export function bindElimination(root) {
         if (error) return feedback(t(...errors[error]));
         p.solved = true;
       } else {
+        if (!p.op.kind || p.op.target == null || (p.op.kind !== 'scale' && p.op.source == null)) return;
         const next = operated(m, p.op);
         if (system().manualEntries && !checkEntries(next, affected(p.op))) return;
         p.steps.push({...p.op});

@@ -20,6 +20,23 @@ function rewriteCitations(rows, change) {
   }
 }
 
+// Insert checked intermediate steps immediately before the student's target.
+// Deleted rows carry citations from the table as it stood when they were deleted.
+export function insertIntermediateRows(rows, deletions, index, intermediate) {
+  const shift = (entries, before) => rewriteCitations(entries, token => {
+    const n = Number(token);
+    return Number.isInteger(n) && n > before ? String(n + intermediate.length) : token;
+  });
+  shift(rows, index);
+  let before = index;
+  for (const deleted of [...deletions].reverse()) {
+    if (deleted.index < before) before++;
+    else deleted.index += intermediate.length;
+    shift([deleted.row], before);
+  }
+  rows.splice(index, 0, ...intermediate);
+}
+
 export function deleteRow(rows, deletions, index) {
   const number = index + 1;
   const oldLength = rows.length;
