@@ -34,6 +34,17 @@ export function withStrict(strict, fn) {
   try { return fn(); } finally { STRICT = old; }
 }
 
+let MOD = 0;
+/**
+ * Run fn in ℤₙ (n ≥ 2): sums and products of numerals are then calculated mod n as part of the
+ * bookkeeping (5·3·x = x in ℤ₇). n = 0: an ordinary field, numerals are not calculated.
+ */
+export function withMod(n, fn) {
+  const old = MOD;
+  MOD = n || 0;
+  try { return fn(); } finally { MOD = old; }
+}
+
 let HELP = null;
 /** Run fn and return [its result, the set of bookkeeping kinds its proofs used]. */
 export function collectHelp(fn) {
@@ -58,7 +69,7 @@ export function fkey(f) {
     case '+': case '*': k = `${f.k}[${f.items.map(fkey).join(',')}]`; break;
     case 'var': k = `v:${f.n}`; break;
     case 'num': k = `n:${f.v}`; break;
-    case '0': case '1': k = f.k; break;
+    case '0': case '1': case 'false': k = f.k; break;
     default: k = `${f.k}(${fkey(f.a)}${f.b ? `,${fkey(f.b)}` : ''})`;
   }
   KEYS.set(f, k);
@@ -90,14 +101,29 @@ export function flat(e) {
       else if (f.k !== unit) items.push(f);
     };
     go(e);
-    if (!items.length) return { k: unit };
-    if (items.length === 1) return items[0];
-    return { k: e.k, items: items.sort(cmp) };
+    const kept = MOD ? foldNumerals(e.k, items) : items;
+    if (!kept.length) return { k: unit };
+    if (kept.length === 1) return kept[0];
+    return { k: e.k, items: kept.sort(cmp) };
   }
   const o = { ...e };
   if (e.a) o.a = flat(e.a);
   if (e.b) o.b = flat(e.b);
   return o;
+}
+
+// In ℤₙ: the numerals among the items of a sum (or product) become one numeral, their sum (or
+// product) mod n; a sum's 0 and a product's 1 are left out, a product's 0 stays (0·x = 0 is a
+// law, not arithmetic).
+const numVal = (f) => (f.k === '0' ? 0 : f.k === '1' ? 1 : f.k === 'num' ? f.v : null);
+const numeral = (v) => (v === 0 ? { k: '0' } : v === 1 ? { k: '1' } : { k: 'num', v });
+function foldNumerals(op, items) {
+  const nums = items.filter((x) => numVal(x) !== null);
+  if (!nums.length) return items;
+  const rest = items.filter((x) => numVal(x) === null);
+  const v = nums.reduce((acc, x) => (op === '+' ? acc + numVal(x) : acc * numVal(x)) % MOD, op === '+' ? 0 : 1);
+  const unit = op === '+' ? 0 : 1;
+  return v === unit ? rest : [...rest, numeral(v)];
 }
 
 /** Back to an ordinary term, sums and products grouped to the left. */
@@ -238,21 +264,32 @@ export function helpKinds(x, y) {
 
 // ---------- Lean ----------
 
-// x = y when they differ only by bookkeeping (order, brackets, 0 in sums, 1 in products).
+// x = y when they differ only by bookkeeping (order, brackets, 0 in sums, 1 in products; in
+// ℤₙ also the arithmetic of numerals, which `reduce_mod_char` does).
 const TIDY = 'first | ac_rfl | (simp only [h.add_zero, h.zero_add, h.one_mul, h.mul_one] <;> ac_rfl)';
+const TIDY_MOD = `${TIDY} | (ring_nf <;> reduce_mod_char)`;
 export function bridge(x, y) {
   if (same(x, y)) return null;
-  if (HELP) for (const k of helpKinds(x, y)) HELP.add(k);
-  return `(by ${TIDY} : ${lean({ k: '=', a: x, b: y })})`;
+  if (HELP) {
+    // Did the step need ℤₙ arithmetic? Then that is the help to name.
+    const arith = MOD && withMod(0, () => nkey(x) !== nkey(y));
+    for (const k of arith ? ['arith'] : helpKinds(x, y)) HELP.add(k);
+  }
+  return `(by ${MOD ? TIDY_MOD : TIDY} : ${lean({ k: '=', a: x, b: y })})`;
 }
 /** A key that is the same for two terms or claims exactly when they differ only by bookkeeping. */
 export const nkey = (e) => fkey(flat(e));
-/** Every way the pattern p (with pattern variables) matches e up to bookkeeping: Maps to terms. */
+/**
+ * Every way the pattern p (with pattern variables) matches e up to bookkeeping: Maps to terms.
+ * The arithmetic of ℤₙ is left out here, so that 2 + 3 = 0 in ℤ₅ still reads as x + y = 0.
+ */
 export function matchAll(p, e, σ = new Map()) {
-  const out = [];
-  const σf = new Map([...σ].map(([k, v]) => [k, flat(v)]));
-  amatch(p, flat(e), σf, out, true);
-  return out.map((s) => new Map([...s].map(([k, v]) => [k, unflat(v)])));
+  return withMod(0, () => {
+    const out = [];
+    const σf = new Map([...σ].map(([k, v]) => [k, flat(v)]));
+    amatch(p, flat(e), σf, out, true);
+    return out.map((s) => new Map([...s].map(([k, v]) => [k, unflat(v)])));
+  });
 }
 // Links are law steps (Lean text) or bookkeeping steps ({ x, y }), turned into Lean only for
 // the chain that is finally used.

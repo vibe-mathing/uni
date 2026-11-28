@@ -19,7 +19,7 @@ import {
   parseLaw, show, lean, same, positions, match, inst, diffPositions, abstractAt, vars, hasNum,
 } from './expr.js';
 import { eqPoly, combination, leanCombination } from './poly.js';
-import { connect, usesOf, unflat, nkey, bridge, matchAll, withStrict, collectHelp } from './multi.js';
+import { connect, usesOf, unflat, nkey, bridge, matchAll, withStrict, withMod, collectHelp } from './multi.js';
 
 const L = (s) => parseLaw(s);
 const law = (l, r, leanFn, cond) => ({ l: L(l), r: L(r), lean: leanFn, cond });
@@ -45,6 +45,15 @@ export const REASONS = [
   { id: 'elim', group: 'logic', kind: 'elim', he: 'סילוק מקרה', en: 'Ruling out a case',
     st: { he: 'אם A או B, ו-A לא נכון (שורה x ≠ y), אז B. מציינים את שורת ה"או" ואת שורת ה-≠.',
       en: 'If A or B, and A is false (a row x ≠ y), then B. Cite the "or" row and the ≠ row.' } },
+
+  { id: 'contra', group: 'logic', kind: 'contra', he: 'סתירה', en: 'Contradiction',
+    st: { he: 'אם x = y וגם x ≠ y, הגענו לסתירה: ⊥. מציינים את שתי השורות. (כך מוכיחים בשלילה: מניחים, ומגיעים לסתירה.)',
+      en: 'If x = y and x ≠ y, we have a contradiction: ⊥. Cite both rows. (This is proof by contradiction: assume, and reach a contradiction.)' } },
+
+  // ---------- the arithmetic of ℤₙ (lesson 2) ----------
+  { id: 'evalZn', group: 'zn', kind: 'evalZn', he: 'חישוב ב-ℤₙ', en: 'Calculation in ℤₙ',
+    st: { he: 'שוויון או אי-שוויון בין מספרים, שמחשבים בטבלאות החיבור והכפל של ℤₙ (שארית החלוקה ב-n). בלי משתנים, ובלי − ו-⁻¹: אותם מגדירים באקסיומות (קיום נגדי, קיום הפכי).',
+      en: 'An equation or inequation between numbers, calculated with the addition and multiplication tables of ℤₙ (the remainder mod n). No variables, and no − or ⁻¹: those are defined by the axioms (additive and multiplicative inverse).' } },
 
   // ---------- tools (levels 2 and 3) ----------
   { id: 'rearrange', group: 'tool', kind: 'rearrange', he: 'סידור ופישוט', en: 'Order and simplification',
@@ -406,6 +415,55 @@ function checkElim(claim, rows) {
     'The claim is not the "or" row without the case that the ≠ row rules out.');
 }
 
+// ---------- contradiction, and the arithmetic of ℤₙ ----------
+
+function checkContra(claim, rows) {
+  if (claim.k !== 'false') return no('סתירה נותנת ⊥ (כתבו: סתירה).', 'A contradiction gives ⊥ (write: ⊥).');
+  const eq = rows.find((r) => r.claim.k === '=');
+  const ne = rows.find((r) => r.claim.k === '≠');
+  if (rows.length === 2 && eq && ne) {
+    if (same(eq.claim.a, ne.claim.a) && same(eq.claim.b, ne.claim.b)) return ok(`absurd ${eq.name} ${ne.name}`);
+    if (same(eq.claim.a, ne.claim.b) && same(eq.claim.b, ne.claim.a)) return ok(`absurd (${eq.name}).symm ${ne.name}`);
+  }
+  return no('בסתירה מציינים שתי שורות: x = y, ו-x ≠ y עם אותם x ו-y.', 'A contradiction cites two rows: x = y, and x ≠ y with the same x and y.');
+}
+
+// The value mod n of a term built from numerals with + and ·, or a reason why it has none.
+function znValue(e, n) {
+  switch (e.k) {
+    case '0': return { v: 0 };
+    case '1': return { v: 1 % n };
+    case 'num': return { v: e.v % n };
+    case '+': case '*': {
+      const a = znValue(e.a, n);
+      if (a.why) return a;
+      const b = znValue(e.b, n);
+      if (b.why) return b;
+      return { v: (e.k === '+' ? a.v + b.v : a.v * b.v) % n };
+    }
+    case 'var': return { why: 'var' };
+    default: return { why: 'negInv' };
+  }
+}
+
+function checkEvalZn(claim, rows, n) {
+  if (!n) return no('חישוב ב-ℤₙ שייך לשאלות שמתרחשות ב-ℤₙ.', 'Calculation in ℤₙ belongs to the questions set in ℤₙ.');
+  if (rows.length) return no('בחישוב ב-ℤₙ לא מציינים שורות.', 'A calculation in ℤₙ cites no rows.');
+  if (claim.k !== '=' && claim.k !== '≠') return no('חישוב ב-ℤₙ נותן שוויון או אי-שוויון בין מספרים.', 'A calculation in ℤₙ gives an equation or inequation between numbers.');
+  const a = znValue(claim.a, n);
+  const b = znValue(claim.b, n);
+  const why = a.why || b.why;
+  if (why === 'var') return no('בחישוב ב-ℤₙ אין משתנים, רק מספרים.', 'A calculation in ℤₙ has no variables, only numbers.');
+  if (why) {
+    return no('את − ואת ⁻¹ לא מחשבים בטבלה: הם מוגדרים באקסיומות. כתבו למשל 2 + 3 = 0, ואז "הגדרת הנגדי".',
+      '− and ⁻¹ are not read off a table: they are defined by the axioms. Write for example 2 + 3 = 0, then "definition of the negative".');
+  }
+  const holds = claim.k === '=' ? a.v === b.v : a.v !== b.v;
+  if (holds) return ok(`(by decide : ${lean(claim)})`);
+  return no(`ב-ℤ${sub(n)} האגף השמאלי שווה ${a.v} והאגף הימני ${b.v}.`, `In ℤ${sub(n)} the left side is ${a.v} and the right side is ${b.v}.`);
+}
+const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+
 // ---------- tools: order and simplification, and computation ----------
 
 // Prove `claim` from the row `rowClaim` (proved by `name`) case by case: when both are "or"
@@ -552,19 +610,19 @@ export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
   const opts = typeof mode === 'string' ? { ctx: mode } : { ctx: 'axioms', ...mode };
   if (opts.free === undefined) opts.free = Boolean(opts.multi);
   const ids = String(reasonId || '').split(',').map((s) => s.trim()).filter(Boolean);
-  let [res, used] = collectHelp(() => checkStepInner(claim, ids, rows, givens, opts));
+  let [res, used] = collectHelp(() => withMod(opts.mod, () => checkStepInner(claim, ids, rows, givens, opts)));
   // An equation may be written either way round: x = y and y = x are the same statement (so are
   // x ≠ y and y ≠ x). Each try keeps its own record of the help used.
   const reason = REASON[ids[0]];
   const multi = ids.length > 1 || (opts.multi && reason?.kind === 'law');
   if (!res.ok && reason && (claim.k === '=' || claim.k === '≠') && reason.kind !== 'symm' && !(multi && !rows.length)) {
-    const [r2, u2] = collectHelp(() => checkStepInner({ k: claim.k, a: claim.b, b: claim.a }, ids, rows, givens, opts));
+    const [r2, u2] = collectHelp(() => withMod(opts.mod, () => checkStepInner({ k: claim.k, a: claim.b, b: claim.a }, ids, rows, givens, opts)));
     if (r2.ok) { res = ok(`(${r2.lean}).symm`); used = u2; }
   }
   if (res.ok) {
     // Bookkeeping the student wrote out (by listing its axiom) is their own step, not help.
     const own = { order: ['ax1', 'ax2', 'ax5', 'ax6'], zero: ['ax3', 'zeroAdd'], one: ['ax7', 'mulOne'] };
-    const kinds = ['order', 'zero', 'one'].filter((k) => used.has(k) && !own[k].some((id) => ids.includes(id)));
+    const kinds = ['order', 'zero', 'one', 'arith'].filter((k) => used.has(k) && !(own[k] || []).some((id) => ids.includes(id)));
     res.help = [...(counted(ids, opts.free).length > 1 ? ['several'] : []), ...kinds];
   }
   return res;
@@ -577,15 +635,15 @@ function checkStepInner(claim, ids, rows, givens, opts) {
   if (ids.length > 1 && !opts.multi) {
     return no('בשאלה הזאת כל שורה היא צעד אחד: נימוק אחד בשורה.', 'In this question each row is one step: one reason per row.');
   }
-  if (ctx !== 'field' && hasNum(claim)) {
+  if (ctx !== 'field' && ctx !== 'zmod' && hasNum(claim)) {
     return no('מספרים כמו 2 ו-3 מופיעים רק בשלב 3 (חשבון). כאן כותבים 1 + 1.',
       'Numbers like 2 and 3 appear only at level 3 (computation). Here write 1 + 1.');
   }
   const multi = ids.length > 1 || (opts.multi && reason.kind === 'law');
-  return multi ? checkLawsRow(ids, claim, rows, opts) : checkOriented(reason, claim, rows, givens, ctx, opts.free);
+  return multi ? checkLawsRow(ids, claim, rows, opts) : checkOriented(reason, claim, rows, givens, ctx, opts.free, opts);
 }
 
-function checkOriented(reason, claim, rows, givens, ctx, loose = false) {
+function checkOriented(reason, claim, rows, givens, ctx, loose = false, opts = {}) {
   switch (reason.kind) {
     case 'given': {
       if (rows.length) return no('לנתון לא מציינים שורות.', 'A given cites no rows.');
@@ -603,6 +661,8 @@ function checkOriented(reason, claim, rows, givens, ctx, loose = false) {
       : no('הכלי הזה הוא ההקלה "סידור ופישוט אוטומטיים", והיא כבויה. הפעילו אותה, או כתבו את הצעדים באקסיומות 1, 2, 3, 5, 6, 7.',
         'This tool is the help "automatic order and simplification", which is off. Turn it on, or write the steps with axioms 1, 2, 3, 5, 6, 7.');
     case 'calc': return checkCalc(claim, rows, ctx);
+    case 'contra': return checkContra(claim, rows);
+    case 'evalZn': return checkEvalZn(claim, rows, opts.mod);
     default: return no('נימוק לא מוכר.', 'Unknown reason.');
   }
 }
@@ -617,23 +677,51 @@ export function closesGoal(claim, goal, rowName, mode = null) {
   const swapped = claim.k === '=' ? { k: '=', a: claim.b, b: claim.a } : null;
   if (swapped && same(swapped, goal)) return `${rowName}.symm`;
   if (!mode || !(mode.free ?? mode.multi)) return null;
-  if (nkey(claim) === nkey(goal)) return `Eq.mp ${bridge(claim, goal)} ${rowName}`;
-  if (swapped && nkey(swapped) === nkey(goal)) return `Eq.mp ${bridge(swapped, goal)} (${rowName}).symm`;
-  return null;
+  return withMod(mode.mod, () => {
+    if (nkey(claim) === nkey(goal)) return `Eq.mp ${bridge(claim, goal)} ${rowName}`;
+    if (swapped && nkey(swapped) === nkey(goal)) return `Eq.mp ${bridge(swapped, goal)} (${rowName}).symm`;
+    return null;
+  });
 }
 
 /**
- * A finished table as a Lean theorem. `steps` are `{ claim, lean }`; `finish` closes the goal;
- * `ctx` is 'axioms' or 'field'.
+ * A finished table as a Lean theorem. `steps` are `{ claim, lean }`; `finish` closes the goal.
+ * `mode` is the Lean context, 'axioms' or 'field', or a mode object { ctx, mod, assume } (from
+ * questions.js modeOf). With ctx 'zmod', F is ZMod mod: its field axioms come from Mathlib when
+ * mod is prime, or are the assumption h of a proof by contradiction (`assume`).
  */
-export function exportLean(thmName, givens, goal, steps, finish, ctx = 'axioms') {
+export function exportLean(thmName, givens, goal, steps, finish, mode = 'axioms') {
+  const { ctx = 'axioms', mod = 0, assume = false } = typeof mode === 'string' ? { ctx: mode } : mode;
   const vs = new Set();
   for (const g of givens) vars(g.claim, vs);
   vars(goal, vs);
   const varList = [...vs].sort().join(' ');
   const hyps = givens.map((g) => `(${g.name} : ${lean(g.claim)})`).join(' ');
-  const binders = [varList ? `(${varList} : F)` : '', hyps].filter(Boolean).join(' ');
+  const binders = [varList ? `(${varList} : F)` : '', assume ? '(h : LinAlg.FieldAxioms F)' : '', hyps].filter(Boolean).join(' ');
   const lines = steps.map((s, i) => `  have r${i + 1} : ${lean(s.claim)} := ${s.lean}`);
+  if (ctx === 'zmod') {
+    const prime = `have : Fact (Nat.Prime ${mod}) := ⟨by decide⟩`;
+    return [
+      'section',
+      `local notation "F" => ZMod ${mod}`,
+      `theorem ${thmName}${binders ? ` ${binders}` : ''} :`,
+      `    ${lean(goal)} := by`,
+      ...(assume ? [] : [
+        '  have h : LinAlg.FieldAxioms F := by',
+        `    ${prime}`,
+        '    exact LinAlg.fieldAxioms F',
+      ]),
+      '  have hneg : ∀ x : F, x + -x = 0 := fun x => add_neg_cancel x',
+      ...(assume ? [] : [
+        '  have hinv : ∀ x : F, x ≠ 0 → x * x⁻¹ = 1 := by',
+        `    ${prime}`,
+        '    exact fun x hx => mul_inv_cancel₀ hx',
+      ]),
+      ...lines,
+      `  exact ${finish}`,
+      'end',
+    ].join('\n');
+  }
   const head = ctx === 'field'
     ? [
       `theorem ${thmName} {F : Type*} [Field F]${binders ? ` ${binders}` : ''} :`,

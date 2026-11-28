@@ -2,7 +2,7 @@
 import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
 import { collectHelp } from './multi.js';
-import { QUESTIONS, LEVELS, ctxOf, modeOf, EASE_ON } from './questions.js';
+import { QUESTIONS, LEVELS, LESSONS, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
 const T = {
@@ -34,6 +34,7 @@ const T = {
     order: { he: 'סדר וסוגריים (חילוף וקיבוץ: 1, 2, 5, 6)', en: 'order and brackets (commutativity and associativity: 1, 2, 5, 6)' },
     zero: { he: 'השמטת 0 בסכום (אקסיומה 3)', en: 'dropping 0 in a sum (axiom 3)' },
     one: { he: 'השמטת 1 במכפלה (אקסיומה 7)', en: 'dropping 1 in a product (axiom 7)' },
+    arith: { he: 'חשבון ב-ℤₙ (טבלאות החיבור והכפל)', en: 'arithmetic in ℤₙ (the addition and multiplication tables)' },
     goal: { he: 'השורה היא מה שצריך להוכיח אחרי סידור ופישוט', en: 'the row is the goal after order and simplification' },
   },
   wouldPass: { he: 'עם ההקלות השורה הייתה מתקבלת. הן היו עוזרות כאן ב', en: 'With the help on, this row would be accepted. It would help here with ' },
@@ -43,6 +44,7 @@ const T = {
   },
   noHelpUsed: { he: 'הוכחה מלאה, בלי הקלות.', en: 'A full proof, with no help.' },
   addLaw: { he: '+ חוק', en: '+ law' },
+  levelShort: { he: 'שלב', en: 'Level' },
   addLawTitle: { he: 'הוספת חוק נוסף לשורה הזאת', en: 'Add another law to this row' },
   removeLaw: { he: '— הסרת החוק —', en: '— remove this law —' },
   given: { he: 'נתון', en: 'Given' },
@@ -68,7 +70,7 @@ const T = {
   model: { he: 'פתרון לדוגמה', en: 'Model solution' },
   loadModel: { he: 'טעינת הפתרון לטבלה', en: 'Load it into the table' },
   allowed: { he: 'הנימוקים שמותר להשתמש בהם כאן', en: 'The reasons allowed here' },
-  groups: { tool: { he: 'כלים', en: 'Tools' }, logic: { he: 'כללי היסק', en: 'Rules of inference' }, axiom: { he: 'אקסיומות השדה', en: 'Field axioms' },
+  groups: { tool: { he: 'כלים', en: 'Tools' }, zn: { he: 'חשבון ב-ℤₙ', en: 'Arithmetic in ℤₙ' }, logic: { he: 'כללי היסק', en: 'Rules of inference' }, axiom: { he: 'אקסיומות השדה', en: 'Field axioms' },
     theorem: { he: 'טענות שכבר הוכחו', en: 'Claims already proved' } },
   typing: { he: 'איך כותבים', en: 'How to type' },
   keys: { he: 'סימנים', en: 'Symbols' },
@@ -119,6 +121,7 @@ const KEYS = [
   ['x³', '³'],
   ['·', '·', { he: 'כפל (אפשר גם * או בלי סימן)', en: 'times (or * or nothing)' }],
   ['−', '−'], ['+', ' + '], ['(', '('], [')', ')'], ['0', '0'], ['1', '1'],
+  ['⊥', '⊥', { he: 'סתירה (אפשר גם להקליד: סתירה)', en: 'contradiction (you can also type: false)' }],
 ];
 const tryParse = (s) => { try { return parseClaim(s); } catch { return null; } };
 
@@ -132,12 +135,14 @@ export function viewPlayList() {
     <p class="eyebrow" style="margin-top:10px">${esc(L(T.pilot))}</p>
     <p class="lede">${esc(L(T.lede))}</p>
   </div></section>
-  ${Object.keys(LEVELS).map((lv) => {
-    const qs = QUESTIONS.filter((q) => String(q.level) === lv);
+  <section class="section" style="padding-top:0"><div class="wrap">
+    <ul class="rlist">${Object.keys(LEVELS).map((lv) => `<li><b>${esc(L(LEVELS[lv]))}:</b> ${esc(L(T.levelText[lv]))}</li>`).join('')}</ul>
+  </div></section>
+  ${Object.keys(LESSONS).map((ls) => {
+    const qs = QUESTIONS.filter((q) => String(q.lesson) === ls);
     if (!qs.length) return '';
     return `<section class="section" style="padding-top:6px"><div class="wrap">
-    <h2 style="margin-bottom:4px">${esc(L(LEVELS[lv]))}</h2>
-    <p class="count" style="margin-top:0">${esc(L(T.levelText[lv]))}</p>
+    <h2 style="margin-bottom:10px">${esc(L(LESSONS[ls]))}</h2>
     <div class="grid">
     ${qs.map((q) => {
       const i = QUESTIONS.indexOf(q);
@@ -147,12 +152,13 @@ export function viewPlayList() {
         <span class="num">${i + 1} · ${esc(L(q.source))}</span>
         <h3>${esc(L(q.title))}</h3>
         <p>${goal ? mathSpan(goal) : ''}</p>
-        <div class="meta"><span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>${done ? ` <span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}</div>
+        <div class="meta"><span class="badge">${esc(L(T.levelShort))} ${q.level}</span>${q.zmod ? ` <span class="badge">ℤ${sub(q.zmod)}</span>` : ''} <span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>${done ? ` <span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}</div>
       </a>`;
     }).join('')}
     </div></div></section>`;
   }).join('')}`;
 }
+const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
 
 // ---------- one question ----------
 
@@ -162,7 +168,7 @@ export function viewPlay(id) {
   const i = QUESTIONS.indexOf(q);
   const givens = q.givens.map(parseClaim);
   const goal = parseClaim(q.goal);
-  const groups = ['tool', 'logic', 'axiom', 'theorem'];
+  const groups = ['tool', 'zn', 'logic', 'axiom', 'theorem'];
   return `<div id="play-root">
   <section class="hero" style="padding-bottom:6px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · <a href="#/play">${esc(L(T.play))}</a> · ${esc(L(q.source))}</p>
@@ -244,7 +250,7 @@ export function bindPlay(root, id) {
   // The first reason of a row may be anything allowed; the extra ones (from level 2) only laws.
   // The order-and-simplification tool is the tidy help, so it is offered only while that is on.
   const options = (lawsOnly) => {
-    const groups = lawsOnly ? ['axiom', 'theorem'] : ['tool', 'logic', 'axiom', 'theorem'];
+    const groups = lawsOnly ? ['axiom', 'theorem'] : ['tool', 'zn', 'logic', 'axiom', 'theorem'];
     return `<option value="">${esc(L(lawsOnly ? T.removeLaw : T.pick))}</option>` + groups.map((g) => {
       const rs = q.allowed.map((r) => REASON[r]).filter((r) => r.group === g && (!lawsOnly || r.kind === 'law')
         && (r.id !== 'rearrange' || mode.free));
@@ -356,7 +362,7 @@ export function bindPlay(root, id) {
       const allOk = steps.every((s) => s.claim);
       if (allOk) {
         store.set(solvedKey(id), true);
-        const code = exportLean(`my_proof`, givens, goal, steps, finish, ctxOf(q));
+        const code = exportLean(`my_proof`, givens, goal, steps, finish, mode);
         const helpedRows = results.slice(0, finishRow + 1).filter((x) => x.help?.length).length;
         const helpLine = !LEVELS[q.level].multi ? '' : helpedRows
           ? T.helpCount[lang() === 'he' ? 'he' : 'en'](helpedRows, finishRow + 1)

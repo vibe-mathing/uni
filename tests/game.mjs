@@ -46,7 +46,7 @@ const leanThms = [];
 for (const q of QUESTIONS) {
   try {
     const { steps, finish, givens, goal } = runTable(q, q.model);
-    leanThms.push(exportLean(`pilot_${q.id.replace(/-/g, '_')}`, givens, goal, steps, finish, ctxOf(q)));
+    leanThms.push(exportLean(`pilot_${q.id.replace(/-/g, '_')}`, givens, goal, steps, finish, modeOf(q)));
     console.log(`ok   ${q.id}: ${q.model.length} rows`);
   } catch (e) {
     fail(`${q.id}: ${e.message}`);
@@ -117,7 +117,7 @@ function acceptSteps(label, qid, rows) {
       steps.push({ claim, lean: res.lean });
     });
     const last = steps[steps.length - 1].claim;
-    leanThms.push(exportLean(`reversed_${leanThms.length}`, givens, last, steps, `r${steps.length}`, ctxOf(q)));
+    leanThms.push(exportLean(`reversed_${leanThms.length}`, givens, last, steps, `r${steps.length}`, modeOf(q)));
     console.log(`ok   accepted: ${label}`);
   } catch (e) { fail(`${label}: ${e.message}`); }
 }
@@ -266,7 +266,7 @@ function runEase(label, qid, rows, ease) {
       if (finish) finishRow = i + 1;
     }
   }
-  if (finish) leanThms.push(exportLean(`ease_${leanThms.length}`, givens, goal, steps.slice(0, finishRow), finish, ctxOf(q)));
+  if (finish) leanThms.push(exportLean(`ease_${leanThms.length}`, givens, goal, steps.slice(0, finishRow), finish, modeOf(q, ease)));
   return { finish: finishRow, help };
 }
 const expect = (label, cond, detail) => (cond ? console.log(`ok   ${label}`) : fail(`${label}: ${detail}`));
@@ -313,12 +313,32 @@ refusedWith('order needed with "tidy" off', 'neg-neg', [['(-a) + a = 0', 'ax4', 
 refusedWith('the order tool with "tidy" off', 'neg-neg', [['a + b = b + a', 'rearrange', []]], { several: true, tidy: false }, 'is off');
 refusedWith('both helps off: one reason per row', 'neg-neg', [['a + (-a) = 0', 'ax4,ax1', []]], OFF, 'one reason per row');
 
+// ---------- lesson 2: ℤₙ and contradiction ----------
+rejectLast('a calculation in ℤ₅ that is wrong', 'z5-neg-two', [['2 + 3 = 1', 'evalZn', []]], 'the left side is 0 and the right side is 1');
+rejectLast('the negative is not read off a table', 'z5-neg-two', [['-2 = 3', 'evalZn', []]], 'defined by the axioms');
+rejectLast('a calculation in ℤₙ has no variables', 'z7-linear', [['3x + 4 = 4 + 3x', 'evalZn', []]], 'no variables');
+rejectLast('a calculation in ℤₙ outside its world', { level: 2, givens: [] }, [['1 + 1 = 0', 'evalZn', []]], 'questions set in ℤₙ');
+rejectLast('a contradiction from rows that do not clash', 'z12-not-field', [
+  ['3·4 = 0', 'evalZn', []], ['4 ≠ 0', 'evalZn', []], ['⊥', 'contra', [1, 2]],
+], 'the same x and y');
+rejectLast('3 ≠ 0 in ℤ₃ is false', { level: 2, zmod: 3, givens: [] }, [['3 ≠ 0', 'evalZn', []]], 'the left side is 0');
+try {
+  const z7 = runEase('ℤ₇, helps on', 'z7-linear', Q['z7-linear'].model, EASE_ON);
+  expect('in ℤ₇ the arithmetic of 5·3·x and 5·4 is named as help', z7.help[2].includes('arith'), JSON.stringify(z7.help));
+  expect('in ℤ₇ the last row is the goal after the arithmetic 6 + 1 = 0', z7.finish === 4, `finished at ${z7.finish}`);
+} catch (e) { fail(e.message); }
+refusedWith('in ℤ₇ with "tidy" off, the arithmetic must be written out', 'z7-linear', Q['z7-linear'].model, { several: true, tidy: false }, 'row 3');
+acceptSteps('in ℤ₇ with tidy off: the arithmetic written as rows', { level: 2, zmod: 7, givens: ['5·3 = 1'] }, [
+  ['5·3 = 1', 'evalZn', []], ['5·4 = 6', 'evalZn', []],
+]);
+
 // ---------- 3. Lean ----------
 
 const out = fileURLToPath(new URL('./out/', import.meta.url));
 mkdirSync(out, { recursive: true });
 writeFileSync(`${out}GamePilot.lean`, [
   'import LeanGame.University.LinearAlgebra.Questions.Ex1',
+  'import Mathlib.Tactic.ReduceModChar',
   '',
   '/-! The model solutions of the linear algebra pilot, exported by tests/game.mjs. -/',
   '',

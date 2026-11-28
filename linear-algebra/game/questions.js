@@ -1,7 +1,12 @@
-// The pilot: proofs from the field axioms (lesson 1 and exercise sheet 1).
+// The questions of the proof game, by lesson. Lesson 1: proofs from the field axioms (with
+// exercise sheet 1 and quiz 1). Lesson 2: the characteristic, and the fields ℤₚ.
 // Each question lists its givens, its goal, the reasons it allows (logic + axioms + the claims
 // proved so far), a hint, and a model solution in the same claim | reason form the student uses.
 // The model solutions are checked by tests/game.mjs and compiled in Lean.
+//
+// A question set in ℤₙ has `zmod: n`: its numerals are calculated mod n, and it allows the
+// reason "calculation in ℤₙ". For n prime ℤₙ is a field; with `assume: true` the question
+// assumes the field axioms for ℤₙ and asks for a contradiction (⊥), which shows ℤₙ is no field.
 
 const LOGIC = ['given', 'trans', 'symm', 'subst', 'addBoth', 'mulBoth', 'elim'];
 const AXIOMS = ['ax1', 'ax2', 'ax3', 'ax4', 'ax5', 'ax6', 'ax7', 'ax8', 'ax9'];
@@ -21,7 +26,12 @@ export const LEVELS = {
   2: { he: 'שלב 2 · עד 3 חוקים בשורה', en: 'Level 2 · up to 3 laws per row', ctx: 'axioms', tools: ['rearrange'], multi: true },
   3: { he: 'שלב 3 · חשבון', en: 'Level 3 · computation', ctx: 'field', tools: ['rearrange', 'calc'], multi: true },
 };
-export const ctxOf = (q) => LEVELS[q.level || 1].ctx;
+export const ctxOf = (q) => (q.zmod ? 'zmod' : LEVELS[q.level || 1].ctx);
+/** The lessons, for the list of questions. */
+export const LESSONS = {
+  1: { he: 'שיעור 1 · שדות', en: 'Lesson 1 · Fields' },
+  2: { he: 'שיעור 2 · ℤₙ והמציין של שדה', en: 'Lesson 2 · ℤₙ and the characteristic' },
+};
 /**
  * The two kinds of help from level 2 on, each of which the student can switch off and on:
  *   several  up to perRow laws per row (3 unless the question says otherwise; off: one law);
@@ -37,8 +47,11 @@ export const modeOf = (q, ease = EASE_ON) => {
     multi: helps && (ease.several || ease.tidy),
     perRow: helps && ease.several ? (q.perRow || 3) : 1,
     free: helps && ease.tidy,
+    mod: q.zmod || 0,
+    assume: Boolean(q.assume),
   };
 };
+const ZN = ['evalZn', 'contra'];
 
 const RAW = [
   {
@@ -267,6 +280,141 @@ const RAW = [
       ['a = 0', 'elim', [4, 1]],
     ],
   },
+
+  // ---------- lesson 2: the characteristic, in any field ----------
+  {
+    id: 'char2-double', lesson: 2, level: 2, source: { he: 'שיעור 2, המציין', en: 'Lesson 2, the characteristic' },
+    title: { he: 'מציין 2: ‏a + a = 0', en: 'Characteristic 2: a + a = 0' },
+    text: { he: 'יהי F שדה שבו 1 + 1 = 0 (כלומר char(F) = 2). הוכיחו: a + a = 0 לכל a ∈ F.',
+      en: 'Let F be a field with 1 + 1 = 0 (that is, char(F) = 2). Prove: a + a = 0 for every a ∈ F.' },
+    givens: ['1 + 1 = 0'], goal: 'a + a = 0',
+    uses: THMS,
+    hint: { he: 'כתבו a + a = (1 + 1)·a (פילוג מימין), הציבו את הנתון, ואז כפל באפס.',
+      en: 'Write a + a = (1 + 1)·a (distributivity from the right), substitute the given, then multiplying by zero.' },
+    model: [
+      ['1 + 1 = 0', 'given', []],
+      ['a + a = (1 + 1)·a', 'addMul', []],
+      ['a + a = 0·a', 'subst', [1, 2]],
+      ['a + a = 0', 'mulZero', [3]],
+    ],
+  },
+  {
+    id: 'char2-neg', lesson: 2, level: 2, source: { he: 'שיעור 2, המציין', en: 'Lesson 2, the characteristic' },
+    title: { he: 'מציין 2: ‏−a = a', en: 'Characteristic 2: −a = a' },
+    text: { he: 'יהי F שדה שבו 1 + 1 = 0. הוכיחו: ‎−a = a לכל a ∈ F. (למשל ב-ℤ₂: ‎−1 = 1.)',
+      en: 'Let F be a field with 1 + 1 = 0. Prove: −a = a for every a ∈ F. (In ℤ₂, for example, −1 = 1.)' },
+    givens: ['1 + 1 = 0'], goal: '-a = a',
+    uses: THMS,
+    hint: { he: 'הראו קודם ש-a + a = 0, והשתמשו בהגדרת הנגדי.', en: 'First show that a + a = 0, then use the definition of the negative.' },
+    model: [
+      ['1 + 1 = 0', 'given', []],
+      ['a + a = (1 + 1)·a', 'addMul', []],
+      ['a + a = 0·a', 'subst', [1, 2]],
+      ['a + a = 0', 'mulZero', [3]],
+      ['a = -a', 'negDef', [4]],
+    ],
+  },
+  {
+    id: 'char2-square', lesson: 2, level: 3, source: { he: 'שיעור 2, המציין', en: 'Lesson 2, the characteristic' },
+    title: { he: 'מציין 2: ‏(a + b)² = a² + b²', en: 'Characteristic 2: (a + b)² = a² + b²' },
+    text: { he: 'יהי F שדה שבו 1 + 1 = 0. הוכיחו: ‎(a + b)² = a² + b².', en: 'Let F be a field with 1 + 1 = 0. Prove: (a + b)² = a² + b².' },
+    givens: ['1 + 1 = 0'], goal: '(a + b)² = a² + b²',
+    uses: THMS,
+    hint: { he: 'בחשבון: (a + b)² = a² + 2ab + b², והנתון אומר ש-2 = 0.', en: 'By computation: (a + b)² = a² + 2ab + b², and the given says 2 = 0.' },
+    model: [
+      ['1 + 1 = 0', 'given', []],
+      ['(a + b)² = a² + b²', 'calc', [1]],
+    ],
+  },
+  {
+    id: 'char3-cube', lesson: 2, level: 3, source: { he: 'שיעור 2, המציין', en: 'Lesson 2, the characteristic' },
+    title: { he: 'מציין 3: ‏(a + b)³ = a³ + b³', en: 'Characteristic 3: (a + b)³ = a³ + b³' },
+    text: { he: 'יהי F שדה שבו 1 + 1 + 1 = 0. הוכיחו: ‎(a + b)³ = a³ + b³.', en: 'Let F be a field with 1 + 1 + 1 = 0. Prove: (a + b)³ = a³ + b³.' },
+    givens: ['1 + 1 + 1 = 0'], goal: '(a + b)³ = a³ + b³',
+    uses: THMS,
+    hint: { he: 'בחשבון: (a + b)³ = a³ + 3a²b + 3ab² + b³, והנתון אומר ש-3 = 0.', en: 'By computation: (a + b)³ = a³ + 3a²b + 3ab² + b³, and the given says 3 = 0.' },
+    model: [
+      ['1 + 1 + 1 = 0', 'given', []],
+      ['(a + b)³ = a³ + b³', 'calc', [1]],
+    ],
+  },
+  {
+    id: 'char-prime-6', lesson: 2, level: 2, source: { he: 'שיעור 2, משפט: המציין ראשוני', en: 'Lesson 2, theorem: the characteristic is prime' },
+    title: { he: 'המציין ראשוני: המקרה 6 = 2·3', en: 'The characteristic is prime: the case 6 = 2·3' },
+    text: { he: 'יהי F שדה שבו 1 + 1 + 1 + 1 + 1 + 1 = 0. הוכיחו: 1 + 1 = 0 או 1 + 1 + 1 = 0. (זה הצעד המרכזי בהוכחה שהמציין של שדה הוא ראשוני.)',
+      en: 'Let F be a field with 1 + 1 + 1 + 1 + 1 + 1 = 0. Prove: 1 + 1 = 0 or 1 + 1 + 1 = 0. (This is the key step in the proof that the characteristic of a field is prime.)' },
+    givens: ['1 + 1 + 1 + 1 + 1 + 1 = 0'], goal: '1 + 1 = 0 ∨ 1 + 1 + 1 = 0',
+    uses: THMS,
+    hint: { he: 'הראו ש-(1 + 1)·(1 + 1 + 1) = 1 + 1 + 1 + 1 + 1 + 1 (חוק הפילוג), ואז אין מחלקי אפס.',
+      en: 'Show that (1 + 1)·(1 + 1 + 1) = 1 + 1 + 1 + 1 + 1 + 1 (distributivity), then no zero divisors.' },
+    model: [
+      ['1 + 1 + 1 + 1 + 1 + 1 = 0', 'given', []],
+      ['(1 + 1)·(1 + 1 + 1) = 1 + 1 + 1 + 1 + 1 + 1', 'ax9', []],
+      ['(1 + 1)·(1 + 1 + 1) = 0', 'trans', [2, 1]],
+      ['1 + 1 = 0 ∨ 1 + 1 + 1 = 0', 'noZeroDiv', [3]],
+    ],
+  },
+
+  // ---------- lesson 2: in ℤₙ ----------
+  {
+    id: 'z5-neg-two', lesson: 2, level: 2, zmod: 5, source: { he: 'שיעור 2, דוגמה', en: 'Lesson 2, example' },
+    title: { he: 'ב-ℤ₅: ‏−2 = 3', en: 'In ℤ₅: −2 = 3' },
+    text: { he: 'ב-ℤ₅ (שדה, כי 5 ראשוני) הוכיחו: ‎−2 = 3. היעזרו בטבלת החיבור של ℤ₅ ובהגדרת הנגדי.',
+      en: 'In ℤ₅ (a field, since 5 is prime) prove: −2 = 3. Use the addition table of ℤ₅ and the definition of the negative.' },
+    givens: [], goal: '-2 = 3',
+    uses: [...THMS, ...ZN],
+    hint: { he: 'חשבו את 2 + 3 ב-ℤ₅.', en: 'Calculate 2 + 3 in ℤ₅.' },
+    model: [
+      ['2 + 3 = 0', 'evalZn', []],
+      ['3 = -2', 'negDef', [1]],
+    ],
+  },
+  {
+    id: 'z5-inv-two', lesson: 2, level: 2, zmod: 5, source: { he: 'שיעור 2, דוגמה', en: 'Lesson 2, example' },
+    title: { he: 'ב-ℤ₅: ‏2⁻¹ = 3', en: 'In ℤ₅: 2⁻¹ = 3' },
+    text: { he: 'ב-ℤ₅ הוכיחו: ‎2⁻¹ = 3.', en: 'In ℤ₅ prove: 2⁻¹ = 3.' },
+    givens: [], goal: '2^-1 = 3',
+    uses: [...THMS, ...ZN],
+    hint: { he: 'חשבו את 2·3 ב-ℤ₅. להגדרת ההפכי צריך גם את 2 ≠ 0.', en: 'Calculate 2·3 in ℤ₅. The definition of the inverse also needs 2 ≠ 0.' },
+    model: [
+      ['2 ≠ 0', 'evalZn', []],
+      ['2·3 = 1', 'evalZn', []],
+      ['3 = 2⁻¹', 'invDef', [1, 2]],
+    ],
+  },
+  {
+    id: 'z7-linear', lesson: 2, level: 2, zmod: 7, source: { he: 'שיעור 2, ℤₚ שדה', en: 'Lesson 2, ℤₚ is a field' },
+    title: { he: 'ב-ℤ₇: פותרים 3x + 4 = 0', en: 'In ℤ₇: solving 3x + 4 = 0' },
+    text: { he: 'ב-ℤ₇ הוכיחו: אם 3x + 4 = 0, אז x = 1.', en: 'In ℤ₇ prove: if 3x + 4 = 0, then x = 1.' },
+    givens: ['3x + 4 = 0'], goal: 'x = 1',
+    uses: [...THMS, ...ZN],
+    hint: { he: 'ב-ℤ₇: 3·5 = 1, כלומר 5 הוא ההפכי של 3. כפלו את שני האגפים ב-5.',
+      en: 'In ℤ₇: 3·5 = 1, so 5 is the inverse of 3. Multiply both sides by 5.' },
+    model: [
+      ['3x + 4 = 0', 'given', []],
+      ['5·(3x + 4) = 5·0', 'mulBoth', [1]],
+      ['x + 6 = 0', 'ax9', [2]],
+      ['x + 6 + 1 = 0 + 1', 'addBoth', [3]],
+    ],
+  },
+  {
+    id: 'z12-not-field', lesson: 2, level: 2, zmod: 12, assume: true, source: { he: 'שיעור 2, דוגמה: ℤ₁₂', en: 'Lesson 2, example: ℤ₁₂' },
+    title: { he: 'ℤ₁₂ אינו שדה', en: 'ℤ₁₂ is not a field' },
+    text: { he: 'הוכיחו בשלילה ש-ℤ₁₂ אינו שדה: הניחו שאקסיומות השדה מתקיימות ב-ℤ₁₂, והגיעו לסתירה (⊥).',
+      en: 'Prove by contradiction that ℤ₁₂ is not a field: assume the field axioms hold in ℤ₁₂, and reach a contradiction (⊥).' },
+    givens: [], goal: '⊥',
+    uses: [...THMS, ...ZN],
+    hint: { he: 'ב-ℤ₁₂: 3·4 = 0. בשדה אין מחלקי אפס, אבל 3 ≠ 0 וגם 4 ≠ 0.',
+      en: 'In ℤ₁₂: 3·4 = 0. A field has no zero divisors, but 3 ≠ 0 and 4 ≠ 0.' },
+    model: [
+      ['3·4 = 0', 'evalZn', []],
+      ['3 = 0 ∨ 4 = 0', 'noZeroDiv', [1]],
+      ['3 ≠ 0', 'evalZn', []],
+      ['4 = 0', 'elim', [2, 3]],
+      ['4 ≠ 0', 'evalZn', []],
+      ['⊥', 'contra', [4, 5]],
+    ],
+  },
 ];
 
 // The reasons allowed in a question: logic, the axioms, the tools of its level, and the claims
@@ -274,5 +422,6 @@ const RAW = [
 export const QUESTIONS = RAW.map((q) => ({
   ...q,
   level: q.level || 1,
+  lesson: q.lesson || 1,
   allowed: [...BASIC, ...LEVELS[q.level || 1].tools, ...(q.uses || [])],
 }));

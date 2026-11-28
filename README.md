@@ -41,9 +41,20 @@ Run it again after any of these change, and commit the JSON.
 
 ## The proof game (pilot)
 
-`linear-algebra/#/play`: fifteen proofs in a field (lesson 1, exercise sheet 1, quiz 1 and a few
-extra questions), solved in a claim | reason table that is checked row by row as the student
-types.
+`linear-algebra/#/play`: proofs in a field, by lesson, solved in a claim | reason table that is
+checked row by row as the student types.
+
+- Lesson 1: the field axioms (lesson 1, exercise sheet 1, quiz 1 and a few extra questions).
+- Lesson 2: the characteristic in any field (1 + 1 = 0 ⇒ a + a = 0, −a = a, (a + b)² = a² + b²;
+  1 + 1 + 1 = 0 ⇒ (a + b)³ = a³ + b³; 6·1 = 0 ⇒ 2·1 = 0 or 3·1 = 0), and questions set in ℤₙ
+  (`zmod: n`): −2 = 3 and 2⁻¹ = 3 in ℤ₅, solving 3x + 4 = 0 in ℤ₇, and ℤ₁₂ is not a field
+  (`assume: true`: assume the field axioms, reach ⊥).
+  - In ℤₙ the reason "calculation in ℤₙ" checks equations and inequations between numbers built
+    with + and · (Lean: `decide`); − and ⁻¹ are not read off a table but come from the axioms.
+  - With the help "order and simplification" on, sums and products of numbers are also calculated
+    mod n as bookkeeping (Lean: `ring_nf <;> reduce_mod_char`), and the row says so.
+  - In Lean, F is `ZMod n` (a `local notation`); for prime n its field axioms come from Mathlib.
+  - A contradiction is the claim ⊥ (type ⊥ or סתירה), from rows x = y and x ≠ y.
 
 Each question has a level, set by the `level` field in `questions.js`:
 

@@ -2,7 +2,7 @@
 //
 // Terms:  { k: 'var', n }  { k: '0' }  { k: '1' }  { k: '+', a, b }  { k: '*', a, b }
 //         { k: "neg", a }  { k: "inv", a }  { k: "num", v } (a numeral 2, 3, …)
-// Claims: { k: '=', a, b }  { k: '≠', a, b }  { k: 'or', a, b }
+// Claims: { k: '=', a, b }  { k: '≠', a, b }  { k: 'or', a, b }  { k: 'false' } (a contradiction, ⊥)
 // Pattern variables (in laws): { k: 'pv', n }.
 //
 // Notation follows the course: a − b means a + (−b), a² means a·a, ab means a·b,
@@ -35,6 +35,15 @@ function tokenize(src) {
     if ((m = rest.match(/^(⁻¹|\^\s*[({]?\s*-\s*1\s*[)}]?)/))) { out.push({ t: 'inv', i }); i += m[0].length; continue; }
     if ((m = rest.match(/^(²|\^\s*[({]?\s*2\s*[)}]?)/))) { out.push({ t: 'sq', i }); i += m[0].length; continue; }
     if ((m = rest.match(/^(³|\^\s*[({]?\s*3\s*[)}]?)/))) { out.push({ t: 'cube', i }); i += m[0].length; continue; }
+    // Other powers a^k (k ≥ 4, up to 12) and the superscripts ⁴ … ⁹.
+    if ((m = rest.match(/^\^\s*[({]?\s*(\d+)\s*[)}]?/))) {
+      const k = Number(m[1]);
+      if (k < 1 || k > 12) throw new ParseError('powers from 1 to 12 only', i);
+      out.push({ t: 'pow', k, i }); i += m[0].length; continue;
+    }
+    if ((m = rest.match(/^[⁴⁵⁶⁷⁸⁹]/))) { out.push({ t: 'pow', k: '⁴⁵⁶⁷⁸⁹'.indexOf(m[0]) + 4, i }); i++; continue; }
+    // A contradiction: ⊥, סתירה, or "false".
+    if ((m = rest.match(/^(⊥|סתירה|false(?![a-z])|contradiction)/i))) { out.push({ t: 'false', i }); i += m[0].length; continue; }
     if ((m = rest.match(/^(≠|!=|=\/=|\/=|<>|=!)/))) { out.push({ t: 'ne', i }); i += m[0].length; continue; }
     // "or": ∨, או, or, ||, |, \/, and a lone v or V between two equations (a = 1 v a = −1).
     if ((m = rest.match(/^(∨|או|\|\||\||\\\/|or(?=[\s(]|$))/i)) || (loneV(s, i, out) && (m = [c]))) {
@@ -71,6 +80,8 @@ export const add = (a, b) => ({ k: '+', a, b });
 export const mul = (a, b) => ({ k: '*', a, b });
 export const neg = (a) => ({ k: 'neg', a });
 export const inv = (a) => ({ k: 'inv', a });
+// a^k as a·(a·(…·a)), as the course defines a² := a·a and a³ := a·a².
+const power = (e, k) => (k === 1 ? e : mul(e, power(e, k - 1)));
 
 function parser(tokens) {
   let p = 0;
@@ -98,6 +109,7 @@ function parser(tokens) {
       if (t === 'inv') { next(); e = inv(e); }
       else if (t === 'sq') { next(); e = mul(e, e); }
       else if (t === 'cube') { next(); e = mul(e, mul(e, e)); }
+      else if (t === 'pow') { const { k } = next(); e = power(e, k); }
       else return e;
     }
   }
@@ -129,6 +141,7 @@ function parser(tokens) {
     throw new ParseError('expected "=" or "≠"', peek().i);
   }
   function claim() {
+    if (peek().t === 'false') { next(); return { k: 'false' }; }
     let e = rel();
     while (peek().t === 'or') { next(); e = { k: 'or', a: e, b: rel() }; }
     return e;
@@ -171,6 +184,15 @@ function parseClaimOrTerm(src) {
 
 const isAtomic = (e) => ["var", "pv", "0", "1", "num"].includes(e.k);
 
+const SUP = ['', '', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+// k when e is a·(a·(…·a)) with k factors a (k ≥ 2), else 0.
+function powerOf(e) {
+  if (e.k !== '*') return 0;
+  if (same(e.a, e.b)) return 2;
+  const k = powerOf(e.b);
+  return k && same(e.a, e.b.a) ? k + 1 : 0;
+}
+
 /** Unicode, the way the course writes it. */
 export function show(e) {
   switch (e.k) {
@@ -191,6 +213,12 @@ export function show(e) {
       return `${l} + ${r}`;
     }
     case '*': {
+      // a·(a·(…·a)) is the power aᵏ (a² := a·a, a³ := a·a², as in the course).
+      const k = powerOf(e);
+      if (k > 1) {
+        const base = isAtomic(e.a) ? show(e.a) : `(${show(e.a)})`;
+        return `${base}${k <= 9 ? SUP[k] : `^${k}`}`;
+      }
       const l = e.a.k === '+' || e.a.k === 'neg' ? `(${show(e.a)})` : show(e.a);
       const r = e.b.k === '+' || e.b.k === '*' || e.b.k === 'neg' ? `(${show(e.b)})` : show(e.b);
       return `${l}·${r}`;
@@ -198,6 +226,7 @@ export function show(e) {
     case '=': return `${show(e.a)} = ${show(e.b)}`;
     case '≠': return `${show(e.a)} ≠ ${show(e.b)}`;
     case 'or': return `${show(e.a)} ∨ ${show(e.b)}`;
+    case 'false': return '⊥';
     default: throw new Error(`show: ${e.k}`);
   }
 }
@@ -216,6 +245,7 @@ export function lean(e) {
     case '=': return `(${lean(e.a)} = ${lean(e.b)})`;
     case '≠': return `(${lean(e.a)} ≠ ${lean(e.b)})`;
     case 'or': return `(${lean(e.a)} ∨ ${lean(e.b)})`;
+    case 'false': return 'False';
     default: throw new Error(`lean: ${e.k}`);
   }
 }

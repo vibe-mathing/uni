@@ -84,13 +84,13 @@ function monomials(atomKeys, d) {
 
 /**
  * Find integers cⱼ and monomials mⱼ with target = Σ cⱼ mⱼ hyps[iⱼ]. Tries multipliers of degree
- * 0, then 1, then 2. Returns { terms: [{ c, mono, hyp }] }, or { rational: true } if only a
+ * 0, then 1, 2 and 3. Returns { terms: [{ c, mono, hyp }] }, or { rational: true } if only a
  * solution with fractions exists (division by a number), or null.
  */
 export function combination(target, hyps, atomKeys) {
   if (!target.size) return { terms: [] };
   let rationalOnly = false;
-  for (const d of [0, 1, 2]) {
+  for (const d of [0, 1, 2, 3]) {
     const monos = monomials(atomKeys, d);
     const cols = [];
     hyps.forEach((h, i) => { for (const m of monos) cols.push({ hyp: i, mono: m, poly: pmul(h, new Map([[m, 1n]])) }); });
