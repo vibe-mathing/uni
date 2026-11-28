@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './parameter-expressions.mjs';
 import { systems, uniqueSystem, planeSystem, number, operated, reduced, checkSet } from '../linear-algebra/game/gaussian.js';
 import { parameterSystem, parameterMatrix, readyForCases, checkParameterCase } from '../linear-algebra/game/parameter.js';
 

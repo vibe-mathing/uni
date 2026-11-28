@@ -2,6 +2,7 @@ import { L, esc } from '../../assets/js/shell.js';
 import { systems, uniqueSystem, planeSystem, number, operated, reduced, checkSet } from './gaussian.js';
 import { parameterSystem, parameterMatrix, readyForCases } from './parameter.js';
 import { parameterAnswer, checkParameterAnswer, parameterResult, insertParameterSymbol } from './parameter-answer.js';
+import { solutionForm, solutionResult as parameterSolutionResult, checkSolutionAnswer, focusSolutionInput, advanceSolutionInput } from './parameter-solution-form.js';
 
 export const eliminations = [
   { id: 'ex3-5c', sheet: 'ex3', part: '5ג', systems,
@@ -20,7 +21,16 @@ export const eliminations = [
 const t = (he, en) => L({ he, en });
 const storageKey = exercise => `uni.la.elimination.${exercise.id}.v1`;
 function read(exercise) {
-  try { return JSON.parse(localStorage.getItem(storageKey(exercise))); } catch { return null; }
+  try {
+    const state = JSON.parse(localStorage.getItem(storageKey(exercise)));
+    const part = state?.parts?.[0];
+    if (exercise.systems[0].parameter && part?.solved && part.classified === undefined) {
+      // In the original 4d exercise, submitting the classification finished the exercise.
+      part.classified = !checkParameterAnswer(part.values);
+      part.solved = false;
+    }
+    return state;
+  } catch { return null; }
 }
 export function eliminationLink(exercise) {
   const saved = read(exercise);
@@ -123,16 +133,18 @@ export function bindElimination(root, exercise) {
     const next = paired ? button('switch', i === 0 ? t('המשך למערכת השנייה','Continue to the second system') : t('בחזרה למערכת המקורית','Review original system'))
       : `<a class="btn-ghost" href="#/lesson/3?section=gaussian-elimination">${t('בחזרה לשיעור 3','Back to Lesson 3')}</a>`;
     const instructions = s.parameter
-      ? t('הפרמטר a ממשי. דרגו את המטריצה לצורה משולשת בעזרת פעולות שורה עם סקלרים מספריים. קבעו לאילו ערכים של a יש פתרון יחיד, לאילו אין פתרון ולאילו יש אינסוף פתרונות.',
-          'The parameter a is real. Use row operations with numeric scalars to reach upper triangular form. Determine when the system has one solution, no solution, or infinitely many solutions.')
+      ? t('הפרמטר a ממשי. דרגו את המטריצה לצורה משולשת בעזרת פעולות שורה עם סקלרים מספריים. סווגו את מספר הפתרונות לפי a, ואז כתבו את הפתרון היחיד ואת קבוצת הפתרונות במקרה האינסופי.',
+          'The parameter a is real. Use row operations with numeric scalars to reach upper triangular form. Classify the number of solutions by a, then give the unique solution and the full solution set for the infinite case.')
       : t('דרגו את המטריצה המורחבת מעל ℝ לצורה מדורגת קנונית ומצאו את קבוצת הפתרונות.', 'Reduce the augmented matrix over ℝ to reduced row echelon form and find the solution set.');
     let controls;
     if (complete) {
-      const success = s.parameter ? t('שלושת המקרים נכונים.', 'All three cases are correct.')
+      const success = s.parameter ? t('הסיווג ושני הפתרונות נכונים.', 'Your classification and both solution descriptions are correct.')
         : i === 0 ? t('קבוצת הפתרונות נכונה.', 'Correct solution set.') : t('שתי המערכות נפתרו.', 'Both systems solved.');
-      controls = `<p class="elim-success">✓ ${success}</p>${s.parameter ? parameterResult(p.values) : solutionResult()}${next}`;
+      controls = `<p class="elim-success">✓ ${success}</p>${s.parameter ? parameterResult(p.values) + parameterSolutionResult(p.values) : solutionResult()}${next}`;
     } else if (!ready) {
       controls = `<button class="btn">${t('בדיקת המטריצה','Check matrix')}</button>`;
+    } else if (s.parameter && p.classified) {
+      controls = `<p class="elim-success">✓ ${t('שלושת המקרים נכונים.', 'All three cases are correct.')}</p>${parameterResult(p.values)}${solutionForm(p.values)}`;
     } else if (doneReducing) {
       controls = s.parameter ? parameterAnswer(p.values) : answerForm();
     } else {
@@ -144,13 +156,13 @@ export function bindElimination(root, exercise) {
       <form novalidate><h3${ready && !doneReducing ? ' hidden' : ''}>${ready ? t('המטריצה הנוכחית','Current matrix') : t('הזינו את המטריצה המורחבת','Enter the augmented matrix')}</h3>
       ${ready && !doneReducing ? '' : table(m, ready ? [] : [0,1,2])}
       ${p.steps.length ? `<details><summary>${t('פעולות שבוצעו','Operation history')} (${p.steps.length})</summary><ol>${p.steps.map(op => `<li><bdi dir="ltr">${esc(notation(op))}</bdi></li>`).join('')}</ol></details>` : ''}
-      ${p.steps.length && !complete ? button('undo', t('ביטול הפעולה האחרונה','Undo last operation')) : ''}
+      ${p.steps.length && !complete && !p.classified ? button('undo', t('ביטול הפעולה האחרונה','Undo last operation')) : ''}
       ${controls}
       <p role="status" class="elim-feedback"></p></form>`;
     if (focus) (root.querySelector('form [data-kind], form [data-key], form select, form .btn, .elim-success ~ button, .elim-success ~ a') || root.querySelector('h2')).focus();
   }
   function feedback(message, input) {
-    const messageBox = input?.closest('fieldset')?.querySelector('[data-param-error]') || root.querySelector('[role="status"]');
+    const messageBox = input?.closest('[data-expression-field], fieldset')?.querySelector('[data-param-error]') || root.querySelector('[role="status"]');
     messageBox.textContent = message;
     if (input) { input.setAttribute('aria-invalid','true'); input.focus(); }
   }
@@ -181,7 +193,7 @@ export function bindElimination(root, exercise) {
       root.querySelector('[data-formula]').textContent = notation(part().op);
     } else return;
     target.removeAttribute('aria-invalid');
-    const inlineError = target.closest('fieldset')?.querySelector('[data-param-error]');
+    const inlineError = target.closest('[data-expression-field], fieldset')?.querySelector('[data-param-error]');
     if (inlineError) inlineError.textContent = '';
     root.querySelector('[role="status"]').textContent = '';
     save();
@@ -194,6 +206,10 @@ export function bindElimination(root, exercise) {
     save(); draw();
     root.querySelector(`[data-control="${key}"]`)?.focus();
   };
+  if (exercise.systems[0].parameter) {
+    root.addEventListener('focusin', ({target}) => focusSolutionInput(target));
+    root.onkeydown = advanceSolutionInput;
+  }
   root.onclick = e => {
     const symbol = e.target.closest('[data-parameter-symbol]');
     if (symbol) { insertParameterSymbol(symbol); return; }
@@ -232,8 +248,13 @@ export function bindElimination(root, exercise) {
         p.ready = true;
       } else if (readyForAnswer(m)) {
         if (system().parameter) {
-          const error = checkParameterAnswer(p.values);
+          const error = p.classified ? checkSolutionAnswer(p.values) : checkParameterAnswer(p.values);
           if (error) return feedback(error.message, root.querySelector(`[data-key="${error.key}"], [data-control="${error.key}"]`));
+          if (!p.classified) {
+            p.classified = true;
+            save(); draw(true);
+            return;
+          }
         } else {
           const error = checkSet(m, value('solutionKind'), vectorValues('p'), vectorValues('v'), vectorValues('w'));
           if (error) return feedback(t(...errors[error]));
