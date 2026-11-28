@@ -19,6 +19,7 @@ import {
   parseLaw, show, lean, same, positions, match, inst, diffPositions, abstractAt, vars, hasNum,
 } from './expr.js';
 import { eqPoly, combination, leanCombination } from './poly.js';
+import { connect, usesOf, unflat } from './multi.js';
 
 const L = (s) => parseLaw(s);
 const law = (l, r, leanFn, cond) => ({ l: L(l), r: L(r), lean: leanFn, cond });
@@ -473,21 +474,78 @@ function checkCalc(claim, rows, ctx) {
 
 // ---------- entry points ----------
 
+// ---------- several laws in one row ----------
+
+// Commutativity and associativity: free from level 2 on, so they are never counted.
+const AC_LAWS = new Set(['ax1', 'ax2', 'ax5', 'ax6']);
+const reasonName = (id, l) => (l === 'he' ? REASON[id].he : REASON[id].en);
+
+function checkLawsRow(ids, claim, rows, opts) {
+  const reasons = ids.map((id) => REASON[id]);
+  if (ids.length > 1 && reasons.some((r) => r.kind !== 'law')) {
+    return no('כלל היסק או טענה עם תנאים (כמו צמצום או הגדרת הנגדי) עומדים לבד בשורה. בשורה אחת אפשר לצרף רק חוקים: אקסיומות וזהויות שהוכחו.',
+      'An inference rule or a claim with conditions (like cancellation) stands alone in its row. Only laws (axioms and proved identities) can share a row.');
+  }
+  const max = opts.perRow || 3;
+  if (ids.length > max) {
+    return no(`בשורה אחת אפשר לבחור עד ${max} חוקים. פצלו לשתי שורות.`, `A row may list at most ${max} laws. Split it into two rows.`);
+  }
+  const laws = ids.filter((id) => !AC_LAWS.has(id)).map((id) => ({ id, uses: usesOf(REASON[id]) }));
+  const neRows = rows.filter((r) => r.claim.k === '≠');
+  const main = rows.filter((r) => r.claim.k !== '≠');
+  if (main.length > 1) return no('חוקים מופעלים על שורה אחת לכל היותר.', 'Laws apply to at most one row.');
+  const ctx = { neRows, missingCond: null };
+  const attempt = (ls) => {
+    if (main.length) {
+      const p = connect(main[0].claim, claim, ls, ctx);
+      return p && (p === 'rfl' ? main[0].name : `Eq.mp (${p}) ${main[0].name}`);
+    }
+    return claim.k === '=' ? connect(claim.a, claim.b, ls, ctx) : null;
+  };
+  const res = attempt(laws);
+  if (res) return ok(res);
+  // Every listed law must be used: say which one the row does not need.
+  for (let i = 0; laws.length > 1 && i < laws.length; i++) {
+    if (attempt(laws.filter((_, j) => j !== i))) {
+      return no(`הטענה מתקבלת גם בלי "${reasonName(laws[i].id, 'he')}". כל חוק שנבחר צריך להיות בשימוש: הסירו אותו.`,
+        `The claim follows without "${reasonName(laws[i].id, 'en')}". Every law listed must be used: remove it.`);
+    }
+  }
+  if (ctx.missingCond) {
+    const c = show(unflat(ctx.missingCond));
+    return no(`כדי להשתמש בקיום הפכי צריך לציין שורה שבה ${c} ≠ 0.`, `To use the inverse axiom, cite a row with ${c} ≠ 0.`);
+  }
+  const what = main.length ? { he: 'מהשורה שצוינה', en: 'from the cited row' } : { he: 'מהאגף השמאלי', en: 'from the left side' };
+  return no(`הטענה לא מתקבלת ${what.he} כשמפעילים כל חוק שנבחר פעם אחת בדיוק (סדר וסוגריים חופשיים).`,
+    `The claim does not follow ${what.en} by applying each listed law exactly once (order and brackets are free).`);
+}
+
 /**
- * Check one row. `claim` is parsed; `reasonId` one of REASONS; `rows` the cited earlier rows as
- * `{ name, claim }`; `givens` the question's givens as `{ name, claim }`.
+ * Check one row. `claim` is parsed; `reasonId` one of REASONS, or several law ids joined by
+ * commas; `rows` the cited earlier rows as `{ name, claim }`; `givens` the question's givens as
+ * `{ name, claim }`. `mode` is the Lean context ('axioms' or 'field'), or
+ * `{ ctx, multi, perRow }`: with `multi`, a row may list up to `perRow` laws and order and
+ * brackets are free.
  */
-export function checkStep(claim, reasonId, rows, givens, ctx = 'axioms') {
-  const reason = REASON[reasonId];
-  if (!reason) return no('בחרו נימוק.', 'Choose a reason.');
+export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
+  const opts = typeof mode === 'string' ? { ctx: mode } : { ctx: 'axioms', ...mode };
+  const { ctx } = opts;
+  const ids = String(reasonId || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const reason = REASON[ids[0]];
+  if (!reason || ids.some((id) => !REASON[id])) return no('בחרו נימוק.', 'Choose a reason.');
+  if (ids.length > 1 && !opts.multi) {
+    return no('בשאלה הזאת כל שורה היא צעד אחד: נימוק אחד בשורה.', 'In this question each row is one step: one reason per row.');
+  }
   if (ctx !== 'field' && hasNum(claim)) {
     return no('מספרים כמו 2 ו-3 מופיעים רק בשלב 3 (חשבון). כאן כותבים 1 + 1.',
       'Numbers like 2 and 3 appear only at level 3 (computation). Here write 1 + 1.');
   }
-  const res = checkOriented(reason, claim, rows, givens, ctx);
+  const multi = ids.length > 1 || (opts.multi && reason.kind === 'law');
+  const run = (c) => (multi ? checkLawsRow(ids, c, rows, opts) : checkOriented(reason, c, rows, givens, ctx));
+  const res = run(claim);
   // An equation may be written either way round: x = y and y = x are the same statement (so are x ≠ y and y ≠ x).
-  if (!res.ok && (claim.k === '=' || claim.k === '≠') && reason.kind !== 'symm') {
-    const swapped = checkOriented(reason, { k: claim.k, a: claim.b, b: claim.a }, rows, givens, ctx);
+  if (!res.ok && (claim.k === '=' || claim.k === '≠') && reason.kind !== 'symm' && !(multi && !rows.length)) {
+    const swapped = run({ k: claim.k, a: claim.b, b: claim.a });
     if (swapped.ok) return ok(`(${swapped.lean}).symm`);
   }
   return res;
@@ -545,13 +603,13 @@ export function exportLean(thmName, givens, goal, steps, finish, ctx = 'axioms')
       '    (h : LinAlg.FieldAxioms F) (hneg : ∀ x : F, x + -x = 0) (hinv : ∀ x : F, x ≠ 0 → x * x⁻¹ = 1)',
       `    ${binders} :`,
       `    ${lean(goal)} := by`,
-      // Rearranging (ac_rfl) needs + and · known to be associative and commutative.
-      ...(steps.some((s) => s.lean.includes('ac_rfl')) ? [
-        '  have : Std.Associative (α := F) (· + ·) := ⟨h.add_assoc⟩',
-        '  have : Std.Commutative (α := F) (· + ·) := ⟨h.add_comm⟩',
-        '  have : Std.Associative (α := F) (· * ·) := ⟨h.mul_assoc⟩',
-        '  have : Std.Commutative (α := F) (· * ·) := ⟨h.mul_comm⟩',
-      ] : []),
     ];
-  return [...head, ...lines, `  exact ${finish}`].join('\n');
+  // Free order and brackets (ac_rfl) need + and · known to be associative and commutative.
+  const ac = steps.some((s) => s.lean.includes('ac_rfl')) ? [
+    '  have : Std.Associative (α := F) (· + ·) := ⟨h.add_assoc⟩',
+    '  have : Std.Commutative (α := F) (· + ·) := ⟨h.add_comm⟩',
+    '  have : Std.Associative (α := F) (· * ·) := ⟨h.mul_assoc⟩',
+    '  have : Std.Commutative (α := F) (· * ·) := ⟨h.mul_comm⟩',
+  ] : [];
+  return [...head, ...ac, ...lines, `  exact ${finish}`].join('\n');
 }

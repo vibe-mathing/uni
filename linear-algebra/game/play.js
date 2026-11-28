@@ -1,7 +1,7 @@
 // The play screen: a claim | reason table that is checked row by row as the student types.
 import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
-import { QUESTIONS, LEVELS, ctxOf } from './questions.js';
+import { QUESTIONS, LEVELS, ctxOf, modeOf } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
 const T = {
@@ -13,10 +13,15 @@ const T = {
     en: 'Build a proof in a claim | reason table. Each row is one step: an axiom, a definition or a claim already proved, applied once, or a rule of inference such as transitivity. Every row is checked at once, by the same rules Lean uses to check the proof.',
   },
   levelText: {
-    1: { he: 'כל צעד הוא הפעלה אחת של אקסיומה או של טענה שהוכחה.', en: 'Every step is one application of an axiom or of a proved claim.' },
-    2: { he: 'נוסף הכלי "סידור מחדש": שינוי סדר וסוגריים בסכומים ובמכפלות בשורה אחת.', en: 'Adds the tool "rearranging": changing order and brackets of sums and products in one row.' },
-    3: { he: 'נוסף הכלי "חשבון": פתיחת סוגריים, כינוס איברים ושימוש בשורות קודמות בשורה אחת. מותר לכתוב מספרים 2, 3, …', en: 'Adds the tool "computation": expanding, collecting terms and using earlier rows in one row. Numbers 2, 3, … are allowed.' },
+    1: { he: 'הוכחה מלאה: כל שורה היא צעד אחד, אקסיומה אחת או טענה אחת שמופעלת פעם אחת.', en: 'A full proof: each row is one step, one axiom or claim applied once.' },
+    2: { he: 'בשורה אחת אפשר לבחור עד 3 חוקים (אקסיומות וזהויות שהוכחו). כל חוק שנבחר מופעל פעם אחת בדיוק; כדי להפעיל חוק פעמיים בוחרים אותו פעמיים. סדר וסוגריים (חילוף וקיבוץ) חופשיים. כללי היסק וטענות עם תנאים (צמצום, הגדרת הנגדי, אין מחלקי אפס) עומדים לבד בשורה.',
+      en: 'A row may list up to 3 laws (axioms and proved identities). Each law listed is applied exactly once; to apply a law twice, list it twice. Order and brackets (commutativity, associativity) are free. Inference rules and claims with conditions (cancellation, definition of the negative, no zero divisors) stand alone in their row.' },
+    3: { he: 'כמו בשלב 2, ונוסף הכלי "חשבון": פתיחת סוגריים, כינוס איברים ושימוש בשורות קודמות בשורה אחת. מותר לכתוב מספרים 2, 3, …',
+      en: 'As at level 2, plus the tool "computation": expanding, collecting terms and using earlier rows in one row. Numbers 2, 3, … are allowed.' },
   },
+  addLaw: { he: '+ חוק', en: '+ law' },
+  addLawTitle: { he: 'הוספת חוק נוסף לשורה הזאת', en: 'Add another law to this row' },
+  removeLaw: { he: '— הסרת החוק —', en: '— remove this law —' },
   given: { he: 'נתון', en: 'Given' },
   nothingGiven: { he: 'אין נתונים מעבר לאקסיומות.', en: 'Nothing is given beyond the axioms.' },
   prove: { he: 'צריך להוכיח', en: 'To prove' },
@@ -75,6 +80,8 @@ const solvedKey = (id) => `uni.la.solved.${id}`;
 export const gameForPart = (sheet, part) => QUESTIONS.find((q) => q.sheet === sheet && q.part === part);
 
 const mathSpan = (claim) => `<span class="mathx" dir="ltr">${esc(show(claim))}</span>`;
+// The names of a row's reasons: 'ax9,ax3,ax3' → "Distributivity (9) + Additive identity (3) + …".
+const reasonText = (rid) => rid.split(',').filter(Boolean).map((x) => (lang() === 'he' ? REASON[x].he : REASON[x].en)).join(' + ');
 // A given or the goal, as a button that types it into the row being edited.
 const insBtn = (claim) => `<button type="button" class="g-ins" data-ins="${esc(show(claim))}">${mathSpan(claim)}</button>`;
 
@@ -168,7 +175,7 @@ export function viewPlay(id) {
       <div id="g-done" hidden></div>
     </div>
     <details class="aside" style="margin-top:18px"><summary>${esc(L(T.model))}</summary>
-      <ol class="model">${q.model.map(([c, r, cited]) => `<li>${mathSpan(parseClaim(c))} — ${esc(lang() === 'he' ? REASON[r].he : REASON[r].en)}${cited.length ? ` (${cited.join(', ')})` : ''}</li>`).join('')}</ol>
+      <ol class="model">${q.model.map(([c, r, cited]) => `<li>${mathSpan(parseClaim(c))} — ${esc(reasonText(r))}${cited.length ? ` (${cited.join(', ')})` : ''}</li>`).join('')}</ol>
       <button type="button" class="btn-ghost" data-act="model">${esc(L(T.loadModel))}</button>
     </details>
     <div class="pager">
@@ -188,16 +195,28 @@ export function bindPlay(root, id) {
   const box = root.querySelector('#g-rows');
   const done = root.querySelector('#g-done');
 
-  const options = () => {
-    const groups = ['tool', 'logic', 'axiom', 'theorem'];
-    return `<option value="">${esc(L(T.pick))}</option>` + groups.map((g) => {
-      const rs = q.allowed.map((r) => REASON[r]).filter((r) => r.group === g);
-      return `<optgroup label="${esc(L(T.groups[g]))}">${rs.map((r) =>
-        `<option value="${r.id}" title="${esc(L(r.st))}">${esc(lang() === 'he' ? r.he : r.en)}</option>`).join('')}</optgroup>`;
+  const mode = modeOf(q);
+  const isLaw = (rid) => REASON[rid]?.kind === 'law';
+  // The first reason of a row may be anything allowed; the extra ones (from level 2) only laws.
+  const options = (lawsOnly) => {
+    const groups = lawsOnly ? ['axiom', 'theorem'] : ['tool', 'logic', 'axiom', 'theorem'];
+    return `<option value="">${esc(L(lawsOnly ? T.removeLaw : T.pick))}</option>` + groups.map((g) => {
+      const rs = q.allowed.map((r) => REASON[r]).filter((r) => r.group === g && (!lawsOnly || r.kind === 'law'));
+      return rs.length ? `<optgroup label="${esc(L(T.groups[g]))}">${rs.map((r) =>
+        `<option value="${r.id}" title="${esc(L(r.st))}">${esc(lang() === 'he' ? r.he : r.en)}</option>`).join('')}</optgroup>` : '';
     }).join('');
   };
+  // A row's reasons: 'ax9,ax3,ax3'; an empty slot is a law select not chosen yet.
+  const slotsOf = (r) => (r.reason || '').split(',');
+  const reasonCell = (r, i) => {
+    const slots = slotsOf(r);
+    const canAdd = mode.multi && slots.length < mode.perRow && slots.every((x) => isLaw(x));
+    return `<div class="g-reasons">${slots.map((_, k) =>
+      `<select aria-label="${esc(L(T.reason))} ${i + 1}${k ? `.${k + 1}` : ''}" data-f="reason" data-k="${k}">${options(k > 0)}</select>`).join('')}
+      ${canAdd ? `<button type="button" class="g-addlaw" data-act="addLaw" title="${esc(L(T.addLawTitle))}">${esc(L(T.addLaw))}</button>` : ''}</div>`;
+  };
 
-  function drawRows(focusIndex) {
+  function drawRows(focusIndex, focusReason) {
     box.innerHTML = rows.map((r, i) => `
       <div class="g-row" data-i="${i}">
         <span class="g-n">${i + 1}</span>
@@ -205,15 +224,21 @@ export function bindPlay(root, id) {
           <input type="text" dir="ltr" spellcheck="false" autocomplete="off" aria-label="${esc(L(T.claim))} ${i + 1}" value="${esc(r.claim)}" data-f="claim">
           <div class="g-preview" dir="ltr"></div>
         </div>
-        <select aria-label="${esc(L(T.reason))} ${i + 1}" data-f="reason">${options()}</select>
+        ${reasonCell(r, i)}
         <input type="text" dir="ltr" class="g-cite" inputmode="numeric" aria-label="${esc(L(T.rows))} ${i + 1}" value="${esc(r.cited)}" data-f="cited" placeholder="—">
         <div class="g-status-wrap"><span class="g-status" aria-live="polite"></span>
           <button type="button" class="g-del" data-act="del" aria-label="${esc(L(T.del))} ${i + 1}" title="${esc(L(T.del))}">×</button></div>
         <div class="g-msg"></div>
       </div>`).join('');
-    box.querySelectorAll('.g-row').forEach((el, i) => { el.querySelector('select').value = rows[i].reason; });
+    box.querySelectorAll('.g-row').forEach((el, i) => {
+      const slots = slotsOf(rows[i]);
+      el.querySelectorAll('select[data-f="reason"]').forEach((s, k) => { s.value = slots[k] || ''; });
+    });
     evaluate();
-    if (focusIndex != null) {
+    if (focusReason != null) {
+      const sels = box.querySelectorAll('.g-row')[focusReason]?.querySelectorAll('select[data-f="reason"]');
+      sels?.[sels.length - 1]?.focus();
+    } else if (focusIndex != null) {
       const el = box.querySelectorAll('.g-row')[focusIndex]?.querySelector('[data-f="claim"]');
       if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
     }
@@ -254,7 +279,7 @@ export function bindPlay(root, id) {
         }
         if (citeErr) res = { state: 'bad', msg: citeErr };
         else {
-          const c = checkStep(claim, r.reason, cited, givens, ctxOf(q));
+          const c = checkStep(claim, r.reason, cited, givens, modeOf(q));
           res = c.ok ? { state: 'ok', claim, lean: c.lean } : { state: 'bad', msg: L(c.msg) };
         }
       } else if (claim) res = { state: 'pending' };
@@ -297,9 +322,14 @@ export function bindPlay(root, id) {
   box.addEventListener('change', (e) => {
     if (e.target.tagName !== 'SELECT') return;
     const rowEl = e.target.closest('.g-row');
-    rows[+rowEl.dataset.i].reason = e.target.value;
+    const i = +rowEl.dataset.i;
+    const k = +e.target.dataset.k;
+    let slots = [...rowEl.querySelectorAll('select[data-f="reason"]')].map((s) => s.value);
+    if (k > 0 && !e.target.value) slots = slots.filter((_, j) => j !== k); // "remove this law"
+    if (!isLaw(slots[0])) slots = [slots[0]]; // a rule or a claim with conditions stands alone
+    rows[i].reason = slots.join(',');
     save();
-    evaluate();
+    drawRows(null, i);
   });
   // A new row starts as a copy of the row before it: most steps change only part of a claim.
   const addRow = () => {
@@ -336,6 +366,11 @@ export function bindPlay(root, id) {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (!act) return;
     if (act === 'add') addRow();
+    if (act === 'addLaw') {
+      const i = +e.target.closest('.g-row').dataset.i;
+      rows[i].reason += ',';
+      save(); drawRows(null, i);
+    }
     if (act === 'del') {
       const i = +e.target.closest('.g-row').dataset.i;
       rows.splice(i, 1);

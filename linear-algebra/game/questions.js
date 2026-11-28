@@ -9,14 +9,20 @@ const BASIC = [...LOGIC, ...AXIOMS];
 const THMS = ['cancelAdd', 'zeroAdd', 'mulOne', 'addMul', 'mulZero', 'negDef', 'negNeg', 'signs',
   'cancelMul', 'invDef', 'noZeroDiv', 'subZero'];
 
-// Each question has a level: 1 axioms only, 2 axioms + rearranging, 3 computation (a Mathlib field,
-// numerals allowed). The level is the teacher's choice, one field per question.
+// Each question has a level, the teacher's choice (one field per question):
+//   1  one step per row: one axiom or proved claim, applied once (the first question only);
+//   2  up to `perRow` laws per row (3 unless the question says otherwise), each applied exactly
+//      once; order and brackets are free;
+//   3  as 2, plus the computation tool and the numerals 2, 3, … (a Mathlib field in Lean).
+// A model solution's reason may list several laws: 'ax9,ax3,ax3'.
 export const LEVELS = {
-  1: { he: 'שלב 1 · אקסיומות', en: 'Level 1 · axioms', ctx: 'axioms', tools: [] },
-  2: { he: 'שלב 2 · אקסיומות וסידור מחדש', en: 'Level 2 · axioms and rearranging', ctx: 'axioms', tools: ['rearrange'] },
-  3: { he: 'שלב 3 · חשבון', en: 'Level 3 · computation', ctx: 'field', tools: ['rearrange', 'calc'] },
+  1: { he: 'שלב 1 · צעד אחד בשורה', en: 'Level 1 · one step per row', ctx: 'axioms', tools: [], multi: false },
+  2: { he: 'שלב 2 · עד 3 חוקים בשורה', en: 'Level 2 · up to 3 laws per row', ctx: 'axioms', tools: ['rearrange'], multi: true },
+  3: { he: 'שלב 3 · חשבון', en: 'Level 3 · computation', ctx: 'field', tools: ['rearrange', 'calc'], multi: true },
 };
 export const ctxOf = (q) => LEVELS[q.level || 1].ctx;
+/** How rows of this question are checked: the `mode` argument of checkStep. */
+export const modeOf = (q) => ({ ctx: ctxOf(q), multi: LEVELS[q.level || 1].multi, perRow: q.perRow || 3 });
 
 const RAW = [
   {
@@ -44,28 +50,21 @@ const RAW = [
     ],
   },
   {
-    id: 'zero-mul', source: { he: 'שיעור 1, המשפט על מחלקי אפס', en: 'Lesson 1, the zero-divisor theorem' },
+    id: 'zero-mul', level: 2, source: { he: 'שיעור 1, המשפט על מחלקי אפס', en: 'Lesson 1, the zero-divisor theorem' },
     title: { he: 'כפל באפס', en: 'Multiplying by zero' },
     text: { he: 'הוכיחו: לכל b ∈ F מתקיים 0·b = 0.', en: 'Prove: for every b ∈ F, 0·b = 0.' },
     givens: [], goal: '0·b = 0',
     uses: ['cancelAdd'],
-    hint: { he: 'כתבו 0 = 0 + 0, פתחו סוגריים, והשתמשו בצמצום בחיבור.',
-      en: 'Write 0 = 0 + 0, expand, and use cancellation for addition.' },
+    hint: { he: 'הראו ש-0·b + 0·b = 0·b + 0 (פילוג, ו-0 + 0 = 0), והשתמשו בצמצום בחיבור.',
+      en: 'Show that 0·b + 0·b = 0·b + 0 (distributivity, and 0 + 0 = 0), and use cancellation for addition.' },
     unlocks: 'mulZero',
     model: [
-      ['(0 + 0)·b = 0·b', 'ax3', []],
-      ['(0 + 0)·b = b·(0 + 0)', 'ax5', []],
-      ['b·(0 + 0) = b·0 + b·0', 'ax9', []],
-      ['b·0 + b·0 = 0·b + b·0', 'ax5', []],
-      ['0·b + b·0 = 0·b + 0·b', 'ax5', []],
-      ['0·b + 0·b = 0·b', 'trans', [1, 2, 3, 4, 5]],
-      ['0·b + 0 = 0·b', 'ax3', []],
-      ['0·b + 0·b = 0·b + 0', 'trans', [6, 7]],
-      ['0·b = 0', 'cancelAdd', [8]],
+      ['0·b + 0·b = 0·b + 0', 'ax9,ax3,ax3', []],
+      ['0·b = 0', 'cancelAdd', [1]],
     ],
   },
   {
-    id: 'neg-neg', sheet: 'ex1', part: '1ב', source: { he: 'תרגיל 1, שאלה 1ב', en: 'Sheet 1, question 1ב' },
+    id: 'neg-neg', level: 2, sheet: 'ex1', part: '1ב', source: { he: 'תרגיל 1, שאלה 1ב', en: 'Sheet 1, question 1ב' },
     title: { he: 'הנגדי של הנגדי', en: 'The negative of the negative' },
     text: { he: 'הוכיחו: ‎−(−a) = a.', en: 'Prove: −(−a) = a.' },
     givens: [], goal: '-(-a) = a',
@@ -73,25 +72,21 @@ const RAW = [
     hint: { he: 'הראו ש-(−a) + a = 0, והשתמשו בהגדרת הנגדי.', en: 'Show that (−a) + a = 0 and use the definition of the negative.' },
     unlocks: 'negNeg',
     model: [
-      ['a + (-a) = 0', 'ax4', []],
-      ['(-a) + a = a + (-a)', 'ax1', []],
-      ['(-a) + a = 0', 'trans', [2, 1]],
-      ['a = -(-a)', 'negDef', [3]],
+      ['(-a) + a = 0', 'ax4', []],
+      ['a = -(-a)', 'negDef', [1]],
     ],
   },
   {
-    id: 'neg-mul-neg', sheet: 'ex1', part: '1ג', source: { he: 'תרגיל 1, שאלה 1ג', en: 'Sheet 1, question 1ג' },
+    id: 'neg-mul-neg', level: 2, sheet: 'ex1', part: '1ג', source: { he: 'תרגיל 1, שאלה 1ג', en: 'Sheet 1, question 1ג' },
     title: { he: 'מכפלת שני נגדיים', en: 'The product of two negatives' },
     text: { he: 'הוכיחו: ‎(−a)·(−b) = a·b. מותר להשתמש בכללי הסימנים מהתרגול.',
       en: 'Prove: (−a)·(−b) = a·b. You may use the sign rules from the tutorial.' },
     givens: [], goal: '(-a)·(-b) = a·b',
     uses: ['cancelAdd', 'mulZero', 'negDef', 'negNeg', 'signs'],
-    hint: { he: 'הפעילו את כללי הסימנים פעמיים, ואז את הנגדי של הנגדי.', en: 'Apply the sign rules twice, then the negative of the negative.' },
+    hint: { he: 'כללי הסימנים פעמיים, ואז הנגדי של הנגדי: שלושה חוקים, שורה אחת.',
+      en: 'The sign rules twice, then the negative of the negative: three laws, one row.' },
     model: [
-      ['(-a)·(-b) = -(a·(-b))', 'signs', []],
-      ['-(a·(-b)) = -(-(a·b))', 'signs', []],
-      ['-(-(a·b)) = a·b', 'negNeg', []],
-      ['(-a)·(-b) = a·b', 'trans', [1, 2, 3]],
+      ['(-a)·(-b) = a·b', 'signs,signs,negNeg', []],
     ],
   },
   {
@@ -100,16 +95,13 @@ const RAW = [
     text: { he: 'הוכיחו: אם a ≠ 0 ו-a·b = a·c, אז b = c.', en: 'Prove: if a ≠ 0 and a·b = a·c, then b = c.' },
     givens: ['a ≠ 0', 'a·b = a·c'], goal: 'b = c',
     uses: ['cancelAdd', 'zeroAdd', 'mulOne', 'mulZero', 'negDef', 'negNeg', 'signs'],
-    hint: { he: 'כפלו את שני האגפים ב-a⁻¹ משמאל, וסדרו מחדש.', en: 'Multiply both sides by a⁻¹ on the left, and rearrange.' },
+    hint: { he: 'כפלו את שני האגפים ב-a⁻¹ משמאל.', en: 'Multiply both sides by a⁻¹ on the left.' },
     unlocks: 'cancelMul',
     model: [
       ['a ≠ 0', 'given', []],
       ['a·b = a·c', 'given', []],
       ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [2]],
-      ['(a·a⁻¹)·b = (a·a⁻¹)·c', 'rearrange', [3]],
-      ['1·b = 1·c', 'ax8', [4, 1]],
-      ['b = 1·c', 'ax7', [5]],
-      ['b = c', 'ax7', [6]],
+      ['b = c', 'ax8,ax7,ax7', [3, 1]],
     ],
   },
   {
@@ -121,11 +113,8 @@ const RAW = [
     hint: { he: 'הראו ש-(a + b) + ((−a) + (−b)) = 0, והשתמשו בהגדרת הנגדי.',
       en: 'Show that (a + b) + ((−a) + (−b)) = 0, and use the definition of the negative.' },
     model: [
-      ['(a + b) + ((-a) + (-b)) = (a + (-a)) + (b + (-b))', 'rearrange', []],
-      ['(a + b) + ((-a) + (-b)) = 0 + (b + (-b))', 'ax4', [1]],
-      ['(a + b) + ((-a) + (-b)) = 0 + 0', 'ax4', [2]],
-      ['(a + b) + ((-a) + (-b)) = 0', 'ax3', [3]],
-      ['(-a) + (-b) = -(a + b)', 'negDef', [4]],
+      ['(a + b) + ((-a) + (-b)) = 0', 'ax4,ax4,ax3', []],
+      ['(-a) + (-b) = -(a + b)', 'negDef', [1]],
     ],
   },
   {
@@ -134,16 +123,12 @@ const RAW = [
     text: { he: 'הוכיחו: ‎(a − b)·(a + b) = a² − b².', en: 'Prove: (a − b)·(a + b) = a² − b².' },
     givens: [], goal: '(a - b)·(a + b) = a² - b²',
     uses: ['zeroAdd', 'mulOne', 'addMul', 'mulZero', 'negDef', 'negNeg', 'signs'],
-    hint: { he: 'פתחו סוגריים פעמיים, הוציאו את המינוסים, וסדרו מחדש.', en: 'Expand twice, pull out the minus signs, and rearrange.' },
+    hint: { he: 'פתחו סוגריים (3 חוקי פילוג), הוציאו את המינוסים (כללי הסימנים), ואז קיום נגדי וניטרלי.',
+      en: 'Expand (3 distributive laws), pull out the minus signs (sign rules), then the negative and zero.' },
     model: [
-      ['(a - b)·(a + b) = a·(a + b) + (-b)·(a + b)', 'addMul', []],
-      ['(a - b)·(a + b) = (a·a + a·b) + (-b)·(a + b)', 'ax9', [1]],
-      ['(a - b)·(a + b) = (a·a + a·b) + ((-b)·a + (-b)·b)', 'ax9', [2]],
-      ['(a - b)·(a + b) = (a·a + a·b) + (-(b·a) + (-b)·b)', 'signs', [3]],
-      ['(a - b)·(a + b) = (a·a + a·b) + (-(b·a) + -(b·b))', 'signs', [4]],
-      ['(a - b)·(a + b) = (a·a - b·b) + (a·b - a·b)', 'rearrange', [5]],
-      ['(a - b)·(a + b) = (a·a - b·b) + 0', 'ax4', [6]],
-      ['(a - b)·(a + b) = a·a - b·b', 'ax3', [7]],
+      ['(a - b)·(a + b) = a·a + a·b + (-b)·a + (-b)·b', 'addMul,ax9,ax9', []],
+      ['(a - b)·(a + b) = a·a + a·b - b·a - b·b', 'signs,signs', [1]],
+      ['(a - b)·(a + b) = a·a - b·b', 'ax4,ax3', [2]],
     ],
   },
   {

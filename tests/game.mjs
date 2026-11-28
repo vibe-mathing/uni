@@ -11,7 +11,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseClaim, show } from '../linear-algebra/game/expr.js';
 import { checkStep, closesGoal, exportLean } from '../linear-algebra/game/rules.js';
-import { QUESTIONS, ctxOf } from '../linear-algebra/game/questions.js';
+import { QUESTIONS, ctxOf, modeOf } from '../linear-algebra/game/questions.js';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log('FAIL', msg); };
@@ -26,12 +26,12 @@ function runTable(q, rows) {
   let finish = null;
   rows.forEach(([src, reason, cited], i) => {
     const claim = parseClaim(src);
-    if (!q.allowed.includes(reason)) throw new Error(`row ${i + 1}: reason ${reason} not allowed`);
+    if (reason.split(',').some((r) => !q.allowed.includes(r))) throw new Error(`row ${i + 1}: reason ${reason} not allowed`);
     const rowsCited = cited.map((n) => {
       if (n < 1 || n > steps.length) throw new Error(`row ${i + 1}: bad citation ${n}`);
       return { name: `r${n}`, claim: steps[n - 1].claim };
     });
-    const res = checkStep(claim, reason, rowsCited, givens, ctxOf(q));
+    const res = checkStep(claim, reason, rowsCited, givens, modeOf(q));
     if (!res.ok) throw new Error(`row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
     steps.push({ claim, lean: res.lean });
     finish = finish || closesGoal(claim, goal, `r${i + 1}`);
@@ -112,7 +112,7 @@ function acceptSteps(label, qid, rows) {
   try {
     rows.forEach(([src, reason, cited], i) => {
       const claim = parseClaim(src);
-      const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens, ctxOf(q));
+      const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens, modeOf(q));
       if (!res.ok) throw new Error(`row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
       steps.push({ claim, lean: res.lean });
     });
@@ -182,6 +182,28 @@ acceptSteps('ruling out a case inside a longer "or"', { level: 3, givens: ['a �
 acceptSteps('ruling out the middle case', { level: 3, givens: ['a ≠ 1', 'a = 0 ∨ a = 1 ∨ a = -1'] }, [
   ['a = 0 ∨ a = 1 ∨ a = -1', 'given', []], ['1 ≠ a', 'given', []], ['a = 0 ∨ a = -1', 'elim', [1, 2]],
 ]);
+
+// The row rule from level 2: up to 3 laws, each used exactly once, order and brackets free;
+// inference rules and claims with conditions stand alone.
+reject('several reasons at level 1', 'cancel-add', [['b + 0 = b', 'ax3,ax1', []]]);
+reject('the end result, which needs cancellation', 'zero-mul', [['0·b = 0', 'ax9,ax3,ax3', []]]);
+reject('four laws in a row', 'neg-mul-neg', [['(-a)·(-b) = a·b', 'signs,signs,negNeg,ax3', []]]);
+reject('a law listed but not used', 'neg-neg', [['(-a) + a = 0', 'ax4,ax3', []]]);
+reject('a law missing (ax7 used twice, listed once)', 'cancel-mul', [
+  ['a ≠ 0', 'given', []], ['a·b = a·c', 'given', []], ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [2]],
+  ['b = c', 'ax8,ax7', [3, 1]],
+]);
+reject('the inverse axiom without a ≠ 0, several laws', 'cancel-mul', [
+  ['a·b = a·c', 'given', []], ['a⁻¹·(a·b) = a⁻¹·(a·c)', 'mulBoth', [1]], ['b = c', 'ax8,ax7,ax7', [2]],
+]);
+reject('a claim with conditions combined with a law', 'cancel-mul', [['a·b = a·c', 'given', []], ['b = c', 'negDef,ax3', [1]]]);
+reject('an inference rule combined with a law', 'cancel-mul', [['a·b = a·c', 'given', []], ['a·b·1 = a·c·1', 'mulBoth,ax7', [1]]]);
+acceptSteps('order and brackets need no law', 'neg-sum', [['(a + b) + ((-a) + (-b)) = (b + (-a)) + ((-b) + a)', 'rearrange', []]]);
+acceptSteps('one instance at two places counts once', { level: 2, givens: ['a ≠ 0', 'a·a⁻¹·b = a·a⁻¹·c'] }, [
+  ['a ≠ 0', 'given', []], ['a·a⁻¹·b = a·a⁻¹·c', 'given', []], ['1·b = 1·c', 'ax8', [2, 1]],
+]);
+acceptSteps('commutativity listed is free', 'neg-neg', [['a + (-a) = 0', 'ax4,ax1', []]]);
+acceptSteps('a law used backwards (factoring)', 'zero-mul', [['b·0 + b·0 = b·(0 + 0)', 'ax9', []]]);
 
 // ---------- 3. Lean ----------
 

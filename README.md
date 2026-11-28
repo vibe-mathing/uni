@@ -49,9 +49,9 @@ Each question has a level, set by the `level` field in `questions.js`:
 
 | Level | Tools | Lean context |
 |---|---|---|
-| 1 · axioms | none: every step is one axiom or proved claim | `h : LinAlg.FieldAxioms F` |
-| 2 · rearranging | "rearranging": order and brackets of sums and products in one row | same, `ac_rfl` |
-| 3 · computation | also "computation": expanding, collecting terms, using earlier rows; numerals 2, 3, … | `[Field F]`, `linear_combination` |
+| 1 · one step per row (question 1 only) | none: every row is one axiom or proved claim, applied once | `h : LinAlg.FieldAxioms F` |
+| 2 · up to 3 laws per row | a row lists up to 3 laws (axioms or proved identities), each applied exactly once; order and brackets are free; inference rules and claims with conditions stand alone | same, `ac_rfl` between the law steps |
+| 3 · computation | as level 2, plus "computation": expanding, collecting terms, using earlier rows; numerals 2, 3, … | `[Field F]`, `linear_combination` |
 
 - `game/expr.js` reads and prints claims (`a + (−a) = 0`, `a·b = a·c`, `a = 1 ∨ a = −1`; the
   course's `a − b`, `a²`, `a³`, `ab` and numerals are accepted).
@@ -61,6 +61,7 @@ Each question has a level, set by the `level` field in `questions.js`:
   multiplying both sides, ruling out a case); or a tool of the level. Equations and `≠` may be
   written either way round. Each accepted row also gets an exact Lean proof term, so a finished
   table is a Lean proof.
+- `game/multi.js` checks a row with several laws: it matches laws up to order and brackets (sums and products as lists), searches from both ends for a meeting point that uses each listed law exactly once, and writes the Lean chain (`congrArg` per law, `ac_rfl` between). A row that would also work without one of its laws is refused, with that law named.
 - `game/poly.js` is the computation tool: it turns both sides into polynomials with integer
   coefficients (each `x⁻¹` is an atom) and looks for integers and monomials with
   claim = Σ c·m·(cited row). Dividing by a number is refused, since 2 = 0 in ℤ₂.

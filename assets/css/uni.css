@@ -311,7 +311,7 @@ pre.lean { background: var(--band); color: var(--band-ink); border-radius: var(-
   .g-head { display: none; }
   .g-row { grid-template-columns: 2em minmax(0, 1fr) 3.4em; }
   .g-row .g-claim { grid-column: 2; }
-  .g-row select { grid-column: 2; grid-row: 2; }
+  .g-row .g-reasons { grid-column: 2; grid-row: 2; }
   .g-row .g-cite { grid-column: 2; grid-row: 3; }
   .g-row .g-status-wrap { grid-column: 3; grid-row: 1; }
   .g-msg { grid-column: 2 / -1; }
@@ -333,3 +333,8 @@ pre.lean { background: var(--band); color: var(--band-ink); border-radius: var(-
 .g-ins { font: inherit; border: 1px dashed var(--line); border-radius: var(--radius-sm); background: none; color: inherit;
   padding: 1px 8px; cursor: pointer; }
 .g-ins:hover { border-color: var(--pen); background: var(--pen-soft); }
+.g-reasons { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.g-reasons select { width: 100%; }
+.g-addlaw { align-self: flex-start; font: inherit; font-size: .82rem; color: var(--pen); background: none;
+  border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 2px 10px; cursor: pointer; }
+.g-addlaw:hover { border-color: var(--pen); background: var(--pen-soft); }
