@@ -184,6 +184,19 @@ a.card { transition: border-color .15s, transform .15s; }
 .badge.pts { background: var(--ok-soft); color: var(--ok); }
 
 /* ---------- lesson items ---------- */
+.lesson-topics { margin-bottom: 26px; }
+.lesson-topics ul {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 4px 12px; margin: 0; padding: 0; list-style: none;
+}
+.lesson-topics li a {
+  display: block; padding: 7px 10px; border-inline-start: 3px solid var(--line);
+}
+.lesson-topics li a[aria-current] {
+  border-color: var(--pen); background: var(--pen-soft); font-weight: 600;
+}
+.lesson-topics .section-head a[aria-current] { font-weight: 700; text-decoration: underline; }
+#lesson-topic { scroll-margin-top: 80px; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 16px; }
 .chip {
   font: inherit; font-size: .88rem; font-weight: 500; cursor: pointer;

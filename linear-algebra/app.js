@@ -3,6 +3,7 @@
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
 import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
 import { practiceForItem } from './game/questions.js';
+import { groupLesson3 } from './lesson-3-sections.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -35,6 +36,10 @@ const T = {
     en: 'The game has started: the proof questions of sheet 1 can already be solved in a claim | reason table ("Solve it in the game"). The others will follow. Meanwhile you can browse them, their Lean statements and the solution outlines.',
   },
   filterAll: { he: 'הכול', en: 'All' },
+  lessonSections: { he: 'נושאי השיעור', en: 'Lesson sections' },
+  fullList: { he: 'הרשימה המלאה', en: 'Full list' },
+  itemType: { he: 'סוג הפריט', en: 'Item type' },
+  noLessonItems: { he: 'אין פריטים מהסוג שנבחר.', en: 'No items match this filter.' },
   filterDefs: { he: 'הגדרות ואקסיומות', en: 'Definitions and axioms' },
   filterThms: { he: 'משפטים וטענות', en: 'Theorems and claims' },
   filterEx: { he: 'דוגמאות ותרגילים', en: 'Examples and exercises' },
@@ -183,11 +188,22 @@ function conceptPractice(n, item) {
   </div>`;
 }
 
-function viewLesson(n) {
+function lesson3Navigation(sections, selected, total) {
+  return `<nav class="lesson-topics" aria-labelledby="lesson-sections">
+    <div class="section-head"><h2 id="lesson-sections">${esc(L(T.lessonSections))}</h2>
+      <a href="#/lesson/3?section=full"${!selected ? ' aria-current="page"' : ''}>${esc(L(T.fullList))} (${total})</a></div>
+    <ul>${sections.map((s) => `<li><a href="#/lesson/3?section=${s.id}"${s === selected ? ' aria-current="page"' : ''}>${esc(L(s.title))}</a></li>`).join('')}</ul>
+  </nav>`;
+}
+
+function viewLesson(n, sectionId) {
   const l = data.lessons.find((x) => x.n === n);
   if (!l) return viewNotFound();
   const f = FILTERS.find((x) => x.id === ui.lessonFilter) || FILTERS[0];
-  const items = l.items.filter((it) => !f.kinds || f.kinds.includes(it.kind));
+  const sections = n === 3 ? groupLesson3(l.items) : [];
+  const selected = sectionId === 'full' ? null : sections.find((s) => s.id === sectionId) || sections[0];
+  const sourceItems = selected ? selected.items : l.items;
+  const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
   const unlocks = data.reasons.filter((r) => r.stage === `les${n}`);
   const practice = data.sheets.flatMap((s) => s.parts.filter((p) => p.stage === `les${n}`)
     .map((p) => ({ s, p })));
@@ -199,8 +215,11 @@ function viewLesson(n) {
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(T.lesson))} ${n}: ${esc(L(l.title))}</h1>
   </div></section>
   <section class="section" style="padding-top:6px"><div class="wrap">
-    <div class="chips" role="group">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>
+    ${sections.length ? `${lesson3Navigation(sections, selected, l.items.length)}
+      <h2 id="lesson-topic" tabindex="-1">${esc(L(selected ? selected.title : T.fullList))}</h2>` : ''}
+    <div class="chips" role="group" aria-label="${esc(L(T.itemType))}">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>
     ${lang() === 'en' ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
+    ${items.length ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
     <div class="items">${items.map((it) => `
       <div class="item">
         <div class="lbl"><span class="badge k-${it.kind}">${esc(L(KIND[it.kind]))}</span>
@@ -315,13 +334,13 @@ function setHash(path, params) {
   render({ keepScroll: true });
 }
 
-function render({ keepScroll = false } = {}) {
+function render({ keepScroll = false, focusTopic = false } = {}) {
   const { seg, params } = route();
   const app = document.getElementById('app');
   let active = 'home';
   let html;
   if (!seg.length) html = viewHome();
-  else if (seg[0] === 'lesson') { active = 'lesson'; html = viewLesson(Number(seg[1]) || 1); }
+  else if (seg[0] === 'lesson') { active = 'lesson'; html = viewLesson(Number(seg[1]) || 1, params.get('section')); }
   else if (seg[0] === 'sheet') { active = 'sheet'; html = viewSheet(seg[1] || 'ex1'); }
   else if (seg[0] === 'reasons') { active = 'reasons'; html = viewReasons(params); }
   else if (seg[0] === 'play') { active = 'play'; html = seg[1] ? viewPlay(seg[1]) || viewNotFound() : viewPlayList(); }
@@ -362,11 +381,15 @@ function render({ keepScroll = false } = {}) {
   if (playRoot && params.get('resume') === '1') {
     const row = playRoot.querySelector('.g-row:not([data-state="ok"])') || playRoot.querySelector('.g-row:last-child');
     row?.querySelector('[data-f="claim"]').focus();
-  } else if (target) target.scrollIntoView({ block: 'center' });
+  } else if (focusTopic && document.getElementById('lesson-topic')) document.getElementById('lesson-topic').focus();
+  else if (target) target.scrollIntoView({ block: 'center' });
   else if (!keepScroll) window.scrollTo(0, 0);
 }
 
-window.addEventListener('hashchange', () => { ui.lessonFilter = 'all'; render(); });
+window.addEventListener('hashchange', () => {
+  ui.lessonFilter = 'all';
+  render({ focusTopic: Boolean(document.activeElement?.closest('.lesson-topics')) });
+});
 
 load().then(render).catch((e) => {
   document.getElementById('app').innerHTML = `<section class="hero"><div class="wrap"><p>Could not load the course data (${esc(e.message)}).</p></div></section>`;
