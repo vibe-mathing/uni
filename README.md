@@ -62,6 +62,7 @@ Each question has a level, set by the `level` field in `questions.js`:
   written either way round. Each accepted row also gets an exact Lean proof term, so a finished
   table is a Lean proof.
 - `game/multi.js` checks a row with several laws: it matches laws up to order and brackets (sums and products as lists), searches from both ends for a meeting point that uses each listed law exactly once, and writes the Lean chain (`congrArg` per law, `ac_rfl` between). A row that would also work without one of its laws is refused, with that law named.
+- The two helps of levels 2 and 3 are switches on the question page ("הקלות"), on by default and kept in localStorage (`uni.la.ease`): "up to 3 laws per row" and "automatic order and simplification". Off, a row is checked strictly (one law per row; laws only where they literally appear). Every accepted row reports the help it relied on (`help`: several, order, zero, one), shown under the row with ✦; a row refused with help off says whether and how the help would have accepted it; the finished box counts the helped rows. Bookkeeping the student cites (axioms 1, 2, 3, 5, 6, 7) is their own step, not help.
 - `game/poly.js` is the computation tool: it turns both sides into polynomials with integer
   coefficients (each `x⁻¹` is an atom) and looks for integers and monomials with
   claim = Σ c·m·(cited row). Dividing by a number is refused, since 2 = 0 in ℤ₂.

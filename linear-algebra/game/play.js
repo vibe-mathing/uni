@@ -1,7 +1,8 @@
 // The play screen: a claim | reason table that is checked row by row as the student types.
 import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
-import { QUESTIONS, LEVELS, ctxOf, modeOf } from './questions.js';
+import { collectHelp } from './multi.js';
+import { QUESTIONS, LEVELS, ctxOf, modeOf, EASE_ON } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
 const T = {
@@ -19,6 +20,28 @@ const T = {
     3: { he: 'כמו בשלב 2, ונוסף הכלי "חשבון": פתיחת סוגריים, כינוס איברים ושימוש בשורות קודמות בשורה אחת. מותר לכתוב מספרים 2, 3, …',
       en: 'As at level 2, plus the tool "computation": expanding, collecting terms and using earlier rows in one row. Numbers 2, 3, … are allowed.' },
   },
+  ease: { he: 'הקלות', en: 'Help' },
+  easeSeveral: { he: 'עד 3 חוקים בשורה', en: 'Up to 3 laws per row' },
+  easeTidy: { he: 'סידור ופישוט אוטומטיים (סדר, סוגריים, 0 בסכום, 1 במכפלה)', en: 'Automatic order and simplification (order, brackets, 0 in sums, 1 in products)' },
+  easeNote: {
+    he: 'ההקלות מקצרות את ההוכחה, ובכל שורה שנעזרה בהן כתוב איך (✦). כבו אותן כדי לכתוב את ההוכחה המלאה, וראו מה הן עשו בשבילכם.',
+    en: 'The help makes the proof shorter, and every row that used it says how (✦). Switch it off to write the full proof and see what it did for you.',
+  },
+  easeNone: { he: 'בשאלה הזאת אין הקלות: זו ההוכחה המלאה, צעד אחד בכל שורה.', en: 'No help in this question: this is the full proof, one step per row.' },
+  helped: { he: 'עזרנו', en: 'Helped' },
+  helpKinds: {
+    several: { he: 'כמה חוקים בשורה אחת', en: 'several laws in one row' },
+    order: { he: 'סדר וסוגריים (חילוף וקיבוץ: 1, 2, 5, 6)', en: 'order and brackets (commutativity and associativity: 1, 2, 5, 6)' },
+    zero: { he: 'השמטת 0 בסכום (אקסיומה 3)', en: 'dropping 0 in a sum (axiom 3)' },
+    one: { he: 'השמטת 1 במכפלה (אקסיומה 7)', en: 'dropping 1 in a product (axiom 7)' },
+    goal: { he: 'השורה היא מה שצריך להוכיח אחרי סידור ופישוט', en: 'the row is the goal after order and simplification' },
+  },
+  wouldPass: { he: 'עם ההקלות השורה הייתה מתקבלת. הן היו עוזרות כאן ב', en: 'With the help on, this row would be accepted. It would help here with ' },
+  helpCount: {
+    he: (k, n) => `נעזרת בהקלות ב-${k} מתוך ${n} שורות (מסומנות ✦). כבו את ההקלות למעלה כדי לכתוב את ההוכחה המלאה.`,
+    en: (k, n) => `You used the help in ${k} of ${n} rows (marked ✦). Switch it off above to write the full proof.`,
+  },
+  noHelpUsed: { he: 'הוכחה מלאה, בלי הקלות.', en: 'A full proof, with no help.' },
   addLaw: { he: '+ חוק', en: '+ law' },
   addLawTitle: { he: 'הוספת חוק נוסף לשורה הזאת', en: 'Add another law to this row' },
   removeLaw: { he: '— הסרת החוק —', en: '— remove this law —' },
@@ -76,6 +99,7 @@ const store = {
 };
 const rowsKey = (id) => `uni.la.play.${id}`;
 const solvedKey = (id) => `uni.la.solved.${id}`;
+const EASE_KEY = 'uni.la.ease';
 
 export const gameForPart = (sheet, part) => QUESTIONS.find((q) => q.sheet === sheet && q.part === part);
 
@@ -162,6 +186,12 @@ export function viewPlay(id) {
       }).join('')}
     </details>
     <div class="game" id="game" data-q="${esc(q.id)}">
+      ${LEVELS[q.level].multi ? `<div class="g-ease" role="group" aria-label="${esc(L(T.ease))}">
+        <b>${esc(L(T.ease))}</b>
+        <label><input type="checkbox" data-ease="several"> ${esc(L(T.easeSeveral))}</label>
+        <label><input type="checkbox" data-ease="tidy"> ${esc(L(T.easeTidy))}</label>
+        <p class="count">${esc(L(T.easeNote))}</p>
+      </div>` : `<div class="g-ease"><b>${esc(L(T.ease))}</b> <span class="count">${esc(L(T.easeNone))}</span></div>`}
       <div class="g-head" aria-hidden="true"><span>#</span><span>${esc(L(T.claim))}</span><span>${esc(L(T.reason))}</span><span>${esc(L(T.rows))}</span><span></span></div>
       <div id="g-rows"></div>
       <div class="g-keys" role="toolbar" aria-label="${esc(L(T.keys))}" dir="ltr">
@@ -195,13 +225,29 @@ export function bindPlay(root, id) {
   const box = root.querySelector('#g-rows');
   const done = root.querySelector('#g-done');
 
-  const mode = modeOf(q);
+  // The two helps (from level 2), switched on or off by the student; kept for all questions.
+  let ease = { ...EASE_ON, ...store.get(EASE_KEY, {}) };
+  let mode = modeOf(q, ease);
+  root.querySelectorAll('[data-ease]').forEach((cb) => { cb.checked = Boolean(ease[cb.dataset.ease]); });
+  root.querySelector('.g-ease')?.addEventListener('change', (e) => {
+    const k = e.target.dataset.ease;
+    if (!k) return;
+    ease = { ...ease, [k]: e.target.checked };
+    store.set(EASE_KEY, ease);
+    mode = modeOf(q, ease);
+    drawRows();
+  });
+  const allHelpOn = () => !LEVELS[q.level].multi || (ease.several && ease.tidy);
+  const helpText = (kinds) => kinds.map((k) => L(T.helpKinds[k])).join(' · ');
+
   const isLaw = (rid) => REASON[rid]?.kind === 'law';
   // The first reason of a row may be anything allowed; the extra ones (from level 2) only laws.
+  // The order-and-simplification tool is the tidy help, so it is offered only while that is on.
   const options = (lawsOnly) => {
     const groups = lawsOnly ? ['axiom', 'theorem'] : ['tool', 'logic', 'axiom', 'theorem'];
     return `<option value="">${esc(L(lawsOnly ? T.removeLaw : T.pick))}</option>` + groups.map((g) => {
-      const rs = q.allowed.map((r) => REASON[r]).filter((r) => r.group === g && (!lawsOnly || r.kind === 'law'));
+      const rs = q.allowed.map((r) => REASON[r]).filter((r) => r.group === g && (!lawsOnly || r.kind === 'law')
+        && (r.id !== 'rearrange' || mode.free));
       return rs.length ? `<optgroup label="${esc(L(T.groups[g]))}">${rs.map((r) =>
         `<option value="${r.id}" title="${esc(L(r.st))}">${esc(lang() === 'he' ? r.he : r.en)}</option>`).join('')}</optgroup>` : '';
     }).join('');
@@ -229,6 +275,7 @@ export function bindPlay(root, id) {
         <div class="g-status-wrap"><span class="g-status" aria-live="polite"></span>
           <button type="button" class="g-del" data-act="del" aria-label="${esc(L(T.del))} ${i + 1}" title="${esc(L(T.del))}">×</button></div>
         <div class="g-msg"></div>
+        <div class="g-help"></div>
       </div>`).join('');
     box.querySelectorAll('.g-row').forEach((el, i) => {
       const slots = slotsOf(rows[i]);
@@ -279,8 +326,13 @@ export function bindPlay(root, id) {
         }
         if (citeErr) res = { state: 'bad', msg: citeErr };
         else {
-          const c = checkStep(claim, r.reason, cited, givens, modeOf(q));
-          res = c.ok ? { state: 'ok', claim, lean: c.lean } : { state: 'bad', msg: L(c.msg) };
+          const c = checkStep(claim, r.reason, cited, givens, mode);
+          res = c.ok ? { state: 'ok', claim, lean: c.lean, help: c.help || [] } : { state: 'bad', msg: L(c.msg) };
+          // With some help switched off: would the row pass with it on? Then say how it would help.
+          if (!c.ok && !allHelpOn()) {
+            const c2 = checkStep(claim, r.reason, cited, givens, modeOf(q, EASE_ON));
+            if (c2.ok && c2.help?.length) res.msg += ` · ${L(T.wouldPass)}${helpText(c2.help)}.`;
+          }
         }
       } else if (claim) res = { state: 'pending' };
       results.push(res);
@@ -289,9 +341,15 @@ export function bindPlay(root, id) {
       status.title = res.state === 'ok' ? L(T.ok) : res.msg || '';
       msg.textContent = res.state === 'bad' ? res.msg : '';
       if (!finish && res.state === 'ok') {
-        finish = closesGoal(res.claim, goal, `r${i + 1}`, mode);
-        if (finish) finishRow = i;
+        const [fin, used] = collectHelp(() => closesGoal(res.claim, goal, `r${i + 1}`, mode));
+        finish = fin;
+        if (finish) {
+          finishRow = i;
+          if (used.size) res.help = [...res.help, 'goal'];
+        }
       }
+      const helpEl = el.querySelector('.g-help');
+      helpEl.textContent = res.state === 'ok' && res.help.length ? `✦ ${L(T.helped)}: ${helpText(res.help)}` : '';
     });
     if (finish) {
       const steps = results.slice(0, finishRow + 1).map((x) => ({ claim: x.claim, lean: x.lean }));
@@ -299,8 +357,12 @@ export function bindPlay(root, id) {
       if (allOk) {
         store.set(solvedKey(id), true);
         const code = exportLean(`my_proof`, givens, goal, steps, finish, ctxOf(q));
+        const helpedRows = results.slice(0, finishRow + 1).filter((x) => x.help?.length).length;
+        const helpLine = !LEVELS[q.level].multi ? '' : helpedRows
+          ? T.helpCount[lang() === 'he' ? 'he' : 'en'](helpedRows, finishRow + 1)
+          : L(T.noHelpUsed);
         done.hidden = false;
-        done.innerHTML = `<div class="g-solved"><b>✓ ${esc(L(T.solved))}</b> ${esc(L(T.solvedText))}</div>
+        done.innerHTML = `<div class="g-solved"><b>✓ ${esc(L(T.solved))}</b> ${esc(L(T.solvedText))}${helpLine ? `<br><span class="g-help-sum">${esc(helpLine)}</span>` : ''}</div>
           <details class="aside"><summary>${esc(L(T.leanProof))}</summary><p class="count">${esc(L(T.leanNote))}</p>
           <pre class="lean" dir="ltr">${esc(code)}</pre></details>`;
         return;

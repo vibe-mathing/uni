@@ -11,7 +11,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseClaim, show } from '../linear-algebra/game/expr.js';
 import { checkStep, closesGoal, exportLean } from '../linear-algebra/game/rules.js';
-import { QUESTIONS, ctxOf, modeOf } from '../linear-algebra/game/questions.js';
+import { QUESTIONS, ctxOf, modeOf, EASE_ON } from '../linear-algebra/game/questions.js';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log('FAIL', msg); };
@@ -161,7 +161,7 @@ reject('ruling out the case that is not refuted', 'neg-self', [
 reject('ruling out without a ≠ row', 'neg-self', [
   ['a = -a', 'given', []], ['2a = 0', 'calc', [1]], ['2 = 0 ∨ a = 0', 'noZeroDiv', [2]], ['a = 0', 'elim', [3]],
 ]);
-acceptSteps('a law at two places, one instance', 'cancel-add', [
+acceptSteps('a law at two places, one instance', { level: 2, givens: ['a + b = a + c'] }, [
   ['a + b = a + c', 'given', []],
   ['(-a) + (a + b) = (-a) + (a + c)', 'addBoth', [1]],
   ['((-a) + a) + b = ((-a) + a) + c', 'rearrange', [2]],
@@ -240,6 +240,78 @@ acceptSteps('one instance at two places counts once', { level: 2, givens: ['a �
 ]);
 acceptSteps('commutativity listed is free', 'neg-neg', [['a + (-a) = 0', 'ax4,ax1', []]]);
 acceptSteps('a law used backwards (factoring)', 'zero-mul', [['b·0 + b·0 = b·(0 + 0)', 'ax9', []]]);
+
+// ---------- the two helps, switched off and on; the help each row reports ----------
+
+const OFF = { several: false, tidy: false };
+// Run a table with the given helps. Returns { finish (row number or 0), help (per row) },
+// and exports it to Lean as a theorem of its goal when it finishes.
+function runEase(label, qid, rows, ease) {
+  const q = typeof qid === 'string' ? Q[qid] : qid;
+  const givens = givensOf(q);
+  const goal = parseClaim(q.goal);
+  const mode = modeOf(q, ease);
+  const steps = [];
+  const help = [];
+  let finish = null;
+  let finishRow = 0;
+  for (const [i, [src, reason, cited]] of rows.entries()) {
+    const claim = parseClaim(src);
+    const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens, mode);
+    if (!res.ok) throw new Error(`${label}: row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
+    steps.push({ claim, lean: res.lean });
+    help.push(res.help);
+    if (!finish) {
+      finish = closesGoal(claim, goal, `r${i + 1}`, mode);
+      if (finish) finishRow = i + 1;
+    }
+  }
+  if (finish) leanThms.push(exportLean(`ease_${leanThms.length}`, givens, goal, steps.slice(0, finishRow), finish, ctxOf(q)));
+  return { finish: finishRow, help };
+}
+const expect = (label, cond, detail) => (cond ? console.log(`ok   ${label}`) : fail(`${label}: ${detail}`));
+
+// The −(−a) = a table a user wrote, exactly as written (10 rows).
+const USER_TABLE = [
+  ['a+(-a)=0', 'ax4', []], ['(-a)+a=0', 'ax1', [1]], ['-(-a)+((-a)+a)=-(-a)+0', 'addBoth', [2]],
+  ['(-(-a)+(-a))+a=-(-a)+0', 'ax2', [3]], ['0+a=-(-a)+0', 'ax4', [4]], ['a+0=-(-a)+0', 'ax1', [5]],
+  ['a=a+0', 'ax3', []], ['-(-a)+0=-(-a)', 'ax3', []], ['-(-a)+0=-(-a)', 'ax3', []], ['a=-(-a)', 'trans', [9, 7, 6]],
+];
+try {
+  // With the helps off, row 5 applies axiom 4 to (−(−a)) + (−a), which is (−x) + x: it needs
+  // commutativity first, so the strict check refuses it. With that row written out, it finishes.
+  try { runEase('the user table, helps off', 'neg-neg', USER_TABLE, OFF); fail('the user table passed with the helps off'); } catch (e) {
+    expect('with the helps off the user table stops at row 5', e.message.includes('row 5'), e.message);
+  }
+  const fixed = [...USER_TABLE.slice(0, 4), ['((-a)+(-(-a)))+a=-(-a)+0', 'ax1', [4]], ['0+a=-(-a)+0', 'ax4', [5]],
+    ['a+0=-(-a)+0', 'ax1', [6]], ['a=a+0', 'ax3', []], ['-(-a)+0=-(-a)', 'ax3', []], ['a=-(-a)', 'trans', [9, 8, 7]]];
+  const off = runEase('the user table written out, helps off', 'neg-neg', fixed, OFF);
+  expect('written out, it finishes at row 10 with the helps off', off.finish === 10, `finished at ${off.finish}`);
+  expect('with the helps off no row reports help', off.help.every((h) => !h.length), JSON.stringify(off.help));
+  const on = runEase('the user table, helps on', 'neg-neg', USER_TABLE, EASE_ON);
+  expect('the user table with the helps on finishes at row 5', on.finish === 5, `finished at ${on.finish}`);
+  const short = runEase('ending in one row', 'neg-neg', [...USER_TABLE.slice(0, 3), ['a = -(-a)', 'ax4', [3]]], EASE_ON);
+  expect('ending in one row reports order and 0', short.help[3].includes('order') && short.help[3].includes('zero'), JSON.stringify(short.help[3]));
+  const sev = runEase('three laws', 'neg-mul-neg', [['(-a)·(-b) = a·b', 'signs,signs,negNeg', []]], EASE_ON);
+  expect('three laws in a row report "several"', sev.help[0].includes('several'), JSON.stringify(sev.help[0]));
+  const strictSev = runEase('three laws, no free bookkeeping', 'neg-mul-neg',
+    [['(-a)·(-b) = -(a·(-b))', 'signs', []], ['-(a·(-b)) = a·b', 'signs,negNeg', []], ['(-a)·(-b) = a·b', 'trans', [1, 2]]],
+    { several: true, tidy: false });
+  expect('several laws work with the bookkeeping help off', strictSev.finish === 3, `finished at ${strictSev.finish}`);
+  const oneEach = runEase('one law per row, bookkeeping free', 'neg-neg', [['(-a) + a = 0', 'ax4', []], ['a = -(-a)', 'negDef', [1]]],
+    { several: false, tidy: true });
+  expect('one law per row with free bookkeeping still reads −a + a', oneEach.finish === 2, `finished at ${oneEach.finish}`);
+} catch (e) { fail(e.message); }
+const refusedWith = (label, qid, rows, ease, needle) => {
+  try { runEase(label, qid, rows, ease); fail(`accepted with the help off: ${label}`); } catch (e) {
+    if (e.message.includes(needle)) console.log(`ok   rejected: ${label}`); else fail(`${label}: ${e.message}`);
+  }
+};
+refusedWith('three laws with "several" off', 'neg-mul-neg', [['(-a)·(-b) = a·b', 'signs,signs,negNeg', []]],
+  { several: false, tidy: true }, 'each row is one law');
+refusedWith('order needed with "tidy" off', 'neg-neg', [['(-a) + a = 0', 'ax4', []]], { several: true, tidy: false }, 'does not follow');
+refusedWith('the order tool with "tidy" off', 'neg-neg', [['a + b = b + a', 'rearrange', []]], { several: true, tidy: false }, 'is off');
+refusedWith('both helps off: one reason per row', 'neg-neg', [['a + (-a) = 0', 'ax4,ax1', []]], OFF, 'one reason per row');
 
 // ---------- 3. Lean ----------
 

@@ -19,7 +19,7 @@ import {
   parseLaw, show, lean, same, positions, match, inst, diffPositions, abstractAt, vars, hasNum,
 } from './expr.js';
 import { eqPoly, combination, leanCombination } from './poly.js';
-import { connect, usesOf, unflat, nkey, bridge, matchAll } from './multi.js';
+import { connect, usesOf, unflat, nkey, bridge, matchAll, withStrict, collectHelp } from './multi.js';
 
 const L = (s) => parseLaw(s);
 const law = (l, r, leanFn, cond) => ({ l: L(l), r: L(r), lean: leanFn, cond });
@@ -488,6 +488,10 @@ function checkCalc(claim, rows, ctx) {
 const AC_LAWS = new Set(['ax1', 'ax2', 'ax5', 'ax6', 'ax3', 'ax7', 'zeroAdd', 'mulOne']);
 const reasonName = (id, l) => (l === 'he' ? REASON[id].he : REASON[id].en);
 
+// The laws of a row that count toward the limit: all of them, or with the bookkeeping help on,
+// all but the bookkeeping ones.
+const counted = (ids, free) => ids.filter((id) => !(free && AC_LAWS.has(id)));
+
 function checkLawsRow(ids, claim, rows, opts) {
   const reasons = ids.map((id) => REASON[id]);
   if (ids.length > 1 && reasons.some((r) => r.kind !== 'law')) {
@@ -495,21 +499,24 @@ function checkLawsRow(ids, claim, rows, opts) {
       'An inference rule or a claim with conditions (like cancellation) stands alone in its row. Only laws (axioms and proved identities) can share a row.');
   }
   const max = opts.perRow || 3;
-  if (ids.filter((id) => !AC_LAWS.has(id)).length > max) {
-    return no(`בשורה אחת אפשר לבחור עד ${max} חוקים. פצלו לשתי שורות.`, `A row may list at most ${max} laws. Split it into two rows.`);
+  const free = Boolean(opts.free);
+  if (counted(ids, free).length > max) {
+    return max === 1
+      ? no('בלי ההקלה "עד 3 חוקים בשורה" כל שורה היא חוק אחד. פצלו את השורה.', 'Without the help "up to 3 laws per row", each row is one law. Split the row.')
+      : no(`בשורה אחת אפשר לבחור עד ${max} חוקים. פצלו לשתי שורות.`, `A row may list at most ${max} laws. Split it into two rows.`);
   }
-  const laws = ids.filter((id) => !AC_LAWS.has(id)).map((id) => ({ id, uses: usesOf(REASON[id]) }));
+  const laws = counted(ids, free).map((id) => ({ id, uses: usesOf(REASON[id]) }));
   const neRows = rows.filter((r) => r.claim.k === '≠');
   const main = rows.filter((r) => r.claim.k !== '≠');
   if (main.length > 1) return no('חוקים מופעלים על שורה אחת לכל היותר.', 'Laws apply to at most one row.');
   const ctx = { neRows, missingCond: null };
-  const attempt = (ls) => {
+  const attempt = (ls) => withStrict(!free, () => {
     if (main.length) {
       const p = connect(main[0].claim, claim, ls, ctx);
       return p && (p === 'rfl' ? main[0].name : `Eq.mp (${p}) ${main[0].name}`);
     }
     return claim.k === '=' ? connect(claim.a, claim.b, ls, ctx) : null;
-  };
+  });
   const res = attempt(laws);
   if (res) return ok(res);
   // Every listed law must be used: say which one the row does not need.
@@ -524,21 +531,47 @@ function checkLawsRow(ids, claim, rows, opts) {
     return no(`כדי להשתמש בקיום הפכי צריך לציין שורה שבה ${c} ≠ 0.`, `To use the inverse axiom, cite a row with ${c} ≠ 0.`);
   }
   const what = main.length ? { he: 'מהשורה שצוינה', en: 'from the cited row' } : { he: 'מהאגף השמאלי', en: 'from the left side' };
-  return no(`הטענה לא מתקבלת ${what.he} כשמפעילים כל חוק שנבחר פעם אחת בדיוק (סדר וסוגריים חופשיים).`,
-    `The claim does not follow ${what.en} by applying each listed law exactly once (order and brackets are free).`);
+  return free
+    ? no(`הטענה לא מתקבלת ${what.he} כשמפעילים כל חוק שנבחר פעם אחת בדיוק (סדר, סוגריים, 0 ו-1 חופשיים).`,
+      `The claim does not follow ${what.en} by applying each listed law exactly once (order, brackets, 0 and 1 are free).`)
+    : no(`הטענה לא מתקבלת ${what.he} כשמפעילים כל חוק שנבחר פעם אחת בדיוק, בדיוק במקום שבו הוא מופיע.`,
+      `The claim does not follow ${what.en} by applying each listed law exactly once, exactly where it appears.`);
 }
 
 /**
  * Check one row. `claim` is parsed; `reasonId` one of REASONS, or several law ids joined by
  * commas; `rows` the cited earlier rows as `{ name, claim }`; `givens` the question's givens as
  * `{ name, claim }`. `mode` is the Lean context ('axioms' or 'field'), or
- * `{ ctx, multi, perRow }`: with `multi`, a row may list up to `perRow` laws and order and
- * brackets are free.
+ * `{ ctx, multi, perRow, free }`: with `multi`, a row may list up to `perRow` laws; with `free`
+ * (the default when `multi` is set), the bookkeeping is free: order, brackets, 0 in sums and 1 in
+ * products, for laws, claims with conditions, transitivity and the last row.
+ * An accepted row comes back with `help`: the help it relied on ('several', 'order', 'zero',
+ * 'one'), so the screen can show the student how they were helped.
  */
 export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
   const opts = typeof mode === 'string' ? { ctx: mode } : { ctx: 'axioms', ...mode };
-  const { ctx } = opts;
+  if (opts.free === undefined) opts.free = Boolean(opts.multi);
   const ids = String(reasonId || '').split(',').map((s) => s.trim()).filter(Boolean);
+  let [res, used] = collectHelp(() => checkStepInner(claim, ids, rows, givens, opts));
+  // An equation may be written either way round: x = y and y = x are the same statement (so are
+  // x ≠ y and y ≠ x). Each try keeps its own record of the help used.
+  const reason = REASON[ids[0]];
+  const multi = ids.length > 1 || (opts.multi && reason?.kind === 'law');
+  if (!res.ok && reason && (claim.k === '=' || claim.k === '≠') && reason.kind !== 'symm' && !(multi && !rows.length)) {
+    const [r2, u2] = collectHelp(() => checkStepInner({ k: claim.k, a: claim.b, b: claim.a }, ids, rows, givens, opts));
+    if (r2.ok) { res = ok(`(${r2.lean}).symm`); used = u2; }
+  }
+  if (res.ok) {
+    // Bookkeeping the student wrote out (by listing its axiom) is their own step, not help.
+    const own = { order: ['ax1', 'ax2', 'ax5', 'ax6'], zero: ['ax3', 'zeroAdd'], one: ['ax7', 'mulOne'] };
+    const kinds = ['order', 'zero', 'one'].filter((k) => used.has(k) && !own[k].some((id) => ids.includes(id)));
+    res.help = [...(counted(ids, opts.free).length > 1 ? ['several'] : []), ...kinds];
+  }
+  return res;
+}
+
+function checkStepInner(claim, ids, rows, givens, opts) {
+  const { ctx } = opts;
   const reason = REASON[ids[0]];
   if (!reason || ids.some((id) => !REASON[id])) return no('בחרו נימוק.', 'Choose a reason.');
   if (ids.length > 1 && !opts.multi) {
@@ -549,14 +582,7 @@ export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
       'Numbers like 2 and 3 appear only at level 3 (computation). Here write 1 + 1.');
   }
   const multi = ids.length > 1 || (opts.multi && reason.kind === 'law');
-  const run = (c) => (multi ? checkLawsRow(ids, c, rows, opts) : checkOriented(reason, c, rows, givens, ctx, Boolean(opts.multi)));
-  const res = run(claim);
-  // An equation may be written either way round: x = y and y = x are the same statement (so are x ≠ y and y ≠ x).
-  if (!res.ok && (claim.k === '=' || claim.k === '≠') && reason.kind !== 'symm' && !(multi && !rows.length)) {
-    const swapped = run({ k: claim.k, a: claim.b, b: claim.a });
-    if (swapped.ok) return ok(`(${swapped.lean}).symm`);
-  }
-  return res;
+  return multi ? checkLawsRow(ids, claim, rows, opts) : checkOriented(reason, claim, rows, givens, ctx, opts.free);
 }
 
 function checkOriented(reason, claim, rows, givens, ctx, loose = false) {
@@ -573,7 +599,9 @@ function checkOriented(reason, claim, rows, givens, ctx, loose = false) {
     case 'law': return checkLaw(reason, claim, rows);
     case 'thm': return checkThm(reason, claim, rows, loose);
     case 'elim': return checkElim(claim, rows);
-    case 'rearrange': return checkRearrange(claim, rows);
+    case 'rearrange': return loose ? checkRearrange(claim, rows)
+      : no('הכלי הזה הוא ההקלה "סידור ופישוט אוטומטיים", והיא כבויה. הפעילו אותה, או כתבו את הצעדים באקסיומות 1, 2, 3, 5, 6, 7.',
+        'This tool is the help "automatic order and simplification", which is off. Turn it on, or write the steps with axioms 1, 2, 3, 5, 6, 7.');
     case 'calc': return checkCalc(claim, rows, ctx);
     default: return no('נימוק לא מוכר.', 'Unknown reason.');
   }
@@ -588,7 +616,7 @@ export function closesGoal(claim, goal, rowName, mode = null) {
   if (same(claim, goal)) return rowName;
   const swapped = claim.k === '=' ? { k: '=', a: claim.b, b: claim.a } : null;
   if (swapped && same(swapped, goal)) return `${rowName}.symm`;
-  if (!mode || !mode.multi) return null;
+  if (!mode || !(mode.free ?? mode.multi)) return null;
   if (nkey(claim) === nkey(goal)) return `Eq.mp ${bridge(claim, goal)} ${rowName}`;
   if (swapped && nkey(swapped) === nkey(goal)) return `Eq.mp ${bridge(swapped, goal)} (${rowName}).symm`;
   return null;

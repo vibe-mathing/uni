@@ -338,3 +338,13 @@ pre.lean { background: var(--band); color: var(--band-ink); border-radius: var(-
 .g-addlaw { align-self: flex-start; font: inherit; font-size: .82rem; color: var(--pen); background: none;
   border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 2px 10px; cursor: pointer; }
 .g-addlaw:hover { border-color: var(--pen); background: var(--pen-soft); }
+
+/* Proof game: the help switches, and the line on each row that says how it was helped. */
+.g-ease { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 10px 12px; margin-bottom: 10px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--pen-soft); }
+.g-ease label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: .92rem; }
+.g-ease input { width: 1.05em; height: 1.05em; accent-color: var(--pen); }
+.g-ease p { flex-basis: 100%; margin: 0; }
+.g-help { grid-column: 2 / -1; font-size: .84rem; color: var(--pen); }
+.g-help:empty { display: none; }
+.g-help-sum { display: inline-block; margin-top: 4px; font-size: .9rem; color: var(--ink); }

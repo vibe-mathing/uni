@@ -22,8 +22,23 @@ export const LEVELS = {
   3: { he: 'שלב 3 · חשבון', en: 'Level 3 · computation', ctx: 'field', tools: ['rearrange', 'calc'], multi: true },
 };
 export const ctxOf = (q) => LEVELS[q.level || 1].ctx;
-/** How rows of this question are checked: the `mode` argument of checkStep. */
-export const modeOf = (q) => ({ ctx: ctxOf(q), multi: LEVELS[q.level || 1].multi, perRow: q.perRow || 3 });
+/**
+ * The two kinds of help from level 2 on, each of which the student can switch off and on:
+ *   several  up to perRow laws per row (3 unless the question says otherwise; off: one law);
+ *   tidy     order, brackets, 0 in sums and 1 in products are free (off: every such step is
+ *            written with its axiom: 1, 2, 3, 5, 6, 7).
+ */
+export const EASE_ON = { several: true, tidy: true };
+/** How rows of this question are checked, with these helps on: the mode argument of checkStep. */
+export const modeOf = (q, ease = EASE_ON) => {
+  const helps = LEVELS[q.level || 1].multi;
+  return {
+    ctx: ctxOf(q),
+    multi: helps && (ease.several || ease.tidy),
+    perRow: helps && ease.several ? (q.perRow || 3) : 1,
+    free: helps && ease.tidy,
+  };
+};
 
 const RAW = [
   {

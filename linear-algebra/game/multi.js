@@ -1,23 +1,51 @@
-// Several laws in one row, with order and brackets free.
+// Several laws in one row, with the bookkeeping free.
 //
 // The rule a row must meet: the student lists up to N laws (axioms or proved identities, N set
 // per question, 3 by default). The claim must follow by applying each listed law exactly once,
 // in any order; a law listed twice is applied twice. One application is one instance of the
-// law, at one place or at every place where that instance appears. Commutativity and
-// associativity of + and · are free: they are never counted and never need to be listed.
+// law, at one place or at every place where that instance appears.
 //
-// The search works on a flat form, where sums and products are lists of terms in a fixed
-// order, so a law matches inside a + b + (−a) as well as in a + (−a). It searches from both
-// ends (the cited row or the left side, and the claim or the right side) and looks for a
-// meeting point that uses each listed law exactly once.
+// Bookkeeping is free and never counted: the order and brackets of sums and products
+// (commutativity, associativity) and the neutral elements (0 in sums, 1 in products). The
+// search works on a flat form, where sums and products are sorted lists without 0s and 1s, so
+// a law matches inside b + (−a) + a + 0 as well as in a + (−a). It searches from both ends (the
+// cited row or the left side, and the claim or the right side) and looks for a meeting point
+// that uses each listed law exactly once.
+//
+// With the help switched off (`withStrict`), the flat form keeps every sum and product as it is
+// written, so laws match only literally and no bookkeeping is free.
 //
 // Every accepted row gets an exact Lean proof: a chain of `congrArg` steps, one per law, joined
-// by `ac_rfl` steps for the reordering.
+// by bookkeeping steps (`ac_rfl`, and `simp only` for the 0s and 1s). `collectHelp` reports
+// which bookkeeping the accepted proof used, so the screen can tell the student.
 
 import { lean, same, setAt, inst, abstractAt } from './expr.js';
 
 const AC = new Set(['+', '*']);
 const TERM = new Set(['var', '0', '1', 'num', '+', '*', 'neg', 'inv']);
+
+// ---------- modes ----------
+
+let STRICT = false;
+/** Run fn with the bookkeeping help off (strict) or on. */
+export function withStrict(strict, fn) {
+  const old = STRICT;
+  STRICT = strict;
+  try { return fn(); } finally { STRICT = old; }
+}
+
+let HELP = null;
+/** Run fn and return [its result, the set of bookkeeping kinds its proofs used]. */
+export function collectHelp(fn) {
+  const old = HELP;
+  HELP = new Set();
+  try {
+    const r = fn();
+    return [r, HELP];
+  } finally {
+    HELP = old;
+  }
+}
 
 // ---------- the flat form ----------
 
@@ -48,10 +76,11 @@ function node(op, items) {
 
 /**
  * A term or claim in flat form: sums and products as sorted lists, with every 0 in a sum and
- * every 1 in a product left out (a + 0 = a and 1·a = a are free bookkeeping, like the order).
+ * every 1 in a product left out. In strict mode, sums and products stay as written.
  */
 export function flat(e) {
   if (AC.has(e.k)) {
+    if (STRICT) return { k: e.k, items: [flat(e.a), flat(e.b)] };
     const unit = e.k === '+' ? '0' : '1';
     const items = [];
     const go = (x) => {
@@ -83,7 +112,7 @@ export function unflat(f) {
 // Where item i of an n-item sum or product sits in its left-grouped form.
 const itemPath = (n, i) => (i === 0 ? Array(n - 1).fill('a') : [...Array(n - 1 - i).fill('a'), 'b']);
 
-// ---------- matching up to order and brackets ----------
+// ---------- matching up to bookkeeping ----------
 
 // Every way the law pattern p (with pattern variables) matches the flat term t. With `units`,
 // a sum pattern may also take 0 for one part and a product pattern 1 (b = b + 0, b = 1·b):
@@ -98,6 +127,13 @@ function amatch(p, t, σ, out, units = false) {
     return;
   }
   if (AC.has(p.k)) {
+    if (STRICT) {
+      if (t.k !== p.k) return;
+      const mids = [];
+      amatch(p.a, t.items[0], σ, mids);
+      for (const s of mids) amatch(p.b, t.items[1], s, out);
+      return;
+    }
     const items = t.k === p.k ? t.items : [t];
     const n = items.length;
     const lo = units ? 0 : 1;
@@ -130,7 +166,7 @@ const popcount = (m) => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c
 // of a sum or product that form the match (null: the whole node).
 function redexes(f, p, path = [], out = []) {
   if (TERM.has(f.k)) {
-    if (AC.has(f.k) && p.k === f.k) {
+    if (AC.has(f.k) && p.k === f.k && !STRICT) {
       const n = f.items.length;
       for (let mask = 3; mask < (1 << n); mask++) {
         if (popcount(mask) < 2) continue;
@@ -141,7 +177,7 @@ function redexes(f, p, path = [], out = []) {
         amatch(p, whole ? f : node(f.k, U.map((i) => f.items[i])), new Map(), σs);
         for (const σ of σs) out.push({ path, U: whole ? null : U, σ });
       }
-    } else if (!AC.has(f.k)) {
+    } else if (!AC.has(f.k) || STRICT) {
       const σs = [];
       amatch(p, f, new Map(), σs);
       for (const σ of σs) out.push({ path, U: null, σ });
@@ -174,12 +210,41 @@ function writeOut(f, fpath, U, redex, bpath = []) {
   return { term: o, at: inner.at };
 }
 
+// ---------- what bookkeeping a step used ----------
+
+// How many 0s stand directly in a sum, and 1s directly in a product.
+const units = (e, u, op) => {
+  let n = 0;
+  if (e.k === op && (e.a.k === u || e.b.k === u)) n += (e.a.k === u) + (e.b.k === u);
+  for (const key of ['a', 'b']) if (e[key]) n += units(e[key], u, op);
+  return n;
+};
+// e without the 0s of its sums and the 1s of its products, keeping the order as written.
+const dropUnits = (e) => {
+  const o = { ...e };
+  for (const key of ['a', 'b']) if (e[key]) o[key] = dropUnits(e[key]);
+  if (o.k === '+') { if (o.a.k === '0') return o.b; if (o.b.k === '0') return o.a; }
+  if (o.k === '*') { if (o.a.k === '1') return o.b; if (o.b.k === '1') return o.a; }
+  return o;
+};
+/** The kinds of bookkeeping that turn x into y: 'order', 'zero', 'one'. */
+export function helpKinds(x, y) {
+  const out = [];
+  if (units(x, '0', '+') !== units(y, '0', '+')) out.push('zero');
+  if (units(x, '1', '*') !== units(y, '1', '*')) out.push('one');
+  if (!same(dropUnits(x), dropUnits(y)) || !out.length) out.push('order');
+  return out;
+}
+
 // ---------- Lean ----------
 
 // x = y when they differ only by bookkeeping (order, brackets, 0 in sums, 1 in products).
 const TIDY = 'first | ac_rfl | (simp only [h.add_zero, h.zero_add, h.one_mul, h.mul_one] <;> ac_rfl)';
-export const bridge = (x, y) => (same(x, y) ? null : `(by ${TIDY} : ${lean({ k: '=', a: x, b: y })})`);
-const acLink = bridge;
+export function bridge(x, y) {
+  if (same(x, y)) return null;
+  if (HELP) for (const k of helpKinds(x, y)) HELP.add(k);
+  return `(by ${TIDY} : ${lean({ k: '=', a: x, b: y })})`;
+}
 /** A key that is the same for two terms or claims exactly when they differ only by bookkeeping. */
 export const nkey = (e) => fkey(flat(e));
 /** Every way the pattern p (with pattern variables) matches e up to bookkeeping: Maps to terms. */
@@ -189,8 +254,10 @@ export function matchAll(p, e, σ = new Map()) {
   amatch(p, flat(e), σf, out, true);
   return out.map((s) => new Map([...s].map(([k, v]) => [k, unflat(v)])));
 }
+// Links are law steps (Lean text) or bookkeeping steps ({ x, y }), turned into Lean only for
+// the chain that is finally used.
 const compose = (links) => {
-  const ls = links.filter(Boolean);
+  const ls = links.map((l) => (l && typeof l === 'object' ? bridge(l.x, l.y) : l)).filter(Boolean);
   if (!ls.length) return null;
   return ls.slice(1).reduce((acc, l) => `(${acc}).trans (${l})`, ls[0]);
 };
@@ -250,7 +317,7 @@ function step(st, uses, ctx) {
         const w = writeOut(cur.flat, fpath, U, s0);
         const after = setAt(w.term, w.at, t0);
         const motive = w.at.length ? `congrArg (fun (ξ : F) => ${lean(abstractAt(w.term, [w.at]))}) ${e}` : e;
-        links = [...links, acLink(cur.bin, w.term), motive];
+        links = [...links, { x: cur.bin, y: w.term }, motive];
         cur = { bin: after, flat: flat(after) };
         const k = fkey(cur.flat);
         if (!seen.has(k)) { seen.add(k); out.push({ ...cur, links }); }
@@ -310,8 +377,8 @@ const chainTo = (nd) => {
 
 /**
  * Find a proof that `from` equals `to` (two terms, or two claims) using each law in `laws`
- * exactly once, order and brackets free. `laws` are { id, uses } (uses: its directions).
- * Returns the Lean proof of from = to, or null.
+ * exactly once, with the bookkeeping free (unless in strict mode). `laws` are { id, uses }
+ * (uses: its directions). Returns the Lean proof of from = to, or null.
  */
 export function connect(from, to, laws, ctx) {
   const full = (1 << laws.length) - 1;
@@ -327,7 +394,7 @@ export function connect(from, to, laws, ctx) {
     for (const b of byKey.get(fkey(a.flat)) || []) {
       if ((a.mask & b.mask) || (a.mask | b.mask) !== full) continue;
       const back = compose(chainTo(b));
-      return compose([...chainTo(a), acLink(a.bin, b.bin), back ? `(${back}).symm` : null]) || 'rfl';
+      return compose([...chainTo(a), { x: a.bin, y: b.bin }, back ? `(${back}).symm` : null]) || 'rfl';
     }
   }
   return null;
