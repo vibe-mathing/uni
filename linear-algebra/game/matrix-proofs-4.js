@@ -1,4 +1,6 @@
 import { words } from './workbook-items.js';
+import { compareForms, witnesses, squareCorollary, classifyReduced, countClasses,
+  primeCriterion, firstPivot, inconsistentSystem, parameterCases } from './sheet4-proof-deductions.js';
 
 const homogeneousDefinition = words('הגדרת S₀(A)', 'Definition of S₀(A)');
 const bothDirections = words('הוכחת שני כיווני השקילות', 'Prove both implications');
@@ -77,6 +79,8 @@ export const LESSON4_PROOFS = [
     ],
     goal: 'equal',
   },
+  compareForms,
+  ...witnesses,
   {
     // LinAlg.Ex4.q2_c. The uniqueness proof uses homSolutions_one and the lesson's eq_of_homSolutions_eq.
     id: 'proof-ex4-2c', lesson: 4, sheet: 'ex4', part: '2ג', concept: 'eq_of_homSolutions_eq',
@@ -112,6 +116,10 @@ export const LESSON4_PROOFS = [
     ],
     goal: 'iff',
   },
+  squareCorollary,
+  classifyReduced,
+  countClasses,
+  primeCriterion,
   {
     // First assertion of LinAlg.Ex4.q3_c. rowStep_col_zero proves the three elementary cases.
     id: 'proof-ex4-3c', lesson: 4, sheet: 'ex4', part: '3ג', concept: 'RowEquiv.homSolutions_eq',
@@ -157,4 +165,7 @@ export const LESSON4_PROOFS = [
     ],
     goal: 'iff',
   },
+  firstPivot,
+  inconsistentSystem,
+  parameterCases,
 ];

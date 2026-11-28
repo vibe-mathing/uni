@@ -130,6 +130,51 @@ export const LESSON3_PROOFS = [
     ],
     goal: 'goal',
   },
+  // LinAlg.Ex3.q2_c
+  coordinateProof({
+    id: 'proof-ex3-2c-columns', part: '2ג', concept: 'def/mulVec_apply',
+    title: words('המכפלה Mx כצירוף של עמודות המטריצה', 'Writing Mx as a combination of the columns'),
+    prompt: words('יהי F שדה ותהי M מטריצה מסדר m×n מעל F. נסמן את עמודה j ב־cⱼ. הוכיחו שלכל x ∈ Fⁿ מתקיים Mx = Σⱼ xⱼcⱼ. הסכום הוא על כל עמודות M.',
+      'Let M be an m×n matrix over a field F, with columns cⱼ. Prove that Mx = Σⱼ xⱼcⱼ for every x ∈ Fⁿ, summing over all columns.'),
+    hint: words('מהו הרכיב ה־i של העמודה cⱼ? כתבו את הרכיב ה־i של שני האגפים והשוו את סדר הגורמים בכל מחובר.',
+      'What is coordinate i of column cⱼ? Write coordinate i on both sides and compare the order of factors in each summand.'),
+    goal: 'Mx = Σⱼ xⱼcⱼ',
+    terms: ['(Mx)ᵢ', 'Σⱼ mᵢⱼxⱼ', 'Σⱼ xⱼmᵢⱼ', '(Σⱼ xⱼcⱼ)ᵢ'],
+    laws: ['mulvec_def', 'field_mul_comm', 'column_coords'],
+    reasons: {
+      mulvec_def: words('הגדרת כפל מטריצה ב־n־ייה', 'Definition of matrix–vector multiplication'),
+      field_mul_comm: words('חוק החילוף לכפל בשדה בכל מחובר', 'Commutativity of field multiplication in each summand'),
+      column_coords: words('הגדרת עמודה וחישוב צירוף של וקטורים לפי רכיבים', 'Definition of a column and coordinatewise vector operations'),
+    },
+  }),
+  // LinAlg.Ex3.q2_c_stdVec
+  {
+    id: 'proof-ex3-2c-unit', lesson: 3, sheet: 'ex3', part: '2ג', concept: 'def/mulVec_apply',
+    title: words('כפל בווקטור היחידה בוחר עמודה', 'Multiplication by a unit vector selects a column'),
+    prompt: words('תהי M מטריצה מסדר m×n מעל שדה F ונסמן את עמודותיה ב־c₁,…,cₙ. יהי eⱼ וקטור היחידה במקום j ב־Fⁿ. הוכיחו ש־Meⱼ = cⱼ בעזרת הנוסחה לצירוף העמודות שהוכחתם בחלק הראשון של הסעיף.',
+      'Let M be an m×n matrix over a field F with columns c₁,…,cₙ. Let eⱼ be the j-th unit vector in Fⁿ. Use the column combination formula from the first part to prove Meⱼ = cⱼ.'),
+    hint: words('איזה מקדם בצירוף העמודות שווה ל־1? מהי התרומה של כל עמודה אחרת לסכום?',
+      'Which column has coefficient 1? What does each other column contribute to the sum?'),
+    claims: {
+      expansion: 'Meⱼ = Σₖ (eⱼ)ₖcₖ', offDiagonal: '∀k ≠ j, (eⱼ)ₖ = 0', diagonal: '(eⱼ)ⱼ = 1',
+      zeros: '∀k ≠ j, (eⱼ)ₖcₖ = 0', single: 'Σₖ (eⱼ)ₖcₖ = (eⱼ)ⱼcⱼ',
+      unit: '(eⱼ)ⱼcⱼ = cⱼ', value: 'Σₖ (eⱼ)ₖcₖ = cⱼ', goal: 'Meⱼ = cⱼ',
+    },
+    reasons: {
+      columns: words('הצבה בנוסחת צירוף העמודות מסעיף 2ג', 'Substitution in the column combination formula from 2(c)'),
+      basis: words('הגדרת וקטור היחידה eⱼ', 'Definition of the j-th unit vector'),
+      zero_smul: words('כפל וקטור בסקלר אפס', 'Scaling a vector by zero'),
+      sum_single: words('השמטת וקטורי אפס מסכום', 'Dropping zero vectors from a sum'),
+      one_smul: words('כפל וקטור בסקלר 1', 'Scaling a vector by one'),
+      trans: chain,
+    },
+    rules: [
+      ['expansion', 'columns', []], ['offDiagonal', 'basis', []], ['diagonal', 'basis', []],
+      ['zeros', 'zero_smul', ['offDiagonal']], ['single', 'sum_single', ['zeros']], ['unit', 'one_smul', ['diagonal']],
+      ['value', 'trans', ['single', 'unit']], ['goal', 'trans', ['expansion', 'value']],
+      ['goal', 'trans', ['expansion', 'single', 'unit']],
+    ], goal: 'goal',
+  },
   // LinAlg.Ex3.q2_d_add
   coordinateProof({
     id: 'proof-ex3-2d-add', part: '2ד', concept: 'def/mulVec_apply',
@@ -164,4 +209,33 @@ export const LESSON3_PROOFS = [
       mul_sum: words('הוצאת גורם קבוע מסכום סופי', 'Factor a constant out of a finite sum'),
     },
   }),
+  // LinAlg.Ex3.q3_c_2. Both paths use the same three coordinate equations.
+  {
+    id: 'proof-ex3-3c-no-combination', lesson: 3, sheet: 'ex3', part: '3ג', concept: 'def/IsSolution',
+    title: words('וקטור שאינו צירוף של שני וקטורים נתונים', 'A vector that is not a combination of two given vectors'),
+    prompt: words('ב־ℝ³ נתונים u = [1; 2; 1], v = [1; −1; 0], w = [3; 0; 2]. נסמן ב־S את קבוצת הזוגות (α,β) ∈ ℝ² המקיימים αu + βv = w. הוכיחו ש־S ריקה.',
+      'In ℝ³ let u = [1; 2; 1], v = [1; −1; 0] and w = [3; 0; 2]. Let S be the set of pairs (α,β) ∈ ℝ² satisfying αu + βv = w. Prove that S is empty.'),
+    hint: words('חברו את המשוואות משני הרכיבים הראשונים. איזה ערך מתקבל ל־α, ומה דורש הרכיב השלישי?',
+      'Add the equations for the first two coordinates. Compare the resulting value of α with the one required by the third coordinate.'),
+    claims: {
+      vectors: 'u = [1; 2; 1], v = [1; −1; 0], w = [3; 0; 2]',
+      equations: '(α,β) ∈ S ⇔ (α + β = 3 ∧ 2α − β = 0 ∧ α = 2)',
+      triple: '(α,β) ∈ S ⇒ 3α = 3', one: '(α,β) ∈ S ⇒ α = 1', two: '(α,β) ∈ S ⇒ α = 2',
+      tripleSix: '(α,β) ∈ S ⇒ 3α = 6', goal: 'S = ∅',
+    },
+    reasons: {
+      coordinates: words('הגדרת S ושוויון הווקטורים לפי רכיבים', 'Definition of S and coordinatewise vector equality'),
+      add: words('חיבור שתי המשוואות הראשונות ופישוט', 'Add the first two equations and simplify'),
+      divide: words('חילוק ב־3 מעל ℝ', 'Division by 3 over ℝ'),
+      third: words('קריאת המשוואה השלישית', 'Read the third equation'),
+      multiply: words('כפל שני האגפים ב־3', 'Multiply both sides by 3'),
+      contradiction: words('משוואות סותרות אינן מתקיימות יחד מעל ℝ', 'Incompatible equations have no common real solution'),
+    },
+    rules: [
+      ['vectors', 'given', []], ['equations', 'coordinates', ['vectors']],
+      ['triple', 'add', ['equations']], ['one', 'divide', ['triple']], ['two', 'third', ['equations']],
+      ['tripleSix', 'multiply', ['two']], ['goal', 'contradiction', ['one', 'two']],
+      ['goal', 'contradiction', ['triple', 'tripleSix']],
+    ], goal: 'goal',
+  },
 ];

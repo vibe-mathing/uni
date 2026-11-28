@@ -3,18 +3,33 @@ import { readFileSync } from 'node:fs';
 import { MATRIX_PROOFS, checkMatrixRows, inferMatrixReason, matrixModel } from '../linear-algebra/game/matrix-proofs.js';
 import { matrixProofCard, matrixProofPage } from '../linear-algebra/game/matrix-proof-view.js';
 import { store, rowsKey, solvedKey, modelLoadedKey, proofProgress } from '../linear-algebra/game/proof-progress.js';
+import { earlyKey } from '../linear-algebra/early-lessons.js';
+import { lesson4Key } from '../linear-algebra/lesson-4.js';
+import { lesson5Key } from '../linear-algebra/lesson-5.js';
+import { lesson6Key } from '../linear-algebra/lesson-6.js';
 
 const row = (claim = '', reason = '', cited = '') => ({claim, reason, cited});
 const sheets = JSON.parse(readFileSync(new URL('../linear-algebra/data/sheets.json', import.meta.url)));
+const lessons = JSON.parse(readFileSync(new URL('../linear-algebra/data/lessons.json', import.meta.url)));
+const lessonKeys = {3:earlyKey, 4:lesson4Key, 5:lesson5Key, 6:lesson6Key};
 const questions = new Map(MATRIX_PROOFS.map(q => [q.id, q]));
 assert.equal(questions.size, MATRIX_PROOFS.length);
 const expected = [
-  [3, ['proof-ex3-1c-smul-add', 'proof-ex3-1c-add-smul', 'proof-ex3-1c-mul-smul', 'proof-ex3-1d', 'proof-ex3-2d-add', 'proof-ex3-2d-smul']],
-  [4, ['proof-ex4-1b', 'proof-ex4-1c', 'proof-ex4-2c', 'proof-ex4-3c']],
-  [5, ['proof-ex5-1a', 'proof-ex5-4c', 'proof-ex5-5d']],
-  [6, ['proof-ex5-4a-columns', 'proof-ex5-4b-columns', 'proof-quiz1-2b']],
+  [3, ['proof-ex3-1c-smul-add', 'proof-ex3-1c-add-smul', 'proof-ex3-1c-mul-smul', 'proof-ex3-1d',
+    'proof-ex3-2c-columns', 'proof-ex3-2c-unit', 'proof-ex3-2d-add', 'proof-ex3-2d-smul',
+    'proof-ex3-3c-no-combination', 'proof-ex4-4c', 'proof-ex4-4d-cases']],
+  [4, ['proof-ex4-1b', 'proof-ex4-1c', 'proof-ex4-2a', 'proof-ex4-2b-1', 'proof-ex4-2b-2',
+    'proof-ex4-2c', 'proof-ex4-2c-cor', 'proof-ex4-2d-forms', 'proof-ex4-2d-classes',
+    'proof-ex4-3b-primes', 'proof-ex4-3c', 'proof-ex4-3c-pivot']],
+  [5, ['proof-ex5-1a', 'proof-ex5-1d', 'proof-ex5-3a', 'proof-ex5-3b', 'proof-ex5-3c', 'proof-ex5-3d',
+    'proof-ex5-4a-rows', 'proof-ex5-4b-rows', 'proof-ex5-4c', 'proof-ex5-4c-family',
+    'proof-ex5-5a', 'proof-ex5-5b', 'proof-ex5-5c', 'proof-ex5-5d', 'proof-ex5-5d-iff', 'proof-ex5-5d-example']],
+  [6, ['proof-quiz1-2b', 'proof-ex5-4a-columns', 'proof-ex5-4b-columns']],
 ];
-for (const [lesson, ids] of expected) for (const id of ids) assert.equal(questions.get(id)?.lesson, lesson, id);
+for (const [lesson, ids] of expected) {
+  const ordered = MATRIX_PROOFS.filter(q => q.lesson === lesson && ids.includes(q.id)).map(q => q.id);
+  assert.deepEqual(ordered, ids, 'Worksheet proofs in teaching order for lesson ' + lesson);
+}
 
 // Construct only the supporting rows for a particular rule, including intermediate
 // claims which need not occur in the default solution. The tested rule itself comes last.
@@ -49,6 +64,9 @@ let ruleCount = 0;
 for (const q of MATRIX_PROOFS) {
   const sheet = sheets.find(s => s.id === q.sheet);
   assert(sheet?.parts.some(part => part.id === q.part), q.id + ': worksheet source');
+  const lesson = lessons.find(l => l.n === q.lesson);
+  assert(lesson.items.some(item => lessonKeys[q.lesson](item) === q.concept || item.lean.includes('`' + q.concept + '`')),
+    q.id + ': proof must be linked from a concept in its lesson');
   for (const language of ['he', 'en']) {
     document.documentElement.lang = language;
     assert.match(matrixProofCard(q, sheet), new RegExp('href="#/play/' + q.id + '"'));
@@ -81,6 +99,18 @@ for (const q of MATRIX_PROOFS) {
 }
 
 const matrices = questions.get('proof-ex5-1a');
+// Sheet 5, 5d: knowing the expansion, or establishing just one implication,
+// cannot earn credit for the equivalence. The two claims may be cited in either order.
+const binomial = questions.get('proof-ex5-5d-iff');
+const implications = matrixModel(binomial).slice(0, -1);
+assert.equal(checkMatrixRows(binomial, implications).solved, false);
+const necessity = implications.findIndex(r => r.claim === 'commute') + 1;
+const sufficiency = implications.findIndex(r => r.claim === 'formula') + 1;
+assert.ok(necessity && sufficiency);
+for (const n of [necessity, sufficiency]) {
+  assert.equal(checkMatrixRows(binomial, [...implications, row(binomial.goal, 'iff', String(n))]).solved, false);
+}
+assert.equal(checkMatrixRows(binomial, [...implications, row(binomial.goal, 'iff', [sufficiency, necessity].join(','))]).solved, true);
 const data = row('matrices', 'given');
 // Start with BA instead of AB and use the second diagonal entry instead of the model's first.
 const diagonal = [data, row('ba22', 'productEntry', '1'), row('ab22', 'productEntry', '1')];

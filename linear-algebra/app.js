@@ -243,6 +243,24 @@ function eliminationForPart(sheet, part) {
   return eliminations.find((exercise) => exercise.sheet === sheet && exercise.part === part);
 }
 
+function relatedWorksheetPractice(current) {
+  if (!current?.sheet) return '';
+  const samePart = q => q.sheet === current.sheet && q.part === current.part;
+  const proofs = MATRIX_PROOFS.filter(samePart);
+  if (!proofs.length) return '';
+  const links = proofs.filter(q => q !== current).map(q => sheetProofLink(q, L(KIND.proof)));
+  if (proofs.includes(current)) {
+    const calculation = calculations.find(samePart);
+    const elimination = eliminationForPart(current.sheet, current.part);
+    if (calculation) links.push(workbookLink(calculation));
+    if (elimination) links.push(eliminationLink(elimination));
+  }
+  if (!links.length) return '';
+  return `<nav class="section" aria-labelledby="related-practice"><div class="wrap">
+    <h2 id="related-practice">${esc(L({he:'עוד מאותו סעיף', en:'More from this worksheet part'}))}</h2>
+    <div class="chips">${links.join(' ')}</div></div></nav>`;
+}
+
 function viewLesson(n, sectionId) {
   const l = data.lessons.find((x) => x.n === n);
   if (!l) return viewNotFound();
@@ -440,6 +458,7 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
     else if (table) html = matrixProofPage(table, data.sheets.find(s => s.id === table.sheet));
     else if (seg[1]) html = viewPlay(seg[1]) || viewNotFound();
     else html = practiceIndex(data.lessons, data.sheets, calculations, params.get('lesson'));
+    html += relatedWorksheetPractice(table || calculation || elimination);
   }
   else html = viewNotFound();
   nav(active);

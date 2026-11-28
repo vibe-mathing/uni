@@ -1,9 +1,13 @@
+import { EX5_PRODUCT_CHECK, EX5_POWER_PROOFS } from './matrix-proofs-5-powers.js';
+import { EX5_WITNESS_PROOFS, EX5_BINOMIAL_PROOFS } from './matrix-proofs-5-theory.js';
+
 const text = (he, en) => ({ he, en });
 
 const productEntry = text('הגדרת המכפלה (שורה כפול עמודה)', 'Matrix product entry (row times column)');
 const compareEntries = text('שוויון מטריצות לפי האיברים המתאימים', 'Matrix equality entry by entry');
 const substitute = text('הצבה בשוויון', 'Substitution in an equality');
 const columnOperation = text('כפל מימין במטריצה של פעולת עמודה', 'Right multiplication by an elementary column matrix');
+const sameForm = text('שני האגפים שווים לאותה מטריצה', 'Both sides equal the same matrix');
 
 // The theorem names identify the worksheet results in the course Lean project.
 export const LESSON56_PROOFS = [
@@ -33,6 +37,42 @@ export const LESSON56_PROOFS = [
     ],
     goal: 'different',
   },
+  EX5_PRODUCT_CHECK,
+  ...EX5_POWER_PROOFS,
+  {
+    // LinAlg.Ex5.q4_a_ops, the left-multiplication statement.
+    id:'proof-ex5-4a-rows', lesson:5, sheet:'ex5', part:'4א', concept:'RowOp.apply_eq_mul',
+    title:text('מדוע כפל משמאל ב־E מחליף שורות?', 'Why does multiplying by E on the left swap rows?'),
+    prompt:text('תהי X = [a b; c d] מעל ℝ. נסמן ב־f את החלפת השורות R₁ ↔ R₂, ותהי E = [0 1; 1 0]. הוכיחו כי EX = f(X).',
+      'Let X = [a b; c d] over ℝ. Write f for the swap R₁ ↔ R₂ and let E = [0 1; 1 0]. Prove EX = f(X).'),
+    hint:text('אילו שורות מקבלים כאשר מפעילים את f על מטריצת היחידה?', 'Which rows result when f acts on the identity?'),
+    claims:{matrices:'X = [a b; c d], E = [0 1; 1 0]', swap:'f: R₁ ↔ R₂', applied:'f(X) = [c d; a b]',
+      product:'EX = [c d; a b]', identity:'f(I₂) = [0 1; 1 0]', elementary:'E = f(I₂)',
+      theorem:'f(I₂)X = f(X)', result:'EX = f(X)'},
+    reasons:{swap:text('הגדרת פעולת החלפת שורות', 'Definition of swapping rows'), productEntry,
+      theorem:text('מטריצה אלמנטרית של פעולת שורה פועלת בכפל משמאל', 'An elementary row matrix acts by left multiplication'),
+      substitute, sameForm},
+    rules:[['matrices','given',[]], ['swap','given',[]], ['applied','swap',['swap','matrices']],
+      ['product','productEntry',['matrices']], ['result','sameForm',['product','applied']],
+      ['identity','swap',['swap']], ['elementary','sameForm',['identity','matrices']],
+      ['theorem','theorem',['swap']], ['result','substitute',['elementary','theorem']]],
+    goal:'result',
+  },
+  {
+    // LinAlg.Ex5.q4_b_ops, the left-multiplication statement.
+    id:'proof-ex5-4b-rows', lesson:5, sheet:'ex5', part:'4ב', concept:'RowOp.apply_eq_mul',
+    title:text('כפל משמאל ב־D כשתי פעולות שורה', 'Left multiplication by D as two row operations'),
+    prompt:text('תהי X = [a b; c d] מעל ℝ ותהי D = [2 0; 0 3]. נסמן ב־f את הפעולה R₁ → 2R₁ וב־h את הפעולה R₂ → 3R₂. הוכיחו כי DX = h(f(X)).',
+      'Let X = [a b; c d] over ℝ and let D = [2 0; 0 3]. Write f for R₁ → 2R₁ and h for R₂ → 3R₂. Prove DX = h(f(X)).'),
+    hint:text('חשבו כל אחת משורות DX בנפרד. איזו שורה של X משתנה בכל פעולה?', 'Compute each row of DX separately. Which row of X changes in each operation?'),
+    claims:{matrices:'X = [a b; c d], D = [2 0; 0 3]', first:'f: R₁ → 2R₁', second:'h: R₂ → 3R₂',
+      scaled:'f(X) = [2a 2b; c d]', both:'h(f(X)) = [2a 2b; 3c 3d]',
+      product:'DX = [2a 2b; 3c 3d]', result:'DX = h(f(X))'},
+    reasons:{scale:text('הגדרת כפל שורה בסקלר', 'Definition of scaling one row'), productEntry, sameForm},
+    rules:[['matrices','given',[]], ['first','given',[]], ['second','given',[]], ['scaled','scale',['matrices','first']],
+      ['both','scale',['scaled','second']], ['product','productEntry',['matrices']], ['result','sameForm',['product','both']]],
+    goal:'result',
+  },
   {
     // LinAlg.Ex5.q4_c
     id: 'proof-ex5-4c', lesson: 5, sheet: 'ex5', part: '4ג', concept: 'mat_mul_apply',
@@ -59,6 +99,31 @@ export const LESSON56_PROOFS = [
     ],
     goal: 'conditions',
   },
+  {
+    // The set equality in LinAlg.Ex5.q4_c, with both inclusions.
+    id:'proof-ex5-4c-family', lesson:5, sheet:'ex5', part:'4ג', concept:'mat_mul_apply',
+    title:text('כתיבת כל המטריצות המתחלפות עם N בעזרת שני פרמטרים', 'Parametrizing all matrices that commute with N'),
+    prompt:text('עבור N = [1 1; 0 1] מעל ℝ הראיתם שכאשר X = [a b; c d], מתקיים XN = NX אם ורק אם c = 0 ו־d = a. הוכיחו שהמטריצות מהצורה [u v; 0 u] עם u,v ∈ ℝ הן בדיוק כל הפתרונות.',
+      'For N = [1 1; 0 1] over ℝ, the entry test for X = [a b; c d] is XN = NX if and only if c = 0 and d = a. Prove that the matrices [u v; 0 u] for u,v ∈ ℝ are exactly the solutions.'),
+    hint:text('עבור מטריצה שמתחלפת עם N, אילו איברים תבחרו בתור u ו־v? בכיוון השני חשבו את שתי המכפלות או בדקו את התנאי על האיברים.',
+      'For a matrix commuting with N, which entries give u and v? For the converse, check the entry conditions or compute both products.'),
+    claims:{n:'N = [1 1; 0 1]', criterion:'X = [a b; c d] ⇒ (XN = NX ⇔ (c = 0 ∧ d = a))',
+      form:'X = [a b; c d] ∧ XN = NX ⇒ X = [a b; 0 a]',
+      necessary:'XN = NX ⇒ ∃u,v ∈ ℝ, X = [u v; 0 u]',
+      product:'[u v; 0 u]N = [u u+v; 0 u] = N[u v; 0 u]',
+      sufficient:'(∃u,v ∈ ℝ, X = [u v; 0 u]) ⇒ XN = NX',
+      result:'XN = NX ⇔ (∃u,v ∈ ℝ, X = [u v; 0 u])'},
+    reasons:{previous:text('התנאי על האיברים מהחלק הקודם', 'The entry criterion from the preceding proof'),
+      substitute, parameter:text('בחירת u ו־v כשני איברי השורה הראשונה של X', 'Choose u and v as the two entries of the first row of X'),
+      product:text('נוסחת איבר המכפלה וחילופיות החיבור בשדה', 'Product entry formula and commutativity of addition in the field'),
+      verify:text('אימות התנאי לכל u,v בהצבת איברי המטריצה', 'Verify the criterion for arbitrary u,v by substituting the entries'),
+      iff:text('צירוף שני כיווני הגרירה', 'Combine the two implications')},
+    rules:[['criterion','previous',[]], ['form','substitute',['criterion']], ['necessary','parameter',['form']],
+      ['sufficient','verify',['criterion']], ['n','given',[]], ['product','product',['n']], ['sufficient','substitute',['product']],
+      ['result','iff',['necessary','sufficient']]],
+    goal:'result',
+  },
+  ...EX5_WITNESS_PROOFS,
   {
     // LinAlg.Ex5.q5_d
     id: 'proof-ex5-5d', lesson: 5, sheet: 'ex5', part: '5ד', concept: 'mat_mul_add',
@@ -91,6 +156,7 @@ export const LESSON56_PROOFS = [
     ],
     goal: 'expanded',
   },
+  ...EX5_BINOMIAL_PROOFS,
   {
     // LinAlg.Quiz1.q2_b_transpose, q2_b, using q2_a_quarter.
     id: 'proof-quiz1-2b', lesson: 6, sheet: 'quiz1', part: '2ב', concept: 'transpose_inv',
@@ -133,8 +199,8 @@ export const LESSON56_PROOFS = [
     // LinAlg.Ex5.q4_a_ops, the right-multiplication statement.
     id: 'proof-ex5-4a-columns', lesson: 6, sheet: 'ex5', part: '4א', concept: 'ColOp.apply_eq_mul',
     title: text('מדוע כפל מימין ב־E מחליף עמודות?', 'Why does multiplying by E on the right swap columns?'),
-    prompt: text('תהי X מטריצה מסדר 2×2 מעל ℝ, ותהי E = [0 1; 1 0]. נסמן ב־g את הפעולה C₁ ↔ C₂. הוכיחו כי XE = g(X).',
-      'Let X be a 2×2 matrix over ℝ and let E = [0 1; 1 0]. Write g for the swap C₁ ↔ C₂. Prove that XE = g(X).'),
+    prompt: text('תהי X = [a b; c d] מטריצה מסדר 2×2 מעל ℝ, ותהי E = [0 1; 1 0]. נסמן ב־g את הפעולה C₁ ↔ C₂. הוכיחו כי XE = g(X).',
+      'Let X = [a b; c d] be a 2×2 matrix over ℝ and let E = [0 1; 1 0]. Write g for the swap C₁ ↔ C₂. Prove that XE = g(X).'),
     hint: text('הפעילו את g על I₂. באיזה צד של X כופלים במטריצה המתקבלת כדי לבצע פעולת עמודה?',
       'Apply g to I₂. On which side of X does the resulting elementary matrix act?'),
     claims: {
@@ -143,16 +209,20 @@ export const LESSON56_PROOFS = [
       swapIdentity: 'g(I₂) = [0 1; 1 0]',
       same: 'E = g(I₂)',
       operation: 'Xg(I₂) = g(X)',
+      entries:'X = [a b; c d]', right:'XE = [b a; d c]', applied:'g(X) = [b a; d c]',
       result: 'XE = g(X)',
     },
     reasons: {
       swapIdentity: text('החלפת עמודות במטריצת היחידה', 'Swapping the columns of the identity'),
-      compareEntries, columnOperation, substitute,
+      compareEntries, columnOperation, substitute, productEntry, sameForm,
+      swapColumns:text('הגדרת החלפת העמודות', 'Definition of swapping columns'),
     },
     rules: [
       ['swap', 'given', []], ['matrix', 'given', []], ['swapIdentity', 'swapIdentity', ['swap']],
       ['same', 'compareEntries', ['matrix', 'swapIdentity']], ['operation', 'columnOperation', ['swap']],
       ['result', 'substitute', ['same', 'operation']],
+      ['entries','given',[]], ['right','productEntry',['matrix','entries']],
+      ['applied','swapColumns',['swap','entries']], ['result','sameForm',['right','applied']],
     ],
     goal: 'result',
   },
@@ -160,8 +230,8 @@ export const LESSON56_PROOFS = [
     // LinAlg.Ex5.q4_b_ops, the two column scalings.
     id: 'proof-ex5-4b-columns', lesson: 6, sheet: 'ex5', part: '4ב', concept: 'ColOp.apply_eq_mul',
     title: text('כפל מימין ב־D כשתי פעולות עמודה', 'Right multiplication by D as two column operations'),
-    prompt: text('תהי X מטריצה מסדר 2×2 מעל ℝ ותהי D = [2 0; 0 3]. נסמן ב־g את הפעולה C₁ → 2C₁ וב־h את הפעולה C₂ → 3C₂. הוכיחו כי XD = h(g(X)).',
-      'Let X be a 2×2 real matrix and D = [2 0; 0 3]. Write g for C₁ → 2C₁ and h for C₂ → 3C₂. Prove that XD = h(g(X)).'),
+    prompt: text('תהי X = [a b; c d] מטריצה מסדר 2×2 מעל ℝ ותהי D = [2 0; 0 3]. נסמן ב־g את הפעולה C₁ → 2C₁ וב־h את הפעולה C₂ → 3C₂. הוכיחו כי XD = h(g(X)).',
+      'Let X = [a b; c d] be a 2×2 real matrix and D = [2 0; 0 3]. Write g for C₁ → 2C₁ and h for C₂ → 3C₂. Prove that XD = h(g(X)).'),
     hint: text('כתבו את המטריצה של כל פעולת עמודה בנפרד. איזה גורם צמוד ל־X כאשר מפעילים תחילה את g?',
       'Write down the two elementary matrices separately. Which factor is next to X when g acts first?'),
     claims: {
@@ -173,11 +243,14 @@ export const LESSON56_PROOFS = [
       both: 'h(g(X)) = (Xg(I₂))h(I₂)',
       grouped: 'h(g(X)) = X(g(I₂)h(I₂))',
       rightProduct: 'X(g(I₂)h(I₂)) = XD',
+      entries:'X = [a b; c d]', right:'XD = [2a 3b; 2c 3d]', firstEntries:'g(X) = [2a b; 2c d]',
+      bothEntries:'h(g(X)) = [2a 3b; 2c 3d]',
       result: 'XD = h(g(X))',
     },
     reasons: {
       scale: text('כפל עמודה של מטריצת היחידה בסקלר', 'Scaling a column of the identity'),
-      productEntry, columnOperation, substitute,
+      productEntry, columnOperation, substitute, sameForm,
+      scaleColumn:text('הגדרת כפל עמודה בסקלר', 'Definition of scaling one column'),
       associative: text('חוק הקיבוץ לכפל מטריצות', 'Associativity of matrix multiplication'),
       multiply: text('כפל שני האגפים באותה מטריצה משמאל', 'Multiplication of both sides by the same matrix on the left'),
       equal: text('טרנזיטיביות וסימטריה של שוויון', 'Transitivity and symmetry of equality'),
@@ -188,6 +261,9 @@ export const LESSON56_PROOFS = [
       ['first', 'columnOperation', ['data']], ['second', 'columnOperation', ['data']],
       ['both', 'substitute', ['first', 'second']], ['grouped', 'associative', ['both']],
       ['rightProduct', 'multiply', ['factor']], ['result', 'equal', ['grouped', 'rightProduct']],
+      ['entries','given',[]], ['right','productEntry',['data','entries']],
+      ['firstEntries','scaleColumn',['data','entries']], ['bothEntries','scaleColumn',['data','firstEntries']],
+      ['result','sameForm',['right','bothEntries']],
     ],
     goal: 'result',
   },
