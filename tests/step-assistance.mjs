@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { parseClaim, ParseError, show } from '../linear-algebra/game/expr.js';
 import { QUESTIONS, modeOf } from '../linear-algebra/game/questions.js';
 import { checkStep, inferAxioms } from '../linear-algebra/game/rules.js';
-import { findEnterReason } from '../linear-algebra/game/enter-reason.js';
+import { findEnterReason, findTypingReason } from '../linear-algebra/game/enter-reason.js';
 
 const question = (id) => QUESTIONS.find((q) => q.id === id);
 const rows = (claims) => claims.map((s, i) => ({ name: 'r' + (i + 1), claim: parseClaim(s) }));
@@ -46,6 +46,16 @@ assert.equal(check('a*a^-1=b', 'ax8', []).nonzero, undefined);
 for (const [src, code] of [['a/', 'symbol'], ['a +', 'term'], ['(a+b', 'parenthesis'], ['a+b', 'relation']]) {
   assert.throws(() => parseClaim(src), (e) => e instanceof ParseError && e.code === code);
 }
+
+const negSelf = question('neg-self');
+const givenRows = rows(negSelf.givens);
+for (const text of ['a=-a', 'a = −a', '2!=0']) {
+  const claim = parseClaim(text);
+  assert.equal(findTypingReason(negSelf, claim, [], givenRows, modeOf(negSelf)), 'given');
+  assert.deepEqual(findEnterReason(negSelf, claim, [], [], givenRows, modeOf(negSelf)), {reason: 'given', cited: []});
+}
+assert.equal(findTypingReason(negSelf, parseClaim('a=0'), [], givenRows, modeOf(negSelf)), '');
+assert.equal(findTypingReason({...negSelf, level: 1}, parseClaim('a=-a'), [], givenRows, modeOf(negSelf)), '');
 
 const z12 = question('z12-not-field');
 const givens = rows(z12.givens);

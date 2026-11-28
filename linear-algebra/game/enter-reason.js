@@ -1,5 +1,13 @@
 import { checkStep, inferAxioms, REASON } from './rules.js';
 
+/** While typing, recognize a given before trying to justify it as an axiom. */
+export function findTypingReason(q, claim, refs, givens, mode) {
+  if (q.level < 2) return '';
+  if (!refs.length && givens.length && q.allowed.includes('given')
+      && checkStep(claim, 'given', [], givens, mode).ok) return 'given';
+  return inferAxioms(q, claim, refs, mode);
+}
+
 // Only try signatures the row checker supports. It still decides every proposed match.
 function acceptsInputs(rule, claim, refs) {
   const n = refs.length;

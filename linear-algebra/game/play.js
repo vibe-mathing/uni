@@ -1,8 +1,8 @@
 // The play screen: a claim | reason table that is checked row by row as the student types.
 import { parseClaim, show, ParseError } from './expr.js';
-import { REASON, checkStep, closesGoal, exportLean, inferAxioms } from './rules.js';
+import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
 import { notationIssue, citationIssue, checkerIssue, feedbackMarkup } from './step-feedback.js';
-import { findEnterReason } from './enter-reason.js';
+import { findEnterReason, findTypingReason } from './enter-reason.js';
 import { collectHelp } from './multi.js';
 import { bindReasonSearch, reasonDialog, reasonSearchButton, reasonStatus } from './reason-search.js';
 import { blankRow, citationTokens, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
@@ -25,7 +25,7 @@ const T = {
       en: 'As at level 2, plus the tool "computation": expanding, collecting terms and using earlier rows in one row. Numbers 2, 3, … are allowed.' },
   },
   ease: { he: 'הקלות', en: 'Help' },
-  autoAxiom: { he: 'השלמת נימוק והפניות בלחיצה על Enter', en: 'Find a reason and its citations on Enter' },
+  autoAxiom: { he: 'זיהוי נתונים ואקסיומות בזמן ההקלדה וחיפוש נימוק והפניות בלחיצה על Enter', en: 'Recognize givens and axioms as you type and find reasons and citations on Enter' },
   noReason: { he: 'לא נמצא נימוק מותר לצעד הזה. בדקו את הטענה, בחרו נימוק או הוסיפו שורת ביניים.', en: 'No allowed reason was found for this step. Check the claim, choose a reason, or add an intermediate row.' },
   enterClaim: { he: 'הקלידו טענה בשורה זו.', en: 'Enter a claim in this row.' },
   easeSeveral: { he: 'עד 3 חוקים בשורה', en: 'Up to 3 laws per row' },
@@ -37,6 +37,7 @@ const T = {
   easeNone: { he: 'בשאלה הזאת אין הקלות: זו ההוכחה המלאה, צעד אחד בכל שורה.', en: 'No help in this question: this is the full proof, one step per row.' },
   helped: { he: 'עזרנו', en: 'Helped' },
   helpKinds: {
+    autoGiven: { he: 'הטענה זוהתה כנתון של השאלה', en: 'claim matched a given of the question' },
     autoAxiom: { he: 'הנימוק הושלם לפי אקסיומות השדה', en: 'reason filled in from the field axioms' },
     enterReason: { he: 'הנימוק הושלם בלחיצה על Enter', en: 'reason filled in on Enter' },
     several: { he: 'כמה חוקים בשורה אחת', en: 'several laws in one row' },
@@ -420,7 +421,7 @@ export function bindPlay(root, id, catalog = []) {
           if (!r.reason && q.level >= 2 && ease.autoAxiom) {
             const key = JSON.stringify([r.claim, cited, mode]);
             if (inferred.get(r)?.key !== key) {
-              const id = inferAxioms(q, claim, cited, mode);
+              const id = findTypingReason(q, claim, cited, givens, mode);
               // A direct inverse step may be recognizable before its nonzero premise is cited.
               const inverse = !id && q.allowed.includes('ax8') && /⁻¹|\^/.test(r.claim)
                 ? checkStep(claim, 'ax8', cited, givens, { ...mode, multi: false, free: false }) : null;
@@ -431,7 +432,8 @@ export function bindPlay(root, id, catalog = []) {
           const reason = r.reason || auto;
           if (reason) {
             const c = checkStep(claim, reason, cited, givens, mode);
-            res = c.ok ? { state: 'ok', claim, lean: c.lean, help: [...c.help, ...(r.byEnter ? ['enterReason'] : auto ? ['autoAxiom'] : [])] }
+            const help = r.byEnter ? 'enterReason' : auto === 'given' ? 'autoGiven' : auto ? 'autoAxiom' : null;
+            res = c.ok ? { state: 'ok', claim, lean: c.lean, help: help ? [...c.help, help] : c.help }
               : { state: 'bad', issue: checkerIssue(c, reason, results, givens) };
             if (!c.ok && !allHelpOn()) {
               const c2 = checkStep(claim, reason, cited, givens, modeOf(q, EASE_ON));
