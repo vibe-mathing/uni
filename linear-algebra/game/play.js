@@ -1,6 +1,7 @@
 // The play screen: a claim | reason table that is checked row by row as the student types.
 import { parseClaim, show, ParseError } from './expr.js';
-import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
+import { REASON, checkStep, closesGoal, exportLean, inferAxioms } from './rules.js';
+import { notationIssue, citationIssue, checkerIssue, feedbackMarkup } from './step-feedback.js';
 import { collectHelp } from './multi.js';
 import { bindReasonSearch, reasonDialog, reasonSearchButton, reasonStatus } from './reason-search.js';
 import { blankRow, citationTokens, deleteRow, undoDeletion, savedRows, hasDraftWork } from './proof-rows.js';
@@ -23,6 +24,7 @@ const T = {
       en: 'As at level 2, plus the tool "computation": expanding, collecting terms and using earlier rows in one row. Numbers 2, 3, … are allowed.' },
   },
   ease: { he: 'הקלות', en: 'Help' },
+  autoAxiom: { he: 'השלמת נימוק אוטומטית לפי אקסיומות השדה', en: 'Fill in reasons from the field axioms' },
   easeSeveral: { he: 'עד 3 חוקים בשורה', en: 'Up to 3 laws per row' },
   easeTidy: { he: 'סידור ופישוט אוטומטיים (סדר, סוגריים, 0 בסכום, 1 במכפלה)', en: 'Automatic order and simplification (order, brackets, 0 in sums, 1 in products)' },
   easeNote: {
@@ -32,6 +34,7 @@ const T = {
   easeNone: { he: 'בשאלה הזאת אין הקלות: זו ההוכחה המלאה, צעד אחד בכל שורה.', en: 'No help in this question: this is the full proof, one step per row.' },
   helped: { he: 'עזרנו', en: 'Helped' },
   helpKinds: {
+    autoAxiom: { he: 'הנימוק הושלם לפי אקסיומות השדה', en: 'reason filled in from the field axioms' },
     several: { he: 'כמה חוקים בשורה אחת', en: 'several laws in one row' },
     order: { he: 'סדר וסוגריים (חילוף וקיבוץ: 1, 2, 5, 6)', en: 'order and brackets (commutativity and associativity: 1, 2, 5, 6)' },
     zero: { he: 'השמטת 0 בסכום (אקסיומה 3)', en: 'dropping 0 in a sum (axiom 3)' },
@@ -99,7 +102,6 @@ const T = {
   badCite: { he: 'מספר שורה לא תקין', en: 'Not a valid row number' },
   citeLater: { he: 'אפשר לציין רק שורות קודמות', en: 'Only earlier rows can be cited' },
   citeWrong: { he: 'שורה שצוינה עוד לא נכונה', en: 'A cited row is not right yet' },
-  parseErr: { he: 'לא הצלחתי לקרוא את הטענה', en: 'Could not read the claim' },
   rowsN: { he: 'שורות', en: 'rows' },
   solvedBadge: { he: 'נפתר', en: 'Solved' },
   inProgress: { he: 'בתהליך', en: 'In progress' },
@@ -241,6 +243,7 @@ export function viewPlay(id) {
         <b>${esc(L(T.ease))}</b>
         <label><input type="checkbox" data-ease="several"> ${esc(L(T.easeSeveral))}</label>
         <label><input type="checkbox" data-ease="tidy"> ${esc(L(T.easeTidy))}</label>
+        <label><input type="checkbox" data-ease="autoAxiom"> ${esc(L(T.autoAxiom))}</label>
         <p class="count">${esc(L(T.easeNote))}</p>
       </div>` : `<div class="g-ease"><b>${esc(L(T.ease))}</b> <span class="count">${esc(L(T.easeNone))}</span></div>`}
       <div class="g-head" aria-hidden="true"><span>#</span><span>${esc(L(T.claim))}</span><span>${esc(L(T.reason))}</span><span>${esc(L(T.rows))}</span><span></span></div>
@@ -286,8 +289,10 @@ export function bindPlay(root, id, catalog = []) {
   const done = root.querySelector('#g-done');
   const undoButton = root.querySelector('[data-act="undo-delete"]');
 
-  // The two helps (from level 2), switched on or off by the student; kept for all questions.
-  let ease = { ...EASE_ON, ...store.get(EASE_KEY, {}) };
+  // Help settings from level 2 onward are kept across questions.
+  let ease = { autoAxiom: true, ...EASE_ON, ...store.get(EASE_KEY, {}) };
+  const inferred = new WeakMap();
+  const feedback = new WeakMap();
   let mode = modeOf(q, ease);
   root.querySelectorAll('[data-ease]').forEach((cb) => { cb.checked = Boolean(ease[cb.dataset.ease]); });
   root.querySelector('.g-ease')?.addEventListener('change', (e) => {
@@ -333,7 +338,7 @@ export function bindPlay(root, id, catalog = []) {
       <div class="g-row" data-i="${i}">
         <span class="g-n">${i + 1}</span>
         <div class="g-claim">
-          <input type="text" dir="ltr" spellcheck="false" autocomplete="off" aria-label="${esc(L(T.claim))} ${i + 1}" value="${esc(r.claim)}" data-f="claim">
+          <input type="text" dir="ltr" spellcheck="false" autocomplete="off" aria-label="${esc(L(T.claim))} ${i + 1}" aria-describedby="g-msg-${i}" value="${esc(r.claim)}" data-f="claim">
           <div class="g-preview" dir="ltr"></div>
         </div>
         ${reasonCell(r, i)}
@@ -367,6 +372,7 @@ export function bindPlay(root, id, catalog = []) {
       const status = el.querySelector('.g-status');
       const msg = el.querySelector('.g-msg');
       let res = { state: 'empty' };
+      let auto = '';
       let claim = null;
       if (r.claim.trim()) {
         try {
@@ -374,17 +380,16 @@ export function bindPlay(root, id, catalog = []) {
           preview.textContent = show(claim);
           preview.classList.remove('err');
         } catch (e) {
-          preview.textContent = `${L(T.parseErr)}${e instanceof ParseError ? ` (${e.message})` : ''}`;
+          preview.textContent = '';
           preview.classList.add('err');
-          res = { state: 'bad', msg: L(T.parseErr) };
+          res = { state: 'bad', issue: notationIssue(e instanceof ParseError ? e : new ParseError('', r.claim.length), r.claim) };
         }
       } else preview.textContent = '';
       const nums = citationTokens(r.cited);
       const missing = nums.find((token) => /^×\d+(?:\.\d+)?$/.test(token));
-      el.querySelector('[data-f="cited"]').setAttribute('aria-invalid', String(Boolean(missing)));
       if (missing) {
-        res = { state: 'bad', msg: L(T.deletedCitation)(missing) };
-      } else if (claim && r.reason) {
+        res = { state: 'bad', issue: citationIssue(L(T.deletedCitation)(missing), i) };
+      } else if (claim) {
         const cited = [];
         let citeErr = null;
         for (const s of nums) {
@@ -394,22 +399,54 @@ export function bindPlay(root, id, catalog = []) {
           if (!results[n - 1] || results[n - 1].state !== 'ok') { citeErr = `${L(T.citeWrong)} (${n})`; break; }
           cited.push({ name: `r${n}`, claim: results[n - 1].claim });
         }
-        if (citeErr) res = { state: 'bad', msg: citeErr };
+        if (citeErr) res = { state: 'bad', issue: citationIssue(citeErr, i) };
         else {
-          const c = checkStep(claim, r.reason, cited, givens, mode);
-          res = c.ok ? { state: 'ok', claim, lean: c.lean, help: c.help || [] } : { state: 'bad', msg: L(c.msg) };
-          // With some help switched off: would the row pass with it on? Then say how it would help.
-          if (!c.ok && !allHelpOn()) {
-            const c2 = checkStep(claim, r.reason, cited, givens, modeOf(q, EASE_ON));
-            if (c2.ok && c2.help?.length) res.msg += ` · ${L(T.wouldPass)}${helpText(c2.help)}.`;
+          let missingPremise;
+          if (!r.reason && q.level >= 2 && ease.autoAxiom) {
+            const key = JSON.stringify([r.claim, cited, mode]);
+            if (inferred.get(r)?.key !== key) {
+              const id = inferAxioms(q, claim, cited, mode);
+              // A direct inverse step may be recognizable before its nonzero premise is cited.
+              const inverse = !id && q.allowed.includes('ax8') && /⁻¹|\^/.test(r.claim)
+                ? checkStep(claim, 'ax8', cited, givens, { ...mode, multi: false, free: false }) : null;
+              inferred.set(r, { key, id, missingPremise: inverse?.nonzero ? inverse : null });
+            }
+            ({ id: auto, missingPremise } = inferred.get(r));
+          }
+          const reason = r.reason || auto;
+          if (reason) {
+            const c = checkStep(claim, reason, cited, givens, mode);
+            res = c.ok ? { state: 'ok', claim, lean: c.lean, help: [...c.help, ...(auto ? ['autoAxiom'] : [])] }
+              : { state: 'bad', issue: checkerIssue(c, reason, results, givens) };
+            if (!c.ok && !allHelpOn()) {
+              const c2 = checkStep(claim, reason, cited, givens, modeOf(q, EASE_ON));
+              if (c2.ok && c2.help?.length) res.issue.message += ` · ${L(T.wouldPass)}${helpText(c2.help)}.`;
+            }
+          } else if (missingPremise) {
+            res = { state: 'bad', issue: checkerIssue(missingPremise, 'ax8', results, givens) };
+          } else {
+            res = { state: 'pending' };
           }
         }
-      } else if (claim) res = { state: 'pending' };
+      }
+      // Inferred reasons are derived from the draft. Manual selections always take precedence.
+      if ((el.dataset.autoReason || '') !== auto) {
+        el.dataset.autoReason = auto;
+        el.querySelector('.g-reasons').outerHTML = reasonCell({ reason: r.reason || auto }, i);
+        el.querySelectorAll('select[data-f="reason"]').forEach((s, k) => { s.value = (r.reason || auto).split(',')[k]; });
+      }
       results.push(res);
       el.dataset.state = res.state;
       status.textContent = res.state === 'ok' ? '✓' : res.state === 'bad' ? '✗' : '';
-      status.title = res.state === 'ok' ? L(T.ok) : res.msg || '';
-      msg.textContent = res.state === 'bad' ? res.msg : '';
+      status.title = res.state === 'ok' ? L(T.ok) : res.issue?.message || '';
+      status.setAttribute('aria-label', status.title);
+      el.querySelector('[data-f="claim"]').setAttribute('aria-invalid', String(res.issue?.kind === 'notation'));
+      el.querySelector('[data-f="cited"]').setAttribute('aria-invalid', String(res.issue?.kind === 'citation'));
+      const markup = res.issue ? feedbackMarkup(res.issue) : '';
+      if ((feedback.get(msg) || '') !== markup) {
+        msg.innerHTML = markup;
+        feedback.set(msg, markup);
+      }
       if (!finish && res.state === 'ok') {
         const [fin, used] = collectHelp(() => closesGoal(res.claim, goal, `r${i + 1}`, mode));
         finish = fin;
@@ -447,6 +484,7 @@ export function bindPlay(root, id, catalog = []) {
   };
 
   box.addEventListener('input', (e) => {
+    if (e.target.tagName !== 'INPUT') return;
     const rowEl = e.target.closest('.g-row');
     if (!rowEl) return;
     rows[+rowEl.dataset.i][e.target.dataset.f] = e.target.value;
@@ -502,7 +540,7 @@ export function bindPlay(root, id, catalog = []) {
     if (act === 'add') addRow();
     if (act === 'addLaw') {
       const i = +e.target.closest('.g-row').dataset.i;
-      rows[i].reason += ',';
+      rows[i].reason = (rows[i].reason || box.children[i].dataset.autoReason || '') + ',';
       save(); drawRows(null, i);
     }
     if (act === 'del') {

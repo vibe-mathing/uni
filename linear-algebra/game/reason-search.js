@@ -26,7 +26,7 @@ const T = {
 
 // Symbols that the playable statements spell out, and short examples independent of the model proofs.
 const symbols = { ax8: 'x⁻¹', elim: '∨', noZeroDiv: '∨', evalZn: 'ℤₙ mod' };
-const examples = {
+export const reasonExamples = {
   given: 'u = v ⇒ u = v', trans: 'u = v, v = w ⇒ u = w', symm: 'u = v ⇒ v = u',
   subst: 'u = v, w = u + 1 ⇒ w = v + 1', addBoth: 'u = v ⇒ u + w = v + w',
   mulBoth: 'u = v ⇒ u·w = v·w', elim: 'u = 0 ∨ v = 0, u ≠ 0 ⇒ v = 0',
@@ -129,7 +129,7 @@ export function bindReasonSearch(root, q, catalog, getMode) {
     }
     if (stage) note += ' · ' + (stage === 'later' ? L(T.later) : `${L(T.lesson)} ${stage.slice(3)}`);
     const alternate = lang() === 'he' ? names.en : names.he;
-    const example = examples[rule?.id];
+    const example = reasonExamples[rule?.id];
     return `<li><strong dir="auto">${esc(L(names))}</strong> <bdi class="count">${esc(alternate)}</bdi>
       <p>${md(L(statement))}</p><p class="count">${esc(note)}</p>
       ${example ? `<details><summary>${esc(L(T.example))}</summary><bdi dir="ltr">${esc(example)}</bdi></details>` : ''}

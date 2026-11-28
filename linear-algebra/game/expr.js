@@ -38,7 +38,7 @@ function tokenize(src) {
     // Other powers a^k (k ≥ 4, up to 12) and the superscripts ⁴ … ⁹.
     if ((m = rest.match(/^\^\s*[({]?\s*(\d+)\s*[)}]?/))) {
       const k = Number(m[1]);
-      if (k < 1 || k > 12) throw new ParseError('powers from 1 to 12 only', i);
+      if (k < 1 || k > 12) throw new ParseError('powers from 1 to 12 only', i, 'power');
       out.push({ t: 'pow', k, i }); i += m[0].length; continue;
     }
     if ((m = rest.match(/^[⁴⁵⁶⁷⁸⁹]/))) { out.push({ t: 'pow', k: '⁴⁵⁶⁷⁸⁹'.indexOf(m[0]) + 4, i }); i++; continue; }
@@ -61,14 +61,14 @@ function tokenize(src) {
     if (c === '-') { out.push({ t: '-', i }); i++; continue; }
     if (c === '·' || c === '*') { out.push({ t: '*', i }); i++; continue; }
     if (c === '(' || c === ')') { out.push({ t: c, i }); i++; continue; }
-    throw new ParseError(`unexpected "${c}"`, i);
+    throw new ParseError(`unexpected "${c}"`, i, 'symbol');
   }
   out.push({ t: 'end', i: s.length });
   return out;
 }
 
 export class ParseError extends Error {
-  constructor(msg, pos) { super(msg); this.pos = pos; }
+  constructor(msg, pos, code = 'trailing') { super(msg); this.pos = pos; this.code = code; }
 }
 
 // ---------- parser ----------
@@ -88,7 +88,7 @@ function parser(tokens) {
   const peek = () => tokens[p];
   const next = () => tokens[p++];
   const expect = (t) => {
-    if (peek().t !== t) throw new ParseError(`expected "${t}"`, peek().i);
+    if (peek().t !== t) throw new ParseError(`expected "${t}"`, peek().i, 'parenthesis');
     return next();
   };
   const startsAtom = (tk) => ["var", "0", "1", "num", "("].includes(tk.t);
@@ -100,7 +100,7 @@ function parser(tokens) {
     if (tk.t === "1") return C1;
     if (tk.t === "num") return { k: "num", v: tk.v };
     if (tk.t === '(') { const e = sum(); expect(')'); return e; }
-    throw new ParseError('expected a term', tk.i);
+    throw new ParseError('expected a term', tk.i, 'term');
   }
   function postfix() {
     let e = atom();
@@ -138,7 +138,7 @@ function parser(tokens) {
     const t = peek().t;
     if (t === 'eq') { next(); return { k: '=', a, b: sum() }; }
     if (t === 'ne') { next(); return { k: '≠', a, b: sum() }; }
-    throw new ParseError('expected "=" or "≠"', peek().i);
+    throw new ParseError('expected "=" or "≠"', peek().i, 'relation');
   }
   function claim() {
     if (peek().t === 'false') { next(); return { k: 'false' }; }

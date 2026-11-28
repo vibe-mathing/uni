@@ -9,6 +9,7 @@
 
 import './lesson-3-sections.mjs';
 import './reason-search.mjs';
+import './step-assistance.mjs';
 import './lesson-practice.mjs';
 import './proof-rows.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';

@@ -439,3 +439,35 @@ export function connect(from, to, laws, ctx) {
 
 /** The directions in which each law of a reason can be used. */
 export const usesOf = (reason) => reason.laws.flatMap(directions);
+
+// Suggest short axiom chains while typing. Search both ends with the same rewrites used
+// by connect(). These limits apply only to discovery; manually entered reasons use connect().
+export function discoverLaws(from, to, reasons, neRows, limit) {
+  const choices = reasons.map((r) => ({ id: r.id, uses: usesOf(r) }));
+  const side = (bin) => {
+    const first = { bin, flat: flat(bin), ids: [] };
+    return { frontier: [first], seen: new Map([[fkey(first.flat), []]]) };
+  };
+  let left = side(from), right = side(to);
+  const ctx = { neRows };
+  for (let depth = 1; depth <= limit; depth++) {
+    const next = [];
+    for (const current of left.frontier) {
+      for (const rule of choices) {
+        for (const state of step(current, rule.uses, ctx)) {
+          const key = fkey(state.flat);
+          if (left.seen.has(key)) continue;
+          const ids = [...current.ids, rule.id];
+          const other = right.seen.get(key);
+          if (other) return [...ids, ...other].join(',');
+          if (next.length >= 32) continue;
+          left.seen.set(key, ids);
+          next.push({ ...state, ids });
+        }
+      }
+    }
+    left.frontier = next;
+    [left, right] = [right, left];
+  }
+  return '';
+}

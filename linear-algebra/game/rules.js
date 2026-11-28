@@ -19,7 +19,7 @@ import {
   parseLaw, show, lean, same, positions, match, inst, diffPositions, abstractAt, vars, hasNum,
 } from './expr.js';
 import { eqPoly, combination, leanCombination } from './poly.js';
-import { connect, usesOf, unflat, nkey, bridge, matchAll, withStrict, withMod, collectHelp } from './multi.js';
+import { connect, discoverLaws, usesOf, unflat, nkey, bridge, matchAll, withStrict, withMod, collectHelp } from './multi.js';
 
 const L = (s) => parseLaw(s);
 const law = (l, r, leanFn, cond) => ({ l: L(l), r: L(r), lean: leanFn, cond });
@@ -141,6 +141,11 @@ export const REASON = Object.fromEntries(REASONS.map((r) => [r.id, r]));
 
 const ok = (leanTerm) => ({ ok: true, lean: leanTerm });
 const no = (he, en) => ({ ok: false, msg: { he, en } });
+const citation = (he, en) => ({ ...no(he, en), issue: 'citation' });
+function needsNonzero(term, he, en) {
+  if (term.k === '0') return no('הצעד דורש איבר שונה מאפס. לא ניתן להציב אפס במקום האיבר הזה.', 'This step requires a nonzero element. Zero does not satisfy that condition.');
+  return { ...citation(he, en), nonzero: term };
+}
 const name = (r) => r.name;
 
 // The proof that M(from) = M(to) as a Lean term, given `e : from = to` (terms), for the motive
@@ -153,7 +158,7 @@ function checkLaw(reason, claim, rows) {
   const neRows = rows.filter((r) => r.claim.k === '≠');
   const main = rows.filter((r) => r.claim.k !== '≠');
   if (main.length > 1) {
-    return no('חוק מופעל על שורה אחת לכל היותר.', 'A law applies to at most one row.');
+    return citation('חוק מופעל על שורה אחת לכל היותר.', 'A law applies to at most one row.');
   }
   let missingCond = null;
   // One instance s = t of the law turns `source` into `target`, at one or more places.
@@ -179,7 +184,7 @@ function checkLaw(reason, claim, rows) {
       if (lw.cond) {
         const c = σ.get(lw.cond);
         const row = neRows.find((r) => same(r.claim.a, c) && r.claim.b.k === '0');
-        if (!row) { missingCond = show(c); continue; }
+        if (!row) { missingCond = c; continue; }
         hx = row.name;
       }
       const e = lw.lean(S(σ), hx);
@@ -202,8 +207,8 @@ function checkLaw(reason, claim, rows) {
     }
   }
   if (missingCond) {
-    return no(`כדי להשתמש ב${reason.he} צריך לציין שורה שבה ${missingCond} ≠ 0.`,
-      `To use ${reason.en}, cite a row with ${missingCond} ≠ 0.`);
+    return needsNonzero(missingCond, `כדי להשתמש ב${reason.he} צריך לציין שורה שבה ${show(missingCond)} ≠ 0.`,
+      `To use ${reason.en}, cite a row with ${show(missingCond)} ≠ 0.`);
   }
   return main.length
     ? no(`הטענה לא מתקבלת מהשורה שצוינה בהפעלה אחת של ${reason.he}.`,
@@ -271,8 +276,26 @@ function checkThm(reason, claim, rows, loose = false) {
     }
   }
   const need = reason.thm.premises.length;
+  if (rows.length === 1 && need === 2 && rows[0].claim.k === '=') {
+    const forms = Array.isArray(reason.thm) ? reason.thm : [reason.thm];
+    for (const form of forms) {
+      const condition = form.premises.find((p) => p.k === '≠' && p.b.k === '0');
+      const equation = form.premises.find((p) => p.k === '=');
+      if (!condition || !equation) continue;
+      const matches = loose ? matchAll(equation, rows[0].claim, new Map()) : [match(equation, rows[0].claim)];
+      for (const bindings of matches) {
+        const term = bindings?.get(condition.a.n);
+        if (!term) continue;
+        const premise = { k: '≠', a: term, b: { k: '0' } };
+        if (checkThmPlain(reason, claim, [...rows, { name: 'hypothetical', claim: premise }], loose)) {
+          return needsNonzero(term, `כדי להשתמש ב${reason.he} הפנו גם לשורה שבה ⁦${show(premise)}⁩.`,
+            `To use ${reason.en}, also cite a row with ${show(premise)}.`);
+        }
+      }
+    }
+  }
   if (rows.length !== need) {
-    return no(`${reason.he} צריך ${need === 1 ? 'שורה אחת' : `${need} שורות`} מצוינות.`,
+    return citation(`${reason.he} צריך ${need === 1 ? 'שורה אחת' : `${need} שורות`} מצוינות.`,
       `${reason.en} needs ${need} cited row${need === 1 ? '' : 's'}.`);
   }
   return no(`הטענה לא נובעת מהשורות שצוינו לפי ${reason.he}.`,
@@ -288,7 +311,7 @@ const key = (e) => JSON.stringify(e);
 function checkTrans(claim, rows, loose = false) {
   if (claim.k !== '=') return no('טרנזיטיביות נותנת שוויון.', 'Transitivity gives an equation.');
   if (!rows.length || rows.some((r) => r.claim.k !== '=')) {
-    return no('בטרנזיטיביות מציינים שורות של שוויונות.', 'Transitivity cites rows that are equations.');
+    return citation('בטרנזיטיביות מציינים שורות של שוויונות.', 'Transitivity cites rows that are equations.');
   }
   const kf = loose ? nkey : key;
   // Breadth-first search from the left side to the right side; each row is an edge.
@@ -327,8 +350,9 @@ function checkTrans(claim, rows, loose = false) {
 }
 
 function checkSymm(claim, rows) {
-  if (rows.length !== 1 || rows[0].claim.k !== '=' || claim.k !== '=') {
-    return no('בסימטריה מציינים שורה אחת של שוויון.', 'Symmetry cites one row that is an equation.');
+  if (claim.k !== '=') return no('סימטריה של שוויון נותנת שוויון.', 'Swapping the sides of an equation gives an equation.');
+  if (rows.length !== 1 || rows[0].claim.k !== '=') {
+    return citation('בסימטריה מציינים שורה אחת של שוויון.', 'Symmetry cites one row that is an equation.');
   }
   const r = rows[0];
   if (same(r.claim.a, claim.b) && same(r.claim.b, claim.a)) return ok(`${r.name}.symm`);
@@ -337,7 +361,7 @@ function checkSymm(claim, rows) {
 
 function checkSubst(claim, rows) {
   if (rows.length !== 2) {
-    return no('בהצבה מציינים שתי שורות: שוויון s = t, ושורה שבה מחליפים את s ב-t.',
+    return citation('בהצבה מציינים שתי שורות: שוויון s = t, ושורה שבה מחליפים את s ב-t.',
       'Substitution cites two rows: an equation s = t, and a row where s is replaced by t.');
   }
   for (const [E, P] of [[rows[0], rows[1]], [rows[1], rows[0]]]) {
@@ -355,8 +379,9 @@ function checkSubst(claim, rows) {
 
 function checkBoth(op, claim, rows) {
   const word = op === '+' ? { he: 'הוספה', en: 'adding' } : { he: 'כפל', en: 'multiplying' };
-  if (rows.length !== 1 || rows[0].claim.k !== '=' || claim.k !== '=') {
-    return no(`ב${word.he} לשני האגפים מציינים שורה אחת של שוויון.`,
+  if (claim.k !== '=') return no('הפעולה על שני אגפי השוויון נותנת שוויון.', 'Applying this operation to both sides gives an equation.');
+  if (rows.length !== 1 || rows[0].claim.k !== '=') {
+    return citation(`ב${word.he} לשני האגפים מציינים שורה אחת של שוויון.`,
       `When ${word.en} both sides, cite one row that is an equation.`);
   }
   const r = rows[0];
@@ -406,7 +431,7 @@ function checkElim(claim, rows) {
   const or = rows.find((r) => r.claim.k === 'or');
   const ne = rows.find((r) => r.claim.k === '≠');
   if (rows.length !== 2 || !or || !ne) {
-    return no('בסילוק מקרה מציינים שתי שורות: שורה עם "או", ושורה x ≠ y שסותרת את אחד המקרים.',
+    return citation('בסילוק מקרה מציינים שתי שורות: שורה עם "או", ושורה x ≠ y שסותרת את אחד המקרים.',
       'Ruling out a case cites two rows: an "or" row, and a row x ≠ y that contradicts one of the cases.');
   }
   const hit = dropCase(or.claim, or.name, ne.claim, ne.name).find((r) => same(r.claim, claim));
@@ -425,7 +450,8 @@ function checkContra(claim, rows) {
     if (same(eq.claim.a, ne.claim.a) && same(eq.claim.b, ne.claim.b)) return ok(`absurd ${eq.name} ${ne.name}`);
     if (same(eq.claim.a, ne.claim.b) && same(eq.claim.b, ne.claim.a)) return ok(`absurd (${eq.name}).symm ${ne.name}`);
   }
-  return no('בסתירה מציינים שתי שורות: x = y, ו-x ≠ y עם אותם x ו-y.', 'A contradiction cites two rows: x = y, and x ≠ y with the same x and y.');
+  const reject = rows.length === 2 && eq && ne ? no : citation;
+  return reject('בסתירה מציינים שתי שורות: x = y, ו-x ≠ y עם אותם x ו-y.', 'A contradiction cites two rows: x = y, and x ≠ y with the same x and y.');
 }
 
 // The value mod n of a term built from numerals with + and ·, or a reason why it has none.
@@ -448,7 +474,7 @@ function znValue(e, n) {
 
 function checkEvalZn(claim, rows, n) {
   if (!n) return no('חישוב ב-ℤₙ שייך לשאלות שמתרחשות ב-ℤₙ.', 'Calculation in ℤₙ belongs to the questions set in ℤₙ.');
-  if (rows.length) return no('בחישוב ב-ℤₙ לא מציינים שורות.', 'A calculation in ℤₙ cites no rows.');
+  if (rows.length) return citation('בחישוב ב-ℤₙ לא מציינים שורות.', 'A calculation in ℤₙ cites no rows.');
   if (claim.k !== '=' && claim.k !== '≠') return no('חישוב ב-ℤₙ נותן שוויון או אי-שוויון בין מספרים.', 'A calculation in ℤₙ gives an equation or inequation between numbers.');
   const a = znValue(claim.a, n);
   const b = znValue(claim.b, n);
@@ -497,14 +523,15 @@ function checkRearrange(claim, rows) {
       if (nkey(swapped) === nkey(claim)) return ok(`Eq.mp ${bridge(swapped, claim) || 'rfl'} (${P.name}).symm`);
     }
   }
-  return no('בסידור ופישוט מציינים לכל היותר שורה אחת, ומשנים בה רק סדר, סוגריים, 0 בסכום ו-1 במכפלה.',
+  const reject = rows.length > 1 ? citation : no;
+  return reject('בסידור ופישוט מציינים לכל היותר שורה אחת, ומשנים בה רק סדר, סוגריים, 0 בסכום ו-1 במכפלה.',
     'Order and simplification cites at most one row, and changes only order, brackets, 0 in sums and 1 in products.');
 }
 
 function checkCalc(claim, rows, ctx) {
   if (ctx !== 'field') return no('חשבון שייך לשלב 3.', 'Computation belongs to level 3.');
   if (rows.some((r) => r.claim.k === '≠')) {
-    return no('בחשבון מציינים רק שוויונות. שורה a ≠ 0 משמשת את אקסיומת ההפכי (8): כתבו קודם a·a⁻¹ = 1.',
+    return citation('בחשבון מציינים רק שוויונות. שורה a ≠ 0 משמשת את אקסיומת ההפכי (8): כתבו קודם a·a⁻¹ = 1.',
       'Computation cites equations only. A row a ≠ 0 is for the inverse axiom (8): write a·a⁻¹ = 1 first.');
   }
   const ors = rows.filter((r) => r.claim.k === 'or');
@@ -550,6 +577,33 @@ const reasonName = (id, l) => (l === 'he' ? REASON[id].he : REASON[id].en);
 // all but the bookkeeping ones.
 const counted = (ids, free) => ids.filter((id) => !(free && AC_LAWS.has(id)));
 
+/** Suggest an actual reason selection. Only the regular checker can accept the row. */
+export function inferAxioms(q, claim, rows, opts) {
+  if (q.level < 2) return '';
+  const main = rows.filter((r) => r.claim.k !== '≠');
+  if (main.length > 1 || (!main.length && claim.k !== '=')) return '';
+  const from = main.length ? main[0].claim : claim.a;
+  const to = main.length ? claim : claim.b;
+  if (same(from, to)) return '';
+  const terms = [...positions(from), ...positions(to)];
+  // Automatic lookup runs during typing. Large expressions remain available to the manual checker.
+  if (terms.length > 48) return '';
+  const axioms = q.allowed.map((id) => REASON[id]).filter((r) => r?.group === 'axiom');
+  const passes = (ids) => ids && checkStep(claim, ids, rows, [], opts).ok;
+  // Prefer the particular axiom the student wrote, even if tidy mode also proves the equality.
+  const direct = axioms.find((r) => checkLaw(r, claim, rows).ok);
+  // In free mode matching subsets of a long flat sum/product grows exponentially.
+  const width = (e, op) => e.k === op ? width(e.a, op) + width(e.b, op) : 1;
+  const wide = opts.free && terms.some(([, e]) => (e.k === '+' || e.k === '*') && width(e, e.k) > 5);
+  if (direct && (!wide || AC_LAWS.has(direct.id)) && passes(direct.id)) return direct.id;
+  if (opts.free && q.allowed.includes('rearrange') && nkey(from) === nkey(to) && passes('rearrange')) return 'rearrange';
+  if (wide || !opts.multi) return '';
+  const choices = axioms.filter((r) => !opts.free || !AC_LAWS.has(r.id));
+  const neRows = rows.filter((r) => r.claim.k === '≠');
+  const ids = withStrict(!opts.free, () => discoverLaws(from, to, choices, neRows, opts.perRow));
+  return passes(ids) ? ids : '';
+}
+
 function checkLawsRow(ids, claim, rows, opts) {
   const reasons = ids.map((id) => REASON[id]);
   if (ids.length > 1 && reasons.some((r) => r.kind !== 'law')) {
@@ -566,7 +620,7 @@ function checkLawsRow(ids, claim, rows, opts) {
   const laws = counted(ids, free).map((id) => ({ id, uses: usesOf(REASON[id]) }));
   const neRows = rows.filter((r) => r.claim.k === '≠');
   const main = rows.filter((r) => r.claim.k !== '≠');
-  if (main.length > 1) return no('חוקים מופעלים על שורה אחת לכל היותר.', 'Laws apply to at most one row.');
+  if (main.length > 1) return citation('חוקים מופעלים על שורה אחת לכל היותר.', 'Laws apply to at most one row.');
   const ctx = { neRows, missingCond: null };
   const attempt = (ls) => withStrict(!free, () => {
     if (main.length) {
@@ -585,8 +639,12 @@ function checkLawsRow(ids, claim, rows, opts) {
     }
   }
   if (ctx.missingCond) {
-    const c = show(unflat(ctx.missingCond));
-    return no(`כדי להשתמש בקיום הפכי צריך לציין שורה שבה ${c} ≠ 0.`, `To use the inverse axiom, cite a row with ${c} ≠ 0.`);
+    const term = unflat(ctx.missingCond);
+    // A search branch can encounter an inverse unrelated to the student's proposed step.
+    // Report a missing premise only when supplying it really justifies the row.
+    ctx.neRows = [...neRows, { name: 'hypothetical', claim: { k: '≠', a: term, b: { k: '0' } } }];
+    if (attempt(laws)) return needsNonzero(term, `כדי להשתמש בקיום הפכי צריך לציין שורה שבה ${show(term)} ≠ 0.`,
+      `To use the inverse axiom, cite a row with ${show(term)} ≠ 0.`);
   }
   const what = main.length ? { he: 'מהשורה שצוינה', en: 'from the cited row' } : { he: 'מהאגף השמאלי', en: 'from the left side' };
   return free
@@ -618,6 +676,7 @@ export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
   if (!res.ok && reason && (claim.k === '=' || claim.k === '≠') && reason.kind !== 'symm' && !(multi && !rows.length)) {
     const [r2, u2] = collectHelp(() => withMod(opts.mod, () => checkStepInner({ k: claim.k, a: claim.b, b: claim.a }, ids, rows, givens, opts)));
     if (r2.ok) { res = ok(`(${r2.lean}).symm`); used = u2; }
+    else if (r2.nonzero && !res.nonzero) res = r2;
   }
   if (res.ok) {
     // Bookkeeping the student wrote out (by listing its axiom) is their own step, not help.
@@ -646,7 +705,7 @@ function checkStepInner(claim, ids, rows, givens, opts) {
 function checkOriented(reason, claim, rows, givens, ctx, loose = false, opts = {}) {
   switch (reason.kind) {
     case 'given': {
-      if (rows.length) return no('לנתון לא מציינים שורות.', 'A given cites no rows.');
+      if (rows.length) return citation('לנתון לא מציינים שורות.', 'A given cites no rows.');
       const g = givens.find((x) => same(x.claim, claim));
       return g ? ok(g.name) : no('הטענה אינה אחד הנתונים.', 'The claim is not one of the givens.');
     }

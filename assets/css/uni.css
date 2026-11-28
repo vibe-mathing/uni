@@ -314,13 +314,17 @@ details.aside h4 { margin: 10px 0 4px; font-size: .95rem; }
 .g-row[data-state="ok"] .g-status { color: var(--ok); }
 .g-row[data-state="bad"] .g-status { color: var(--err, #CC3B3B); }
 .g-row[data-state="ok"] input[data-f="claim"] { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
-.g-row[data-state="bad"] input[data-f="claim"] { border-color: color-mix(in srgb, #CC3B3B 55%, transparent); }
+.g-row input[aria-invalid="true"] { border-color: color-mix(in srgb, #CC3B3B 55%, transparent); }
 .g-del { font: inherit; font-size: 1.15rem; line-height: 1; border: none; background: none; color: var(--muted);
   cursor: pointer; padding: 4px 6px; border-radius: 6px; }
 .g-del:hover { color: var(--ink); background: var(--code-bg); }
 .g-msg { grid-column: 2 / -1; font-size: .88rem; color: #B23A3A; }
 [data-theme="dark"] .g-msg { color: #FF9C9C; }
 .g-msg:empty { display: none; }
+.g-msg details { margin-block-start: 4px; color: var(--ink); }
+.g-msg details details { padding-inline-start: 1em; }
+.g-msg summary { cursor: pointer; color: var(--pen); }
+.g-msg p { margin: 4px 0; }
 .g-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .g-solved { margin-top: 14px; background: var(--ok-soft); border-radius: var(--radius-sm); padding: 12px 16px; }
 .g-solved b { color: var(--ok); font-size: 1.1rem; }
