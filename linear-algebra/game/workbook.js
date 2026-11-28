@@ -1,6 +1,7 @@
 import { number, satisfies } from './gaussian.js';
 import { lesson4Practice } from '../lesson-4-practice.js';
 import { lesson4Quiz } from '../lesson-4-quiz.js';
+import { earlyPractice } from '../early-practice.js';
 import { lesson5Practice } from '../lesson-5-practice.js';
 import { lesson6Practice } from '../lesson-6-practice.js';
 import { words, grid, step, choice, ex } from './workbook-items.js';
@@ -40,6 +41,7 @@ const kernels = [
 
 export const workbook = [
   ...trigPractice,
+  ...earlyPractice,
   ...fieldSheetWorkbook, ...complexSheet, ...residueSheet, ...matrixSheet,
   ...sheet4Homogeneous, ...sheet4Equivalence, ...sheet4Gauss,
   ...quiz1Constraints, quiz1Transpose, ...quiz2Practice,

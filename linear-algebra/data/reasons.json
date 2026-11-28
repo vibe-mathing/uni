@@ -5737,6 +5737,103 @@
  {
   "stage": "les1",
   "lean": [
+   "LinAlg.Ex1.q1_b"
+  ],
+  "kind": "proved",
+  "id": "ex1_neg_neg",
+  "heStatement": "-(-a) = a (תרגיל 1, שאלה 1ב).",
+  "he": "הנגדי של הנגדי",
+  "enStatement": "-(-a) = a (sheet 1, question 1ב).",
+  "en": "The negative of the negative"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.Ex1.eq_of_add_neg_eq_zero"
+  ],
+  "kind": "proved",
+  "id": "ex1_sub_eq_zero",
+  "heStatement": "אם a - b = 0, אז a = b (תרגיל 1, שאלה 2א).",
+  "he": "הפרש אפס",
+  "enStatement": "If a - b = 0, then a = b (sheet 1, question 2א).",
+  "en": "Zero difference"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.Moves.eq_sub_of_add_eq",
+   "LinAlg.Moves.sub_eq_zero_of_eq"
+  ],
+  "kind": "proved",
+  "id": "move_term",
+  "heStatement": "אם a + b = c, אז a = c - b: מחובר עובר לצד השני בסימן הפוך. בפרט, אם a = b, אז a - b = 0.",
+  "he": "העברת אגפים",
+  "enStatement": "If a + b = c, then a = c - b: a term moves to the other side with the opposite sign. In particular, if a = b, then a - b = 0.",
+  "en": "Moving a term across"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.Moves.add_eqs"
+  ],
+  "kind": "proved",
+  "id": "add_eqs",
+  "heStatement": "אם a = b ו-c = d, אז a + c = b + d.",
+  "he": "חיבור שוויונות",
+  "enStatement": "If a = b and c = d, then a + c = b + d.",
+  "en": "Adding two equations"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.Moves.mul_eqs"
+  ],
+  "kind": "proved",
+  "id": "mul_eqs",
+  "heStatement": "אם a = b ו-c = d, אז a · c = b · d.",
+  "he": "כפל שוויונות",
+  "enStatement": "If a = b and c = d, then a · c = b · d.",
+  "en": "Multiplying two equations"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.Moves.eq_inv_mul_of_mul_eq"
+  ],
+  "kind": "proved",
+  "id": "move_factor",
+  "heStatement": "אם a ≠ 0 ו-a · b = c, אז b = a⁻¹ · c.",
+  "he": "העברת גורם",
+  "enStatement": "If a ≠ 0 and a · b = c, then b = a⁻¹ · c.",
+  "en": "Moving a factor across"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.Moves.neg_add_eq"
+  ],
+  "kind": "proved",
+  "id": "neg_add",
+  "heStatement": "-(a + b) = (-a) + (-b)",
+  "he": "הנגדי של סכום",
+  "enStatement": "-(a + b) = (-a) + (-b)",
+  "en": "The negative of a sum"
+ },
+ {
+  "stage": "les1",
+  "lean": [
+   "LinAlg.Moves.diff_sq"
+  ],
+  "kind": "proved",
+  "id": "diff_sq",
+  "heStatement": "(a - b) · (a + b) = a · a - b · b",
+  "he": "הפרש ריבועים",
+  "enStatement": "(a - b) · (a + b) = a · a - b · b",
+  "en": "Difference of squares"
+ },
+ {
+  "stage": "les1",
+  "lean": [
    "LinAlg.Ex2.polar_eq",
    "LinAlg.Ex2.cabs_polar",
    "LinAlg.Ex2.arg_polar"

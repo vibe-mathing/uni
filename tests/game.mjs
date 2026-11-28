@@ -26,10 +26,10 @@ import './reason-search.mjs';
 import './step-assistance.mjs';
 import './lesson-practice.mjs';
 import './proof-rows.mjs';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseClaim, show } from '../linear-algebra/game/expr.js';
-import { checkStep, closesGoal, exportLean } from '../linear-algebra/game/rules.js';
+import { checkStep, closesGoal, exportLean, REASONS } from '../linear-algebra/game/rules.js';
 import { QUESTIONS, ctxOf, modeOf, EASE_ON } from '../linear-algebra/game/questions.js';
 
 let failures = 0;
@@ -345,6 +345,43 @@ refusedWith('order needed with "tidy" off', 'neg-neg', [['(-a) + a = 0', 'ax4', 
 refusedWith('the order tool with "tidy" off', 'neg-neg', [['a + b = b + a', 'rearrange', []]], { several: true, tidy: false }, 'is off');
 refusedWith('both helps off: one reason per row', 'neg-neg', [['a + (-a) = 0', 'ax4,ax1', []]], OFF, 'one reason per row');
 
+// ---------- the transition rules: proved in their own questions, then reasons ----------
+reject('moving a term before it is proved', 'move-term', [['a + b = c', 'given', []], ['a = c - b', 'moveTerm', [1]]]);
+reject('multiplying two equations before it is proved', 'mul-eqs', [['a = b', 'given', []], ['c = d', 'given', []], ['a·c = b·d', 'mulEqs', [1, 2]]]);
+expect('a² = b² allows the transition rules', ['moveTerm', 'diffSq', 'subZero', 'mulEqs'].every((r) => Q['sq-eq'].allowed.includes(r)), Q['sq-eq'].allowed.join());
+acceptSteps('the user\'s a² = b² row "moving a term across", and the rest without computation', 'sq-eq', [
+  ['a^2=b^2', 'given', []],
+  ['a^2-b^2=0', 'moveTerm', [1]],
+  ['(a - b)·(a + b) = 0', 'diffSq', [2]],
+  ['a - b = 0 ∨ a + b = 0', 'noZeroDiv', [3]],
+  ['a = b ∨ a + b = 0', 'subZero', [4]],
+  ['a = b ∨ a = -b', 'moveTerm', [5]],
+]);
+acceptSteps('the user\'s (a − a)·(b − b) = 0·0: multiplying two equations', 'move-factor', [
+  ['a+(-a)=0', 'ax4', []],
+  ['b+(-b)=0', 'ax4', []],
+  ['(a+(-a))*(b+(-b)) = 0*0', 'mulEqs', [1, 2]],
+]);
+rejectLast('two equations with "multiplying both sides" points to the rule', 'move-factor', [
+  ['a+(-a)=0', 'ax4', []], ['b+(-b)=0', 'ax4', []], ['(a+(-a))*(b+(-b)) = 0*0', 'mulBoth', [1, 2]],
+], 'Multiplying two equations');
+const MOVES = { level: 2, givens: ['c = a + b', 'a + b + c = d', 'a = b', 'c = d', 'a ≠ 0', 'a·b = c'] };
+acceptSteps('moving a term from the right side', MOVES, [['c = a + b', 'given', []], ['c - b = a', 'moveTerm', [1]]]);
+acceptSteps('moving a term out of a longer sum', MOVES, [['a + b + c = d', 'given', []], ['a + c = d - b', 'moveTerm', [1]]]);
+acceptSteps('everything on one side, the other way round', MOVES, [['a = b', 'given', []], ['b - a = 0', 'moveTerm', [1]]]);
+rejectLast('moving a term without changing its sign', MOVES, [['a + b + c = d', 'given', []], ['a + c = d + b', 'moveTerm', [1]]], 'does not follow');
+acceptSteps('adding two equations, in any order', MOVES, [['a = b', 'given', []], ['c = d', 'given', []], ['d + b = c + a', 'addEqs', [2, 1]]]);
+acceptSteps('moving a factor across', MOVES, [['a ≠ 0', 'given', []], ['a·b = c', 'given', []], ['b = a⁻¹·c', 'moveFactor', [2, 1]]]);
+rejectLast('moving a factor without a ≠ 0', MOVES, [['a·b = c', 'given', []], ['b = a⁻¹·c', 'moveFactor', [1]]], 'establish a ≠ 0');
+acceptSteps('the negative of a sum as a law, with another law in the row', MOVES, [['-(a + b) + a = -b', 'negAdd,ax4', []]]);
+acceptSteps('the difference of squares as a law', MOVES, [['(a - b)·(a + b) = a·a - b·b', 'diffSq', []]]);
+{
+  // Every reason the game names in the catalog is in the site's reason list (data/reasons.json).
+  const ids = new Set(JSON.parse(readFileSync(new URL('../linear-algebra/data/reasons.json', import.meta.url), 'utf8')).map((r) => r.id));
+  const missing = REASONS.filter((r) => r.catalog && !ids.has(r.catalog)).map((r) => `${r.id} → ${r.catalog}`);
+  expect('every catalog id of the game is in data/reasons.json', !missing.length, missing.join(', '));
+}
+
 // ---------- lesson 2: ℤₙ and contradiction ----------
 rejectLast('a calculation in ℤ₅ that is wrong', 'z5-neg-two', [['2 + 3 = 1', 'evalZn', []]], 'the left side is 0 and the right side is 1');
 rejectLast('the negative is not read off a table', 'z5-neg-two', [['-2 = 3', 'evalZn', []]], 'defined by the axioms');
@@ -369,7 +406,7 @@ acceptSteps('in ℤ₇ with tidy off: the arithmetic written as rows', { level: 
 const out = fileURLToPath(new URL('./out/', import.meta.url));
 mkdirSync(out, { recursive: true });
 writeFileSync(`${out}GamePilot.lean`, [
-  'import LeanGame.University.LinearAlgebra.Questions.Ex1',
+  'import LeanGame.University.LinearAlgebra.Questions.Moves',
   'import Mathlib.Tactic.ReduceModChar',
   '',
   '/-! The model solutions of the linear algebra pilot, exported by tests/game.mjs. -/',

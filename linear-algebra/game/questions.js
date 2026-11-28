@@ -12,7 +12,11 @@ const LOGIC = ['given', 'fieldMember', 'trans', 'symm', 'subst', 'addBoth', 'mul
 const AXIOMS = ['ax1', 'ax2', 'ax3', 'ax4', 'ax5', 'ax6', 'ax7', 'ax8', 'ax9'];
 const BASIC = [...LOGIC, ...AXIOMS];
 const THMS = ['cancelAdd', 'zeroAdd', 'mulOne', 'addMul', 'mulZero', 'negDef', 'negNeg', 'signs',
-  'cancelMul', 'invDef', 'noZeroDiv', 'subZero'];
+  'cancelMul', 'invDef', 'noZeroDiv', 'subZero',
+  'moveTerm', 'addEqs', 'mulEqs', 'moveFactor', 'negAdd', 'diffSq'];
+// The claims a lesson-1 question at level 2 may use once cancellation for multiplication is proved;
+// the transition rules (העברת אגפים, …) join one by one, each after the question that proves it.
+const EARLY = ['cancelAdd', 'zeroAdd', 'mulOne', 'addMul', 'mulZero', 'negDef', 'negNeg', 'signs', 'cancelMul'];
 
 // Each question has a level, the teacher's choice (one field per question):
 //   1  one step per row: one axiom or proved claim, applied once (the first question only);
@@ -144,6 +148,7 @@ const RAW = [
     uses: ['cancelAdd', 'zeroAdd', 'mulZero', 'negDef', 'negNeg', 'signs'],
     hint: { he: 'הראו ש-(a + b) + ((−a) + (−b)) = 0, והשתמשו בהגדרת הנגדי.',
       en: 'Show that (a + b) + ((−a) + (−b)) = 0, and use the definition of the negative.' },
+    unlocks: 'negAdd',
     model: [
       ['(a + b) + ((-a) + (-b)) = 0', 'ax4,ax4', []],
       ['(-a) + (-b) = -(a + b)', 'negDef', [1]],
@@ -157,10 +162,95 @@ const RAW = [
     uses: ['zeroAdd', 'mulOne', 'addMul', 'mulZero', 'negDef', 'negNeg', 'signs'],
     hint: { he: 'פתחו סוגריים (3 חוקי פילוג), הוציאו את המינוסים (כללי הסימנים), ואז קיום נגדי וניטרלי.',
       en: 'Expand (3 distributive laws), pull out the minus signs (sign rules), then the negative and zero.' },
+    unlocks: 'diffSq',
     model: [
       ['(a - b)·(a + b) = a·a + a·b + (-b)·a + (-b)·b', 'addMul,ax9,ax9', []],
       ['(a - b)·(a + b) = a·a + a·b - b·a - b·b', 'signs,signs', [1]],
       ['(a - b)·(a + b) = a·a - b·b', 'ax4', [2]],
+    ],
+  },
+
+  // ---------- transition rules: each is proved here once, then it is a reason ----------
+  {
+    id: 'move-term', level: 2, source: { he: 'כלל מעבר', en: 'A transition rule' },
+    title: { he: 'העברת אגפים', en: 'Moving a term across' },
+    text: { he: 'הוכיחו: אם a + b = c, אז a = c − b. (מחובר עובר לצד השני של השוויון בסימן הפוך.)',
+      en: 'Prove: if a + b = c, then a = c − b. (A term moves to the other side of the equation with the opposite sign.)' },
+    givens: ['a + b = c'], goal: 'a = c - b',
+    uses: [...EARLY, 'negAdd', 'diffSq'],
+    hint: { he: 'הוסיפו ‎−b‏ לשני האגפים, מצד ימין, ואז קיום נגדי (4). בפרט, כש-a = 0: אם b = c, אז c − b = 0, כלומר "הכול לצד אחד".',
+      en: 'Add −b to both sides, on the right, then the additive inverse (4). In particular, with a = 0: if b = c, then c − b = 0, "everything on one side".' },
+    unlocks: 'moveTerm',
+    model: [
+      ['a + b = c', 'given', []],
+      ['(a + b) + (-b) = c + (-b)', 'addBoth', [1]],
+      ['a = c - b', 'ax4', [2]],
+    ],
+  },
+  {
+    id: 'sub-zero', level: 2, source: { he: 'תרגיל 1, שאלה 2א (הצעד האחרון)', en: 'Sheet 1, question 2א (the last step)' },
+    title: { he: 'הפרש אפס', en: 'Zero difference' },
+    text: { he: 'הוכיחו: אם a − b = 0, אז a = b.', en: 'Prove: if a − b = 0, then a = b.' },
+    givens: ['a - b = 0'], goal: 'a = b',
+    uses: [...EARLY, 'negAdd', 'diffSq', 'moveTerm'],
+    hint: { he: 'הוסיפו b לשני האגפים, מצד ימין.', en: 'Add b to both sides, on the right.' },
+    unlocks: 'subZero',
+    model: [
+      ['a - b = 0', 'given', []],
+      ['(a - b) + b = 0 + b', 'addBoth', [1]],
+      ['a = b', 'ax4', [2]],
+    ],
+  },
+  {
+    id: 'add-eqs', level: 2, source: { he: 'כלל מעבר', en: 'A transition rule' },
+    title: { he: 'חיבור שוויונות', en: 'Adding two equations' },
+    text: { he: 'הוכיחו: אם a = b ו-c = d, אז a + c = b + d. (מחברים שני שוויונות אגף לאגף.)',
+      en: 'Prove: if a = b and c = d, then a + c = b + d. (Add two equations side to side.)' },
+    givens: ['a = b', 'c = d'], goal: 'a + c = b + d',
+    uses: [...EARLY, 'negAdd', 'diffSq', 'moveTerm', 'subZero'],
+    hint: { he: 'הוסיפו c לשני האגפים של השוויון הראשון, הוסיפו b לשני האגפים של השני, וחברו את השתיים בטרנזיטיביות.',
+      en: 'Add c to both sides of the first equation, add b to both sides of the second, and join the two by transitivity.' },
+    unlocks: 'addEqs',
+    model: [
+      ['a = b', 'given', []],
+      ['c = d', 'given', []],
+      ['a + c = b + c', 'addBoth', [1]],
+      ['b + c = b + d', 'addBoth', [2]],
+      ['a + c = b + d', 'trans', [3, 4]],
+    ],
+  },
+  {
+    id: 'mul-eqs', level: 2, source: { he: 'כלל מעבר', en: 'A transition rule' },
+    title: { he: 'כפל שוויונות', en: 'Multiplying two equations' },
+    text: { he: 'הוכיחו: אם a = b ו-c = d, אז a·c = b·d. (כופלים שני שוויונות אגף באגף.)',
+      en: 'Prove: if a = b and c = d, then a·c = b·d. (Multiply two equations side by side.)' },
+    givens: ['a = b', 'c = d'], goal: 'a·c = b·d',
+    uses: [...EARLY, 'negAdd', 'diffSq', 'moveTerm', 'subZero', 'addEqs'],
+    hint: { he: 'כפלו את שני האגפים של השוויון הראשון ב-c, ואת שני האגפים של השני ב-b, וחברו בטרנזיטיביות.',
+      en: 'Multiply both sides of the first equation by c and both sides of the second by b, and join them by transitivity.' },
+    unlocks: 'mulEqs',
+    model: [
+      ['a = b', 'given', []],
+      ['c = d', 'given', []],
+      ['a·c = b·c', 'mulBoth', [1]],
+      ['b·c = b·d', 'mulBoth', [2]],
+      ['a·c = b·d', 'trans', [3, 4]],
+    ],
+  },
+  {
+    id: 'move-factor', level: 2, source: { he: 'כלל מעבר', en: 'A transition rule' },
+    title: { he: 'העברת גורם', en: 'Moving a factor across' },
+    text: { he: 'יהי a ≠ 0. הוכיחו: אם a·b = c, אז b = a⁻¹·c. (מחלקים את שני האגפים ב-a.)',
+      en: 'Let a ≠ 0. Prove: if a·b = c, then b = a⁻¹·c. (Divide both sides by a.)' },
+    givens: ['a ≠ 0', 'a·b = c'], goal: 'b = a⁻¹·c',
+    uses: [...EARLY, 'negAdd', 'diffSq', 'moveTerm', 'subZero', 'addEqs', 'mulEqs'],
+    hint: { he: 'כפלו את שני האגפים ב-a⁻¹ משמאל, ואז קיום הפכי (8).', en: 'Multiply both sides by a⁻¹ on the left, then the inverse axiom (8).' },
+    unlocks: 'moveFactor',
+    model: [
+      ['a ≠ 0', 'given', []],
+      ['a·b = c', 'given', []],
+      ['a⁻¹·(a·b) = a⁻¹·c', 'mulBoth', [2]],
+      ['b = a⁻¹·c', 'ax8', [3, 1]],
     ],
   },
   {
@@ -443,6 +533,16 @@ const RAW = [
     givens:['a*b = 0','b ≠ 0'], goal:'a = 0', uses:['noZeroDiv'],
     hint:{he:'כתבו את שתי האפשרויות שמתקבלות מהמשפט על מחלקי אפס.',en:'Write the two possibilities given by the zero-product theorem.'},
     model:[['a*b = 0','given',[]], ['a = 0 ∨ b = 0','noZeroDiv',[1]], ['b ≠ 0','given',[]], ['a = 0','elim',[2,3]]],
+  },
+  {
+    id: 'right-zero', lesson: 1, level: 2,
+    source: {he:'שיעור 1 · תרגיל 2', en:'Lesson 1 · Exercise 2'},
+    title: {he:'כפל באפס מימין', en:'Multiplication by zero on the right'},
+    text: {he:'יהי a איבר בשדה. הוכיחו כי a·0 = 0 בעזרת פילוג וצמצום בחיבור.',
+      en:'Let a belong to a field. Prove a·0 = 0 using distributivity and additive cancellation.'},
+    givens: [], goal:'a·0 = 0', uses:['cancelAdd'],
+    hint: {he:'פתחו את a·(0 + 0) בעזרת פילוג.', en:'Expand a·(0 + 0) using distributivity.'},
+    model:[['a·0 + a·0 = a·0 + 0','ax9',[]], ['a·0 = 0','cancelAdd',[1]]],
   },
   {
     id: 'ex2-5d', sheet: 'ex2', part: '5ד', lesson: 2, level: 2, zmod: 7,

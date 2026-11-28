@@ -136,6 +136,33 @@ export const REASONS = [
   { id: 'subZero', group: 'theorem', kind: 'thm', catalog: 'ex1_sub_eq_zero', he: 'הפרש אפס', en: 'Zero difference',
     st: { he: 'אם a − b = 0, אז a = b.', en: 'If a − b = 0, then a = b.' },
     thm: thm(['x + (-y) = 0'], 'x = y', (s, [r]) => `LinAlg.Ex1.eq_of_add_neg_eq_zero h hneg ${r}`) },
+
+  // ---------- transition rules (Lean: Questions/Moves.lean), each proved in its own question ----------
+  { id: 'moveTerm', group: 'theorem', kind: 'thm', catalog: 'move_term', he: 'העברת אגפים', en: 'Moving a term across',
+    st: { he: 'אם a + b = c, אז a = c − b: מחובר עובר לצד השני בסימן הפוך. בפרט, אם a = b, אז a − b = 0.',
+      en: 'If a + b = c, then a = c − b: a term moves to the other side with the opposite sign. In particular, if a = b, then a − b = 0.' },
+    thm: [
+      thm(['x + y = z'], 'x = z - y', (s, [r]) => `LinAlg.Moves.eq_sub_of_add_eq h hneg ${r}`),
+      thm(['x = y'], 'x - y = 0', (s, [r]) => `LinAlg.Moves.sub_eq_zero_of_eq hneg ${r}`),
+    ] },
+  { id: 'addEqs', group: 'theorem', kind: 'thm', catalog: 'add_eqs', he: 'חיבור שוויונות', en: 'Adding two equations',
+    st: { he: 'אם a = b ו-c = d, אז a + c = b + d: מחברים אגף לאגף. מציינים את שתי השורות.',
+      en: 'If a = b and c = d, then a + c = b + d: add side to side. Cite both rows.' },
+    thm: thm(['x = y', 'z = w'], 'x + z = y + w', (s, [r1, r2]) => `LinAlg.Moves.add_eqs ${r1} ${r2}`) },
+  { id: 'mulEqs', group: 'theorem', kind: 'thm', catalog: 'mul_eqs', he: 'כפל שוויונות', en: 'Multiplying two equations',
+    st: { he: 'אם a = b ו-c = d, אז a·c = b·d: כופלים אגף באגף. מציינים את שתי השורות.',
+      en: 'If a = b and c = d, then a·c = b·d: multiply side by side. Cite both rows.' },
+    thm: thm(['x = y', 'z = w'], 'x·z = y·w', (s, [r1, r2]) => `LinAlg.Moves.mul_eqs ${r1} ${r2}`) },
+  { id: 'moveFactor', group: 'theorem', kind: 'thm', catalog: 'move_factor', he: 'העברת גורם', en: 'Moving a factor across',
+    st: { he: 'אם a ≠ 0 ו-a·b = c, אז b = a⁻¹·c: מחלקים את שני האגפים ב-a. מציינים את שתי השורות.',
+      en: 'If a ≠ 0 and a·b = c, then b = a⁻¹·c: divide both sides by a. Cite both rows.' },
+    thm: thm(['x ≠ 0', 'x·y = z'], 'y = x⁻¹·z', (s, [r1, r2]) => `LinAlg.Moves.eq_inv_mul_of_mul_eq h hinv ${r1} ${r2}`) },
+  { id: 'negAdd', group: 'theorem', kind: 'law', catalog: 'neg_add', he: 'הנגדי של סכום', en: 'The negative of a sum',
+    st: { he: '−(a + b) = (−a) + (−b)', en: '−(a + b) = (−a) + (−b)' },
+    laws: [law('-(x + y)', '(-x) + (-y)', (s) => `LinAlg.Moves.neg_add_eq h hneg ${s.x} ${s.y}`)] },
+  { id: 'diffSq', group: 'theorem', kind: 'law', catalog: 'diff_sq', he: 'הפרש ריבועים', en: 'Difference of squares',
+    st: { he: '(a − b)·(a + b) = a² − b²', en: '(a − b)·(a + b) = a² − b²' },
+    laws: [law('(x - y)·(x + y)', 'x·x - y·y', (s) => `LinAlg.Moves.diff_sq h hneg ${s.x} ${s.y}`)] },
 ];
 
 export const REASON = Object.fromEntries(REASONS.map((r) => [r.id, r]));
@@ -227,19 +254,44 @@ function permutations(xs) {
   return xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p]));
 }
 
+// A theorem may have several forms (`thm` is then a list), all with the same number of premises.
+const formsOf = (reason) => (Array.isArray(reason.thm) ? reason.thm : [reason.thm]);
+
+// A cited equation may be read either way round, as the claim may: x = y is also y = x (and
+// x ≠ y is y ≠ x). Every reading of the rows, the rows as written first.
+function readings(rows) {
+  let out = [[]];
+  for (const r of rows) {
+    const alts = [r];
+    if ((r.claim.k === '=' || r.claim.k === '≠') && !same(r.claim.a, r.claim.b)) {
+      alts.push({ name: `(${r.name}).symm`, claim: { k: r.claim.k, a: r.claim.b, b: r.claim.a } });
+    }
+    out = out.flatMap((o) => alts.map((a) => [...o, a]));
+  }
+  return out;
+}
+
+function checkThmPlain(reason, claim, rows, loose = false) {
+  for (const form of formsOf(reason)) {
+    const res = checkForm(form, claim, rows, loose);
+    if (res) return res;
+  }
+  return null;
+}
+
 // With `loose` (level 2 on), the cited rows and the claim may differ from the theorem's form by
 // bookkeeping: order, brackets, 0 in sums, 1 in products. Lean gets the bridges.
-function checkThmPlain(reason, claim, rows, loose = false) {
-  const { premises, concl } = reason.thm;
+function checkForm(form, claim, rows, loose) {
+  const { premises, concl } = form;
   if (rows.length !== premises.length) return null;
-  for (const perm of permutations(rows)) {
+  for (const perm of permutations(rows).flatMap(readings)) {
     if (!loose) {
       let σ = new Map();
       for (let i = 0; i < premises.length && σ; i++) σ = match(premises[i], perm[i].claim, σ);
       if (!σ) continue;
       let c;
       try { c = inst(concl, σ); } catch { continue; }
-      if (same(c, claim)) return ok(reason.thm.lean(S(σ), perm.map(name)));
+      if (same(c, claim)) return ok(form.lean(S(σ), perm.map(name)));
       continue;
     }
     let σs = [new Map()];
@@ -253,7 +305,7 @@ function checkThmPlain(reason, claim, rows, loose = false) {
         const b = bridge(r.claim, want);
         return b ? `(Eq.mp ${b} ${r.name})` : r.name;
       });
-      const t = reason.thm.lean(S(σ), args);
+      const t = form.lean(S(σ), args);
       const b = bridge(c, claim);
       return ok(b ? `Eq.mp ${b} (${t})` : t);
     }
@@ -278,7 +330,7 @@ function checkThm(reason, claim, rows, loose = false) {
       }
     }
   }
-  const need = reason.thm.premises.length;
+  const need = formsOf(reason)[0].premises.length;
   if (rows.length === 1 && need === 2 && rows[0].claim.k === '=') {
     const forms = Array.isArray(reason.thm) ? reason.thm : [reason.thm];
     for (const form of forms) {
@@ -385,10 +437,16 @@ function checkSubst(claim, rows) {
 }
 
 function checkBoth(op, claim, rows) {
-  const word = op === '+' ? { he: 'הוספה', en: 'adding' } : { he: 'כפל', en: 'multiplying' };
+  const word = op === '+' ? { he: 'הוספה לשני האגפים', en: 'adding' } : { he: 'כפל שני האגפים', en: 'multiplying' };
+  // Two equations side by side is its own rule, proved in its own question.
+  if (rows.length === 2 && rows.every((r) => r.claim.k === '=') && claim.k === '=') {
+    const both = op === '+' ? REASON.addEqs : REASON.mulEqs;
+    return no(`ב${word.he} מציינים שורה אחת, ובשני האגפים ${op === '+' ? 'מוסיפים' : 'כופלים ב'}אותו איבר. כדי ${op === '+' ? 'לחבר' : 'לכפול'} שני שוויונות אגף ${op === '+' ? 'לאגף' : 'באגף'}, הנימוק הוא "${both.he}" (מוכיחים אותו בשאלה משלו).`,
+      `When ${word.en} both sides, cite one row and ${op === '+' ? 'add' : 'multiply by'} the same element on both sides. To ${op === '+' ? 'add' : 'multiply'} two equations side by side, the reason is "${both.en}" (it has its own question, where it is proved).`);
+  }
   if (claim.k !== '=') return no('הפעולה על שני אגפי השוויון נותנת שוויון.', 'Applying this operation to both sides gives an equation.');
   if (rows.length !== 1 || rows[0].claim.k !== '=') {
-    return citation(`ב${word.he} לשני האגפים מציינים שורה אחת של שוויון.`,
+    return citation(`ב${word.he} מציינים שורה אחת של שוויון.`,
       `When ${word.en} both sides, cite one row that is an equation.`);
   }
   const r = rows[0];

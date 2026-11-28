@@ -120,6 +120,10 @@ const T = {
   open: { he: 'לשאלה', en: 'Open' },
   next: { he: 'לשאלה הבאה', en: 'Next question' },
   back: { he: 'כל השאלות', en: 'All questions' },
+  unlocksNote: {
+    he: (r) => `✦ אחרי שתוכיחו את זה, "${r}" הוא נימוק בשאלות הבאות: בשורה אחת, בלי להוכיח שוב.`,
+    en: (r) => `✦ Once you prove this, "${r}" is a reason in the next questions: one row, no need to prove it again.`,
+  },
 };
 
 const store = {
@@ -236,6 +240,7 @@ export function viewPlay(id) {
     <h1 style="font-size:clamp(1.7rem,4vw,2.4rem)">${i + 1}. ${esc(L(q.title))}</h1>
     <p class="count" style="margin:8px 0 0"><b>${esc(L(LEVELS[q.level]))}</b> · ${esc(L(T.levelText[q.level]))}</p>
     <p class="lede">${md(L(q.text))}</p>
+    ${q.unlocks && REASON[q.unlocks] ? `<p class="count" style="margin:6px 0 0">${esc(L(T.unlocksNote)(lang() === 'he' ? REASON[q.unlocks].he : REASON[q.unlocks].en))}</p>` : ''}
   </div></section>
   <section class="section" style="padding-top:4px"><div class="wrap">
     <div class="task">

@@ -5,6 +5,7 @@ import { viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play
 import { practiceIndex } from './game/practice-index.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
+import { earlyContent, earlyLinks } from './early-lessons.js';
 import { groupLesson4, lesson4Key, lesson4Wording, lesson4Matrices } from './lesson-4.js';
 import { groupLesson5, lesson5Key, lesson5Wording, lesson5Matrices } from './lesson-5.js';
 import { groupLesson6, lesson6Key, lesson6Wording, lesson6Matrices } from './lesson-6.js';
@@ -204,15 +205,17 @@ function reasonCard(r, hit) {
 }
 
 const lessonContent = {
+  ...earlyContent,
   4: { key: lesson4Key, wording: lesson4Wording, matrices: lesson4Matrices },
   5: { key: lesson5Key, wording: lesson5Wording, matrices: lesson5Matrices },
   6: { key: lesson6Key, wording: lesson6Wording, matrices: lesson6Matrices },
 };
 
 function conceptPractice(n, item, key) {
-  const proofs = practiceForItem(n, item);
-  const drills = calculations.filter(q => q.lesson === n && q.concept &&
-    (key ? q.concept === key : item.lean.includes('`' + q.concept + '`')));
+  const linked = n <= 3 ? earlyLinks(key) : [];
+  const proofs = [...practiceForItem(n, item), ...QUESTIONS.filter(q => linked.includes(q.id))];
+  const drills = calculations.filter(q => q.lesson === n && (linked.includes(q.id) ||
+    (q.concept && (q.concept === key || (n <= 3 && item.lean.includes('`' + q.concept + '`'))))));
   if (!proofs.length && !drills.length) return '';
   return `<div class="concept-practice"><span>${esc(L(T.conceptPractice))}</span>
     ${proofs.map((q) => `<a href="#/play/${esc(q.id)}">${esc(L(q.title))}</a>`).join(' ')}
@@ -243,11 +246,11 @@ function viewLesson(n, sectionId) {
   const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
   const unlocks = data.reasons.filter((r) => r.stage === `les${n}`);
   const practice = data.sheets.flatMap((s) => s.parts.map((p) => ({ s, p, exercise: eliminationForPart(s.id, p.id),
-    calculation: calculations.find(q => q.sheet === s.id && q.part === p.id) }))
+    calculation: calculations.find(q => q.sheet === s.id && q.part === p.id) || gameForPart(s.id,p.id) }))
     .filter(({ p, exercise }) => p.stage === `les${n}` || (n === 3 && exercise)));
   const prev = data.lessons.find((x) => x.n === n - 1);
   const next = data.lessons.find((x) => x.n === n + 1);
-  const drills = calculations.filter(q => q.lesson === n && !q.concept);
+  const drills = calculations.filter(q => q.lesson === n && !q.concept && (n > 3 || (!q.sheet && !l.items.some(it => earlyLinks(content.key(it)).includes(q.id)))));
   return `
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.lesson))} ${n}</p>
