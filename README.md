@@ -41,17 +41,31 @@ Run it again after any of these change, and commit the JSON.
 
 ## The proof game (pilot)
 
-`linear-algebra/#/play`: seven proofs from the field axioms (lesson 1 and exercise sheet 1),
-solved in a claim | reason table that is checked row by row as the student types.
+`linear-algebra/#/play`: fifteen proofs in a field (lesson 1, exercise sheet 1, quiz 1 and a few
+extra questions), solved in a claim | reason table that is checked row by row as the student
+types.
+
+Each question has a level, set by the `level` field in `questions.js`:
+
+| Level | Tools | Lean context |
+|---|---|---|
+| 1 · axioms | none: every step is one axiom or proved claim | `h : LinAlg.FieldAxioms F` |
+| 2 · rearranging | "rearranging": order and brackets of sums and products in one row | same, `ac_rfl` |
+| 3 · computation | also "computation": expanding, collecting terms, using earlier rows; numerals 2, 3, … | `[Field F]`, `linear_combination` |
 
 - `game/expr.js` reads and prints claims (`a + (−a) = 0`, `a·b = a·c`, `a = 1 ∨ a = −1`; the
-  course's `a − b`, `a²`, `ab` are accepted).
-- `game/rules.js` holds the reasons and the checker. One row is one step: a law (an axiom or a
-  proved identity) applied once at one place, a theorem with its premises cited, or a rule of
-  inference (given, transitivity, symmetry, substitution, adding to / multiplying both sides).
-  Each accepted row also gets an exact Lean proof term, so a finished table is a Lean proof.
-- `game/questions.js` lists the questions: givens, goal, the reasons allowed (logic, axioms and
-  the claims proved so far), a hint and a model solution.
+  course's `a − b`, `a²`, `a³`, `ab` and numerals are accepted).
+- `game/rules.js` holds the reasons and the checker. One row is one step: one instance of a law
+  (an axiom or a proved identity), at one or more of the places where it appears; a theorem with
+  its premises cited; a rule of inference (given, transitivity, symmetry, substitution, adding to /
+  multiplying both sides, ruling out a case); or a tool of the level. Equations and `≠` may be
+  written either way round. Each accepted row also gets an exact Lean proof term, so a finished
+  table is a Lean proof.
+- `game/poly.js` is the computation tool: it turns both sides into polynomials with integer
+  coefficients (each `x⁻¹` is an atom) and looks for integers and monomials with
+  claim = Σ c·m·(cited row). Dividing by a number is refused, since 2 = 0 in ℤ₂.
+- `game/questions.js` lists the questions: level, givens, goal, the claims proved so far that it
+  may use, a hint and a model solution.
 - `game/play.js` is the screen.
 
 `node tests/game.mjs` checks every model solution, checks that wrong steps are rejected, and

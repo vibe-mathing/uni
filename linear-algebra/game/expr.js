@@ -1,14 +1,14 @@
 // Expressions and claims in a field: parsing, printing (Unicode and Lean), matching, rewriting.
 //
 // Terms:  { k: 'var', n }  { k: '0' }  { k: '1' }  { k: '+', a, b }  { k: '*', a, b }
-//         { k: 'neg', a }  { k: 'inv', a }
+//         { k: "neg", a }  { k: "inv", a }  { k: "num", v } (a numeral 2, 3, …)
 // Claims: { k: '=', a, b }  { k: '≠', a, b }  { k: 'or', a, b }
 // Pattern variables (in laws): { k: 'pv', n }.
 //
 // Notation follows the course: a − b means a + (−b), a² means a·a, ab means a·b,
 // 0 and 1 may be written 0_F and 1_F. Sums and products group to the left, as in Lean.
 
-const TERM_KINDS = new Set(['var', '0', '1', '+', '*', 'neg', 'inv', 'pv']);
+const TERM_KINDS = new Set(["var", "0", "1", "num", "+", "*", "neg", "inv", "pv"]);
 export const isTerm = (t) => TERM_KINDS.has(t.k);
 
 // ---------- tokens ----------
@@ -27,7 +27,12 @@ function tokenize(src) {
     if ((m = rest.match(/^(³|\^\s*3)/))) { out.push({ t: 'cube', i }); i += m[0].length; continue; }
     if ((m = rest.match(/^(≠|!=|=\/=)/))) { out.push({ t: 'ne', i }); i += m[0].length; continue; }
     if ((m = rest.match(/^(∨|\|\||או(?=[\s(]|$)|or(?=[\s(]|$))/i))) { out.push({ t: 'or', i }); i += m[0].length; continue; }
-    if ((m = rest.match(/^([01])(_F|_\{F\}|F)?/))) { out.push({ t: m[1], i }); i += m[0].length; continue; }
+    if ((m = rest.match(/^(\d+)(_F|_\{F\}|F)?/))) {
+      const v = Number(m[1]);
+      out.push(v <= 1 ? { t: String(v), i } : { t: "num", v, i });
+      i += m[0].length;
+      continue;
+    }
     if (/[a-zA-Z]/.test(c)) { out.push({ t: 'var', n: c, i }); i++; continue; }
     if (c === '=') { out.push({ t: 'eq', i }); i++; continue; }
     if (c === '+') { out.push({ t: '+', i }); i++; continue; }
@@ -62,13 +67,14 @@ function parser(tokens) {
     if (peek().t !== t) throw new ParseError(`expected "${t}"`, peek().i);
     return next();
   };
-  const startsAtom = (tk) => tk.t === 'var' || tk.t === '0' || tk.t === '1' || tk.t === '(';
+  const startsAtom = (tk) => ["var", "0", "1", "num", "("].includes(tk.t);
 
   function atom() {
     const tk = next();
     if (tk.t === 'var') return V(tk.n);
     if (tk.t === '0') return C0;
-    if (tk.t === '1') return C1;
+    if (tk.t === "1") return C1;
+    if (tk.t === "num") return { k: "num", v: tk.v };
     if (tk.t === '(') { const e = sum(); expect(')'); return e; }
     throw new ParseError('expected a term', tk.i);
   }
@@ -150,12 +156,13 @@ function parseClaimOrTerm(src) {
 
 // ---------- printing ----------
 
-const isAtomic = (e) => e.k === 'var' || e.k === 'pv' || e.k === '0' || e.k === '1';
+const isAtomic = (e) => ["var", "pv", "0", "1", "num"].includes(e.k);
 
 /** Unicode, the way the course writes it. */
 export function show(e) {
   switch (e.k) {
     case 'var': case 'pv': return e.n;
+    case "num": return String(e.v);
     case '0': return '0';
     case '1': return '1';
     case 'neg': return `−${isAtomic(e.a) ? show(e.a) : `(${show(e.a)})`}`;
@@ -181,6 +188,7 @@ export function show(e) {
 export function lean(e) {
   switch (e.k) {
     case 'var': case 'pv': return e.n;
+    case "num": return `(${e.v} : F)`;
     case '0': return '(0 : F)';
     case '1': return '(1 : F)';
     case 'neg': return `(-${lean(e.a)})`;
@@ -198,7 +206,8 @@ export function lean(e) {
 
 export function same(x, y) {
   if (x.k !== y.k) return false;
-  if (x.k === 'var' || x.k === 'pv') return x.n === y.n;
+  if (x.k === "var" || x.k === "pv") return x.n === y.n;
+  if (x.k === "num") return x.v === y.v;
   if (x.a && !same(x.a, y.a)) return false;
   if (x.b && !same(x.b, y.b)) return false;
   return true;
@@ -239,7 +248,8 @@ export function match(p, e, s = new Map()) {
     return s2;
   }
   if (p.k !== e.k) return null;
-  if (p.k === 'var') return p.n === e.n ? s : null;
+  if (p.k === "var") return p.n === e.n ? s : null;
+  if (p.k === "num") return p.v === e.v ? s : null;
   let cur = s;
   for (const key of childKeys(p)) {
     cur = match(p[key], e[key], cur);
@@ -280,4 +290,10 @@ export function abstractAt(e, paths) {
   let r = e;
   for (const path of paths) r = setAt(r, path, { k: 'var', n: 'ξ' });
   return r;
+}
+
+/** Does `e` contain a numeral 2, 3, …? (Numerals belong to the computation stage.) */
+export function hasNum(e) {
+  if (e.k === 'num') return true;
+  return childKeys(e).some((key) => hasNum(e[key]));
 }

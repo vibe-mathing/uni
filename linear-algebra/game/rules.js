@@ -6,12 +6,19 @@
 // combine rows. Every accepted step also gets an exact Lean proof term, so a finished table
 // becomes a Lean proof (`exportLean`).
 //
-// Lean context: `(h : LinAlg.FieldAxioms F) (hneg : ∀ x, x + -x = 0)
-// (hinv : ∀ x, x ≠ 0 → x * x⁻¹ = 1)`, as in Questions/Ex1.lean. Rows are `r1, r2, …`.
+// A law applied once means one instance of it (fixed a, b, c), at one or more of the places
+// where that instance appears, as Lean's `rw` does.
+//
+// Two Lean contexts. 'axioms' (levels 1 and 2): `(h : LinAlg.FieldAxioms F) (hneg : ∀ x, x + -x = 0)
+// (hinv : ∀ x, x ≠ 0 → x * x⁻¹ = 1)`, as in Questions/Ex1.lean. 'field' (level 3): a Mathlib
+// `[Field F]`, with h, hneg, hinv derived from it, so every reason keeps its proof term, and the
+// computation tool (`linear_combination`) and the numerals 2, 3, … become available.
+// Rows are `r1, r2, …`.
 
 import {
-  parseLaw, show, lean, same, positions, setAt, match, inst, diffPositions, abstractAt, vars,
+  parseLaw, show, lean, same, positions, match, inst, diffPositions, abstractAt, vars, hasNum,
 } from './expr.js';
+import { eqPoly, combination, leanCombination } from './poly.js';
 
 const L = (s) => parseLaw(s);
 const law = (l, r, leanFn, cond) => ({ l: L(l), r: L(r), lean: leanFn, cond });
@@ -34,6 +41,17 @@ export const REASONS = [
     st: { he: 'אם x = y, אז x + t = y + t ו-t + x = t + y.', en: 'If x = y, then x + t = y + t and t + x = t + y.' } },
   { id: 'mulBoth', group: 'logic', kind: 'both', op: '*', he: 'כפל שני האגפים', en: 'Multiplying both sides',
     st: { he: 'אם x = y, אז x·t = y·t ו-t·x = t·y.', en: 'If x = y, then x·t = y·t and t·x = t·y.' } },
+  { id: 'elim', group: 'logic', kind: 'elim', he: 'סילוק מקרה', en: 'Ruling out a case',
+    st: { he: 'אם A או B, ו-A לא נכון (שורה x ≠ y), אז B. מציינים את שורת ה"או" ואת שורת ה-≠.',
+      en: 'If A or B, and A is false (a row x ≠ y), then B. Cite the "or" row and the ≠ row.' } },
+
+  // ---------- tools (levels 2 and 3) ----------
+  { id: 'rearrange', group: 'tool', kind: 'rearrange', he: 'סידור מחדש', en: 'Rearranging',
+    st: { he: 'משנים את הסדר ואת הסוגריים בסכומים ובמכפלות (חוקי החילוף והקיבוץ, כמה פעמים שצריך). בלי שורה: שני אגפי הטענה. עם שורה: כל אגף שלה.',
+      en: 'Change the order and the brackets of sums and products (commutativity and associativity, as often as needed). With no row: the two sides of the claim. With a row: each of its sides.' } },
+  { id: 'calc', group: 'tool', kind: 'calc', he: 'חשבון', en: 'Computation',
+    st: { he: 'פתיחת סוגריים, כינוס איברים, וחיבור או כפל של השורות שצוינו, בשורה אחת. אסור לחלק במספר (בשדה ℤ₂ מתקיים 2 = 0). את a·a⁻¹ = 1 מציינים כשורה (אקסיומה 8).',
+      en: 'Expanding, collecting terms, and adding or multiplying the cited rows, in one row. Dividing by a number is not allowed (in the field ℤ₂, 2 = 0). Cite a·a⁻¹ = 1 as a row (axiom 8).' } },
 
   // ---------- the field axioms (course numbering) ----------
   { id: 'ax1', group: 'axiom', kind: 'law', catalog: 'field_add_comm', he: 'חוק החילוף לחיבור (1)', en: 'Commutativity of addition (1)',
@@ -128,46 +146,48 @@ function checkLaw(reason, claim, rows) {
     return no('חוק מופעל על שורה אחת לכל היותר.', 'A law applies to at most one row.');
   }
   let missingCond = null;
+  // One instance s = t of the law turns `source` into `target`, at one or more places.
+  // Returns { paths, e } with e : s = t.
+  const attempt = (lw, fwd, source, target) => {
+    const from = fwd ? lw.l : lw.r;
+    const to = fwd ? lw.r : lw.l;
+    const tried = new Set();
+    const σs = [
+      ...positions(source).map(([, sub]) => match(from, sub)),
+      ...positions(target).map(([, sub]) => match(to, sub)),
+    ].filter(Boolean);
+    for (const σ of σs) {
+      let s0;
+      let t0;
+      try { s0 = inst(from, σ); t0 = inst(to, σ); } catch { continue; }
+      const k = JSON.stringify([s0, t0]);
+      if (tried.has(k)) continue;
+      tried.add(k);
+      const paths = diffPositions(source, target, s0, t0);
+      if (!paths || !paths.length) continue;
+      let hx = null;
+      if (lw.cond) {
+        const c = σ.get(lw.cond);
+        const row = neRows.find((r) => same(r.claim.a, c) && r.claim.b.k === '0');
+        if (!row) { missingCond = show(c); continue; }
+        hx = row.name;
+      }
+      const e = lw.lean(S(σ), hx);
+      return { paths, e: fwd ? `(${e})` : `(${e}).symm` };
+    }
+    return null;
+  };
+  const isRoot = (paths) => paths.length === 1 && paths[0].length === 0;
   for (const lw of reason.laws) {
     for (const fwd of [true, false]) {
-      const from = fwd ? lw.l : lw.r;
-      const to = fwd ? lw.r : lw.l;
-      const tryAt = (whole, path, sub, target, build) => {
-        const σ = match(from, sub);
-        if (!σ) return null;
-        let res;
-        try { res = setAt(whole, path, inst(to, σ)); } catch { return null; }
-        if (!same(res, target)) return null;
-        let hx = null;
-        if (lw.cond) {
-          const t = σ.get(lw.cond);
-          const row = neRows.find((r) => same(r.claim.a, t) && r.claim.b.k === '0');
-          if (!row) { missingCond = show(t); return null; }
-          hx = row.name;
-        }
-        return ok(build(lw.lean(S(σ), hx), fwd));
-      };
       if (main.length === 0) {
         if (claim.k !== '=') continue;
-        for (const [side, other] of [['a', 'b'], ['b', 'a']]) {
-          for (const [path, sub] of positions(claim[side])) {
-            const r = tryAt(claim[side], path, sub, claim[other], (e, f) => {
-              // congrArg M e : M(l) = M(r). M(l) is claim[side] when going forward.
-              const t = path.length ? `congrArg (${motive(claim[side], [path])}) (${e})` : `(${e})`;
-              const lhsIsSide = f; // M(l) = claim[side] iff forward
-              const lhsIsA = lhsIsSide ? side === 'a' : side === 'b';
-              return lhsIsA ? t : `(${t}).symm`;
-            });
-            if (r) return r;
-          }
-        }
+        const a = attempt(lw, fwd, claim.a, claim.b);
+        if (a) return ok(isRoot(a.paths) ? a.e : `congrArg (${motive(claim.a, a.paths)}) ${a.e}`);
       } else {
         const P = main[0];
-        for (const [path, sub] of positions(P.claim)) {
-          const r = tryAt(P.claim, path, sub, claim, (e, f) =>
-            `${f ? 'Eq.mp' : 'Eq.mpr'} (congrArg (${motive(P.claim, [path])}) (${e})) ${P.name}`);
-          if (r) return r;
-        }
+        const a = attempt(lw, fwd, P.claim, claim);
+        if (a) return ok(`Eq.mp (congrArg (${motive(P.claim, a.paths)}) ${a.e}) ${P.name}`);
       }
     }
   }
@@ -313,25 +333,167 @@ function checkBoth(op, claim, rows) {
     `The claim is not the cited row with the same element ${op === '+' ? 'added' : 'multiplied'} on the same side of both sides.`);
 }
 
+// ---------- ruling out a case ----------
+
+// A proof of ¬leaf from the row ne : x ≠ y, if leaf is x = y or y = x.
+function refutes(leaf, ne, neName) {
+  if (leaf.k !== '=') return null;
+  if (same(leaf.a, ne.a) && same(leaf.b, ne.b)) return neName;
+  if (same(leaf.a, ne.b) && same(leaf.b, ne.a)) return `(fun e => ${neName} e.symm)`;
+  return null;
+}
+
+// Every claim obtained from the "or" tree `tree` (proved by `name`) by dropping one refuted case.
+function dropCase(tree, name, ne, neName, d = 0) {
+  if (tree.k !== 'or') return [];
+  const out = [];
+  const na = refutes(tree.a, ne, neName);
+  if (na) out.push({ claim: tree.b, lean: `(${name}).resolve_left ${na}` });
+  const nb = refutes(tree.b, ne, neName);
+  if (nb) out.push({ claim: tree.a, lean: `(${name}).resolve_right ${nb}` });
+  for (const r of dropCase(tree.a, `hl${d}`, ne, neName, d + 1)) {
+    out.push({ claim: { k: 'or', a: r.claim, b: tree.b }, lean: `Or.imp_left (fun hl${d} => ${r.lean}) (${name})` });
+  }
+  for (const r of dropCase(tree.b, `hr${d}`, ne, neName, d + 1)) {
+    out.push({ claim: { k: 'or', a: tree.a, b: r.claim }, lean: `Or.imp_right (fun hr${d} => ${r.lean}) (${name})` });
+  }
+  return out;
+}
+
+function checkElim(claim, rows) {
+  const or = rows.find((r) => r.claim.k === 'or');
+  const ne = rows.find((r) => r.claim.k === '≠');
+  if (rows.length !== 2 || !or || !ne) {
+    return no('בסילוק מקרה מציינים שתי שורות: שורה עם "או", ושורה x ≠ y שסותרת את אחד המקרים.',
+      'Ruling out a case cites two rows: an "or" row, and a row x ≠ y that contradicts one of the cases.');
+  }
+  const hit = dropCase(or.claim, or.name, ne.claim, ne.name).find((r) => same(r.claim, claim));
+  if (hit) return ok(hit.lean);
+  return no('הטענה אינה שורת ה"או" בלי המקרה ששורת ה-≠ שוללת.',
+    'The claim is not the "or" row without the case that the ≠ row rules out.');
+}
+
+// ---------- tools: rearranging and computation ----------
+
+// A normal form up to commutativity and associativity of + and ·.
+function acNorm(e) {
+  switch (e.k) {
+    case '+': case '*': {
+      const items = [];
+      const flat = (x) => { if (x.k === e.k) { flat(x.a); flat(x.b); } else items.push(acNorm(x)); };
+      flat(e);
+      return `${e.k}[${items.sort().join(',')}]`;
+    }
+    case 'neg': return `neg(${acNorm(e.a)})`;
+    case 'inv': return `inv(${acNorm(e.a)})`;
+    case 'var': return `v:${e.n}`;
+    case 'num': return `n:${e.v}`;
+    default: return e.k;
+  }
+}
+const acSame = (x, y) => acNorm(x) === acNorm(y);
+
+// Prove `claim` from the row `rowClaim` (proved by `name`) case by case: when both are "or"
+// trees of the same shape, each case of the claim comes from the matching case of the row,
+// by `leafFn` or unchanged.
+function caseWise(claim, rowClaim, name, leafFn, d = 0) {
+  if (claim.k === 'or' && rowClaim.k === 'or') {
+    const l = caseWise(claim.a, rowClaim.a, `hl${d}`, leafFn, d + 1);
+    const r = l && caseWise(claim.b, rowClaim.b, `hr${d}`, leafFn, d + 1);
+    return r ? `(${name}).imp (fun hl${d} => ${l}) (fun hr${d} => ${r})` : null;
+  }
+  if (same(claim, rowClaim)) return name;
+  return leafFn(claim, rowClaim, name);
+}
+
+const ascribe = (tac, claim) => `(by ${tac} : ${lean(claim)})`;
+
+function checkRearrange(claim, rows, ctx) {
+  const eqAC = (c, p, name) => {
+    if (c.k !== '=' || p.k !== '=') return null;
+    const straight = acSame(c.a, p.a) && acSame(c.b, p.b);
+    const crossed = acSame(c.a, p.b) && acSame(c.b, p.a);
+    if (!straight && !crossed) return null;
+    if (ctx === 'field') return ascribe(`linear_combination ${straight ? '' : '(-1 : F) * '}${name}`, c);
+    // c.a = (row's side) = (row's other side) = c.b, leaving out the links that are no change.
+    const [l, r, mid] = straight ? [p.a, p.b, `(${name})`] : [p.b, p.a, `(${name}).symm`];
+    let t = mid;
+    if (!same(c.a, l)) t = `${ascribe('ac_rfl', { k: '=', a: c.a, b: l })}.trans ${t}`;
+    if (!same(r, c.b)) t = `(${t}).trans ${ascribe('ac_rfl', { k: '=', a: r, b: c.b })}`;
+    return t;
+  };
+  if (rows.length === 0) {
+    if (claim.k === '=' && acSame(claim.a, claim.b)) return ok(ascribe(ctx === 'field' ? 'ring' : 'ac_rfl', claim));
+    return no('שני אגפי הטענה אינם אותו ביטוי בשינוי סדר וסוגריים בלבד.',
+      'The two sides of the claim are not the same expression up to order and brackets.');
+  }
+  if (rows.length === 1) {
+    const res = caseWise(claim, rows[0].claim, rows[0].name, eqAC);
+    if (res) return ok(res);
+  }
+  return no('בסידור מחדש מציינים לכל היותר שורה אחת, ומשנים בה רק סדר וסוגריים בסכומים ובמכפלות.',
+    'Rearranging cites at most one row, and changes only the order and brackets of its sums and products.');
+}
+
+function checkCalc(claim, rows, ctx) {
+  if (ctx !== 'field') return no('חשבון שייך לשלב 3.', 'Computation belongs to level 3.');
+  if (rows.some((r) => r.claim.k === '≠')) {
+    return no('בחשבון מציינים רק שוויונות. שורה a ≠ 0 משמשת את אקסיומת ההפכי (8): כתבו קודם a·a⁻¹ = 1.',
+      'Computation cites equations only. A row a ≠ 0 is for the inverse axiom (8): write a·a⁻¹ = 1 first.');
+  }
+  const ors = rows.filter((r) => r.claim.k === 'or');
+  const eqs = rows.filter((r) => r.claim.k === '=');
+  if (ors.length > 1 || (ors.length === 1) !== (claim.k === 'or')) {
+    return no('חשבון על טענת "או" נעשה מקרה אחר מקרה: מציינים שורת "או" אחת (ואפשר גם שוויונות).',
+      'Computation on an "or" claim goes case by case: cite one "or" row (and equations if needed).');
+  }
+  let rational = false;
+  const leaf = (c, p, name) => {
+    if (c.k !== '=') return null;
+    const hyps = p ? [{ name, claim: p }, ...eqs] : eqs;
+    if (hyps.some((x) => x.claim.k !== '=')) return null;
+    const atoms = new Map();
+    const target = eqPoly(c, atoms);
+    const hp = hyps.map((x) => eqPoly(x.claim, atoms));
+    const res = combination(target, hp, [...atoms.keys()]);
+    if (!res) return null;
+    if (res.rational) { rational = true; return null; }
+    const comb = leanCombination(res.terms, hyps.map((x) => x.name), atoms);
+    return ascribe(comb ? `linear_combination ${comb}` : 'ring', c);
+  };
+  const res = ors.length ? caseWise(claim, ors[0].claim, ors[0].name, leaf) : leaf(claim, null, null);
+  if (res) return ok(res);
+  if (rational) {
+    return no('כדי לקבל את הטענה צריך לחלק במספר, וזה אסור: בשדה ℤ₂ למשל 2 = 0. אם נתון שהמספר שונה מ-0, השתמשו בסילוק מקרה.',
+      'Getting the claim needs dividing by a number, which is not allowed: in ℤ₂, for example, 2 = 0. If the number is given to be nonzero, rule out a case.');
+  }
+  return no('הטענה לא מתקבלת בחישוב מהשורות שצוינו (פתיחת סוגריים, כינוס איברים, וחיבור וכפל של השורות).',
+    'The claim does not follow by computation from the cited rows (expanding, collecting terms, adding and multiplying the rows).');
+}
+
 // ---------- entry points ----------
 
 /**
  * Check one row. `claim` is parsed; `reasonId` one of REASONS; `rows` the cited earlier rows as
  * `{ name, claim }`; `givens` the question's givens as `{ name, claim }`.
  */
-export function checkStep(claim, reasonId, rows, givens) {
+export function checkStep(claim, reasonId, rows, givens, ctx = 'axioms') {
   const reason = REASON[reasonId];
   if (!reason) return no('בחרו נימוק.', 'Choose a reason.');
-  const res = checkOriented(reason, claim, rows, givens);
-  // An equation may be written either way round: x = y and y = x are the same statement.
-  if (!res.ok && claim.k === '=' && reason.kind !== 'symm') {
-    const swapped = checkOriented(reason, { k: '=', a: claim.b, b: claim.a }, rows, givens);
+  if (ctx !== 'field' && hasNum(claim)) {
+    return no('מספרים כמו 2 ו-3 מופיעים רק בשלב 3 (חשבון). כאן כותבים 1 + 1.',
+      'Numbers like 2 and 3 appear only at level 3 (computation). Here write 1 + 1.');
+  }
+  const res = checkOriented(reason, claim, rows, givens, ctx);
+  // An equation may be written either way round: x = y and y = x are the same statement (so are x ≠ y and y ≠ x).
+  if (!res.ok && (claim.k === '=' || claim.k === '≠') && reason.kind !== 'symm') {
+    const swapped = checkOriented(reason, { k: claim.k, a: claim.b, b: claim.a }, rows, givens, ctx);
     if (swapped.ok) return ok(`(${swapped.lean}).symm`);
   }
   return res;
 }
 
-function checkOriented(reason, claim, rows, givens) {
+function checkOriented(reason, claim, rows, givens, ctx) {
   switch (reason.kind) {
     case 'given': {
       if (rows.length) return no('לנתון לא מציינים שורות.', 'A given cites no rows.');
@@ -344,6 +506,9 @@ function checkOriented(reason, claim, rows, givens) {
     case 'both': return checkBoth(reason.op, claim, rows);
     case 'law': return checkLaw(reason, claim, rows);
     case 'thm': return checkThm(reason, claim, rows);
+    case 'elim': return checkElim(claim, rows);
+    case 'rearrange': return checkRearrange(claim, rows, ctx);
+    case 'calc': return checkCalc(claim, rows, ctx);
     default: return no('נימוק לא מוכר.', 'Unknown reason.');
   }
 }
@@ -355,20 +520,38 @@ export function closesGoal(claim, goal, rowName) {
   return null;
 }
 
-/** A finished table as a Lean theorem. `steps` are `{ claim, lean }`; `finish` closes the goal. */
-export function exportLean(thmName, givens, goal, steps, finish) {
+/**
+ * A finished table as a Lean theorem. `steps` are `{ claim, lean }`; `finish` closes the goal;
+ * `ctx` is 'axioms' or 'field'.
+ */
+export function exportLean(thmName, givens, goal, steps, finish, ctx = 'axioms') {
   const vs = new Set();
   for (const g of givens) vars(g.claim, vs);
   vars(goal, vs);
   const varList = [...vs].sort().join(' ');
   const hyps = givens.map((g) => `(${g.name} : ${lean(g.claim)})`).join(' ');
+  const binders = [varList ? `(${varList} : F)` : '', hyps].filter(Boolean).join(' ');
   const lines = steps.map((s, i) => `  have r${i + 1} : ${lean(s.claim)} := ${s.lean}`);
-  return [
-    `theorem ${thmName} {F : Type*} [Add F] [Mul F] [Zero F] [One F] [Neg F] [Inv F]`,
-    `    (h : LinAlg.FieldAxioms F) (hneg : ∀ x : F, x + -x = 0) (hinv : ∀ x : F, x ≠ 0 → x * x⁻¹ = 1)`,
-    `    ${varList ? `(${varList} : F)` : ''} ${hyps} :`,
-    `    ${lean(goal)} := by`,
-    ...lines,
-    `  exact ${finish}`,
-  ].join('\n');
+  const head = ctx === 'field'
+    ? [
+      `theorem ${thmName} {F : Type*} [Field F]${binders ? ` ${binders}` : ''} :`,
+      `    ${lean(goal)} := by`,
+      '  have h : LinAlg.FieldAxioms F := LinAlg.fieldAxioms F',
+      '  have hneg : ∀ x : F, x + -x = 0 := fun x => add_neg_cancel x',
+      '  have hinv : ∀ x : F, x ≠ 0 → x * x⁻¹ = 1 := fun x hx => mul_inv_cancel₀ hx',
+    ]
+    : [
+      `theorem ${thmName} {F : Type*} [Add F] [Mul F] [Zero F] [One F] [Neg F] [Inv F]`,
+      '    (h : LinAlg.FieldAxioms F) (hneg : ∀ x : F, x + -x = 0) (hinv : ∀ x : F, x ≠ 0 → x * x⁻¹ = 1)',
+      `    ${binders} :`,
+      `    ${lean(goal)} := by`,
+      // Rearranging (ac_rfl) needs + and · known to be associative and commutative.
+      ...(steps.some((s) => s.lean.includes('ac_rfl')) ? [
+        '  have : Std.Associative (α := F) (· + ·) := ⟨h.add_assoc⟩',
+        '  have : Std.Commutative (α := F) (· + ·) := ⟨h.add_comm⟩',
+        '  have : Std.Associative (α := F) (· * ·) := ⟨h.mul_assoc⟩',
+        '  have : Std.Commutative (α := F) (· * ·) := ⟨h.mul_comm⟩',
+      ] : []),
+    ];
+  return [...head, ...lines, `  exact ${finish}`].join('\n');
 }

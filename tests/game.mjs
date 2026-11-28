@@ -11,7 +11,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseClaim, show } from '../linear-algebra/game/expr.js';
 import { checkStep, closesGoal, exportLean } from '../linear-algebra/game/rules.js';
-import { QUESTIONS } from '../linear-algebra/game/questions.js';
+import { QUESTIONS, ctxOf } from '../linear-algebra/game/questions.js';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log('FAIL', msg); };
@@ -31,7 +31,7 @@ function runTable(q, rows) {
       if (n < 1 || n > steps.length) throw new Error(`row ${i + 1}: bad citation ${n}`);
       return { name: `r${n}`, claim: steps[n - 1].claim };
     });
-    const res = checkStep(claim, reason, rowsCited, givens);
+    const res = checkStep(claim, reason, rowsCited, givens, ctxOf(q));
     if (!res.ok) throw new Error(`row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
     steps.push({ claim, lean: res.lean });
     finish = finish || closesGoal(claim, goal, `r${i + 1}`);
@@ -46,7 +46,7 @@ const leanThms = [];
 for (const q of QUESTIONS) {
   try {
     const { steps, finish, givens, goal } = runTable(q, q.model);
-    leanThms.push(exportLean(`pilot_${q.id.replace(/-/g, '_')}`, givens, goal, steps, finish));
+    leanThms.push(exportLean(`pilot_${q.id.replace(/-/g, '_')}`, givens, goal, steps, finish, ctxOf(q)));
     console.log(`ok   ${q.id}: ${q.model.length} rows`);
   } catch (e) {
     fail(`${q.id}: ${e.message}`);
@@ -106,18 +106,18 @@ accept('−(−a) = a in the order the student wrote it', 'neg-neg', [
 // Equations may be written either way round. These partial tables are also exported to Lean,
 // with their last row as the goal, to check the `.symm` the checker adds.
 function acceptSteps(label, qid, rows) {
-  const q = Q[qid];
+  const q = typeof qid === 'string' ? Q[qid] : qid;
   const givens = givensOf(q);
   const steps = [];
   try {
     rows.forEach(([src, reason, cited], i) => {
       const claim = parseClaim(src);
-      const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens);
+      const res = checkStep(claim, reason, cited.map((n) => ({ name: `r${n}`, claim: steps[n - 1].claim })), givens, ctxOf(q));
       if (!res.ok) throw new Error(`row ${i + 1} (${show(claim)}, ${reason}): ${res.msg.en}`);
       steps.push({ claim, lean: res.lean });
     });
     const last = steps[steps.length - 1].claim;
-    leanThms.push(exportLean(`reversed_${leanThms.length}`, givens, last, steps, `r${steps.length}`));
+    leanThms.push(exportLean(`reversed_${leanThms.length}`, givens, last, steps, `r${steps.length}`, ctxOf(q)));
     console.log(`ok   accepted: ${label}`);
   } catch (e) { fail(`${label}: ${e.message}`); }
 }
@@ -143,6 +143,45 @@ acceptSteps('a substitution written right to left', 'sq-self', [
   ['a + a·(-1) = a·(a + (-1))', 'subst', [1, 2]],
 ]);
 reject('still one step: multiplying a different element', 'zero-mul', [['0 + 0 = 0', 'ax3', []], ['0·b = (0 + 0)·c', 'mulBoth', [1]]]);
+
+// The new reasons: rearranging, computation, ruling out a case.
+reject('computation at level 1', 'cancel-add', [['a + b = a + c', 'given', []], ['b = c', 'calc', [1]]]);
+reject('a numeral at level 1', 'cancel-add', [['a + 2 = a + 2', 'given', []]]);
+reject('rearranging that also drops a 1', 'cancel-mul', [['a·1 = a', 'rearrange', []]]);
+reject('rearranging that also expands', 'diff-sq', [['a·(b + c) = a·b + a·c', 'rearrange', []]]);
+reject('rearranging two rows', 'cancel-mul', [['a·b = a·c', 'given', []], ['a ≠ 0', 'given', []], ['b·a = c·a', 'rearrange', [1, 2]]]);
+reject('computation that divides by 2', 'neg-self', [['a = -a', 'given', []], ['a = 0', 'calc', [1]]]);
+reject('computation without citing the given', 'sq-one', [['(a - 1)·(a + 1) = 0', 'calc', []]]);
+reject('computation citing a ≠ 0 instead of a·a⁻¹ = 1', 'linear', [['a ≠ 0', 'given', []], ['a·a⁻¹ = 1', 'calc', [1]]]);
+reject('computation that is simply wrong', 'sq-eq', [['a·a = b·b', 'given', []], ['a = b', 'calc', [1]]]);
+reject('ruling out the case that is not refuted', 'neg-self', [
+  ['2 ≠ 0', 'given', []], ['a = -a', 'given', []], ['2a = 0', 'calc', [2]],
+  ['2 = 0 ∨ a = 0', 'noZeroDiv', [3]], ['2 = 0', 'elim', [4, 1]],
+]);
+reject('ruling out without a ≠ row', 'neg-self', [
+  ['a = -a', 'given', []], ['2a = 0', 'calc', [1]], ['2 = 0 ∨ a = 0', 'noZeroDiv', [2]], ['a = 0', 'elim', [3]],
+]);
+acceptSteps('a law at two places, one instance', 'cancel-add', [
+  ['a + b = a + c', 'given', []],
+  ['(-a) + (a + b) = (-a) + (a + c)', 'addBoth', [1]],
+  ['((-a) + a) + b = ((-a) + a) + c', 'rearrange', [2]],
+  ['(a + (-a)) + b = (a + (-a)) + c', 'ax1', [3]],
+  ['0 + b = 0 + c', 'ax4', [4]],
+]);
+acceptSteps('rearranging with the sides crossed', 'cancel-mul', [
+  ['a·b = a·c', 'given', []],
+  ['c·a = b·a', 'rearrange', [1]],
+]);
+acceptSteps('ruling out a case written the other way round', 'neg-self', [
+  ['2 ≠ 0', 'given', []], ['a = -a', 'given', []], ['a·2 = 0', 'calc', [2]],
+  ['a = 0 ∨ 2 = 0', 'noZeroDiv', [3]], ['0 = a', 'elim', [4, 1]],
+]);
+acceptSteps('ruling out a case inside a longer "or"', { level: 3, givens: ['a ≠ 0', 'a = 0 ∨ a = 1 ∨ a = -1'] }, [
+  ['a = 0 ∨ a = 1 ∨ a = -1', 'given', []], ['a ≠ 0', 'given', []], ['a = 1 ∨ a = -1', 'elim', [1, 2]],
+]);
+acceptSteps('ruling out the middle case', { level: 3, givens: ['a ≠ 1', 'a = 0 ∨ a = 1 ∨ a = -1'] }, [
+  ['a = 0 ∨ a = 1 ∨ a = -1', 'given', []], ['1 ≠ a', 'given', []], ['a = 0 ∨ a = -1', 'elim', [1, 2]],
+]);
 
 // ---------- 3. Lean ----------
 

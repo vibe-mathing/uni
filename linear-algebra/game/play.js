@@ -1,16 +1,21 @@
 // The play screen: a claim | reason table that is checked row by row as the student types.
 import { parseClaim, show, ParseError } from './expr.js';
 import { REASON, checkStep, closesGoal, exportLean } from './rules.js';
-import { QUESTIONS } from './questions.js';
+import { QUESTIONS, LEVELS, ctxOf } from './questions.js';
 import { L, esc, md, lang } from '../../assets/js/shell.js';
 
 const T = {
   play: { he: 'משחק ההוכחות', en: 'The proof game' },
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
-  pilot: { he: 'פיילוט: הוכחות מאקסיומות השדה', en: 'Pilot: proofs from the field axioms' },
+  pilot: { he: 'פיילוט: הוכחות בשדה', en: 'Pilot: proofs in a field' },
   lede: {
     he: 'בונים הוכחה בטבלת טענה ונימוק. כל שורה היא צעד אחד: אקסיומה, הגדרה או טענה שכבר הוכחה, מופעלת פעם אחת, או כלל היסק כמו טרנזיטיביות. כל שורה נבדקת מיד, לפי אותם כללים שבהם Lean בודק את ההוכחה.',
     en: 'Build a proof in a claim | reason table. Each row is one step: an axiom, a definition or a claim already proved, applied once, or a rule of inference such as transitivity. Every row is checked at once, by the same rules Lean uses to check the proof.',
+  },
+  levelText: {
+    1: { he: 'כל צעד הוא הפעלה אחת של אקסיומה או של טענה שהוכחה.', en: 'Every step is one application of an axiom or of a proved claim.' },
+    2: { he: 'נוסף הכלי "סידור מחדש": שינוי סדר וסוגריים בסכומים ובמכפלות בשורה אחת.', en: 'Adds the tool "rearranging": changing order and brackets of sums and products in one row.' },
+    3: { he: 'נוסף הכלי "חשבון": פתיחת סוגריים, כינוס איברים ושימוש בשורות קודמות בשורה אחת. מותר לכתוב מספרים 2, 3, …', en: 'Adds the tool "computation": expanding, collecting terms and using earlier rows in one row. Numbers 2, 3, … are allowed.' },
   },
   given: { he: 'נתון', en: 'Given' },
   nothingGiven: { he: 'אין נתונים מעבר לאקסיומות.', en: 'Nothing is given beyond the axioms.' },
@@ -35,12 +40,12 @@ const T = {
   model: { he: 'פתרון לדוגמה', en: 'Model solution' },
   loadModel: { he: 'טעינת הפתרון לטבלה', en: 'Load it into the table' },
   allowed: { he: 'הנימוקים שמותר להשתמש בהם כאן', en: 'The reasons allowed here' },
-  groups: { logic: { he: 'כללי היסק', en: 'Rules of inference' }, axiom: { he: 'אקסיומות השדה', en: 'Field axioms' },
+  groups: { tool: { he: 'כלים', en: 'Tools' }, logic: { he: 'כללי היסק', en: 'Rules of inference' }, axiom: { he: 'אקסיומות השדה', en: 'Field axioms' },
     theorem: { he: 'טענות שכבר הוכחו', en: 'Claims already proved' } },
   typing: { he: 'איך כותבים', en: 'How to type' },
   typingText: {
-    he: 'מינוס: ‎-‎ · כפל: ‎*‎ או נקודה, או בלי סימן (ab) · הפכי: ‎^-1‎ · ריבוע: ‎^2‎ · שונה: ‎!=‎ · או: ‎או‎ או ‎or‎ · שורות: מספרים מופרדים בפסיק, למשל ‎2, 5‎',
-    en: 'minus: - · times: * or a dot, or nothing (ab) · inverse: ^-1 · square: ^2 · not equal: != · or: or · rows: numbers separated by commas, e.g. 2, 5',
+    he: 'מינוס: ‎-‎ · כפל: ‎*‎ או נקודה, או בלי סימן (ab) · הפכי: ‎^-1‎ · ריבוע, חזקה שלישית: ‎^2‎, ‎^3‎ · שונה: ‎!=‎ · או: ‎או‎ או ‎or‎ · מספרים ‎2, 3‎ (בשלב 3) · שורות: מספרים מופרדים בפסיק, למשל ‎2, 5‎',
+    en: 'minus: - · times: * or a dot, or nothing (ab) · inverse: ^-1 · square, cube: ^2, ^3 · not equal: != · or: or · numbers 2, 3 (at level 3) · rows: numbers separated by commas, e.g. 2, 5',
   },
   ok: { he: 'נכון', en: 'Right' },
   badCite: { he: 'מספר שורה לא תקין', en: 'Not a valid row number' },
@@ -76,18 +81,26 @@ export function viewPlayList() {
     <p class="eyebrow" style="margin-top:10px">${esc(L(T.pilot))}</p>
     <p class="lede">${esc(L(T.lede))}</p>
   </div></section>
-  <section class="section" style="padding-top:6px"><div class="wrap"><div class="grid">
-    ${QUESTIONS.map((q, i) => {
+  ${Object.keys(LEVELS).map((lv) => {
+    const qs = QUESTIONS.filter((q) => String(q.level) === lv);
+    if (!qs.length) return '';
+    return `<section class="section" style="padding-top:6px"><div class="wrap">
+    <h2 style="margin-bottom:4px">${esc(L(LEVELS[lv]))}</h2>
+    <p class="count" style="margin-top:0">${esc(L(T.levelText[lv]))}</p>
+    <div class="grid">
+    ${qs.map((q) => {
+      const i = QUESTIONS.indexOf(q);
       const goal = tryParse(q.goal);
       const done = store.get(solvedKey(q.id), false);
       return `<a class="card" href="#/play/${q.id}">
         <span class="num">${i + 1} · ${esc(L(q.source))}</span>
         <h3>${esc(L(q.title))}</h3>
         <p>${goal ? mathSpan(goal) : ''}</p>
-        <div class="meta">${done ? `<span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}</div>
+        <div class="meta"><span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>${done ? ` <span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}</div>
       </a>`;
     }).join('')}
-  </div></div></section>`;
+    </div></div></section>`;
+  }).join('')}`;
 }
 
 // ---------- one question ----------
@@ -98,11 +111,12 @@ export function viewPlay(id) {
   const i = QUESTIONS.indexOf(q);
   const givens = q.givens.map(parseClaim);
   const goal = parseClaim(q.goal);
-  const groups = ['logic', 'axiom', 'theorem'];
+  const groups = ['tool', 'logic', 'axiom', 'theorem'];
   return `<div id="play-root">
   <section class="hero" style="padding-bottom:6px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · <a href="#/play">${esc(L(T.play))}</a> · ${esc(L(q.source))}</p>
     <h1 style="font-size:clamp(1.7rem,4vw,2.4rem)">${i + 1}. ${esc(L(q.title))}</h1>
+    <p class="eyebrow" style="margin-top:6px">${esc(L(LEVELS[q.level]))} · <span style="text-transform:none;letter-spacing:0">${esc(L(T.levelText[q.level]))}</span></p>
     <p class="lede">${md(L(q.text))}</p>
   </div></section>
   <section class="section" style="padding-top:4px"><div class="wrap">
@@ -150,7 +164,7 @@ export function bindPlay(root, id) {
   const done = root.querySelector('#g-done');
 
   const options = () => {
-    const groups = ['logic', 'axiom', 'theorem'];
+    const groups = ['tool', 'logic', 'axiom', 'theorem'];
     return `<option value="">${esc(L(T.pick))}</option>` + groups.map((g) => {
       const rs = q.allowed.map((r) => REASON[r]).filter((r) => r.group === g);
       return `<optgroup label="${esc(L(T.groups[g]))}">${rs.map((r) =>
@@ -212,7 +226,7 @@ export function bindPlay(root, id) {
         }
         if (citeErr) res = { state: 'bad', msg: citeErr };
         else {
-          const c = checkStep(claim, r.reason, cited, givens);
+          const c = checkStep(claim, r.reason, cited, givens, ctxOf(q));
           res = c.ok ? { state: 'ok', claim, lean: c.lean } : { state: 'bad', msg: L(c.msg) };
         }
       } else if (claim) res = { state: 'pending' };
@@ -231,7 +245,7 @@ export function bindPlay(root, id) {
       const allOk = steps.every((s) => s.claim);
       if (allOk) {
         store.set(solvedKey(id), true);
-        const code = exportLean(`my_proof`, givens, goal, steps, finish);
+        const code = exportLean(`my_proof`, givens, goal, steps, finish, ctxOf(q));
         done.hidden = false;
         done.innerHTML = `<div class="g-solved"><b>✓ ${esc(L(T.solved))}</b> ${esc(L(T.solvedText))}</div>
           <details class="aside"><summary>${esc(L(T.leanProof))}</summary><p class="count">${esc(L(T.leanNote))}</p>
