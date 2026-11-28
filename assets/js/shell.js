@@ -79,9 +79,9 @@ export function md(s, codeLink) {
 
 const UI = {
   he: { lang: 'English', theme: 'מצב תצוגה', themeLight: 'מחברת', themeDark: 'לוח',
-    footer: 'כל טענה כאן מנוסחת ב-Lean 4 ונבדקת עם Mathlib.', hs: 'לתיכון: LEANgame' },
+    footer: 'באלגברה לינארית 1 הדפדפן בודק את התשובות שלכם. משפטי הקורס אומתו ב־Lean 4 עם Mathlib.', hs: 'לתיכון: LEANgame' },
   en: { lang: 'עברית', theme: 'Display mode', themeLight: 'Notebook', themeDark: 'Chalkboard',
-    footer: 'Every statement here is written in Lean 4 and checked with Mathlib.', hs: 'High school: LEANgame' },
+    footer: 'In Linear Algebra 1, your browser checks your answers. The course theorems were verified in Lean 4 with Mathlib.', hs: 'High school: LEANgame' },
 };
 export const ui = (k) => UI[lang()][k];
 

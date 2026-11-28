@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { systems, number, operated, reduced, checkSet } from '../linear-algebra/game/gaussian.js';
+import { systems, uniqueSystem, number, operated, reduced, checkSet } from '../linear-algebra/game/gaussian.js';
 
 const add = (target, source, factor) => ({kind: 'add', target, source, factor});
 const scale = (target, factor) => ({kind: 'scale', target, factor});
@@ -34,3 +34,25 @@ assert.deepEqual(modified,[['1','0','1','0'],['0','1','-1','0'],['0','0','0','1'
 assert.equal(reduced(modified), true);
 assert.equal(checkSet(modified,'empty'), '');
 assert.equal(checkSet(modified,'one'), 'setKind');
+
+// Sheet 4, 4א. The second route swaps the initial pivot and uses fractions.
+const singleton = [['1','0','0','2'], ['0','1','0','-1'], ['0','0','1','1']];
+const courseRoute = [add(1,0,'-2'), add(2,0,'-1'), add(0,1,'-1'),
+  add(2,1,'-1'), add(0,2,'-3'), add(1,2,'1')];
+const swapRoute = [swap(0,1), scale(0,'1/2'), add(1,0,'-1'), add(2,0,'-1'),
+  scale(1,'-2'), add(2,1,'-1/2'), add(0,1,'-3/2'), add(0,2,'-3'), add(1,2,'1')];
+assert.ok(!uniqueSystem.manualEntries);
+assert.ok(!reduced(uniqueSystem.matrix));
+for (const route of [courseRoute, swapRoute]) {
+  const result = route.reduce(operated, uniqueSystem.matrix);
+  assert.deepEqual(result, singleton);
+  assert.ok(reduced(result));
+}
+assert.equal(checkSet(singleton,'one',['2','-1','1']), '');
+assert.equal(checkSet(singleton,'one',['4/2','−3/3','1.00']), '');
+assert.equal(checkSet(singleton,'one',['2','1','1']), 'point');
+assert.equal(checkSet(singleton,'one',['2','-1']), 'point');
+assert.throws(() => checkSet(singleton,'one',['2','','1']), /number/);
+assert.equal(checkSet(singleton,'empty'), 'setKind');
+assert.equal(checkSet(singleton,'line',['2','-1','1'],['1','0','0']), 'setKind');
+assert.equal(checkSet(rref,'one',['2','1','0']), 'setKind');

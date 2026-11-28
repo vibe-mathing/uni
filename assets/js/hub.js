@@ -5,8 +5,8 @@ const T = {
   eyebrow: { he: 'vibe-mathing · אוניברסיטה', en: 'vibe-mathing · university' },
   title: { he: 'מתמטיקה של תואר ראשון, טענה אחרי טענה', en: 'University mathematics, one claim at a time' },
   lede: {
-    he: 'כל הגדרה, משפט ושאלה בקורסים כאן מנוסחים ב-Lean, שפת הוכחות שהמחשב בודק. בונים הוכחה בטבלת טענה ונימוק, ו-Lean מוודא שכל שורה נכונה.',
-    en: 'Every definition, theorem and question in these courses is written in Lean, a proof language that a computer checks. You build a proof in a claim | reason table, and Lean makes sure every line is right.',
+    he: 'באלגברה לינארית 1 בונים הוכחות בטבלת טענה ונימוק ופותרים מערכות משוואות באמצעות פעולות שורה. הדפדפן נותן משוב תוך כדי העבודה.',
+    en: 'In Linear Algebra 1, you build proofs in a claim and reason table and solve systems of equations using row operations. Your browser gives feedback as you work.',
   },
   courses: { he: 'הקורסים', en: 'Courses' },
   la: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },

@@ -343,6 +343,7 @@ const RAW = [
   },
   {
     id: 'char-prime-6', lesson: 2, level: 2, source: { he: 'שיעור 2, משפט: המציין ראשוני', en: 'Lesson 2, theorem: the characteristic is prime' },
+    practiceConcept: 'fieldChar_prime',
     title: { he: 'המציין ראשוני: המקרה 6 = 2·3', en: 'The characteristic is prime: the case 6 = 2·3' },
     text: { he: 'יהי F שדה שבו 1 + 1 + 1 + 1 + 1 + 1 = 0. הוכיחו: 1 + 1 = 0 או 1 + 1 + 1 = 0. (זה הצעד המרכזי בהוכחה שהמציין של שדה הוא ראשוני.)',
       en: 'Let F be a field with 1 + 1 + 1 + 1 + 1 + 1 = 0. Prove: 1 + 1 = 0 or 1 + 1 + 1 = 0. (This is the key step in the proof that the characteristic of a field is prime.)' },
@@ -361,6 +362,7 @@ const RAW = [
   // ---------- lesson 2: in ℤₙ ----------
   {
     id: 'z5-neg-two', lesson: 2, level: 2, zmod: 5, source: { he: 'שיעור 2, דוגמה', en: 'Lesson 2, example' },
+    practiceConcept: 'zn5_neg_two',
     title: { he: 'ב-ℤ₅: ‏−2 = 3', en: 'In ℤ₅: −2 = 3' },
     text: { he: 'ב-ℤ₅ (שדה, כי 5 ראשוני) הוכיחו: ‎−2 = 3. היעזרו בטבלת החיבור של ℤ₅ ובהגדרת הנגדי.',
       en: 'In ℤ₅ (a field, since 5 is prime) prove: −2 = 3. Use the addition table of ℤ₅ and the definition of the negative.' },
@@ -402,6 +404,7 @@ const RAW = [
   },
   {
     id: 'z12-not-field', lesson: 2, level: 2, zmod: 12, assume: true, source: { he: 'שיעור 2, דוגמה: ℤ₁₂', en: 'Lesson 2, example: ℤ₁₂' },
+    practiceConcept: 'zn12_not_fieldAxioms',
     title: { he: 'ℤ₁₂ אינו שדה', en: 'ℤ₁₂ is not a field' },
     text: { he: 'במערכת השאריות ℤ₁₂ החיבור והכפל נעשים מודולו 12. הוכיחו בשלילה שעם הפעולות האלה ℤ₁₂ אינו שדה.',
       en: 'In ℤ₁₂, addition and multiplication are taken modulo 12. Prove by contradiction that ℤ₁₂ with these operations is not a field.' },

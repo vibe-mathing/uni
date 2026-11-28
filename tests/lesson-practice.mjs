@@ -18,3 +18,15 @@ for (const q of QUESTIONS.filter((q) => q.practiceConcept)) {
 assert.deepEqual(linkedItems.get('cancel-add'), [1, 'axiom 4']);
 assert.deepEqual(linkedItems.get('neg-neg'), [1, 'axiom 4']);
 assert.deepEqual(linkedItems.get('cancel-mul'), [1, 'axiom 8']);
+
+const lesson2 = lessons.find((l) => l.n === 2);
+function lesson2Practice(declaration) {
+  const item = lesson2.items.find((entry) => entry.lean.includes(`\`${declaration}\``));
+  assert.ok(item, `Missing Lesson 2 declaration: ${declaration}`);
+  return practiceForItem(2, item).map((q) => q.id);
+}
+assert.deepEqual(lesson2Practice('fieldChar_prime'), ['char-prime-6']);
+assert.deepEqual(lesson2Practice('zn5_neg_two'), ['z5-neg-two']);
+assert.deepEqual(lesson2Practice('zn12_not_fieldAxioms'), ['z12-not-field']);
+assert.deepEqual(lesson2Practice('fieldChar_prime_of_finite'), []);
+assert.deepEqual(lesson2Practice('zn5_mul_example'), []);

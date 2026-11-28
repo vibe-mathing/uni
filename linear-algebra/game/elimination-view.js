@@ -1,25 +1,31 @@
 import { L, esc } from '../../assets/js/shell.js';
-import { systems, number, operated, reduced, checkSet } from './gaussian.js';
+import { systems, uniqueSystem, number, operated, reduced, checkSet } from './gaussian.js';
 
-export const elimination = { id: 'ex3-5c', sheet: 'ex3', part: '5ג',
-  title: { he: 'פתרון מערכת בדירוג', en: 'Solving a system by row reduction' } };
+export const eliminations = [
+  { id: 'ex3-5c', sheet: 'ex3', part: '5ג', systems,
+    title: { he: 'פתרון מערכת בדירוג', en: 'Solving a system by row reduction' },
+    source: { he: 'תרגיל 3 · שאלה 5ג', en: 'Sheet 3 · Question 5c' } },
+  { id: 'ex4-4a', sheet: 'ex4', part: '4א', systems: [uniqueSystem],
+    title: { he: 'דירוג מערכת בשלושה נעלמים', en: 'Row reduction with three unknowns' },
+    source: { he: 'תרגיל 4 · שאלה 4א', en: 'Sheet 4 · Question 4a' } },
+];
 const t = (he, en) => L({ he, en });
-const source = () => t('תרגיל 3 · שאלה 5ג', 'Sheet 3 · Question 5c');
-const storageKey = 'uni.la.elimination.ex3-5c.v1';
-function read() {
-  try { return JSON.parse(localStorage.getItem(storageKey)); } catch { return null; }
+const storageKey = exercise => `uni.la.elimination.${exercise.id}.v1`;
+function read(exercise) {
+  try { return JSON.parse(localStorage.getItem(storageKey(exercise))); } catch { return null; }
 }
-export function eliminationLink() {
-  const saved = read();
+export function eliminationLink(exercise) {
+  const saved = read(exercise);
   const status = saved?.parts?.every(p => p.solved) ? t('הושלם', 'Completed') : saved ? t('בתהליך', 'In progress') : '';
-  return `<a class="btn-ghost" href="#/play/${elimination.id}">${esc(L(elimination.title))} · ${source()}${status ? ' · ' + status : ''}</a>`;
+  return `<a class="btn-ghost" href="#/play/${exercise.id}">${esc(L(exercise.title))} · ${esc(L(exercise.source))}${status ? ' · ' + status : ''}</a>`;
 }
 export function eliminationList() {
-  return `<section class="section"><div class="wrap"><h2>${t('שיעור 3 · דירוג גאוס', 'Lesson 3 · Gaussian elimination')}</h2>${eliminationLink()}</div></section>`;
+  return `<section class="section"><div class="wrap"><h2>${t('שיעור 3 · דירוג גאוס', 'Lesson 3 · Gaussian elimination')}</h2>
+    <div class="chips">${eliminations.map(eliminationLink).join(' ')}</div></div></section>`;
 }
-export function viewElimination() {
-  return `<section class="hero"><div class="wrap"><p class="crumbs"><a href="#/lesson/3?section=gaussian-elimination">${t('שיעור 3 · אלגוריתם גאוס','Lesson 3 · Gaussian elimination')}</a> · ${source()}</p>
-    <h1>${esc(L(elimination.title))}</h1></div></section><section class="section elim"><div class="wrap" id="elim-root"></div></section>`;
+export function viewElimination(exercise) {
+  return `<section class="hero"><div class="wrap"><p class="crumbs"><a href="#/lesson/3?section=gaussian-elimination">${t('שיעור 3 · אלגוריתם גאוס','Lesson 3 · Gaussian elimination')}</a> · ${esc(L(exercise.source))}</p>
+    <h1>${esc(L(exercise.title))}</h1></div></section><section class="section elim"><div class="wrap" id="elim-root"></div></section>`;
 }
 
 const cols = ['x₁', 'x₂', 'x₃', 'b'];
@@ -44,11 +50,11 @@ function notation(op) {
 }
 const button = (action, label) => `<button class="btn-ghost" type="button" data-action="${action}">${label}</button>`;
 
-export function bindElimination(root) {
-  const state = read() || { current: 0, parts: systems.map(freshPart) };
+export function bindElimination(root, exercise) {
+  const state = read(exercise) || { current: 0, parts: exercise.systems.map(freshPart) };
   const part = () => state.parts[state.current];
-  const system = () => systems[state.current];
-  const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* session still works */ } };
+  const system = () => exercise.systems[state.current];
+  const save = () => { try { localStorage.setItem(storageKey(exercise), JSON.stringify(state)); } catch { /* session still works */ } };
   const matrix = () => part().steps.reduce(operated, system().matrix);
   const value = key => part().values[key] || '';
   function field(key, label) {
@@ -90,17 +96,22 @@ export function bindElimination(root) {
       `<label>${x} ${field(key+c, label+' '+x)}</label>`).join('')}</div></fieldset>`;
     return `<h3>${t('קבוצת הפתרונות','Solution set')}</h3>
       ${select('solutionKind', t('סוג הקבוצה','Type of solution set'), [['',t('בחרו…','Choose…')],['empty',t('קבוצה ריקה','Empty set')],['one',t('פתרון יחיד','One solution')],['line',t('ישר','A line')]], kind)}
+      ${kind === 'one' ? vector('p',t('נקודת הפתרון','Solution point')) : ''}
       ${kind === 'line' ? `<p dir="ltr">S = { p + t·v | t ∈ ℝ }</p>${vector('p',t('נקודה p','Point p'))}${vector('v',t('וקטור כיוון v','Direction v'))}` : ''}
       <button class="btn">${t('בדיקת קבוצת הפתרונות','Check solution set')}</button>`;
   }
   function draw(focus = false) {
     const i = state.current, p = part(), s = system(), m = matrix(), ready = !s.manualEntries || p.ready;
     const complete = p.solved, doneReducing = ready && reduced(m);
-    const systemTitle = i === 0 ? t('המערכת המקורית','Original system') : t('המערכת עם המשוואה השלישית החדשה','System with the new third equation');
-    const next = i === 0 ? button('switch', t('המשך למערכת השנייה','Continue to the second system')) : button('switch', t('בחזרה למערכת המקורית','Review original system'));
+    const paired = exercise.systems.length === 2;
+    const systemTitle = paired ? `${i + 1}/2 · ${i === 0 ? t('המערכת המקורית','Original system') : t('המערכת עם המשוואה השלישית החדשה','System with the new third equation')}` : t('מערכת המשוואות','System of equations');
+    const next = paired ? button('switch', i === 0 ? t('המשך למערכת השנייה','Continue to the second system') : t('בחזרה למערכת המקורית','Review original system'))
+      : `<a class="btn-ghost" href="#/lesson/3?section=gaussian-elimination">${t('בחזרה לשיעור 3','Back to Lesson 3')}</a>`;
     const tuple = key => '(' + cols.slice(0,3).map((_,c) => value(key+c)).join(', ') + ')';
-    const answer = value('solutionKind') === 'empty' ? 'S = ∅' : `S = { ${tuple('p')} + t·${tuple('v')} | t ∈ ℝ }`;
-    root.innerHTML = `<h2 tabindex="-1">${i + 1}/2 · ${systemTitle}</h2>
+    let answer = 'S = ∅';
+    if (value('solutionKind') === 'one') answer = `S = { ${tuple('p')} }`;
+    if (value('solutionKind') === 'line') answer = `S = { ${tuple('p')} + t·${tuple('v')} | t ∈ ℝ }`;
+    root.innerHTML = `<h2 tabindex="-1">${systemTitle}</h2>
       <div class="elim-equations" dir="ltr">${s.equations.map(eq => `<div>${eq}</div>`).join('')}</div>
       <p>${t('דרגו את המטריצה המורחבת מעל ℝ לצורה מדורגת קנונית ומצאו את קבוצת הפתרונות.', 'Reduce the augmented matrix over ℝ to reduced row echelon form and find the solution set.')}</p>
       <form novalidate><h3${ready && !doneReducing ? ' hidden' : ''}>${ready ? t('המטריצה הנוכחית','Current matrix') : t('הזינו את המטריצה המורחבת','Enter the augmented matrix')}</h3>
@@ -110,7 +121,7 @@ export function bindElimination(root) {
       ${complete ? `<p class="elim-success">✓ ${i === 0 ? t('קבוצת הפתרונות נכונה.', 'Correct solution set.') : t('שתי המערכות נפתרו.', 'Both systems solved.')}</p><p dir="ltr">${esc(answer)}</p>${next}`
         : !ready ? `<button class="btn">${t('בדיקת המטריצה','Check matrix')}</button>` : doneReducing ? answerForm() : operationForm(m)}
       <p role="status" class="elim-feedback"></p></form>`;
-    if (focus) (root.querySelector('form [data-kind], form [data-key], form select, form .btn, .elim-success + button') || root.querySelector('h2')).focus();
+    if (focus) (root.querySelector('form [data-kind], form [data-key], form select, form .btn, .elim-success ~ button, .elim-success ~ a') || root.querySelector('h2')).focus();
   }
   function feedback(message, input) {
     root.querySelector('[role="status"]').textContent = message;

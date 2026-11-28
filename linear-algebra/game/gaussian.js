@@ -8,6 +8,12 @@ export const systems = [
     matrix: [['1', '-1', '2', '1'], ['2', '1', '1', '5'], ['1', '2', '-1', '3']] },
 ];
 
+// Lesson 3, Sheet 4, 4א (LinAlg.Ex4.q4_a_rowEquiv and LinAlg.Ex4.q4_a).
+export const uniqueSystem = {
+  equations: ['x₁ + x₂ + 2x₃ = 3', '2x₁ + 3x₂ + 3x₃ = 4', 'x₁ + 2x₂ + 2x₃ = 2'],
+  matrix: [['1', '1', '2', '3'], ['2', '3', '3', '4'], ['1', '2', '2', '2']],
+};
+
 // Store exact rational numbers in lowest terms as strings, including in saved drafts.
 function fraction(n, d) {
   if (!d) throw new Error('number');
@@ -67,16 +73,20 @@ export function reduced(matrix) {
   return true;
 }
 
-// These systems have either an affine line of solutions or none. For a line,
-// any point on it and any nonzero vector in its one-dimensional kernel work.
+// In reduced form the nonzero coefficient rows give the rank. A singleton
+// needs its point; a line needs a point and a nonzero vector in the kernel.
 export function checkSet(matrix, kind, point = [], direction = []) {
   const inconsistent = matrix.some(row => row.slice(0, -1).every(v => v === '0') && row.at(-1) !== '0');
   if (inconsistent) return kind === 'empty' ? '' : 'setKind';
-  if (kind !== 'line') return 'setKind';
-  const p = point.map(number), v = direction.map(number);
+  const variables = matrix[0].length - 1;
+  const rank = matrix.filter(row => row.some(v => v !== '0')).length;
+  const free = variables - rank;
+  if (free > 1 || kind !== (free === 0 ? 'one' : 'line')) return 'setKind';
   const satisfies = (vector, homogeneous) => matrix.every(row =>
     row.slice(0, -1).reduce((sum, a, i) => add(sum, times(a, vector[i])), '0') === (homogeneous ? '0' : row.at(-1)));
-  if (!satisfies(p, false)) return 'point';
-  if (v.every(x => x === '0') || !satisfies(v, true)) return 'direction';
+  if (point.length !== variables || !satisfies(point.map(number), false)) return 'point';
+  if (kind === 'one') return '';
+  const v = direction.map(number);
+  if (v.length !== variables || v.every(x => x === '0') || !satisfies(v, true)) return 'direction';
   return '';
 }
