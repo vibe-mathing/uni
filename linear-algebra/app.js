@@ -2,7 +2,7 @@
 // Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
 import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
-import { practiceForItem } from './game/questions.js';
+import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
 
 const T = {
@@ -14,8 +14,8 @@ const T = {
   play: { he: 'משחק', en: 'Play' },
   playTitle: { he: 'משחק ההוכחות', en: 'The proof game' },
   playText: {
-    he: 'פיילוט: שבע הוכחות מאקסיומות השדה (שיעור 1 ותרגיל 1). בונים טבלת טענה ונימוק, וכל שורה נבדקת מיד.',
-    en: 'Pilot: seven proofs from the field axioms (lesson 1 and sheet 1). Build a claim | reason table; every row is checked at once.',
+    he: 'בחרו שאלה ובנו הוכחה בטבלת טענה ונימוק. כל שורה נבדקת מיד.',
+    en: 'Choose a question and build a proof in the claim and reason table. Each row is checked as you go.',
   },
   playStart: { he: 'למשחק ←', en: 'Play →' },
   solveInGame: { he: 'פתרון במשחק ▶', en: 'Solve it in the game ▶' },
@@ -25,6 +25,7 @@ const T = {
     en: 'Every definition, theorem, claim and corollary of the lessons is written in Lean, and every part of the exercises and quizzes is proved in Lean. The two big theorems, existence and uniqueness of the reduced echelon form, are fully proved.',
   },
   statLessons: { he: 'שיעורים', en: 'lessons' },
+  statProofs: { he: 'הוכחות במשחק', en: 'playable proofs' },
   statItems: { he: 'פריטים בשיעורים', en: 'lesson items' },
   statParts: { he: 'סעיפי שאלות', en: 'question parts' },
   statReasons: { he: 'נימוקים', en: 'reasons' },
@@ -32,8 +33,8 @@ const T = {
   items: { he: 'פריטים', en: 'items' },
   parts: { he: 'סעיפים', en: 'parts' },
   soonNote: {
-    he: 'המשחק התחיל: שאלות ההוכחה של תרגיל 1 כבר פתירות בטבלת טענה ונימוק (כפתור "פתרון במשחק"). שאר השאלות יתווספו בהדרגה. בינתיים אפשר לעיין בהן, בניסוח שלהן ב-Lean ובמתווה הפתרון.',
-    en: 'The game has started: the proof questions of sheet 1 can already be solved in a claim | reason table ("Solve it in the game"). The others will follow. Meanwhile you can browse them, their Lean statements and the solution outlines.',
+    he: 'בשאלות הזמינות למשחק מופיע הכפתור ״פתרון במשחק״. בכל סעיף אפשר לעיין בניסוח ב-Lean ובמתווה הפתרון.',
+    en: 'Look for “Solve it in the game” on playable questions. Each part also includes its Lean statement and solution outline.',
   },
   filterAll: { he: 'הכול', en: 'All' },
   lessonSections: { he: 'נושאי השיעור', en: 'Lesson sections' },
@@ -128,8 +129,8 @@ function viewHome() {
   const nItems = data.lessons.reduce((a, l) => a + l.items.length, 0);
   const nParts = data.sheets.reduce((a, s) => a + s.parts.length, 0);
   const stats = [
-    [data.lessons.length, T.statLessons], [nItems, T.statItems],
-    [nParts, T.statParts], [data.reasons.length, T.statReasons],
+    [data.lessons.length, T.statLessons], [QUESTIONS.length, T.statProofs], [data.reasons.length, T.statReasons],
+    [nItems, T.statItems], [nParts, T.statParts],
   ];
   return `
   <section class="hero"><div class="wrap">
