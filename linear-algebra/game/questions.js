@@ -56,6 +56,7 @@ const ZN = ['evalZn', 'contra'];
 const RAW = [
   {
     id: 'cancel-add', sheet: 'ex1', part: '1א', source: { he: 'תרגיל 1, שאלה 1א', en: 'Sheet 1, question 1א' },
+    practiceConcept: 'FieldAxioms.exists_neg',
     title: { he: 'חוק הצמצום לחיבור', en: 'Cancellation for addition' },
     text: { he: 'יהי F שדה ויהיו a, b, c ∈ F. הוכיחו: אם a + b = a + c, אז b = c. מותר להשתמש רק באקסיומות השדה.',
       en: 'Let F be a field and a, b, c ∈ F. Prove: if a + b = a + c, then b = c. Use only the field axioms.' },
@@ -94,6 +95,7 @@ const RAW = [
   },
   {
     id: 'neg-neg', level: 2, sheet: 'ex1', part: '1ב', source: { he: 'תרגיל 1, שאלה 1ב', en: 'Sheet 1, question 1ב' },
+    practiceConcept: 'FieldAxioms.exists_neg',
     title: { he: 'הנגדי של הנגדי', en: 'The negative of the negative' },
     text: { he: 'הוכיחו: ‎−(−a) = a.', en: 'Prove: −(−a) = a.' },
     givens: [], goal: '-(-a) = a',
@@ -120,6 +122,7 @@ const RAW = [
   },
   {
     id: 'cancel-mul', level: 2, sheet: 'ex1', part: '1ד', source: { he: 'תרגיל 1, שאלה 1ד', en: 'Sheet 1, question 1ד' },
+    practiceConcept: 'FieldAxioms.exists_inv',
     title: { he: 'חוק הצמצום לכפל', en: 'Cancellation for multiplication' },
     text: { he: 'הוכיחו: אם a ≠ 0 ו-a·b = a·c, אז b = c.', en: 'Prove: if a ≠ 0 and a·b = a·c, then b = c.' },
     givens: ['a ≠ 0', 'a·b = a·c'], goal: 'b = c',
@@ -425,3 +428,9 @@ export const QUESTIONS = RAW.map((q) => ({
   lesson: q.lesson || 1,
   allowed: [...BASIC, ...LEVELS[q.level || 1].tools, ...(q.uses || [])],
 }));
+
+// Lesson items name their Lean declarations in backticks, independently of the UI language.
+export function practiceForItem(lesson, item) {
+  return QUESTIONS.filter((q) => q.lesson === lesson && q.practiceConcept
+    && item.lean.includes('`' + q.practiceConcept + '`'));
+}

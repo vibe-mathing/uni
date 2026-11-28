@@ -2,6 +2,7 @@
 // Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
 import { viewPlayList, viewContinueProofs, viewPlay, bindPlay, gameForPart } from './game/play.js';
+import { practiceForItem } from './game/questions.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -41,6 +42,7 @@ const T = {
   wordingNote: { he: '', en: 'The course wording is in Hebrew.' },
   unlocks: { he: 'נימוקים שנפתחים בשיעור הזה', en: 'Reasons that unlock in this lesson' },
   practice: { he: 'שאלות על השיעור הזה', en: 'Questions on this lesson' },
+  conceptPractice: { he: 'תרגול', en: 'Practice' },
   claim: { he: 'הטענה ב-Lean', en: 'The statement in Lean' },
   mainReasons: { he: 'נימוקים עיקריים', en: 'Main reasons' },
   outline: { he: 'מתווה פתרון', en: 'Solution outline' },
@@ -173,6 +175,14 @@ function reasonCard(r, hit) {
   </div>`;
 }
 
+function conceptPractice(n, item) {
+  const proofs = practiceForItem(n, item);
+  if (!proofs.length) return '';
+  return `<div class="concept-practice"><span>${esc(L(T.conceptPractice))}</span>
+    ${proofs.map((q) => `<a href="#/play/${esc(q.id)}">${esc(L(q.title))}</a>`).join(' ')}
+  </div>`;
+}
+
 function viewLesson(n) {
   const l = data.lessons.find((x) => x.n === n);
   if (!l) return viewNotFound();
@@ -197,6 +207,7 @@ function viewLesson(n) {
           <span class="raw">${esc(it.label)}</span></div>
         <div class="words" lang="he" dir="rtl">${m(it.wording)}</div>
         <div class="lean">${m(it.lean)}</div>
+        ${conceptPractice(n, it)}
       </div>`).join('')}</div>
   </div></section>
   <section class="section"><div class="wrap">

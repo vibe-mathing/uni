@@ -203,11 +203,17 @@ a.chip:hover { text-decoration: none; border-color: var(--pen); }
 .item .raw { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); direction: ltr; }
 .item .words { font-size: 1rem; }
 .item .lean { grid-column: 2; font-size: .9rem; color: var(--muted); }
+.concept-practice {
+  grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 4px 14px; font-size: .9rem;
+}
+.concept-practice span { color: var(--muted); }
+.concept-practice a { text-decoration: underline; text-underline-offset: .15em; }
 .item .lean::before { content: 'Lean: '; font-family: var(--font-mono); font-size: .75rem;
   color: var(--ok); font-weight: 600; }
 @media (max-width: 640px) {
   .item { grid-template-columns: 1fr; }
-  .item .lean { grid-column: 1; }
+  .item .lean, .concept-practice { grid-column: 1; }
   .item .lbl { flex-direction: row; align-items: center; }
 }
 
