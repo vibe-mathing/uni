@@ -210,7 +210,8 @@ const lessonContent = {
 
 function conceptPractice(n, item, key) {
   const proofs = practiceForItem(n, item);
-  const drills = key ? calculations.filter(q => q.lesson === n && q.concept === key) : [];
+  const drills = calculations.filter(q => q.lesson === n && q.concept &&
+    (key ? q.concept === key : item.lean.includes('`' + q.concept + '`')));
   if (!proofs.length && !drills.length) return '';
   return `<div class="concept-practice"><span>${esc(L(T.conceptPractice))}</span>
     ${proofs.map((q) => `<a href="#/play/${esc(q.id)}">${esc(L(q.title))}</a>`).join(' ')}

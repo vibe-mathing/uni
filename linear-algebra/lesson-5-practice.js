@@ -3,6 +3,8 @@ import { sheet5ProductMatrices as worksheetMatrices } from './game/sheet5-produc
 
 const text = (he, en) => ({ he, en });
 const real = text('המטריצות בתרגיל הן מעל ℝ.', 'The matrices in this exercise are over ℝ.');
+export const quiz1Matrix = [[-1,1,3],[1,-1,1],[2,2,2]];
+export const quiz1Inverse = [['-1/4','1/4','1/4'],[0,'-1/2','1/4'],['1/4','1/4',0]];
 const grid = (label, entries) => ({ label, entries });
 const step = (he, en, ...answers) => ({ prompt: text(he, en), answers });
 // Concept links for worksheet activities defined in the course-wide workbook.
@@ -72,7 +74,7 @@ export const lesson5Practice = [
   },
   {
     id: 'quiz1-2a', sheet: 'quiz1', part: '2א', concept: 'hcat',
-    matrices: { A: [[-1,1,3],[1,-1,1],[2,2,2]] },
+    matrices: { A: quiz1Matrix },
     steps: [
       step('דרגו את [A | I₃] בפעולות שורה לבחירתכם. הזינו את הצורה המדורגת הקנונית של החלק השמאלי.',
         'Reduce [A | I₃] using row operations of your choice. Enter the reduced row echelon form of the left block.',
@@ -80,7 +82,7 @@ export const lesson5Practice = [
       step('מה מראה החלק השמאלי על הפיכות A?', 'What does the left block tell you about invertibility?',
         { label: text('A הפיכה', 'A is invertible'), choice: true }),
       step('הזינו את ההופכית שמצאתם בחלק הימני.', 'Enter the inverse you found in the right block.',
-        grid('A⁻¹', [['-1/4','1/4','1/4'],[0,'-1/2','1/4'],['1/4','1/4',0]])),
+        grid('A⁻¹', quiz1Inverse)),
     ],
   },
 ].map((exercise) => ({ ...exercise, lesson: 5, context: real }));

@@ -7,6 +7,7 @@ import { checkGeneralElement } from './general-element.js';
 import { generalElementInput, generalElementMessage, generalElementResult } from './general-element-view.js';
 import { parameterSystem, parameterMatrix, readyForCases } from './parameter.js';
 import { sheetThree, matchesSystemRow } from './sheet-three.js';
+import { quiz1System } from './quiz1-system.js';
 import { parameterAnswer, checkParameterAnswer, parameterResult, insertParameterSymbol } from './parameter-answer.js';
 import { solutionForm, solutionResult as parameterSolutionResult, checkSolutionAnswer, focusSolutionInput, advanceSolutionInput } from './parameter-solution-form.js';
 
@@ -24,6 +25,7 @@ export const eliminations = [
   { id: 'ex4-4c', sheet: 'ex4', part: '4ג', systems: [contradictionSystem],
     title: { he: 'זיהוי שורת סתירה בדירוג', en: 'Finding a contradictory row' },
     source: { he: 'תרגיל 4 · שאלה 4ג', en: 'Sheet 4 · Question 4c' } },
+  quiz1System,
   { id: 'quiz2-1a', sheet: 'quiz2', part: '1א', systems: [planeSystem],
     title: { he: 'דירוג מערכת בחמישה נעלמים', en: 'Row reduction with five unknowns' },
     source: { he: 'בוחן 2 · שאלה 1א', en: 'Quiz 2 · Question 1a' } },
@@ -62,7 +64,7 @@ const errors = {
   zero: ['בכפל שורה הסקלר חייב להיות שונה מאפס.', 'Scaling a row requires a nonzero factor.'],
   distinct: ['בחרו שתי שורות שונות.', 'Choose two different rows.'],
   setKind: ['בדקו את עמודות הציר ואת האגף הימני.', 'Check the pivot columns and the right-hand side.'],
-  point: ['הנקודה שבחרתם צריכה לקיים את שלוש המשוואות.', 'Your point must satisfy all three equations.'],
+  point: ['הנקודה שבחרתם צריכה לקיים את כל המשוואות במערכת.', 'Your point must satisfy every equation in the system.'],
   direction: ['בחרו וקטור כיוון שונה מאפס שמקיים את המערכת ההומוגנית.', 'Use a nonzero direction vector that satisfies the homogeneous system.'],
   secondDirection: ['וקטור הכיוון w צריך להיות שונה מאפס ולקיים את המערכת ההומוגנית.', 'Direction w must be nonzero and satisfy the homogeneous system.'],
   dependentDirections: ['שני הכיוונים נמצאים על אותו ישר. בחרו שני וקטורי כיוון בלתי תלויים.', 'These directions lie on the same line. Choose two linearly independent direction vectors.'],
