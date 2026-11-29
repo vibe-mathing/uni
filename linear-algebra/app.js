@@ -270,7 +270,7 @@ function viewLesson(n, sectionId) {
   const tutorial = tutorials[n];
   const tutorialTitle = {he:`תרגול ${n} · ${tutorial?.title.he}`,en:`Tutorial ${n} · ${tutorial?.title.en}`};
   if (tutorial) sections.push({id:'tutorial',title:tutorialTitle,items:[]});
-  const selected = sectionId === 'full' ? null : sections.find((s) => s.id === sectionId) || sections[0];
+  const selected = sectionId === 'full' ? null : sections.find((s) => s.id === sectionId) || sections.find(s => s.id !== 'tutorial');
   const sourceItems = selected ? selected.items : l.items;
   const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
   const unlocks = data.reasons.filter((r) => r.stage === `les${n}`);

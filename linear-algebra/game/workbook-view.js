@@ -5,7 +5,7 @@ import { bindColumnWorkspace, columnHistory, reachedColumnGoal } from './column-
 import { reductionBlock, bindReduction } from './workbook-reduction-view.js';
 
 const t = (he,en) => L({he,en});
-const key = q => 'uni.la.workbook.' + q.id + '.v1';
+const key = q => 'uni.la.workbook.' + (q.progressId || q.id) + '.v1';
 function read(q) {
   try {
     const s = JSON.parse(localStorage.getItem(key(q)));
@@ -154,7 +154,7 @@ export function bindWorkbook(root, q) {
           number:t('הזינו מספר שלם, שבר או מספר עשרוני.', 'Enter an integer, a fraction or a decimal.'),
           value:t('בדקו שוב את הערך המסומן.', 'Check the highlighted entry.'),
           choice:t('בדקו שוב את הבחירה המסומנת.', 'Check the highlighted choice.'),
-          reduction:answer.reduction?.target ? t('המשיכו בפעולות השורה עד שתתקבל מטריצת היעד.', 'Continue until you reach the target matrix.')
+          reduction:answer.reduction?.goalHint ? L(answer.reduction.goalHint) : answer.reduction?.target ? t('המשיכו בפעולות השורה עד שתתקבל מטריצת היעד.', 'Continue until you reach the target matrix.')
             : t('המשיכו בדירוג עד לצורה המדורגת הקנונית.', 'Continue to reduced row echelon form.'),
           equation:t('בדקו את המקדמים ואת אגף ימין של המשוואה.', 'Check the coefficients and right-hand side of the equation.'),
           formula:t('הזינו ביטוי פולינומי במשתנים הנתונים.', 'Enter a polynomial in the given variables.'),

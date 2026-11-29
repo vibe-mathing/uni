@@ -45,6 +45,7 @@ export function replayReduction(config, steps, visit) {
 export function reductionDone(config, steps) {
   try {
     const matrix = replayReduction(config,steps);
+    if (config.acceptMatrix) return config.acceptMatrix(matrix);
     return config.target ? config.target.every((row,i) => row.every((v,j) => matrix[i][j] === rowScalar(v,config.modulus)))
       : reduced(matrix);
   } catch { return false; }

@@ -1,6 +1,27 @@
 import { words } from './game/workbook-items.js';
 
 export const tutorials = {
+  1:{title:words('סימונים, שדות ושדה המרוכבים','Notation, fields and complex numbers'),notes:[
+    words('בסימון קבוצות, ∈ מציין שייכות, ⊆ הכלה, ⊊ הכלה ממש ו־∅ קבוצה ריקה. ∩ הוא חיתוך, ∪ איחוד, A ∖ B הפרש ו־A × B קבוצת הזוגות הסדורים. ∀ פירושו לכל, ∃ קיים, ∧ וגם, ∨ או, ¬ שלילה, ⇒ גרירה ו־⇔ אם ורק אם. בקורס ℕ מתחילה ב־1. מתקיים ℕ ⊊ ℤ ⊊ ℚ ⊊ ℝ.',
+      'For sets, ∈ means membership, ⊆ inclusion, ⊊ proper inclusion, and ∅ the empty set. The symbols ∩, ∪, ∖ and × denote intersection, union, difference and Cartesian product. Read ∀ as “for all”, ∃ as “there exists”, ∧ as “and”, ∨ as “or”, ¬ as negation, ⇒ as implication and ⇔ as equivalence. Here ℕ begins at 1 and ℕ ⊊ ℤ ⊊ ℚ ⊊ ℝ.'),
+    words('בשדה החיבור והכפל סגורים, חילופיים וקיבוציים, והכפל מתפלג מעל החיבור. יש ניטרליים שונים 0 ו־1, לכל איבר יש נגדי ולכל איבר שונה מאפס יש הופכי. בפרט אין מחלקי אפס. בהוכחה בדרך השלילה מניחים את שלילת הטענה ומסיקים סתירה. המציין הוא המספר החיובי הקטן ביותר של עותקי 1 שסכומם 0, או 0 אם אין מספר כזה.',
+      'Field addition and multiplication are closed, commutative and associative. Multiplication distributes over addition. The identities 0 and 1 are distinct, every element has a negative, and every nonzero element has a reciprocal. There are no zero divisors. A proof by contradiction derives an impossibility from the negation of its claim. The characteristic is the least positive number of copies of 1 that sum to zero, or 0 when none does.'),
+    words('ב־ℂ כותבים z = a + bi עם a,b ממשיים ו־i² = −1. בחיבור מחברים רכיבים, ובכפל (a + bi)(c + di) = (ac − bd) + (ad + bc)i. החלק הממשי הוא a, המדומה b, הצמוד a − bi והערך המוחלט √(a²+b²). למספר שאינו אפס ההופכי הוא הצמוד חלקי a²+b².',
+      'In ℂ write z = a + bi with real a,b and i² = −1. Add by components and multiply by (a + bi)(c + di) = (ac − bd) + (ad + bc)i. The real and imaginary parts are a and b, the conjugate is a − bi, and the modulus is √(a²+b²). For nonzero z the inverse is the conjugate divided by a²+b².')]},
+  2:{title:words('ההצגה הקוטבית ומערכות משוואות','Polar form and systems of equations'),notes:[
+    words('בהצגה קוטבית z = r·exp(iθ) = r(cos θ + i sin θ). עבור z ≠ 0 הרדיוס r = |z| חיובי והזווית נקבעת עד כדי כפולה של 2π. כפל מחבר זוויות וכופל רדיוסים, וחילוק מחסר זוויות ומחלק רדיוסים. כפל ב־exp(iθ) מסובב ב־θ נגד כיוון השעון.',
+      'In polar form z = r·exp(iθ) = r(cos θ + i sin θ). For nonzero z, the radius r = |z| is positive and the angle is determined modulo 2π. Multiplication adds angles and multiplies radii. Division subtracts angles and divides radii. Multiplying by exp(iθ) rotates through θ counterclockwise.'),
+    words('לפי דה־מואבר, בחזקה n הרדיוס נעשה rⁿ והזווית nθ. לשורשים מסדר n של מספר שאינו אפס יש רדיוס ⁿ√r וזוויות (θ+2πk)/n עבור k = 0,…,n−1. עבור z = 1 אלה שורשי היחידה.',
+      'By de Moivre’s formula the nth power has radius rⁿ and angle nθ. The nth roots of a nonzero number have radius ⁿ√r and arguments (θ+2πk)/n for k = 0,…,n−1. Taking z = 1 gives the roots of unity.'),
+    words('מעל שדה, למשוואה ax = b יש פתרון יחיד כאשר a ≠ 0. כאשר a = 0 כל איבר פותר אם b = 0, ואין פתרון אם b ≠ 0. במערכת של שני ישרים ממשיים קבוצת הפתרונות היא החיתוך שלהם.',
+      'Over a field ax = b has exactly one solution when a ≠ 0. For a = 0 every element solves it if b = 0, and none does if b ≠ 0. For a pair of real lines the solution set is their intersection.')]},
+  3:{title:words('מערכות משוואות לינאריות','Linear systems'),notes:[
+    words('במערכת של m משוואות ו־n משתנים, פתרון הוא וקטור עמודה ב־Fⁿ המקיים את כל המשוואות. במטריצה המורחבת [A | b] העמודה האחרונה היא אגף ימין. שלוש פעולות שומרות על קבוצת הפתרונות והן הפיכות: החלפת שורות, כפל שורה בסקלר שונה מאפס והוספת כפולה של שורה אחת לשורה אחרת.',
+      'A solution of m equations in n unknowns is a column in Fⁿ satisfying every equation. In [A | b] the last column is the right-hand side. Swapping rows, scaling a row by a nonzero scalar and adding a multiple of another row all preserve the solution set and are reversible.'),
+    words('האיבר המוביל בשורה הוא הראשון שאינו אפס. בצורה מדורגת המובילים מתקדמים ימינה ושורות האפסים בתחתית. בגאוס בוחרים ציר, מחליפים שורות לפי הצורך ומאפסים מתחתיו. אפשר להציב לאחור כבר בשלב זה. בצורה הקנונית כל ציר הוא 1 ובעמודתו הוא האיבר היחיד שאינו אפס.',
+      'A leading entry is the first nonzero entry in a row. In echelon form leading entries move right and zero rows are at the bottom. Gaussian elimination selects a pivot, swaps rows as needed, and clears below. Back substitution is then possible. In reduced echelon form each pivot is 1 and alone in its column.'),
+    words('שורה 0 = c עם c ≠ 0 מעידה על סתירה. אחרת, עמודות המשתנים ללא ציר נותנות את המשתנים החופשיים. בוחרים עבורם פרמטרים בשדה ומבטאים בעזרתם את המשתנים התלויים. אם אין משתנים חופשיים הפתרון יחיד.',
+      'A row 0 = c with c ≠ 0 proves inconsistency. Otherwise the variable columns without pivots give the free variables. Give these field parameters and express the pivot variables in terms of them. With no free variables the solution is unique.')]},
   4:{title:words('מערכות משוואות ושקילות שורה','Linear systems and row equivalence'),notes:[
     words('התחילו בקביעת השדה. מעל ℂ פרמטר חופשי מקבל כל ערך מרוכב. מעל ℤₚ יש לכל פרמטר p אפשרויות, וכל פעולת חשבון מתבצעת מודולו p.',
       'Identify the field first. A free parameter over ℂ takes any complex value. Over ℤₚ it has p choices and arithmetic is modulo p.'),

@@ -24,7 +24,7 @@ for (const lesson of catalog('lessons').slice(0,3)) {
     assert.equal(routes.length,1,sheet.id+' '+part.id);
     accessible.add(routes[0].id);
   }
-  for (const q of activities.filter(q => q.lesson === n && !q.sheet)) assert.ok(accessible.has(q.id),q.id);
+  for (const q of activities.filter(q => q.lesson === n && !q.sheet && !q.tutorial)) assert.ok(accessible.has(q.id),q.id);
 }
 const ids = workbook.find(q => q.id === 'les1-complex-identities').steps[0].answers;
 assert.equal(checkAnswer(ids[2],['0-a','(-1)*b']),null);
