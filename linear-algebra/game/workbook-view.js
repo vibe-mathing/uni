@@ -107,7 +107,7 @@ export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '', s
       return `<fieldset class="calc-options"><legend>${md(label)}</legend>${answer.options.map(o =>
         `<label><input type="radio" name="option-${id}" data-cell="${id}" value="${esc(o.value)}"${o.value === value ? ' checked' : ''}><span>${md(L(o.label))}</span></label>`).join('')}</fieldset>`;
     }
-    if (answer.equationRow || answer.equationInput || (q.readingProof && answer.entries)) {
+    if (answer.equationRow || answer.equationInput || (q.readingProof && answer.entries?.length === 1 && answer.entries[0].length === 1)) {
       if (readonly) return `<p>${md(label)} · <bdi dir="ltr">${esc(value)}</bdi></p>`;
       return `<label class="calc-equation">${md(label)} <input data-cell="${id}" dir="ltr" maxlength="120" autocomplete="off" spellcheck="false" value="${esc(value)}"></label>`;
     }

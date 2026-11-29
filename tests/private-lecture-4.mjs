@@ -52,7 +52,7 @@ for(const lang of ['he','en']) {
   assert.equal(exerciseSequence('tut3-10','review-reduction',3).nextUrl,'#/private-lesson/4');
   assert.equal(nextLessonUrl('les4-preserve-pivots',undefined,4),'#/private-lesson/4?step=induction');
   assert.equal(nextLessonUrl('les4-uniqueness-proof',undefined,4),'#/private-lesson/4?step=identical-pivots');
-  assert.equal(nextLessonUrl('les4-equivalence','review-uniqueness',4),'#/private-lesson/4?step=finished');
+  assert.equal(nextLessonUrl('les4-equivalence','review-uniqueness',4),'#/private-lesson/5');
 }
 for(const id of ['les4-homogeneous','les4-pivot-witness','les4-coefficient-witness']){
   const answer=activities.get(id).steps.at(-1).answers[0];

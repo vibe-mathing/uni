@@ -75,6 +75,12 @@ export function lectureBlocks(blocks,formulas = mathML,title = '') {
     list = item;
     if (block.diagram) html.push(pivotDiagram(block.diagram,title));
     else if (block.figure) html.push(figure(block.figure));
+    else if (block.inverseOperations) {
+      const cells = block.inverseOperations.map(pair => '<tr>'+pair.map(tex =>
+        '<td><bdi dir="ltr">'+formulas[tex]+'</bdi></td>').join('')+'</tr>').join('');
+      html.push('<div class="lecture-comparison"><table><thead><tr><th scope="col">'+label('פעולת השורה של E','Row operation for E')+
+        '</th><th scope="col">'+label('פעולת השורה של E⁻¹','Row operation for E⁻¹')+'</th></tr></thead><tbody>'+cells+'</tbody></table></div>');
+    }
     else if (block.table) html.push(comparison());
     else if (block.length === 1) html.push('<div class="lecture-display" dir="ltr">'+formulas[block[0]]+'</div>');
     else {

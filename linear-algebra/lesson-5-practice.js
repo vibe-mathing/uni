@@ -24,7 +24,7 @@ export const lesson5Practice = [
       title:text('מציאת ההופכית של מטריצה מסדר '+n+'×'+n,'Finding the inverse of a '+n+'×'+n+' matrix'),
       steps:[step('בחרו פעולות שורה על המטריצה המורחבת עד לקבלת מטריצת היחידה משמאל.',
         'Choose row operations on the augmented matrix until its left block is the identity.',
-        {label:'[A | I]',reduction:{matrix:augmented}}),
+        {label:'[A | I]',reduction:{matrix:augmented},example:inverse.map((row,i) => [...row.map((_,j) => Number(i === j)),...row])}),
         step('הזינו את ההופכית של A.','Enter the inverse of A.',grid('A⁻¹',inverse))]};
   }),
   {
@@ -89,7 +89,8 @@ export const lesson5Practice = [
       step('דרגו את [A | I₃] בפעולות שורה לבחירתכם. הזינו את הצורה המדורגת הקנונית של החלק השמאלי.',
         'Reduce [A | I₃] using row operations of your choice. Enter the reduced row echelon form of the left block.',
         grid('rref(A)', [[1,0,0],[0,1,0],[0,0,1]]),
-        {label:'[A | I₃]',reduction:{matrix:quiz1Matrix.map((row,i) => [...row,...row.map((_,j) => Number(i === j))])}}),
+        {label:'[A | I₃]',reduction:{matrix:quiz1Matrix.map((row,i) => [...row,...row.map((_,j) => Number(i === j))])},
+          example:quiz1Inverse.map((row,i) => [...row.map((_,j) => Number(i === j)),...row])}),
       step('מה מראה החלק השמאלי על הפיכות A?', 'What does the left block tell you about invertibility?',
         { label: text('A הפיכה', 'A is invertible'), choice: true }),
       step('הזינו את ההופכית שמצאתם בחלק הימני.', 'Enter the inverse you found in the right block.',
