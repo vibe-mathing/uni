@@ -21,10 +21,11 @@
 @media screen {
   body:has(#private-lesson) { block-size: 100dvh; min-block-size: 0; }
   main:has(> #private-lesson) { display: grid; grid-template-rows: minmax(0, 1fr); min-block-size: 0; }
-  body:has(#private-lesson) .footer { margin-block-start: 0; padding-block: .4rem; }
-  body:has(#private-lesson) .footer .wrap { row-gap: .15rem; }
-  .tutor.wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-block-size: 0; }
+  body:has(#private-lesson) > :is(.topbar, .link-return, .footer) { display: none; }
+  html:has(#private-lesson) { scroll-padding-block-start: 0; }
+  .tutor.wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-block-size: 0; max-width: none; }
   .tutor-sheet { overflow: auto; overscroll-behavior: contain; container-type: size; }
+  .tutor-sheet > * { max-inline-size: 48rem; margin-inline: auto; }
   /* Give a short final passage enough room to align below the preceding two lines. */
   .tutor-paragraph + .tutor-paragraph:last-child { min-block-size: 100cqh; }
 }

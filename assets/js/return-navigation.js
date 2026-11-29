@@ -57,6 +57,7 @@ export function showReturnLink(fallback = '') {
   const markup = from ? `<a data-return-link href="${esc(from)}">${esc(L({he:'חזרה למקום שממנו הגעתי', en:'Back to where I was'}))}</a>` : fallback;
   bar.innerHTML = markup ? '<div class="wrap">' + markup + '</div>' : '';
   bar.hidden = !markup;
+  return markup;
 }
 
 export function restoreClickedLink() {

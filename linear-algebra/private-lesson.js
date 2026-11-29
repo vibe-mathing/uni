@@ -116,9 +116,9 @@ export function privateLessonReturn(step, activity, number = 1) {
   return `<a data-return-link href="${esc(href)}">${label('חזרה לשיעור הפרטי','Return to the private lesson')} · ${md(L(page.title))}</a>`;
 }
 
-function contents(current, {sections,number}) {
+function contents(current, {sections,number}, returnLink) {
   return `<details class="tutor-contents"><summary>${esc(L(words('תוכן השיעור', 'Lecture contents')))}</summary>
-    <ol>${sections.map(s => `<li><a href="${lessonUrl(number,s.pages[0].id)}">${esc(L(s.title))}</a>
+    ${returnLink}<ol>${sections.map(s => `<li><a href="${lessonUrl(number,s.pages[0].id)}">${esc(L(s.title))}</a>
     ${s.pages.some(p => p.id === current) ? `<ul>${s.pages.map(p => `<li><a href="${lessonUrl(number,p.id)}"${p.id === current ? ' aria-current="step"' : ''}>${md(L(p.title))}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ol></details>`;
 }
 
@@ -209,7 +209,7 @@ function nextButton({paragraphs,number,chapterExercises},state) {
     : `<button type="button" class="tutor-next" data-action="next">${esc(L(state.through === paragraphs.length - 1 ? text.finish : text.next))}</button>`;
 }
 
-export function bindPrivateLesson(root, stepId, activities, exerciseId, number = 1) {
+export function bindPrivateLesson(root, stepId, activities, exerciseId, number = 1, returnLink = '') {
   const lesson = lessons.get(number);
   const {paragraphs,chapterExercises} = lesson;
   const state = lesson.state ??= readProgress(lesson);
@@ -223,9 +223,9 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     saveProgress();
   }
   root.innerHTML = `<article class="tutor-sheet" tabindex="0" aria-labelledby="tutor-title">
-    <header class="tutor-heading"><a href="#/lesson/${number}">${label('שיעור '+number,'Lesson '+number)}</a>
+    <header class="tutor-heading">
     <h1 id="tutor-title">${label('סיכום שיעור '+number,'Lesson '+number+' notes')} · ${esc(L(lesson.title))}</h1>
-    ${contents(state.step,lesson)}</header>
+    ${contents(state.step,lesson,returnLink)}</header>
       <div data-paragraphs>${paragraphs.slice(0,state.through+1).map(p => paragraphSection(p,activities,lesson,state)).join('')}</div></article>
     <nav class="tutor-links" aria-label="${label('ניווט בשיעור','Lesson navigation')}">
       <div class="tutor-actions">${nextButton(lesson,state)}</div>
@@ -318,7 +318,7 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
       // Keep the contents current without closing it while the student reads.
       const toc = root.querySelector('.tutor-contents');
       const open = toc.open;
-      toc.outerHTML = contents(state.step,lesson);
+      toc.outerHTML = contents(state.step,lesson,returnLink);
       root.querySelector('.tutor-contents').open = open;
       scrollAfterContinue();
       return;
