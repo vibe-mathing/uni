@@ -37,6 +37,11 @@ const activities = [...QUESTIONS,...workbook,...eliminations];
 assert.equal(new Set(activities.map(q => q.id)).size,activities.length);
 for (const sheet of sheets.filter(s => ['ex1','ex2','ex3','ex4'].includes(s.id))) for (const part of sheet.parts) {
   const matches = activities.filter(q => q.sheet === sheet.id && q.part === part.id);
-  assert.equal(matches.length,1,`${sheet.id} ${part.id} should have one playable activity`);
-  if (workbook.includes(matches[0])) assert.equal('les'+matches[0].lesson,part.stage);
+  const paired = sheet.id === 'ex1' && ({'1ד':['cancel-mul','ex1-1d-example'],'1ה':['linear','linear-exists']})[part.id];
+  if (paired) assert.deepEqual(matches.map(q => q.id).sort(), paired);
+  else assert.equal(matches.length,1,`${sheet.id} ${part.id} should have one playable activity`);
+  for (const q of matches.filter(q => workbook.includes(q))) assert.equal('les'+q.lesson,part.stage);
 }
+const counterexample = workbook.find(q => q.id === 'ex1-1d-example').steps[0].answers[0];
+for (const valid of [['0','-3/4','2'],['0.0','0','1']]) assert.equal(checkAnswer(counterexample,valid),null);
+for (const invalid of [['2','0','1'],['0','2/4','.5'],['0','','1']]) assert.ok(checkAnswer(counterexample,invalid));

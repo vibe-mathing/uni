@@ -10,12 +10,14 @@ export const systems = [
 
 // Lesson 3, Sheet 4, 4א (LinAlg.Ex4.q4_a_rowEquiv and LinAlg.Ex4.q4_a).
 export const uniqueSystem = {
+  enterAugmented: true,
   equations: ['x₁ + x₂ + 2x₃ = 3', '2x₁ + 3x₂ + 3x₃ = 4', 'x₁ + 2x₂ + 2x₃ = 2'],
   matrix: [['1', '1', '2', '3'], ['2', '3', '3', '4'], ['1', '2', '2', '2']],
 };
 
 // Sheet 4, 4ב (LinAlg.Ex4.q4_b_rowEquiv, q4_b_particular and q4_b_basic).
 export const basicSystem = {
+  enterAugmented: true,
   basicSolutions: true,
   equations: ['x₁ + 2x₂ − x₃ + x₄ = 1', '2x₁ + 4x₂ − x₃ + 3x₄ = 4', 'x₁ + 2x₂ + x₃ + 3x₄ = 5'],
   matrix: [['1','2','-1','1','1'], ['2','4','-1','3','4'], ['1','2','1','3','5']],
@@ -23,6 +25,7 @@ export const basicSystem = {
 
 // Lesson 3, Sheet 4, 4ג (LinAlg.Ex4.q4_c_rowEquiv and LinAlg.Ex4.q4_c).
 export const contradictionSystem = {
+  enterAugmented: true,
   selectContradiction: true,
   equations: ['x₁ + x₂ + x₃ = 1', 'x₁ + 2x₂ + 3x₃ = 2', '2x₁ + 3x₂ + 4x₃ = 4'],
   matrix: [['1', '1', '1', '1'], ['1', '2', '3', '2'], ['2', '3', '4', '4']],

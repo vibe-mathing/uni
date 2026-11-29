@@ -21,8 +21,8 @@ for (const lesson of catalog('lessons').slice(0,3)) {
   }
   for (const sheet of sheets) for (const part of sheet.parts.filter(p => p.stage === 'les'+n)) {
     const routes = activities.filter(q => q.sheet === sheet.id && q.part === part.id);
-    assert.equal(routes.length,1,sheet.id+' '+part.id);
-    accessible.add(routes[0].id);
+    assert.ok(routes.length,sheet.id+' '+part.id);
+    routes.forEach(q => accessible.add(q.id));
   }
   for (const q of activities.filter(q => q.lesson === n && !q.sheet && !q.tutorial)) assert.ok(accessible.has(q.id),q.id);
 }

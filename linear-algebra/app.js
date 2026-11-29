@@ -276,7 +276,7 @@ function viewLesson(n, sectionId) {
   const items = sourceItems.filter((it) => !f.kinds || f.kinds.includes(it.kind));
   const unlocks = data.reasons.filter((r) => r.stage === `les${n}`);
   const practice = data.sheets.flatMap((s) => s.parts.map((p) => ({ s, p, exercise: eliminationForPart(s.id, p.id),
-    calculation: calculations.find(q => q.sheet === s.id && q.part === p.id) || gameForPart(s.id,p.id) }))
+    calculation: gameForPart(s.id,p.id) || calculations.find(q => q.sheet === s.id && q.part === p.id) }))
     .filter(({ p, exercise }) => p.stage === `les${n}` || (n === 3 && exercise)));
   const prev = data.lessons.find((x) => x.n === n - 1);
   const tables = matrixProofsInLesson(l);
@@ -369,6 +369,7 @@ function viewSheet(id) {
       const exercise = eliminationForPart(s.id, p.id);
       const calculation = calculations.find(q => q.sheet === s.id && q.part === p.id);
       const field = worksheetField(s.id, p.id);
+      const fieldProofs = QUESTIONS.filter(q => q.sheet === s.id && q.part === p.id);
       const tables = MATRIX_PROOFS.filter(q => q.sheet === s.id && q.part === p.id);
       return `
     <article class="part" id="p-${esc(p.id)}">
@@ -378,14 +379,14 @@ function viewSheet(id) {
       ${p.source ? `<p class="source" lang="he" dir="rtl">${esc(p.source)}</p>` : ''}
       ${field ? `<p class="q">${md(L(field))}</p>` : ''}
       ${(lang() === 'he' ? p.text.he : p.text.en).map((t) => `<p class="q"${lang() === 'he' ? '' : ' dir="ltr"'}>${m(t)}</p>`).join('')}
-      ${p.bullets.claim && (exercise || calculation || gameForPart(s.id,p.id)) ? `<details class="outline"><summary>${esc(L(T.claim))}</summary><div class="v">${m(p.bullets.claim)}</div></details>`
+      ${p.bullets.claim && (exercise || calculation || fieldProofs.length) ? `<details class="outline"><summary>${esc(L(T.claim))}</summary><div class="v">${m(p.bullets.claim)}</div></details>`
         : p.bullets.claim ? `<div class="field claim"><b>${esc(L(T.claim))}</b><div class="v">${m(p.bullets.claim)}</div></div>` : ''}
       ${p.bullets.reasons ? `<div class="field"><b>${esc(L(T.mainReasons))}</b><div class="v">${reasonChips(p.bullets.reasons)}</div></div>` : ''}
       ${p.bullets.grading ? `<div class="field"><b>${esc(L(T.grading))}</b><div class="v" lang="he" dir="rtl">${m(p.bullets.grading)}</div></div>` : ''}
       ${exercise ? eliminationLink(exercise) : ''}
       ${calculation ? workbookLink(calculation) : ''}
       ${tables.map(q => sheetProofLink(q, tableLabel())).join(' ')}
-      ${gameForPart(s.id, p.id) ? `<p style="margin:12px 0 0"><a class="btn-ghost play-btn" href="#/play/${gameForPart(s.id, p.id).id}">${esc(L(T.solveInGame))}</a></p>` : ''}
+      ${fieldProofs.map(q => sheetProofLink(q, L(T.solveInGame))).join(' ')}
       ${p.bullets.outline ? `<details class="outline"><summary>${esc(L(T.outline))}${lang() === 'en' ? esc(T.outlineHe.en) : ''}</summary>
         <div lang="he" dir="rtl">${m(p.bullets.outline)}</div></details>` : ''}
     </article>`; }).join('')}

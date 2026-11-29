@@ -49,6 +49,18 @@ const kernels = [
 
 export const workbook = [
   ...sheet6,
+  {...ex('ex1-1d-example',1,'1ד',[
+    step('תנו דוגמה מעל ℚ שבה ab = ac אבל b ≠ c. הזינו את שלושת הערכים.',
+      'Give an example over ℚ with ab = ac and b ≠ c. Enter all three values.',
+      {...grid('(a, b, c)',[[0,0,1]],['a','b','c']),check(values) {
+        const entries = [];
+        for (let i=0; i<3; i++) {
+          try { entries.push(number(values[i])); } catch { return {index:i,code:'number'}; }
+        }
+        const [a,b,c] = entries;
+        if (b === c) return {index:2,detail:words('בחרו ערכים שונים ל־b ול־c.','Choose distinct values for b and c.')};
+        return a === '0' ? null : {index:0,detail:words('בדקו אם ab ו־ac שווים בדוגמה שלכם.','Check whether ab and ac are equal in your example.')};
+      }})]),title:words('דוגמה נגדית לצמצום בכפל','A counterexample to multiplicative cancellation')},
   ...tutorial1, ...tutorial2, ...tutorial3,
   ...tutorial4, ...tutorial5, ...tutorial6,
   ...trigPractice,

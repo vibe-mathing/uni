@@ -25,6 +25,7 @@ export function parameterMatrix(steps) {
 }
 
 export const parameterSystem = {
+  enterAugmented: true,
   parameter: 'a',
   equations: ['x₁ + x₂ + x₃ = 1', 'x₁ + 2x₂ + 3x₃ = 2', 'x₁ + 3x₂ + (a² + 4)x₃ = a + 2'],
   matrix: parameterMatrix([]),

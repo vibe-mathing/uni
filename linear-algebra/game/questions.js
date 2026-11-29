@@ -256,7 +256,7 @@ const RAW = [
   },
   {
     id: 'linear', level: 3, sheet: 'ex1', part: '1ה', source: { he: 'תרגיל 1, שאלה 1ה', en: 'Sheet 1, question 1ה' },
-    title: { he: 'משוואה ממעלה ראשונה', en: 'A linear equation' },
+    title: { he: 'יחידות הפתרון למשוואה ממעלה ראשונה', en: 'Uniqueness of the solution to a linear equation' },
     text: { he: 'יהי a ≠ 0. הוכיחו: אם a·x + b = 0, אז x = −(a⁻¹·b) (הפתרון יחיד).',
       en: 'Let a ≠ 0. Prove: if a·x + b = 0, then x = −(a⁻¹·b) (the solution is unique).' },
     givens: ['a ≠ 0', 'a·x + b = 0'], goal: 'x = -(a⁻¹·b)',
@@ -270,7 +270,7 @@ const RAW = [
     ],
   },
   {
-    id: 'linear-exists', level: 3, source: { he: 'תרגיל 1, שאלה 1ה (קיום)', en: 'Sheet 1, question 1ה (existence)' },
+    id: 'linear-exists', level: 3, sheet: 'ex1', part: '1ה', source: { he: 'תרגיל 1, שאלה 1ה (קיום)', en: 'Sheet 1, question 1ה (existence)' },
     title: { he: 'משוואה ממעלה ראשונה: יש פתרון', en: 'A linear equation: a solution exists' },
     text: { he: 'יהי a ≠ 0. הוכיחו ש-x = −(a⁻¹·b) פותר את a·x + b = 0.', en: 'Let a ≠ 0. Prove that x = −(a⁻¹·b) solves a·x + b = 0.' },
     givens: ['a ≠ 0'], goal: 'a·(-(a⁻¹·b)) + b = 0',

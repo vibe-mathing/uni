@@ -7,6 +7,7 @@ import { checkGeneralElement } from './general-element.js';
 import { generalElementInput, generalElementMessage, generalElementResult } from './general-element-view.js';
 import { parameterSystem, parameterMatrix, readyForCases } from './parameter.js';
 import { sheetThree, matchesSystemRow } from './sheet-three.js';
+import { expression } from './field-sheets.js';
 import { quiz1System } from './quiz1-system.js';
 import { parameterAnswer, checkParameterAnswer, parameterResult, insertParameterSymbol } from './parameter-answer.js';
 import { solutionForm, solutionResult as parameterSolutionResult, checkSolutionAnswer, focusSolutionInput, advanceSolutionInput } from './parameter-solution-form.js';
@@ -78,6 +79,11 @@ export function bindElimination(root, exercise) {
   const state = read(exercise) || { current: 0, parts: exercise.systems.map(freshPart) };
   const part = () => state.parts[state.current];
   const system = () => exercise.systems[state.current];
+  // Drafts saved before the initial matrix was editable already started row operations.
+  state.parts.forEach((p,i) => {
+    if (exercise.systems[i]?.enterAugmented && (p.solved || p.classified || p.steps.length || p.op?.kind)) p.ready = true;
+  });
+  const needsInitialMatrix = () => (system().enterAugmented || system().manualEntries) && !part().ready;
   const save = () => { try { localStorage.setItem(storageKey(exercise), JSON.stringify(state)); } catch { /* session still works */ } };
   const matrix = () => system().parameter ? parameterMatrix(part().steps) : part().steps.reduce(operated, system().matrix);
   function readyForAnswer(m) {
@@ -157,7 +163,7 @@ export function bindElimination(root, exercise) {
   function draw(focus = false) {
     const i = state.current, p = part(), s = system(), m = matrix();
     const reading = s.readSystem && !p.equationsEntered;
-    const ready = (!s.manualEntries || p.ready) && !reading;
+    const ready = !needsInitialMatrix() && !reading;
     const complete = p.solved, canAnswer = ready && readyForAnswer(m);
     const doneReducing = complete || (canAnswer && !p.continueReduction);
     const paired = exercise.systems.length === 2;
@@ -217,7 +223,7 @@ export function bindElimination(root, exercise) {
       <p>${instructions}</p>
       <form novalidate>${pickingRow ? `<h3 data-answer-prompt tabindex="-1">${t('סמנו את השורה שמראה שאין פתרון', 'Select the row that shows there is no solution')}</h3>`
         : `<h3${ready && !doneReducing ? ' hidden' : ''}>${reading ? t('המטריצה המורחבת','Augmented matrix') : ready ? t('המטריצה הנוכחית','Current matrix') : t('הזינו את המטריצה המורחבת','Enter the augmented matrix')}</h3>`}
-      ${ready && !doneReducing ? '' : table(m, ready || reading ? [] : [0,1,2], tableMode)}
+      ${ready && !doneReducing ? '' : table(m, ready || reading ? [] : m.map((_,r) => r), tableMode)}
       ${matrixStatus ? `<p>${matrixStatus}</p>` : ''}${reductionChoice}
       ${pickingRow ? controls : ''}
       ${p.steps.length ? `<details><summary>${t('פעולות שבוצעו','Operation history')} (${p.steps.length})</summary><ol>${p.steps.map(op => `<li><bdi dir="ltr">${esc(notation(op))}</bdi></li>`).join('')}</ol></details>` : ''}
@@ -254,6 +260,12 @@ export function bindElimination(root, exercise) {
   function checkEntries(expected, rows) {
     for (const r of rows) for (let c = 0; c < expected[r].length; c++) {
       const key = `m${r}${c}`;
+      if (system().parameter && expected[r][c].includes('a')) {
+        const checker = expression('','a',[expected[r][c]]);
+        if (!checker.check([value(key)])) continue;
+        feedback(`${pos(r,c)} · ${t('בדקו את הביטוי בפרמטר a.', 'Check the expression in a.')}`, root.querySelector(`[data-key="${key}"]`));
+        return false;
+      }
       let actual;
       try { actual = number(value(key)); } catch { /* blank or malformed */ }
       if (actual !== expected[r][c]) {
@@ -357,8 +369,8 @@ export function bindElimination(root, exercise) {
           if (!matchesSystemRow(value('eq'+r), row)) return feedback(t('בדקו את המקדמים ואת אגף ימין בשורה הזאת.', 'Check the coefficients and the right-hand side in this row.'), root.querySelector(`[data-key="eq${r}"]`));
         }
         p.equationsEntered = true;
-      } else if (system().manualEntries && !p.ready) {
-        if (!checkEntries(m, [0,1,2])) return;
+      } else if (needsInitialMatrix()) {
+        if (!checkEntries(m, m.map((_,r) => r))) return;
         p.ready = true;
       } else if (readyForAnswer(m) && !p.continueReduction) {
         if (system().selectContradiction) {
