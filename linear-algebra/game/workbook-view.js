@@ -3,6 +3,7 @@ import { checkAnswer, answerShape } from './workbook.js';
 import { matrixGivens } from '../matrix-givens.js';
 import { bindColumnWorkspace, columnHistory, reachedColumnGoal } from './column-workspace.js';
 import { reductionBlock, bindReduction } from './workbook-reduction-view.js';
+import { navigateTable, tableKeyHint } from './table-keys.js';
 
 const t = (he,en) => L({he,en});
 const key = (q, version = q.progressVersion ?? (q.readingProof ? 2 : 1)) => 'uni.la.workbook.' + (q.progressId || q.id) + '.v' + version;
@@ -85,6 +86,7 @@ export function workbookSolution(q) {
 }
 
 export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '', sequence } = {}) {
+  root.onkeydown = navigateTable;
   const state = read(q);
   const continueLink = continueUrl ? `<a class="btn tutor-next" data-lesson-continue href="${esc(continueUrl)}">${t('המשך לשיעור','Continue the lesson')}</a>` : '';
   const save = () => { try { localStorage.setItem(key(q),JSON.stringify(state)); } catch { /* Still playable. */ } };
@@ -118,6 +120,7 @@ export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '', s
         `<option value="${v}"${value === String(v) ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
     }
     const [height,width] = answerShape(answer);
+    const fillTable = !readonly && !answer.check && height * width > 1;
     const rowHead = Boolean(answer.rows);
     return `<fieldset class="calc-answer${answer.check ? ' calc-expression' : ''}"><legend dir="auto">${md(label)}</legend><table dir="ltr">
       ${answer.columns ? `<thead><tr>${rowHead ? '<td></td>':''}${answer.columns.map(c => `<th scope="col">${esc(typeof c === 'object' ? L(c) : c)}</th>`).join('')}</tr></thead>` : ''}
@@ -126,7 +129,7 @@ export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '', s
           const id = cellId(s,a,i*width+j), val = state.values[id] ?? '';
           const col = answer.columns?.[j], row = answer.rows?.[i];
           const cellLabel = [label, row === undefined ? rowLabel(i) : typeof row === 'object' ? L(row) : row, col === undefined ? colLabel(j) : typeof col === 'object' ? L(col) : col].join(' · ');
-          return `<td>${readonly ? esc(val) : `<input data-cell="${id}" aria-label="${esc(cellLabel)}" dir="ltr" maxlength="64" autocomplete="off" spellcheck="false" value="${esc(val)}">`}</td>`;
+          return `<td>${readonly ? esc(val) : `<input data-cell="${id}" ${fillTable ? 'data-table-cell enterkeyhint="next"' : ''} aria-label="${esc(cellLabel)}" dir="ltr" maxlength="64" autocomplete="off" spellcheck="false" value="${esc(val)}">`}</td>`;
         }).join('')}</tr>`).join('')}</tbody></table></fieldset>`;
   }
   function stage(s, readonly) {
@@ -163,6 +166,8 @@ export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '', s
       ? `<h2 tabindex="-1">✓ ${t('התרגיל הושלם','Exercise completed')}</h2>${history}${continueLink}${sequence ? '' : `<a class="btn-ghost" href="#/play">${t('חזרה לתרגול','Back to practice')}</a>`}`
       : `<form novalidate><h2 tabindex="-1">${t('שלב','Step')} ${s+1}/${q.steps.length}</h2>${stage(s,false)}
         <button class="btn">${t('בדיקת התשובה','Check answer')}</button><p role="status" data-workbook-status class="elim-feedback"></p></form>${history}`;
+    const grid = root.querySelector('form [data-table-cell]');
+    if (grid) grid.closest('fieldset').insertAdjacentHTML('beforebegin',`<p class="count">${esc(tableKeyHint())}</p>`);
     if (fromLecture) root.insertAdjacentHTML('beforeend', `<details class="outline"><summary>${t('דלג על התרגול והצג פתרון','Skip practice and show the solution')}</summary>${workbookSolution(q)}${continueLink}</details>`);
     const columnRoot = root.querySelector('[data-column-workspace]');
     if (columnRoot) bindColumnWorkspace(columnRoot, q.steps[s].columnWorkspace, state.columnSteps?.[s] || [], steps => {

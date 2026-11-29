@@ -7,6 +7,7 @@ import { operationsDraft, operationsPractice } from './private-operations.js';
 
 import { bindWorkbook, workbookSolution } from './game/workbook-view.js';
 import { proofModel } from './game/play.js';
+import { navigateTable } from './game/table-keys.js';
 
 const text = {
   name: words('שיעור פרטי', 'Private lesson'),
@@ -220,6 +221,7 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     }
   }
   bindProof(root);
+  root.onkeydown = navigateTable;
   root.onchange = ({target}) => {
     if (!target.matches('[data-op-cell]')) return;
     const draft = state.operations;
