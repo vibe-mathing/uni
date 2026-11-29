@@ -168,6 +168,29 @@
 .lecture-blue-vector, .lecture-red-vector { fill: none; stroke-width: 3; }
 .lecture-blue-vector { stroke: #387bbd; }
 .lecture-red-vector { stroke: #bd5042; }
+.pivot-diagram { margin: 1rem 0; }
+.pivot-scroll { overflow-x: auto; padding: .75rem .25rem; }
+.pivot-diagram table { margin: 0 auto; border-collapse: separate; border-spacing: 0; width: max-content; color: var(--ink); font-family: var(--font-math); }
+.pivot-diagram td, .pivot-diagram th { border: 0; padding: .16rem .24rem; text-align: center; min-width: 1.45rem; line-height: 1.35; }
+.pivot-diagram th { font-size: .9em; font-weight: 500; }
+.pivot-diagram .matrix-left { border-left: 2px solid currentColor; }
+.pivot-diagram .matrix-right { border-right: 2px solid currentColor; }
+.pivot-diagram tbody tr:is(:first-child,:last-child) :is(.matrix-left,.matrix-right) { position: relative; }
+.pivot-diagram tbody tr:is(:first-child,:last-child) :is(.matrix-left,.matrix-right)::before { content: ''; position: absolute; height: 2px; width: .3rem; background: currentColor; }
+.pivot-diagram tbody tr:first-child td::before { top: 0; }
+.pivot-diagram tbody tr:last-child td::before { bottom: 0; }
+.pivot-diagram .matrix-left::before { left: 0; }
+.pivot-diagram .matrix-right::before { right: 0; }
+.pivot-diagram .zero-block { background: #4e99cd26; }
+.pivot-diagram .changed-zero { color: #226c9d; font-weight: 700; }
+.pivot-diagram .changed-pivot { color: #a54337; font-weight: 700; }
+.pivot-diagram .search-block { background: #d0886d19; }
+.pivot-diagram .search-top { border-top: 1.5px dashed var(--ink); }
+.pivot-diagram .search-bottom { border-bottom: 1.5px dashed var(--ink); }
+.pivot-diagram .search-left { border-left: 1.5px dashed var(--ink); }
+.pivot-diagram .search-right { border-right: 1.5px dashed var(--ink); }
+[data-theme="dark"] .pivot-diagram .changed-zero { color: #90cfff; }
+[data-theme="dark"] .pivot-diagram .changed-pivot { color: #ffab9e; }
 .tutor-solution { margin-block: 1rem; }
 @media (max-width: 440px) {
   .tutor.wrap { padding-inline: .75rem; }

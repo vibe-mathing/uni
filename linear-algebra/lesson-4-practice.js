@@ -7,7 +7,7 @@ const differentPivots = lesson4Matrices['Les4.E1A'];
 const differentCoefficients = lesson4Matrices['Les4.E2A'];
 const coordinates = ['x₁','x₂','x₃','x₄','x₅'];
 const column = values => values.map(v => [v]);
-const witness = pair => ({label:'v', rows:coordinates.slice(0,pair.A[0].length), witness:pair});
+const witness = (pair,values) => ({label:'v', rows:coordinates.slice(0,pair.A[0].length), witness:pair, example:column(values)});
 const field = words('המטריצות בתרגיל זה מעל ℝ.', 'The matrices in this exercise are over ℝ.');
 const homogeneous = R.map(row => [...row.map(String),'0']);
 const option = (value, he, en) => ({value, label:words(he,en)});
@@ -34,7 +34,7 @@ export const lesson4Practice = [
     steps:[
       step('דרגו את A לצורה המדורגת הקנונית בפעולות שורה לבחירתכם. אפשר לבחור כל ציר מתאים.',
         'Reduce A to reduced echelon form using your choice of row operations. You may use any suitable pivot.',
-        {label:'A', reduction:{matrix:A}}),
+        {label:'A', reduction:{matrix:A}, example:R}),
       {...step('כמה שורות שונות מאפס התקבלו? כתבו את מספרי עמודות הציר משמאל לימין, החל מ־1.',
         'How many nonzero rows remain? Enter the pivot column numbers from left to right, starting at 1.',
         grid('r',[[2]]), grid('J(R)',[[2,4]])), matrices:{R}},
@@ -47,7 +47,7 @@ export const lesson4Practice = [
       step('כתבו את מספרי העמודות החופשיות של R בסדר עולה.', 'List the free column numbers of R in increasing order.', grid('k',[[1,3,5]])),
       step('תארו את כל הפתרונות של Rx = 0 באמצעות פרמטרים ממשיים. אפשר לכתוב חמישייה או צירוף של וקטורים. בחרו שמות לפרמטרים כרצונכם.',
         'Describe all solutions of Rx = 0 using real parameters. Enter a tuple or a combination of vectors, with parameter names of your choice.',
-        {label:'x', longText:true, check:checkLectureSolution}),
+        {label:'x', longText:true, check:checkLectureSolution, example:[['(t, −2u−3w, u, w, w)']]}),
     ],
   },
   {
@@ -55,7 +55,7 @@ export const lesson4Practice = [
     title:words('וקטור שמבחין בין מיקומי ציר שונים', 'Distinguishing different pivot positions'), matrices:differentPivots,
     steps:[
       step('בחרו וקטור עמודה שמקיים בדיוק אחת משתי המערכות Ax = 0 ו־Bx = 0.',
-        'Choose a column vector solving exactly one of Ax = 0 and Bx = 0.', witness(differentPivots)),
+        'Choose a column vector solving exactly one of Ax = 0 and Bx = 0.', witness(differentPivots,[-2,1,0])),
     ],
   },
   {
@@ -63,7 +63,7 @@ export const lesson4Practice = [
     title:words('אותן עמודות ציר, מקדמים שונים', 'Same pivots, different coefficients'), matrices:differentCoefficients,
     steps:[
       step('בשתי המטריצות הצירים בעמודות 1 ו־3. מצאו וקטור שמקיים בדיוק אחת משתי המערכות ההומוגניות.',
-        'Both matrices have pivots in columns 1 and 3. Find a vector satisfying exactly one of the two homogeneous systems.', witness(differentCoefficients)),
+        'Both matrices have pivots in columns 1 and 3. Find a vector satisfying exactly one of the two homogeneous systems.', witness(differentCoefficients,[-3,0,-4,1])),
     ],
   },
   {

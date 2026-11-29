@@ -3,6 +3,8 @@ import { words } from './game/workbook-items.js';
 import { sections as firstSections } from './private-lecture.js';
 import { sections as secondSections } from './private-lecture-2.js';
 import { sections as thirdSections } from './private-lecture-3.js';
+import { sections as fourthSections } from './private-lecture-4.js';
+import { mathML as fourthFormulas } from './data/private-4-math.js';
 import { lectureBlocks } from './private-3-blocks.js';
 import { lectureFigure, lectureTable } from './private-lecture-figures.js';
 import { operationsDraft, operationsPractice } from './private-operations.js';
@@ -25,8 +27,9 @@ const lessons = new Map([
   [1, firstSections, words('ממערכות מספרים לשדות','From number systems to fields')],
   [2, secondSections, words('חילוק עם שארית, מערכות השאריות ומציין של שדה','Division with remainder, residue systems and field characteristic')],
   [3, thirdSections, words('מערכות משוואות לינאריות ואלגוריתם הדירוג של גאוס','Linear systems and Gaussian elimination')],
-].map(([number,sections,title]) => [number, {
-  number, sections, title, paragraphs:sections.flatMap(s => s.pages), storageKey:'uni.la.private-lesson.' + number,
+  [4, fourthSections, words('קיום ויחידות של הצורה המדורגת הקנונית','Existence and uniqueness of reduced row echelon form'), fourthFormulas],
+].map(([number,sections,title,formulas]) => [number, {
+  number, sections, title, formulas, paragraphs:sections.flatMap(s => s.pages), storageKey:'uni.la.private-lesson.' + number,
   chapterExercises:new Map(sections.map(s => [s.pages.at(-1).id,[...new Set(s.pages.flatMap(p => p.activities || []))]])),
 }]));
 
@@ -169,7 +172,8 @@ function paragraphSection(p, activities, lesson, state) {
     ${p === section.pages[0] ? `<h2 class="tutor-chapter">${md(L(section.title))}</h2>` : ''}
     <h3 class="tutor-topic" id="title-${p.id}" tabindex="-1">${p.ref ? `<bdi dir="ltr">${esc(p.ref)}</bdi> · ` : ''}${md(L(p.title))}</h3>
     ${p.goal ? '<p class="tutor-body">'+md(L(p.goal))+'</p>' : ''}
-    ${p.blocks ? lectureBlocks(p.blocks) : '<p class="tutor-body">'+md(L(p.body))+'</p>'}${board(p)}${definitionNote(p.glossary)}
+    ${p.blocks ? lectureBlocks(p.blocks,lesson.formulas,L(p.title)) : '<p class="tutor-body">'+md(L(p.body))+'</p>'}
+    ${p.proofContext ? '<p class="tutor-body">'+md(L(p.proofContext))+'</p>' : ''}${board(p)}${definitionNote(p.glossary)}
     ${p.derivation ? proofLines(p.derivation) : ''}
     ${p.inlineProof ? `<a class="tutor-entry" id="${exerciseAnchor(p.id,p.inlineProof)}" href="${esc(exerciseUrl(p.inlineProof,p.id,lesson.number))}">${label('הוכיחו בעצמכם בטבלת טענה ונימוק','Try the proof in a claim–reason table')}</a>` : ''}
     ${p.guided ? `<div data-reading-proof="${p.guided}"></div>` : ''}

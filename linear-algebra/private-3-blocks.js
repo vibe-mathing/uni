@@ -1,12 +1,13 @@
 import { esc, L } from '../assets/js/shell.js';
 import { mathML } from './data/private-3-math.js';
+import { pivotDiagram } from './private-4-diagram.js';
 
 const label = (he,en) => L({he,en});
 
-function inline(text) {
+function inline(text,formulas) {
   return text.split('**').map((part,i) => {
     const html = part.split('$').map((token,j) => j % 2
-      ? '<bdi class="lecture-inline-math" dir="ltr">'+mathML[token]+'</bdi>' : esc(token)).join('');
+      ? '<bdi class="lecture-inline-math" dir="ltr">'+formulas[token]+'</bdi>' : esc(token)).join('');
     return i % 2 ? '<strong>'+html+'</strong>' : html;
   }).join('');
 }
@@ -64,7 +65,7 @@ function figure(id) {
   return '<figure class="lecture-figure" role="img" aria-label="'+esc(title)+'" dir="ltr">'+(id==='stairs'?staircase():geometricFigure(id==='stretch'))+'</figure>';
 }
 
-export function lectureBlocks(blocks) {
+export function lectureBlocks(blocks,formulas = mathML,title = '') {
   const html = [];
   let list = false;
   for (const block of blocks) {
@@ -72,12 +73,13 @@ export function lectureBlocks(blocks) {
     if (!item && list) html.push('</ul>');
     if (item && !list) html.push('<ul>');
     list = item;
-    if (block.figure) html.push(figure(block.figure));
+    if (block.diagram) html.push(pivotDiagram(block.diagram,title));
+    else if (block.figure) html.push(figure(block.figure));
     else if (block.table) html.push(comparison());
-    else if (block.length === 1) html.push('<div class="lecture-display" dir="ltr">'+mathML[block[0]]+'</div>');
+    else if (block.length === 1) html.push('<div class="lecture-display" dir="ltr">'+formulas[block[0]]+'</div>');
     else {
       const tag = item ? 'li' : 'p';
-      html.push('<'+tag+'>'+inline(label(block[1],block[2]))+'</'+tag+'>');
+      html.push('<'+tag+'>'+inline(label(block[1],block[2]),formulas)+'</'+tag+'>');
     }
   }
   if (list) html.push('</ul>');

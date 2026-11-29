@@ -42,7 +42,7 @@ for (const lang of ['en','he']) {
     assert.equal(sequence.backUrl,'#/private-lesson/2?step=field-review&exercise='+id);
   }
   assert.equal(nextLessonUrl('les3-pivot-proof',undefined,3),'#/private-lesson/3?step=reduced-existence');
-  assert.equal(nextLessonUrl('tut3-10','review-reduction',3),'#/private-lesson/3?step=finished');
+  assert.equal(nextLessonUrl('tut3-10','review-reduction',3),'#/private-lesson/4');
 }
 for (const [id,inputs] of [['les3-pivot-proof',['-h+b','b','1']],['les3-equivalence-proof',['d*c+b','-c','2']]]) {
   const q=activities.get(id);

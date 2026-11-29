@@ -1,8 +1,9 @@
-// Rebuild after editing a formula in private-lecture-3-text.js.
-// Run with Temml 0.12.2 installed, or pass the path to its dist/temml.mjs.
+// Rebuild the lecture's MathML with Temml 0.12.2. Optional arguments: module path, lesson number.
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { chapters } from '../linear-algebra/private-lecture-3-text.js';
+const lesson = process.argv[3] || '3';
+if (!['3','4'].includes(lesson)) throw new Error('Expected private lesson 3 or 4');
+const { chapters } = await import('../linear-algebra/private-lecture-'+lesson+'-text.js');
 
 const {default:temml} = await import(process.argv[2] ? pathToFileURL(process.argv[2]).href : 'temml');
 const macros = {
@@ -11,6 +12,7 @@ const macros = {
   '\\cv':'\\begin{bmatrix}#1\\end{bmatrix}', '\\op':'\\xrightarrow{#1}',
   '\\aug':'\\left[\\begin{array}{#1}#2\\end{array}\\right]',
   '\\nw':'\\textcolor{teal}{\\mathbf{#1}}', '\\nz':'\\textcolor{teal}{#1}',
+  '\\sq':'\\textcolor{#b54b3c}{\\blacksquare}',
 };
 const formulas = new Set();
 const displays = new Set();
@@ -37,5 +39,5 @@ for (const tex of formulas) {
   lines.push('  '+JSON.stringify(tex)+': '+JSON.stringify(markup)+',');
 }
 lines.push('};','');
-await writeFile(new URL('../linear-algebra/data/private-3-math.js',import.meta.url),lines.join('\n'));
+await writeFile(new URL('../linear-algebra/data/private-'+lesson+'-math.js',import.meta.url),lines.join('\n'));
 console.log(formulas.size+' formulas compiled');

@@ -38,6 +38,9 @@ const add = (target,source,factor) => ({kind:'add',target,source,factor});
 const lectureRoute = [swap(0,1),scale(0,'1/2'),add(2,0,'-1'),scale(1,'1/2'),add(0,1,'-1/2'),add(2,1,'-1/2')];
 const otherRoute = [swap(0,2),add(1,0,'-2'),scale(1,'-1'),add(0,1,'-1'),add(2,1,'-2')];
 const solve = {
+  'les4-read-pivots': [[['2','4']],[['0']]],
+  'les4-preserve-pivots': [[['c-c']],[['b+0*c']],[['remaining']]],
+  'les4-uniqueness-proof': [[['1']],[['0']],[['a']],[['unit']]],
   'les4-gauss': [[[otherRoute]], [['2'],['2','4']]],
   'les4-homogeneous': [[['1','3','5']], [['(a,-2*b-3*c,b,c,c)']]],
   'les4-pivot-witness': [[['-4','2','0']]],
