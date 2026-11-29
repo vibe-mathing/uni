@@ -2117,6 +2117,437 @@
   ]
  },
  {
+  "id": "ex6",
+  "name": {
+   "he": "תרגיל 6",
+   "en": "Exercise sheet 6"
+  },
+  "topic": {
+   "he": "שחלוף · פעולות עמודה · הצורה הקנונית לפעולות שורה ועמודה · עקבה · הוכחות",
+   "en": "Transpose · column operations · row and column normal form · trace · proofs"
+  },
+  "parts": [
+   {
+    "id": "1א",
+    "title": {
+     "he": "שחלוף ומכפלה בסדר ההפוך",
+     "en": "Transposing a product reverses the factors"
+    },
+    "text": {
+     "he": [
+      "נתונות מעל ℝ המטריצות A = [1 2 0; −1 3 4], B = [2 1; 0 −1; 1 3]. חשבו את Aᵀ, Bᵀ, AB ו־(AB)ᵀ, וחשבו ישירות BᵀAᵀ כדי לבדוק את הזהות."
+     ],
+     "en": [
+      "Over ℝ let A = [1 2 0; −1 3 4] and B = [2 1; 0 −1; 1 3]. Find both transposes, AB and (AB)ᵀ, then multiply BᵀAᵀ to check the identity."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 1, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`transpose_def`, `transpose_mul`",
+     "outline": "השורות מתחלפות בעמודות. Aᵀ = [1 −1; 2 3; 0 4], Bᵀ = [2 0 1; 1 −1 3]. למשל (AB)₂₂ = −1 − 3 + 12 = 8. מתקבל AB = [2 −1; 2 8]. השחלוף וכפל Bᵀ ב־Aᵀ נותנים שניהם [2 2; −1 8]."
+    }
+   },
+   {
+    "id": "1ב",
+    "title": {
+     "he": "המכפלה AᵀBᵀ",
+     "en": "The product AᵀBᵀ"
+    },
+    "text": {
+     "he": [
+      "עבור A ו־B מסעיף א׳, קבעו אם AᵀBᵀ מוגדרת, מצאו את הסדר וחשבו אותה. חשבו את BA ובדקו לאיזו משוחלפת שווה התוצאה."
+     ],
+     "en": [
+      "Using A and B from part A, determine whether AᵀBᵀ is defined, give its dimensions and calculate it. Compute BA and identify the transpose that equals your result."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 1, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`transpose_mul`",
+     "outline": "הממדים הפנימיים הם 2. מתקבל AᵀBᵀ = [1 1 −2; 7 −3 11; 4 −4 12] מסדר 3×3. ואכן BA = [1 7 4; 1 −3 −4; −2 11 12]. מכאן AᵀBᵀ = (BA)ᵀ, ואילו (AB)ᵀ מסדר 2×2."
+    }
+   },
+   {
+    "id": "1ג",
+    "title": {
+     "he": "שתי מכפלות סימטריות",
+     "en": "Two symmetric products"
+    },
+    "text": {
+     "he": [
+      "עבור A מסעיף א׳ חשבו את AAᵀ ואת AᵀA ובדקו אם כל אחת סימטרית."
+     ],
+     "en": [
+      "For A from part A compute AAᵀ and AᵀA. Determine whether each is symmetric."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 1, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`mul_transpose_symmetric`",
+     "outline": "מכפלות פנימיות של שורות A נותנות AAᵀ = [5 5; 5 26]. מכפלות פנימיות של עמודותיה נותנות AᵀA = [2 −1 −4; −1 13 12; −4 12 16]. בשתי המטריצות האיברים הסימטריים ביחס לאלכסון שווים."
+    }
+   },
+   {
+    "id": "1ד",
+    "title": {
+     "he": "פירוק לחלק סימטרי ואנטי־סימטרי",
+     "en": "Symmetric and skew-symmetric parts"
+    },
+    "text": {
+     "he": [
+      "פרקו את M = [1 4 −2; 0 2 5; 6 1 3] מעל ℝ לסכום של מטריצה סימטרית ואחת אנטי־סימטרית. בדקו את הפירוק והסבירו את היחידות."
+     ],
+     "en": [
+      "Over ℝ decompose M = [1 4 −2; 0 2 5; 6 1 3] into symmetric and skew-symmetric parts. Verify the decomposition and justify uniqueness."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 1, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`sym_antisym_exists_unique`",
+     "outline": "אם M = S + K אז Mᵀ = S − K. חיבור וחיסור קובעים ביחידות את S = (M + Mᵀ)/2 = [1 2 2; 2 2 3; 2 3 3] ואת K = (M − Mᵀ)/2 = [0 2 −4; −2 0 2; 4 −2 0]. בשדה ℝ אפשר לחלק ב־2. שחלוף נותן Sᵀ = S ו־Kᵀ = −K, וחיבור מחזיר את M."
+    }
+   },
+   {
+    "id": "2א",
+    "title": {
+     "he": "שלוש פעולות עמודה והמטריצות שלהן",
+     "en": "Three column operations and their matrices"
+    },
+    "text": {
+     "he": [
+      "נתונה A = [1 2 0; 3 −1 2] מעל ℝ. הפעילו בנפרד על A המקורית את C₁ ↔ C₃, את C₂ → 3C₂ ואת C₃ → C₃ + 2C₁. בכל מקרה מצאו F = g(I₃), חשבו g(A) ובדקו AF = g(A)."
+     ],
+     "en": [
+      "Let A = [1 2 0; 3 −1 2] over ℝ. Apply each operation separately to the original A: swap columns 1 and 3, scale column 2 by 3, and add twice column 1 to column 3. In each case find F = g(I₃), compute g(A) and verify AF = g(A)."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 2, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`col_ops_eq_mul_prod`",
+     "outline": "להחלפה F₁ = [0 0 1; 0 1 0; 1 0 0] ומתקבל [0 2 1; 2 −1 3]. לכפל F₂ = diag(1,3,1) ומתקבל [1 6 0; 3 −3 2]. להוספה F₃ = [1 0 2; 0 1 0; 0 0 1] ומתקבל [1 2 2; 3 −1 8]. בכל מקרה עמודות AF הן בדיוק הצירופים שמגדירה הפעולה."
+    }
+   },
+   {
+    "id": "2ב",
+    "title": {
+     "he": "הרכבת שלוש פעולות עמודה",
+     "en": "Composing three column operations"
+    },
+    "text": {
+     "he": [
+      "הפעילו על A מסעיף א׳ את שלוש הפעולות בזו אחר זו בסדר הנתון. חשבו את B שהתקבלה ומצאו מטריצה הפיכה P כך ש־AP = B. הסבירו את סדר הגורמים."
+     ],
+     "en": [
+      "Apply the three operations from part A in order to obtain B. Find an invertible P satisfying AP = B and justify the order of its factors."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 2, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`col_ops_eq_mul_prod`",
+     "outline": "לאחר ההחלפה מתקבל [0 2 1; 2 −1 3], לאחר הכפל [0 6 1; 2 −3 3], ולבסוף B = [0 6 1; 2 −3 7]. בכפל מימין פועלים לפי הסדר, ולכן אפשר לקחת P = F₁F₂F₃ = [0 0 1; 0 3 0; 1 0 2]. כל גורם הפיך, וכפל ישיר נותן AP = B."
+    }
+   },
+   {
+    "id": "2ג",
+    "title": {
+     "he": "הופכית באמצעות פעולות עמודה",
+     "en": "An inverse using column operations"
+    },
+    "text": {
+     "he": [
+      "מצאו באמצעות פעולות עמודה את ההופכית של H = [1 0 2; 2 1 3; 1 1 2] מעל ℝ. הציבו מתחתיה את I₃ ועקבו אחר שני הבלוקים."
+     ],
+     "en": [
+      "Use column operations to invert H = [1 0 2; 2 1 3; 1 1 2] over ℝ. Stack H above I₃ and track both blocks."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 2, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`inverse_algorithm_cols`",
+     "outline": "מסלול אחד הוא C₃ → C₃ − 2C₁, ‏C₁ → C₁ − 2C₂, ‏C₃ → C₃ + C₂, ‏C₁ → C₁ + C₃, ‏C₂ → C₂ − C₃. בחלק העליון מתקבלת I₃ ובתחתון H⁻¹ = [−1 2 −2; −1 0 1; 1 −1 1]."
+    }
+   },
+   {
+    "id": "3א",
+    "title": {
+     "he": "הצורה המדורגת הקנונית והצירים",
+     "en": "Reduced echelon form and pivots"
+    },
+    "text": {
+     "he": [
+      "נתונה A = [1 2 1 0; 2 4 3 1; 1 2 2 1] מעל ℝ. מצאו את הצורה המדורגת הקנונית R, את עמודות הציר ואת מספרן r."
+     ],
+     "en": [
+      "Over ℝ reduce A = [1 2 1 0; 2 4 3 1; 1 2 2 1] to RREF. Give its pivot columns and their number r."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 3, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`normal_form_def`",
+     "outline": "חסרו פעמיים את השורה הראשונה מהשנייה ופעם אחת מהשלישית. שתי השורות התחתונות שוות כעת [0 0 1 1]. חסרו את השנייה מהשלישית ומהראשונה. מתקבל R = [1 2 0 −1; 0 0 1 1; 0 0 0 0], עם צירים בעמודות 1 ו־3 ודרגה r = 2."
+    }
+   },
+   {
+    "id": "3ב",
+    "title": {
+     "he": "מציאת גורם הפיך משמאל",
+     "en": "Finding an invertible left factor"
+    },
+    "text": {
+     "he": [
+      "עבור A ו־R מסעיף א׳ הפעילו פעולות שורה על [A | I₃] ומצאו Q הפיכה כך ש־QA = R. הסבירו מדוע היא הפיכה."
+     ],
+     "en": [
+      "For A and R from part A apply row operations to [A | I₃]. Find an invertible Q with QA = R and explain why the constructed factor is invertible."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 3, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`row_equiv_iff_invertible`",
+     "outline": "הפעולות מסעיף א׳ מעבירות את הבלוק הימני ל־Q = [3 −1 0; −2 1 0; 1 −1 1]. לדוגמה שורתו הראשונה של QA היא שלוש פעמים השורה הראשונה של A פחות השנייה. שלוש השורות נותנות את R. מכפלת מטריצות פעולות השורה הפיכה."
+    }
+   },
+   {
+    "id": "3ג",
+    "title": {
+     "he": "הבאת R לבלוק יחידה",
+     "en": "Reducing R to an identity block"
+    },
+    "text": {
+     "he": [
+      "בצעו פעולות עמודה על R מסעיף א׳ כדי להגיע לבלוק I₂ בפינה השמאלית העליונה עם אפסים ביתר המקומות. מצאו P הפיכה המממשת את המעבר בכפל מימין."
+     ],
+     "en": [
+      "Use column operations on R from part A to obtain an upper-left I₂ with zeros elsewhere. Find an invertible right factor P giving this reduction."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 3, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`normal_form_step1`, `normal_form_step2`",
+     "outline": "אפשר לבצע C₂ → C₂ − 2C₁, ‏C₄ → C₄ + C₁, ‏C₄ → C₄ − C₃, ואז C₂ ↔ C₃. ביצוע אותן פעולות על I₄ נותן P = [1 0 −2 1; 0 0 1 0; 0 1 0 −1; 0 0 0 1]. הפעולות הפיכות, ו־RP = [1 0 0 0; 0 1 0 0; 0 0 0 0]."
+    }
+   },
+   {
+    "id": "3ד",
+    "title": {
+     "he": "צירוף שני הגורמים",
+     "en": "Combining the two factors"
+    },
+    "text": {
+     "he": [
+      "השתמשו בגורמים Q ו־P מהסעיפים הקודמים כדי לקבוע את QAP ולנמק את השוויון."
+     ],
+     "en": [
+      "Use the invertible factors Q and P from the preceding parts to determine QAP and justify the equality."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 3, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`normal_form_theorem`",
+     "outline": "לפי חוק הקיבוץ Q(AP) = (QA)P. מהבנייה QA = R ולכן QAP = RP = [1 0 0 0; 0 1 0 0; 0 0 0 0]."
+    }
+   },
+   {
+    "id": "4א",
+    "title": {
+     "he": "עקבת מכפלה בסדרים שונים",
+     "en": "Trace of a product in either order"
+    },
+    "text": {
+     "he": [
+      "נתונות A = [1 2; 0 3], B = [2 −1; 1 1] מעל ℝ. חשבו את העקבות של A ו־B, את AB ו־BA ואת עקבותיהן. השוו גם למכפלת העקבות."
+     ],
+     "en": [
+      "Let A = [1 2; 0 3] and B = [2 −1; 1 1] over ℝ. Compute both traces, both products and their traces. Compare with the product of the traces."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 4, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`trace_def`, `trace_mul_comm`",
+     "outline": "העקבות הן 4 ו־3. מתקבל AB = [4 1; 3 3] ואילו BA = [2 1; 1 5]. עקבת כל מכפלה היא 7, אף שהמכפלות שונות. מכפלת העקבות היא 12, ולכן העקבה אינה כפלית."
+    }
+   },
+   {
+    "id": "4ב",
+    "title": {
+     "he": "עקבה עבור מטריצות מלבניות",
+     "en": "Trace with rectangular factors"
+    },
+    "text": {
+     "he": [
+      "חזרו למטריצות A ו־B משאלה 1. חשבו את האלכסון של BA והשוו בין tr(BA) ובין tr(AB)."
+     ],
+     "en": [
+      "Return to A and B of question 1. Compute the diagonal of BA and compare tr(BA) with tr(AB)."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 4, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`trace_mul_comm`",
+     "outline": "איברי האלכסון של BA הם 2·1 + 1·(−1) = 1, ‏0·2 − 3 = −3 ו־1·0 + 3·4 = 12. סכומם 10. אלכסון AB הוא 2,8 וגם סכומו 10."
+    }
+   },
+   {
+    "id": "4ג",
+    "title": {
+     "he": "עקבה וסכום ריבועים",
+     "en": "Trace and the sum of squares"
+    },
+    "text": {
+     "he": [
+      "עבור A משאלה 1 השוו בין tr(AAᵀ), ‏tr(AᵀA) וסכום ריבועי כל איברי A. נמקו."
+     ],
+     "en": [
+      "For A from question 1 compare tr(AAᵀ), tr(AᵀA) and the sum of all squared entries of A. Explain the equality."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 4, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`trace_transpose_mul_self`, `trace_mul_comm`",
+     "outline": "בשאלה 1 התקבלו אלכסונים 5,26 וכן 2,13,16. שני הסכומים הם 31. גם 1 + 4 + 0 + 1 + 9 + 16 = 31. כל איבר באלכסון של AᵀA סוכם את ריבועי אחת העמודות."
+    }
+   },
+   {
+    "id": "4ד",
+    "title": {
+     "he": "דוגמה לעקבה שלילית של ריבוע",
+     "en": "A square with negative trace"
+    },
+    "text": {
+     "he": [
+      "תנו מטריצה ממשית ריבועית A שעבורה tr(A²) < 0. הסבירו מדוע אין סתירה לסעיף ג׳."
+     ],
+     "en": [
+      "Give a real square matrix A with tr(A²) < 0. Explain why this is consistent with part C."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 4, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`trace_def`, `trace_transpose_mul_self`",
+     "outline": "דוגמה היא A = [0 −1; 1 0]. מתקבל A² = −I₂ ולכן עקבתו −2. לעומת זאת Aᵀ = −A, ולכן AᵀA = I₂ ועקבתו 2. אי־השליליות מובטחת עבור AᵀA."
+    }
+   },
+   {
+    "id": "5א",
+    "title": {
+     "he": "סימטריה, אנטי־סימטריה ומציין השדה",
+     "en": "Symmetry, skew-symmetry and characteristic"
+    },
+    "text": {
+     "he": [
+      "יהיו S סימטרית ו־K אנטי־סימטרית מאותו סדר מעל שדה שמציינו שונה מ־2. הוכיחו tr(SK) = 0. הציגו גם דוגמה נגדית מעל ℤ₂."
+     ],
+     "en": [
+      "Let S be symmetric and K skew-symmetric, of the same order over a field of characteristic other than 2. Prove tr(SK) = 0 and give a counterexample over ℤ₂."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 5, סעיף א׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`transpose_mul`, `trace_rules`, `trace_mul_comm`, `char_ne_two_two_ne_zero`",
+     "outline": "מתקיים tr(SK) = tr((SK)ᵀ) = tr(−KS) = −tr(KS) = −tr(SK). לכן 2tr(SK) = 0. הסקלר 2 שונה מאפס והפיך, ולכן העקבה אפס. מעל ℤ₂ בוחרים S = K = [1 0; 0 0]. כאן −K = K = Kᵀ, אבל עקבת SK היא 1."
+    }
+   },
+   {
+    "id": "5ב",
+    "title": {
+     "he": "הופכית וסגירות בכפל",
+     "en": "Inverses and closure under multiplication"
+    },
+    "text": {
+     "he": [
+      "תהי A מטריצה ריבועית מעל שדה עם AᵀA = I. הוכיחו שהיא הפיכה, A⁻¹ = Aᵀ ו־AAᵀ = I. אם גם B ריבועית מאותו סדר עם BᵀB = I, הוכיחו (AB)ᵀ(AB) = I."
+     ],
+     "en": [
+      "For a square matrix A over a field with AᵀA = I prove that A is invertible, A⁻¹ = Aᵀ and AAᵀ = I. If B is square of the same order and BᵀB = I, prove (AB)ᵀ(AB) = I."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 5, סעיף ב׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`transpose_mul`",
+     "outline": "למטריצה ריבועית הופכית משמאל היא גם הופכית מימין. לכן A⁻¹ = Aᵀ ו־AAᵀ = I. משחלפים ומקבצים כדי לקבל (AB)ᵀ(AB) = Bᵀ(AᵀA)B = BᵀB = I."
+    }
+   },
+   {
+    "id": "5ג",
+    "title": {
+     "he": "מינוס היחידה מעל ℝ ומעל ℂ",
+     "en": "Minus the identity over ℝ and ℂ"
+    },
+    "text": {
+     "he": [
+      "לכל n ≥ 1, הוכיחו שאין A ממשית מסדר n×n עם AᵀA = −Iₙ. הראו מה משתנה מעל ℂ באמצעות דוגמה. השתמשו בשחלוף רגיל."
+     ],
+     "en": [
+      "For n ≥ 1 prove that no real n×n matrix satisfies AᵀA = −Iₙ. Give a complex example, using ordinary transpose."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 5, סעיף ג׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`trace_identity`, `trace_transpose_mul_self`",
+     "outline": "במקרה הממשי לקיחת עקבה הייתה נותנת Σᵢⱼ aᵢⱼ² = −n. אגף שמאל אי־שלילי ואגף ימין שלילי, וזו סתירה. מעל ℂ נבחר A = iIₙ. בשחלוף רגיל הסקלר נשאר i, ולכן AᵀA = i²Iₙ = −Iₙ."
+    }
+   },
+   {
+    "id": "5ד",
+    "title": {
+     "he": "שקילות עמודה ושחלוף",
+     "en": "Column equivalence and transpose"
+    },
+    "text": {
+     "he": [
+      "יהיו A,B מטריצות מסדר m×n מעל שדה. הוכיחו בשני הכיוונים כי A ו־B שקולות עמודה אם ורק אם Aᵀ ו־Bᵀ שקולות שורה."
+     ],
+     "en": [
+      "For m×n matrices A,B over a field prove both directions of the equivalence between column equivalence of A,B and row equivalence of Aᵀ,Bᵀ."
+     ]
+    },
+    "stage": "les6",
+    "source": "תרגיל 6, שאלה 5, סעיף ד׳",
+    "points": "",
+    "bullets": {
+     "reasons": "`col_equiv_iff_invertible`, `row_equiv_iff_invertible`, `transpose_invertible`, `transpose_mul`",
+     "outline": "בכיוון הראשון B = AP עבור P הפיכה, ולכן Bᵀ = PᵀAᵀ, עם Pᵀ הפיכה. זהו אפיון שקילות שורה. בכיוון ההפוך Bᵀ = QAᵀ עבור Q הפיכה, ומכאן B = AQᵀ. גם Qᵀ הפיכה, וזהו אפיון שקילות עמודה."
+    }
+   }
+  ]
+ },
+ {
   "id": "quiz1",
   "name": {
    "he": "בוחן 1",

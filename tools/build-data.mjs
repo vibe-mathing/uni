@@ -107,6 +107,9 @@ const SHEETS = [
   { id: 'ex5', file: 'ex5.md', he: 'תרגיל 5', en: 'Exercise sheet 5', topic: {
     he: 'חישוב מכפלות · שורות, עמודות ואיברים של מכפלה · חזקות של מטריצות · כפל במטריצות מיוחדות · קצת תיאוריה',
     en: 'Computing products · rows, columns and entries of a product · powers · special matrices · some theory' } },
+  { id: 'ex6', file: 'ex6.md', he: 'תרגיל 6', en: 'Exercise sheet 6', topic: {
+    he: 'שחלוף · פעולות עמודה · הצורה הקנונית לפעולות שורה ועמודה · עקבה · הוכחות',
+    en: 'Transpose · column operations · row and column normal form · trace · proofs' } },
   { id: 'quiz1', file: 'quiz1.md', he: 'בוחן 1', en: 'Quiz 1', topic: QUIZ },
   { id: 'quiz2', file: 'quiz2.md', he: 'בוחן 2', en: 'Quiz 2', topic: QUIZ },
 ];

@@ -24,6 +24,7 @@ import { sheet4Gauss } from './sheet4-gauss.js';
 import { sheet5Products } from './sheet5-products.js';
 import { sheet5Powers } from './sheet5-powers.js';
 import { sheet5Examples } from './sheet5-examples.js';
+import { sheet6 } from './sheet6.js';
 import { quiz1Constraints } from './quiz1-constraints.js';
 import { quiz1Transpose } from './quiz1-transpose.js';
 import { quiz2Practice } from './quiz2-practice.js';
@@ -47,6 +48,7 @@ const kernels = [
 ];
 
 export const workbook = [
+  ...sheet6,
   ...tutorial1, ...tutorial2, ...tutorial3,
   ...tutorial4, ...tutorial5, ...tutorial6,
   ...trigPractice,

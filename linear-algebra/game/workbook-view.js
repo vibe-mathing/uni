@@ -209,7 +209,7 @@ export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '' } 
     const s = state.step;
     const workspace = q.steps[s].columnWorkspace;
     if (workspace && !reachedColumnGoal(workspace, state.columnSteps?.[s] || [])) {
-      root.querySelector('[role="status"]').textContent = workspace.split
+      root.querySelector('[role="status"]').textContent = workspace.goalHint ? L(workspace.goalHint) : workspace.split
         ? t('המשיכו בפעולות העמודה עד שהחלק העליון יהיה מטריצת היחידה.', 'Continue the column operations until the top block is the identity.')
         : t('המשיכו בפעולות עד שבלוק היחידה יופיע משמאל וכל שאר האיברים יהיו אפס.', 'Continue until the identity block is on the left and all other entries are zero.');
       return;

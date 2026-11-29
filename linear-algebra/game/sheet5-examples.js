@@ -5,9 +5,9 @@ const option = (value, he, en) => ({value, label: en ? words(he,en) : he});
 const reason = words('הנימוק', 'Reason');
 const feedback = (he, en) => ({index:0, detail:words(he,en)});
 
-function multiply(left, right) {
+export function multiply(left, right) {
   return left.map(row => right[0].map((_, j) =>
-    row.reduce((sum, value, k) => add(sum, times(value, right[k][j])), '0')));
+    row.reduce((sum, value, k) => add(sum, times(number(value), number(right[k][j]))), '0')));
 }
 
 const isZero = matrix => matrix.every(row => row.every(v => v === '0'));
@@ -15,7 +15,7 @@ const equal = (a, b) => a.every((row, i) => row.every((v, j) => v === b[i][j]));
 const unit = [['1','0'],['0','1']];
 const minusUnit = [['-1','0'],['0','-1']];
 
-function squareZero([text = '']) {
+export function checkSquareExample([text = ''], verify) {
   // Accept a row on each line, semicolon-separated rows, or nested brackets.
   const source = text.trim().replace(/\]\s*,?\s*\[/g, ';').replace(/[[\]]/g, '')
     .replace(/\s*\/\s*/g, '/').trim();
@@ -27,9 +27,15 @@ function squareZero([text = '']) {
   let a;
   try { a = rows.map(row => row.map(number)); }
   catch { return feedback('כתבו בכל מקום מספר שלם, שבר או מספר עשרוני.', 'Use an integer, fraction or decimal in every entry.'); }
-  if (isZero(a)) return feedback('דרושה מטריצה שבה לפחות איבר אחד שונה מאפס.', 'At least one entry of A must be nonzero.');
-  return isZero(multiply(a,a)) ? null : feedback('חשבו את A². כל שורה של A צריכה לתת אפס בכפל בכל עמודה של A.',
-    'Check A². Every row of A must give zero when multiplied by every column of A.');
+  return verify(a);
+}
+
+function squareZero(values) {
+  return checkSquareExample(values, a => {
+    if (isZero(a)) return feedback('דרושה מטריצה שבה לפחות איבר אחד שונה מאפס.', 'At least one entry of A must be nonzero.');
+    return isZero(multiply(a,a)) ? null : feedback('חשבו את A². כל שורה של A צריכה לתת אפס בכפל בכל עמודה של A.',
+      'Check A². Every row of A must give zero when multiplied by every column of A.');
+  });
 }
 
 function exampleGrid(pair, verify) {

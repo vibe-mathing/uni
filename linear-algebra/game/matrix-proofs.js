@@ -1,9 +1,10 @@
 import { LESSON3_PROOFS } from './matrix-proofs-3.js';
 import { LESSON4_PROOFS } from './matrix-proofs-4.js';
 import { LESSON56_PROOFS } from './matrix-proofs-56.js';
+import { SHEET6_PROOFS } from './sheet6-proofs.js';
 import { citationTokens } from './proof-rows.js';
 
-export const MATRIX_PROOFS = [...LESSON3_PROOFS, ...LESSON4_PROOFS, ...LESSON56_PROOFS];
+export const MATRIX_PROOFS = [...LESSON3_PROOFS, ...LESSON4_PROOFS, ...LESSON56_PROOFS, ...SHEET6_PROOFS];
 
 export function matrixProofsInLesson(lesson) {
   // Within each topic, the authored list follows the worksheet. Lesson 6 reaches

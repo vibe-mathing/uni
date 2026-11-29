@@ -52,8 +52,8 @@ const T = {
   items: { he: 'פריטים', en: 'items' },
   parts: { he: 'סעיפים', en: 'parts' },
   soonNote: {
-    he: 'קישורי התרגול מופיעים בסעיפים המתאימים. בכל סעיף אפשר לעיין בניסוח ב-Lean ובמתווה הפתרון.',
-    en: 'Practice links appear beside the corresponding questions. Each part includes its Lean statement and solution outline.',
+    he: 'לצד כל סעיף מופיע מתווה פתרון. בסעיפים שיש להם תרגול או ניסוח ב־Lean מופיע גם קישור מתאים.',
+    en: 'Each part has a solution outline. Practice links and Lean statements appear beside the corresponding parts.',
   },
   filterAll: { he: 'הכול', en: 'All' },
   lessonSections: { he: 'נושאי השיעור', en: 'Lesson sections' },
