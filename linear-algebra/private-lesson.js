@@ -222,9 +222,10 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     state.through = Math.max(state.through, requested);
     saveProgress();
   }
-  root.innerHTML = `<header class="tutor-heading"><a href="#/lesson/${number}">${label('שיעור '+number,'Lesson '+number)}</a>
+  root.innerHTML = `<article class="tutor-sheet" tabindex="0" aria-labelledby="tutor-title">
+    <header class="tutor-heading"><a href="#/lesson/${number}">${label('שיעור '+number,'Lesson '+number)}</a>
     <h1 id="tutor-title">${label('סיכום שיעור '+number,'Lesson '+number+' notes')} · ${esc(L(lesson.title))}</h1>
-    ${contents(state.step,lesson)}</header><article class="tutor-sheet">
+    ${contents(state.step,lesson)}</header>
       <div data-paragraphs>${paragraphs.slice(0,state.through+1).map(p => paragraphSection(p,activities,lesson,state)).join('')}</div></article>
     <nav class="tutor-links" aria-label="${label('ניווט בשיעור','Lesson navigation')}">
       <div class="tutor-actions">${nextButton(lesson,state)}</div>
@@ -265,15 +266,11 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
       heading?.scrollIntoView({block:'nearest'});
       return;
     }
-    const bar = document.getElementById('topbar');
-    const headerHeight = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
-    const returnHeight = document.querySelector('.link-return:not([hidden])')?.offsetHeight || 0;
+    const sheet = root.querySelector('.tutor-sheet');
     const lineHeight = parseFloat(getComputedStyle(previous.lastElementChild).lineHeight);
-    const readingTop = previous.getBoundingClientRect().bottom - 2 * lineHeight - headerHeight - returnHeight;
-    const scrollTop = window.scrollY + readingTop;
-    // Leave enough room below short passages to align them at the same reading position.
-    root.style.minBlockSize = `calc(100dvh + ${Math.ceil(readingTop - root.getBoundingClientRect().top)}px)`;
-    window.scrollTo({top:scrollTop, behavior:'instant'});
+    const overlap = Math.min(2 * lineHeight, sheet.clientHeight / 4);
+    const top = sheet.getBoundingClientRect().top + sheet.clientTop;
+    sheet.scrollBy({top:previous.getBoundingClientRect().bottom - top - overlap, behavior:'instant'});
   }
   root.onclick = event => {
     if (event.target.closest('a[data-start-review]')) {

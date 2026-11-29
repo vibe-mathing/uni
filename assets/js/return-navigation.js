@@ -35,6 +35,8 @@ export function installReturnNavigation() {
     const scope = link.parentElement.closest('[id]') || document;
     const spot = { id:link.id, scope:scope.id, href:link.href, index:linksTo(scope,link.href).indexOf(link),
       top:link.getBoundingClientRect().top, scroll:window.scrollY };
+    const sheet = document.querySelector('.tutor-sheet');
+    if (sheet) spot.sheetScroll = sheet.scrollTop;
     history.replaceState({...history.state, uniSpot:spot}, '');
     pending = {from:location.href, to:to.href};
     if (to.pathname !== location.pathname || to.search !== location.search) {
@@ -62,10 +64,13 @@ export function restoreClickedLink() {
   if (!spot) return false;
   const scope = document.getElementById(spot.scope) || document;
   const link = (spot.id && document.getElementById(spot.id)) || linksTo(scope,spot.href)[spot.index];
+  const sheet = document.querySelector('.tutor-sheet');
+  if (sheet && Number.isFinite(spot.sheetScroll)) sheet.scrollTop = spot.sheetScroll;
   if (link) {
     for (let el = link.parentElement; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true;
     link.focus({preventScroll:true});
-    window.scrollBy(0, link.getBoundingClientRect().top - spot.top);
+    const scroller = sheet?.contains(link) ? sheet : window;
+    scroller.scrollBy(0, link.getBoundingClientRect().top - spot.top);
   } else window.scrollTo(0, spot.scroll);
   return true;
 }

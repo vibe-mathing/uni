@@ -14,8 +14,19 @@
 .tutor-entry { margin-top: 1rem; }
 .tutor-entry:hover, .tutor .tutor-next:hover { text-decoration: underline; }
 .tutor.wrap {
+  inline-size: 100%;
   max-width: 46rem;
-  padding-block: clamp(1.1rem, 4vw, 2.75rem);
+  padding-block: clamp(.4rem, 1.6vh, 1rem) max(.4rem, env(safe-area-inset-bottom));
+}
+@media screen {
+  body:has(#private-lesson) { block-size: 100dvh; min-block-size: 0; }
+  main:has(> #private-lesson) { display: grid; grid-template-rows: minmax(0, 1fr); min-block-size: 0; }
+  body:has(#private-lesson) .footer { margin-block-start: 0; padding-block: .4rem; }
+  body:has(#private-lesson) .footer .wrap { row-gap: .15rem; }
+  .tutor.wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-block-size: 0; }
+  .tutor-sheet { overflow: auto; overscroll-behavior: contain; container-type: size; }
+  /* Give a short final passage enough room to align below the preceding two lines. */
+  .tutor-paragraph + .tutor-paragraph:last-child { min-block-size: 100cqh; }
 }
 .tutor-heading, .tutor-links {
   font-size: .95rem;
@@ -33,7 +44,7 @@
 }
 .tutor h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.23; margin-block: .5rem; }
 .tutor-chapter { margin-block: 0 .75rem; color: var(--pen); }
-.tutor-topic { font-size: clamp(1.15rem, 3vw, 1.5rem); margin-block: 0 .55rem; scroll-margin-block-start: 5rem; }
+.tutor-topic { font-size: clamp(1.15rem, 3vw, 1.5rem); margin-block: 0 .55rem; scroll-margin-block-start: 1rem; }
 .tutor-paragraph + .tutor-paragraph { margin-block-start: 1.65rem; padding-block-start: 1.5rem; border-block-start: 1px solid var(--line); }
 .tutor-question h3 { font-size: 1.1rem; }
 .tutor-skip { font: inherit; color: var(--pen); cursor: pointer; text-decoration: underline; background: none; border: 0; padding: .7rem; }
@@ -136,7 +147,7 @@
 .tutor-assignment h3 { margin-block: .35rem; font-size: 1.15rem; }
 .tutor-assignment ol { list-style: none; margin: 0; padding: 0; }
 .tutor-assignment li { margin-block: .65rem; }
-.tutor-assignment a { display: inline-block; padding-block: .4rem; scroll-margin-block-start: 5rem; }
+.tutor-assignment a { display: inline-block; padding-block: .4rem; scroll-margin-block-start: 1rem; }
 .tutor-assignment .tutor-solution { margin-block: .1rem; }
 .lecture-passage { line-height: 1.75; min-width: 0; }
 .lecture-passage p, .lecture-passage ul { margin-block: .65rem; }
