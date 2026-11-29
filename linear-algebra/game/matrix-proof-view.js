@@ -39,7 +39,7 @@ export function matrixProofPage(q, sheet) {
     <h1>${md(L(q.title))}</h1><p class="lede">${proofText(q.prompt)}</p>
     </div></section>
     <section class="section" id="matrix-proof"><div class="wrap">
-    <h2>${tableLabel()}</h2><p>${t('בכל שורה בחרו טענה ונימוק. אם הנימוק מסתמך על שורות קודמות, סמנו את מספריהן. לחיצה על Enter אחרי בחירת טענה מחפשת נימוק מתאים.', 'Choose a claim and a reason on each row. Select the earlier rows the reason uses. After choosing a claim, press Enter to look for a reason.')}</p>
+    <h2>${tableLabel()}</h2><p>${t('כשהחיפוש האוטומטי פעיל, בחרו טענה ולחצו Enter כדי להוסיף אותה להוכחה עם נימוק תקף. אפשר גם לבחור נימוק בעצמכם ולסמן את השורות שעליהן הסתמכתם.', 'With automatic reasons on, choose a claim and press Enter to add it to your proof with a valid reason. You can also choose a reason yourself and select the rows it uses.')}</p>
     <div class="game mp-editor"><div class="g-ease"><label><input data-auto type="checkbox">
       ${t('חיפוש נימוק אוטומטי בלחיצה על Enter', 'Find a reason automatically on Enter')}</label></div>
     <table class="mp-table"><thead><tr><th scope="col">#</th>
@@ -48,7 +48,7 @@ export function matrixProofPage(q, sheet) {
     ${matrixReasonSearch()}
     <div class="g-actions"><button class="btn-ghost" type="button" data-add>+ ${t('הוספת שורה', 'Add row')}</button>
       <button class="btn-ghost" type="button" data-undo hidden>${t('ביטול מחיקת שורה', 'Undo row deletion')}</button></div>
-    <div data-completion role="status"></div></div>
+    <div data-completion role="status" tabindex="-1"></div></div>
     <details class="outline"><summary>${t('רמז', 'Hint')}</summary><p>${md(L(q.hint))}</p></details>
     <details class="outline" data-model><summary>${t('הצגת פתרון לדוגמה', 'Show a model solution')}</summary><div data-model-rows></div></details>
     </div></section>`;
@@ -97,6 +97,7 @@ export function bindMatrixProof(root, q, resume) {
   if (!rows.length) rows.push(blankRow());
   const body = root.querySelector('[data-rows]');
   const auto = root.querySelector('[data-auto]');
+  const completion = root.querySelector('[data-completion]');
   auto.checked = store.get(easeKey, {}).autoAxiom ?? true;
   const focusRow = index => body.rows[index]?.querySelector('select').focus();
   const draw = () => { body.innerHTML = rows.map((r,i) => proofRow(q,r,i)).join(''); };
@@ -128,13 +129,17 @@ export function bindMatrixProof(root, q, resume) {
       tr.querySelector('[data-status]').textContent = (messages[states[i]] ?? '') + helped;
       tr.dataset.state = states[i];
     }
-    root.querySelector('[data-completion]').innerHTML = solved ? `<p class="g-solved"><b>✓ ${t('ההוכחה הושלמה!', 'Proof complete!')}</b></p>` : '';
+    completion.innerHTML = solved ? `<p class="g-solved"><b>✓ ${t('ההוכחה הושלמה!', 'Proof complete!')}</b></p>` : '';
     root.querySelector('[data-undo]').hidden = !deletions.length;
     if (save) {
       store.set(rowsKey(q.id), {rows, deletions});
       if (solved) store.set(solvedKey(q.id), true);
     }
     return states;
+  }
+  function advanceFrom(i) {
+    if (rows[i].claim === q.goal && completion.firstElementChild) completion.focus();
+    else focusRow(i + 1);
   }
   function infer(tr, advance) {
     const i = Number(tr.dataset.row);
@@ -146,7 +151,8 @@ export function bindMatrixProof(root, q, resume) {
       const target = i + extra.length;
       rows[target] = {...result.row, helped:assisted || rows[target].helped};
       draw(); refresh(true);
-      focusRow(advance ? Math.min(target + 1,rows.length - 1) : target);
+      if (advance) advanceFrom(target);
+      else focusRow(target);
     } else tr.querySelector('[data-status]').textContent = rows[i].claim
       ? t('לא נמצא נימוק מתאים. בדקו את השורות הקודמות ואת הבחירות בשורה זו.', 'No reason found. Check the earlier steps and your selections on this row.')
       : t('בחרו תחילה טענה.', 'Choose a claim first.');
@@ -164,10 +170,14 @@ export function bindMatrixProof(root, q, resume) {
     refresh(true);
   };
   root.onkeydown = event => {
-    if (auto.checked && event.key === 'Enter' && event.target.matches('[data-field="claim"]') && rows[Number(event.target.closest('tr').dataset.row)].claim) {
-      event.preventDefault();
-      infer(event.target.closest('tr'), true);
-    }
+    if (!auto.checked || event.key !== 'Enter' || event.isComposing || !event.target.matches('[data-field="claim"]')) return;
+    const tr = event.target.closest('tr');
+    const i = Number(tr.dataset.row);
+    if (!rows[i].claim) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    if (tr.dataset.state === 'ok') advanceFrom(i);
+    else infer(tr, true);
   };
   root.onclick = event => {
     const button = event.target.closest('button');

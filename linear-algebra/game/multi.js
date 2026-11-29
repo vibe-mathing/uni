@@ -468,7 +468,8 @@ export function discoverLaws(from, to, reasons, neRows, limit) {
   };
   let left = side(from), right = side(to);
   const ctx = { neRows };
-  for (let depth = 1; depth <= limit; depth++) {
+  let depth = 0;
+  while (depth < limit && left.frontier.length) {
     const next = [];
     for (const current of left.frontier) {
       for (const rule of choices) {
@@ -485,7 +486,10 @@ export function discoverLaws(from, to, reasons, neRows, limit) {
       }
     }
     left.frontier = next;
-    [left, right] = [right, left];
+    // A side with no new rewrites used no proof step. The other side can still
+    // reach it within the limit, e.g. by pulling out two signs and cancelling them.
+    if (next.length) depth++;
+    if (right.frontier.length) [left, right] = [right, left];
   }
   return '';
 }

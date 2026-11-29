@@ -28,6 +28,7 @@ const T = {
   },
   ease: { he: 'הקלות', en: 'Help' },
   autoAxiom: { he: 'חיפוש אוטומטי של נימוקים והפניות', en: 'Find reasons and cited rows automatically' },
+  findingReason: { he: 'מחפש נימוק לטענה…', en: 'Looking for a reason for this claim…' },
   noReason: { he: 'לא נמצא נימוק מותר לצעד הזה. בדקו את הטענה, בחרו נימוק או הוסיפו שורת ביניים.', en: 'No allowed reason was found for this step. Check the claim, choose a reason, or add an intermediate row.' },
   enterClaim: { he: 'הקלידו טענה בשורה זו.', en: 'Enter a claim in this row.' },
   easeSeveral: { he: 'עד 3 חוקים בשורה', en: 'Up to 3 laws per row' },
@@ -107,6 +108,10 @@ const T = {
   copyNote: {
     he: 'הכפתורים מכניסים סימן לשורה שבעריכה. שורה חדשה (Enter או "+ שורה") מתחילה כהעתק של השורה הקודמת, כדי לשנות רק את מה שמשתנה.',
     en: 'The buttons put a symbol into the row being edited. A new row (Enter or "+ Row") starts as a copy of the previous one, so you change only what changes.',
+  },
+  enterNote: {
+    he: 'כשהחיפוש האוטומטי פעיל, הקלידו טענה ולחצו Enter. אם נמצא נימוק תקף, הטענה תתווסף להוכחה ותוכלו להקליד את הטענה הבאה.',
+    en: 'With automatic reasons on, type a claim and press Enter. If a valid reason is found, the claim is added to your proof and you can type the next one.',
   },
   typingText: {
     he: 'מינוס: ‎-‎ · כפל: ‎*‎ או נקודה, או בלי סימן (ab) · הפכי: ‎^-1‎ · ריבוע, חזקה שלישית: ‎^2‎, ‎^3‎ · שונה: ‎!=‎ · או: ‎או‎ או ‎or‎ · מספרים ‎2, 3‎ (בשלב 3) · שורות: מספרים מופרדים בפסיק, למשל ‎2, 5‎',
@@ -283,13 +288,13 @@ export function viewPlay(id, sequence) {
       <div class="g-keys" role="toolbar" aria-label="${esc(L(T.keys))}" dir="ltr">
         ${KEYS.map(([label, ins, title]) => `<button type="button" class="g-key" data-ins="${esc(ins === '⊥' ? L(T.contradiction) : ins)}"${title ? ` title="${esc(L(title))}"` : ''}>${esc(ins === '⊥' ? L(T.contradiction) : label)}</button>`).join('')}
       </div>
-      <p class="count" style="margin:6px 0 0">${esc(L(T.copyNote))}</p>
+      <p class="count" style="margin:6px 0 0">${esc(L(LEVELS[q.level].multi ? T.enterNote : T.copyNote))}</p>
       <div class="g-actions">
         <button type="button" class="btn-ghost" data-act="add">${esc(L(T.addRow))}</button>
         <button type="button" class="btn-ghost" data-act="undo-delete" hidden></button>
         <button type="button" class="btn-ghost" data-act="reset">${esc(L(T.reset))}</button>
       </div>
-      <div id="g-done" hidden></div>
+      <div id="g-done" tabindex="-1" hidden></div>
     </div>
     <details class="aside" style="margin-top:18px"><summary>${esc(L(T.model))}</summary>
       ${proofModel(q)}
@@ -515,6 +520,7 @@ export function bindPlay(root, id, catalog = []) {
           ? T.helpCount[lang() === 'he' ? 'he' : 'en'](helpedRows, finishRow + 1)
           : L(T.noHelpUsed);
         done.hidden = false;
+        done.dataset.row = String(finishRow);
         done.innerHTML = `<div class="g-solved"><b>✓ ${esc(L(studentDraft === null ? T.solved : T.model))}</b> ${esc(L(T.solvedText))}${helpLine ? `<br><span class="g-help-sum">${esc(helpLine)}</span>` : ''}</div>
           <details class="aside"><summary>${esc(L(studentDraft === null ? T.leanProof : T.modelLean))}</summary><p class="count">${esc(L(T.leanNote))}</p>
           <pre class="lean" dir="ltr">${esc(code)}</pre></details>`;
@@ -537,6 +543,10 @@ export function bindPlay(root, id, catalog = []) {
   };
 
   function advance(i) {
+    if (!done.hidden && Number(done.dataset.row) === i) {
+      done.focus();
+      return;
+    }
     if (!done.hidden && i === rows.length - 1) return;
     if (i === rows.length - 1) addRow();
     else {
@@ -564,7 +574,7 @@ export function bindPlay(root, id, catalog = []) {
     const apply = (plan, commit) => {
       if (!root.isConnected || rows[i] !== r) return;
       if (!plan) {
-        if (commit && !checkedRows[i]?.issue) msg.textContent = L(T.noReason);
+        if (commit) msg.textContent = checkedRows[i]?.issue ? '' : L(T.noReason);
         return;
       }
       if (plan.length > 1 && !commit) {
@@ -593,14 +603,23 @@ export function bindPlay(root, id, catalog = []) {
       if (commit && checkedRows[lastIndex]?.state === 'ok') advance(lastIndex);
     };
     if (pendingSearch?.row === r) {
-      if (enter) pendingSearch.commit = true;
-      if (pendingSearch.plan) apply(pendingSearch.plan,enter);
-      return;
+      if (!enter) return;
+      if (pendingSearch.plan) {
+        const {plan} = pendingSearch;
+        pendingSearch = null;
+        apply(plan, true);
+        return;
+      }
+      if (pendingSearch.worker) {
+        pendingSearch.commit = true;
+        msg.textContent = L(T.findingReason);
+        return;
+      }
     }
     cancelSearch();
     const job = {row:r, commit:enter};
     pendingSearch = job;
-    job.timer = setTimeout(() => {
+    const start = () => {
       if (!root.isConnected || pendingSearch !== job) return;
       const worker = new Worker(new URL('./reason-worker.js',import.meta.url),{type:'module'});
       job.worker = worker;
@@ -616,7 +635,11 @@ export function bindPlay(root, id, catalog = []) {
         if (pendingSearch === job) { pendingSearch = null; if (root.isConnected) msg.textContent = L(T.noReason); }
       };
       worker.postMessage(work);
-    }, enter ? 0 : 180);
+    };
+    if (enter) {
+      msg.textContent = L(T.findingReason);
+      start();
+    } else job.timer = setTimeout(start, 180);
   }
 
   box.addEventListener('input', (e) => {

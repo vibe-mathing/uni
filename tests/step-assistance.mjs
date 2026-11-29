@@ -99,3 +99,7 @@ assert.equal(checkedPlan('((a+c)*d+e)*f=((b+c)*d+e)*f',['a=b'],bothOnly),null);
 assert.equal(checkedPlan('(a+c)*d=(b+c)*d',['a=b'],bothOnly,{...modeOf(q),perRow:1}),null);
 const provedLaws = {...q,allowed:['mulZero','negNeg']};
 assert.deepEqual(checkedPlan('-(-(a*0))=0',[],provedLaws)[0].reason.split(',').sort(),['mulZero','negNeg']);
+const signs = question('neg-mul-neg');
+// The right side has no rewrites. All three laws have to be found from the left.
+assert.deepEqual(checkedPlan(signs.goal, [], signs)[0].reason.split(',').sort(), ['negNeg', 'signs', 'signs']);
+assert.equal(checkedPlan(signs.goal, [], signs, {...modeOf(signs), perRow:2}), null);
