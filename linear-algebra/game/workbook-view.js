@@ -142,7 +142,7 @@ export function bindWorkbook(root, q, { fromLecture = false } = {}) {
         ? `<p class="proof-end" tabindex="-1">${t('בכך הושלמה ההוכחה.','This completes the proof.')} ∎</p>
            ${Object.keys(state.revealed || {}).length ? `<button type="button" data-proof-retry class="btn-ghost">${t('לנסות את השלבים שדילגתי עליהם','Try the steps I skipped')}</button>` : ''}`
         : `<form novalidate class="proof-current"><p class="proof-position" tabindex="-1">${t('שלב','Step')} ${s+1} / ${q.steps.length}</p>
-           ${stage(s,false)}${s === 0 ? `<p class="proof-input-hint">${md(t('אפשר לכתוב חזקה בעזרת ^2.', 'You can type a square using ^2.'))}</p>` : ''}<div class="proof-actions"><button class="btn">${t('בדיקת התשובה','Check answer')}</button>
+           ${stage(s,false)}${s === 0 ? `<p class="proof-input-hint">${md(t('כדי להקליד ריבוע, כתבו למשל n^2.', 'To type a square, enter n^2.'))}</p>` : ''}<div class="proof-actions"><button class="btn">${t('בדיקת התשובה','Check answer')}</button>
            <button type="button" class="btn-ghost" data-proof-skip>${t('דלג והצג את התשובה','Skip and show the answer')}</button></div>
            <p role="status" data-workbook-status class="elim-feedback"></p></form>
            <button type="button" class="proof-skip-all" data-proof-all>${t('דלג על התרגול והצג את כל ההוכחה','Skip practice and read the whole proof')}</button>`);

@@ -53,8 +53,8 @@ function isSquaredEquation(source) {
 const options = (label, correct, entries) => selection(label, correct, entries.map(([value,he,en]) => ({value,label:w(he,en)})));
 const line = (formula, he, en) => ({formula, reason:w(he,en)});
 const guided = (worked, he, en, answer) => ({...step(he,en,answer), worked});
-const squareHint = w('כתבו שוויון עם הסימן =. כשמעלים שבר בריבוע, מעלים בריבוע גם את המונה וגם את המכנה. אפשר להקליד חזקה בעזרת ^2.',
-  'Enter an equation with an equals sign. Squaring a fraction squares both its numerator and its denominator. You can type a square as ^2.');
+const squareHint = w('כתבו שוויון עם הסימן =. כשמעלים שבר בריבוע, מעלים בריבוע גם את המונה וגם את המכנה.',
+  'Enter an equation with an equals sign. Squaring a fraction squares both its numerator and its denominator.');
 
 export const sqrtProof = {
   id:'les1-sqrt-proof', lesson:1, concept:'sqrt_two_irrational', readingProof:true,
