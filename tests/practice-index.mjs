@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { practiceGroups } from '../linear-algebra/game/practice-index.js';
+import { practiceGroups, questionPager } from '../linear-algebra/game/practice-index.js';
+import { characteristicExercises } from '../linear-algebra/early-lessons.js';
 import { workbook, checkAnswer } from '../linear-algebra/game/workbook.js';
 import { eliminations } from '../linear-algebra/game/elimination-view.js';
 import { QUESTIONS } from '../linear-algebra/game/questions.js';
@@ -14,6 +15,11 @@ const catalog = groups.flatMap(g => g.activities.map(({question}) => question));
 assert.deepEqual(groups.map(g => g.n), lessons.map(l => l.n));
 assert.deepEqual(new Set(catalog.map(q => q.id)), new Set([...workbook, ...QUESTIONS, ...MATRIX_PROOFS, ...eliminations].map(q => q.id)));
 assert.equal(catalog.length, new Set(catalog.map(q => q.id)).size);
+globalThis.document = {documentElement:{lang:'en'}};
+for (const id of characteristicExercises) {
+  assert.ok(groups[1].activities.some(a => a.question.id === id));
+  for (const {question} of groups[0].activities) assert.ok(!questionPager(question,groups).includes('#/play/'+id+'"'));
+}
 for (const sheet of sheets) for (const part of sheet.parts) {
   assert.ok(groups.find(g => 'les' + g.n === part.stage)?.activities.some(({question}) =>
     question.sheet === sheet.id && question.part === part.id), sheet.id + '/' + part.id);

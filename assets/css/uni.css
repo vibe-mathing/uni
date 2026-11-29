@@ -464,6 +464,7 @@ details.outline div { margin-top: 6px; white-space: pre-line; }
 }
 .crumbs { color: var(--muted); font-size: .92rem; margin-bottom: 8px; }
 .pager { display: flex; justify-content: space-between; gap: 10px; margin: 26px 0 10px; flex-wrap: wrap; }
+.question-pager { justify-content: flex-start; gap: .45rem 1.3rem; margin: .6rem 0; }
 
 /* ---------- the proof game ---------- */
 .mathx { font-family: var(--font-math); font-size: 1.05em; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }

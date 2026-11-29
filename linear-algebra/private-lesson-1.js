@@ -202,12 +202,12 @@ export const paragraphs = [
   },
   {
     id: 'unique-zero', title: words('האם יכולים להיות שני איברים ניטרליים לחיבור?', 'Could addition have two identities?'),
-    body: words('נניח שגם e וגם f ניטרליים לחיבור. נחשב את הסכום שלהם בשתי דרכים. מפני ש־f ניטרלי, הסכום שווה ל־e. אם נחליף את סדר המחוברים ונשתמש בכך ש־e ניטרלי, אותו סכום שווה ל־f. קיבלנו ששני השמות מציינים אותו איבר.',
-      'Suppose both e and f are additive identities. Compute their sum in two ways. Since f is an identity, the sum is e. Swap the addends and use the fact that e is an identity, and the same sum is f. The two names therefore refer to one element.'),
-    formula: 'e = e + f = f + e = f',
+    body: words('נניח שגם 0_F וגם 0_F′ ניטרליים לחיבור. נחשב את הסכום שלהם בשתי דרכים. מפני ש־0_F′ ניטרלי, הסכום שווה ל־0_F. אם נחליף את סדר המחוברים ונשתמש בכך ש־0_F ניטרלי, אותו סכום שווה ל־0_F′. קיבלנו ששני השמות מציינים אותו איבר.',
+      'Suppose both 0_F and 0_F′ are additive identities. Compute their sum in two ways. Since 0_F′ is an identity, the sum is 0_F. Swap the addends and use the fact that 0_F is an identity, and the same sum is 0_F′. The two names therefore refer to one element.'),
+    formula: '0_F = 0_F + 0_F′ = 0_F′ + 0_F = 0_F′',
     quiz: question(words('איזה חוק מצדיק את השוויון האמצעי בשרשרת?', 'Which law justifies the middle equality in the chain?'),
       [words('חוק הפילוג', 'Distributivity'), words('חילוף בחיבור', 'Commutativity of addition'), words('קיבוץ בחיבור', 'Associativity of addition')], 1,
-      words('עקבו אחרי המקומות של e ושל f.', 'Track the positions of e and f.'),
+      words('עקבו אחרי המקומות של 0_F ושל 0_F′.', 'Track the positions of 0_F and 0_F′.'),
       words('מחליפים את הסדר של שני מחוברים בעזרת אקסיומה 1.', 'Axiom 1 lets us exchange the two addends.')),
   },
   {

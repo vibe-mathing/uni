@@ -11,8 +11,8 @@ const guided = (he,en,answer,formula,reasonHe,reasonEn) => ({
 export const divisionProof = {
   id:'les2-division-uniqueness',lesson:2,concept:'div_rem_unique',readingProof:true,
   title:w('הוכיחו את יחידות המנה והשארית','Prove uniqueness of the quotient and remainder'),
-  context:w('יהיו m,n טבעיים. נניח ששני זוגות של שלמים אי־שליליים, (q,r) ו־(q′,r′), מקיימים את תנאי החילוק. נוכיח שהמנות שוות ושהשאריות שוות.',
-    'Let m,n be positive integers. Suppose two pairs of nonnegative integers, (q,r) and (q′,r′), satisfy the division conditions. Prove equality of both the quotients and the remainders.'),
+  context:w('צריך להוכיח שאם (q,r) ו-(q′,r′) הם שני זוגות המקיימים את תנאי הטענה לאותם m,n, אז q = q′ וגם r = r′. יהיו אפוא q,r,q′,r′ שלמים אי-שליליים המקיימים את השוויון ואת חסמי השאריות שלהלן.',
+    'We must show that if (q,r) and (q′,r′) satisfy the conditions for the same m,n, then q = q′ and r = r′. Take nonnegative integers q,r,q′,r′ satisfying the equality and bounds below.'),
   formula:'m = qn+r = q′n+r′,   0 ≤ r,r′ < n',
   steps:[
     guided('במקרה q = q′, איזה גודל נחסר משני האגפים כדי לקבל r = r′? כתבו ביטוי במשתנים q,n.',

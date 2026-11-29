@@ -10,7 +10,7 @@ import { blankRow, citationTokens, insertIntermediateRows, deleteRow, undoDeleti
 import { store, rowsKey, solvedKey, modelLoadedKey, proofProgress } from './proof-progress.js';
 import { MATRIX_PROOFS } from './matrix-proofs.js';
 import { QUESTIONS, LEVELS, modeOf, EASE_ON } from './questions.js';
-import { L, esc, md, lang } from '../../assets/js/shell.js';
+import { L, esc, md, lang, mathText } from '../../assets/js/shell.js';
 
 const T = {
   play: { he: 'תרגול באלגברה לינארית', en: 'Linear algebra practice' },
@@ -133,21 +133,24 @@ const EASE_KEY = 'uni.la.ease';
 
 export const gameForPart = (sheet, part) => QUESTIONS.find((q) => q.sheet === sheet && q.part === part);
 
-const mathSpan = (claim) => claim.k === 'false' ? esc(L(T.contradiction))
-  : `<span class="mathx" dir="ltr">${esc(show(claim))}</span>`;
+// The two proposed identities are independent variables until the proof identifies them.
+const identityNames = (text,q) => q.identityCandidates ? text.replace(/\b[ef]\b/g, name => name === 'e' ? '0_F' : '0_F′') : text;
+const studentClaim = (text,q) => q.identityCandidates ? text.replace(/0_(?:F|\{F\})(['′’]?)/g, (_,prime) => prime ? 'f' : 'e') : text;
+const mathSpan = (claim,q) => claim.k === 'false' ? esc(L(T.contradiction))
+  : `<span class="mathx" dir="ltr">${mathText(identityNames(show(claim),q))}</span>`;
 // The names of a row's reasons: 'ax9,ax3,ax3' → "Distributivity (9) + Additive identity (3) + …".
 const reasonText = (rid) => rid.split(',').filter(Boolean).map((x) => (lang() === 'he' ? REASON[x].he : REASON[x].en)).join(' + ');
 export function proofModel(q) {
-  const main = `<ol class="model">${q.model.map(([c, r, cited]) => `<li>${mathSpan(parseClaim(c))} — ${esc(reasonText(r))}${cited.length ? ` (${cited.join(', ')})` : ''}</li>`).join('')}</ol>`;
+  const main = `<ol class="model">${q.model.map(([c, r, cited]) => `<li>${mathSpan(parseClaim(c),q)} — ${esc(reasonText(r))}${cited.length ? ` (${cited.join(', ')})` : ''}</li>`).join('')}</ol>`;
   if (!q.alternative) return main;
   const {title,note,rows} = q.alternative;
   return main + `<details class="outline"><summary>${md(L(title))}</summary><p>${md(L(note))}</p>
     <div class="tutor-table-scroll"><table><thead><tr><th scope="col">#</th><th scope="col">${esc(L(T.claim))}</th>
     <th scope="col">${esc(L(T.reason))}</th><th scope="col">${esc(L(T.rows))}</th></tr></thead>
-    <tbody>${rows.map(([c,r,cited],i) => `<tr><th scope="row">${i+1}</th><td>${mathSpan(parseClaim(c))}</td><td>${esc(reasonText(r))}</td><td>${cited.join(', ')}</td></tr>`).join('')}</tbody></table></div></details>`;
+    <tbody>${rows.map(([c,r,cited],i) => `<tr><th scope="row">${i+1}</th><td>${mathSpan(parseClaim(c),q)}</td><td>${esc(reasonText(r))}</td><td>${cited.join(', ')}</td></tr>`).join('')}</tbody></table></div></details>`;
 }
 // A given or the goal, as a button that types it into the row being edited.
-const insBtn = (claim) => `<button type="button" class="g-ins" data-ins="${esc(claim.k === 'false' ? L(T.contradiction) : show(claim))}">${mathSpan(claim)}</button>`;
+const insBtn = (claim,q) => `<button type="button" class="g-ins" data-ins="${esc(claim.k === 'false' ? L(T.contradiction) : identityNames(show(claim),q))}">${mathSpan(claim,q)}</button>`;
 
 // The symbol bar under the table: [label, text inserted, title].
 const KEYS = [
@@ -216,7 +219,7 @@ export function proofCard(q) {
   return `<a class="card" href="#/play/${esc(q.id)}${inProgress ? '?resume=1' : ''}">
     <span class="num">${number} · ${esc(L(q.source))}</span>
     <h3>${esc(L(q.title))}</h3>
-    <p>${goal ? mathSpan(goal) : ''}</p>
+    <p>${goal ? mathSpan(goal,q) : ''}</p>
     <div class="meta"><span class="badge">${esc(L(T.levelShort))} ${q.level}</span>${q.zmod ? ` <span class="badge">ℤ${sub(q.zmod)}</span>` : ''} <span class="badge">${q.model.length} ${esc(L(T.rowsN))}</span>
       ${inProgress ? `<span class="badge stage">${esc(L(T.inProgress))}</span>` : ''}
       ${solved ? `<span class="badge k-example">✓ ${esc(L(T.solvedBadge))}</span>` : ''}
@@ -237,18 +240,18 @@ export function viewPlay(id, sequence) {
   return `<div id="play-root">
   <section class="hero" style="padding-bottom:6px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · <a href="#/play">${esc(L(T.play))}</a> · ${esc(L(q.source))}</p>
-    <h1 style="font-size:clamp(1.7rem,4vw,2.4rem)">${sequence ? sequence.position + ' · ' : (i + 1) + '. '}${esc(L(q.title))}</h1>
+    <h1 style="font-size:clamp(1.7rem,4vw,2.4rem)">${sequence?.position ? sequence.position + ' · ' : (i + 1) + '. '}${esc(L(q.title))}</h1>
     <p class="count" style="margin:8px 0 0"><b>${esc(L(LEVELS[q.level]))}</b> · ${esc(L(T.levelText[q.level]))}</p>
     <p class="lede">${md(L(q.text))}</p>
     ${q.unlocks && REASON[q.unlocks] ? `<p class="count" style="margin:6px 0 0">${esc(L(T.unlocksNote)(lang() === 'he' ? REASON[q.unlocks].he : REASON[q.unlocks].en))}</p>` : ''}
   </div></section>
   <section class="section" style="padding-top:4px"><div class="wrap">
     <div class="task">
-      <div><b>${esc(L(T.given))}</b> ${givens.length ? givens.map(insBtn).join(' , ') : `<span class="count">${esc(L(T.nothingGiven))}</span>`}</div>
+      <div><b>${esc(L(T.given))}</b> ${givens.length ? givens.map(claim => insBtn(claim,q)).join(' , ') : `<span class="count">${esc(L(T.nothingGiven))}</span>`}</div>
       ${q.assume && goal.k === 'false' ? `<div><b>${esc(L(T.prove))}</b> ${esc(L(q.title))}</div>
         <div><b>${esc(L(T.assumption))}</b> ${md(L(T.assumeField)(`ℤ${sub(q.zmod)}`))}</div>
-        <div><b>${esc(L(T.finalRow))}</b> ${insBtn(goal)} · ${esc(L(T.citeConflict))}</div>`
-        : `<div><b>${esc(L(T.prove))}</b> ${insBtn(goal)}</div>`}
+        <div><b>${esc(L(T.finalRow))}</b> ${insBtn(goal,q)} · ${esc(L(T.citeConflict))}</div>`
+        : `<div><b>${esc(L(T.prove))}</b> ${insBtn(goal,q)}</div>`}
       <p class="count" style="margin:6px 0 0">${esc(L(goal.k === 'false' ? T.tapContradiction : T.tapToInsert))}</p>
     </div>
     ${q.note ? `<aside class="note"><strong>${esc(L({he:'הערה', en:'Note'}))}</strong>
@@ -292,10 +295,6 @@ export function viewPlay(id, sequence) {
       ${proofModel(q)}
       <button type="button" class="btn-ghost" data-act="model">${esc(L(T.loadModel))}</button>
     </details>
-    ${sequence?.pager || `<div class="pager">
-      <a href="#/play">${esc(L(T.back))}</a>
-      ${QUESTIONS[i + 1] ? `<a href="#/play/${QUESTIONS[i + 1].id}">${esc(L(T.next))} ←</a>` : '<span></span>'}
-    </div>`}
   </div></section></div>`;
 }
 
@@ -308,6 +307,7 @@ export function bindPlay(root, id, catalog = []) {
   const saved = store.get(rowsKey(id), null);
   let rows = savedRows(saved);
   if (!rows.length) rows = [blankRow()];
+  if (q.identityCandidates) rows.forEach(r => { r.claim = identityNames(r.claim || '',q); });
   let deletions = saved?.deletions || [];
   let checkedRows = [];
   // A model practice table lives only in memory. Returning or reloading restores the student's rows.
@@ -419,8 +419,8 @@ export function bindPlay(root, id, catalog = []) {
       let claim = null;
       if (r.claim.trim()) {
         try {
-          claim = parseClaim(r.claim);
-          preview.textContent = claim.k === 'false' ? L(T.contradiction) : show(claim);
+          claim = parseClaim(studentClaim(r.claim,q));
+          preview.innerHTML = claim.k === 'false' ? esc(L(T.contradiction)) : mathText(identityNames(show(claim),q));
           preview.classList.remove('err');
         } catch (e) {
           preview.textContent = '';
@@ -552,7 +552,7 @@ export function bindPlay(root, id, catalog = []) {
   }
 
   function lookUp(i, enter = false) {
-    const r = rows[i], claim = tryParse(r.claim);
+    const r = rows[i], claim = tryParse(studentClaim(r.claim,q));
     if (!claim || q.level < 2 || !ease.autoAxiom) return;
     const tokens = citationTokens(r.cited);
     const explicit = r.autoCited ? [] : tokens.map(Number);
@@ -573,7 +573,7 @@ export function bindPlay(root, id, catalog = []) {
           en:`Found ${plan.length} steps. Press Enter to show them in the table. ${names}`});
         return;
       }
-      const newRow = step => ({claim:step.claim, reason:step.reason, cited:step.cited.join(', '), byEnter:true, autoCited:true});
+      const newRow = step => ({claim:identityNames(step.claim,q), reason:step.reason, cited:step.cited.join(', '), byEnter:true, autoCited:true});
       const middle = plan.slice(0,-1).map(newRow);
       if (middle.length) insertIntermediateRows(rows, deletions, i, middle);
       const last = plan.at(-1);
@@ -731,7 +731,7 @@ export function bindPlay(root, id, catalog = []) {
         draftFocusIndex = editing?.isConnected ? Number(editing.closest('.g-row').dataset.i) : rows.length - 1;
       }
       store.set(modelLoadedKey(id), true);
-      rows = q.model.map(([c, r, cited]) => ({ claim: show(parseClaim(c)), reason: r, cited: cited.join(', ') }));
+      rows = q.model.map(([c, r, cited]) => ({ claim: identityNames(show(parseClaim(c)),q), reason: r, cited: cited.join(', ') }));
       deletions = [];
       modelNotice.hidden = false;
       drawRows();

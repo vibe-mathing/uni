@@ -30,6 +30,7 @@ export const earlyContent = Object.fromEntries(earlyTexts.map((catalog,i) => [i+
 }]));
 
 // Lecture exercises can recur in the closing list. Each link opens the same student draft.
+export const characteristicExercises = ['char2-double','char2-neg','char2-square','char3-cube','char-prime-6','tut1-11','tut1-12'];
 const links = {
   'exercise/zmod2_fieldAxioms':['les1-residue-fields'], 'exercise 1/zmod2_fieldAxioms':['les1-residue-fields'],
   'case 2 (exercise)/FieldAxioms.mul_zero':['zero-right-factor','right-zero'], 'exercise 2/FieldAxioms.mul_zero':['zero-right-factor','right-zero'],

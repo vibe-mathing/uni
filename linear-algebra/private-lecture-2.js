@@ -3,6 +3,8 @@ import { words as w } from './game/workbook-items.js';
 import { lesson2Text as catalog } from './lesson-2-text.js';
 import { divisionProof, fermatProof } from './private-proofs-2.js';
 
+import { characteristicExercises } from './early-lessons.js';
+
 const page = (id, he, en, body, extra = {}) => ({id, title:w(he,en), body:typeof body === 'string' ? catalog[body] : body, ...extra});
 const line = (formula,he,en) => [formula,w(he,en)];
 const quiz = (he,en,choices,correct,hint,explanation) => ({prompt:w(he,en), choices,correct,hint,explanation});
@@ -10,7 +12,7 @@ const quiz = (he,en,choices,correct,hint,explanation) => ({prompt:w(he,en), choi
 export const sections = [
   {title:w('מחלקים ומספרים ראשוניים','Divisors and primes'), pages:[
     page('divisibility','הגדרה · מחלק','Definition · Divisor','def/Divides',{ref:'2.1',formula:'n ∣ m ⇔ m = q · n,   q ∈ ℕ',
-      quiz:quiz('איזה מספר מעיד ש־4 מחלק את 12?','Which witness shows that 4 divides 12?',['q = 4','q = 3','q = 12'],1,w('השלימו את השוויון 12 = q·4.','Complete 12 = q·4.'),w('12 = 3·4, ולכן 3 הוא העד המבוקש.','Since 12 = 3·4, the witness is 3.'))}),
+      quiz:quiz('מהי המנה q של 12 בחלוקה ב־4?','What is the quotient q when 12 is divided by 4?',['q = 4','q = 3','q = 12'],1,w('השלימו את השוויון 12 = q·4.','Complete 12 = q·4.'),w('12 = 3·4, ולכן המנה היא 3.','Since 12 = 3·4, the quotient is 3.'))}),
     page('divisor-examples','דוגמה ודוגמה נגדית','An example and a counterexample',w('2 מחלק את 6 כי 6 = 3·2. לעומת זאת, לכל q טבעי מתקיים 8q ≥ 8 > 7. שום כפולה חיובית של 8 אינה 7.','Two divides six since 6 = 3·2. Every positive multiple of eight is at least eight, so none equals seven.'),{formula:['2 ∣ 6','8 ∤ 7']}),
     page('primes','הגדרה · מספר ראשוני','Definition · Prime number','def/IsPrime',{ref:'2.2',
       note:catalog['def (מפורש)/isPrime_iff_explicit'],quiz:quiz('לאיזה מספר יש בדיוק שני מחלקים חיוביים שונים?','Which number has exactly two distinct positive divisors?',['1','9','11'],2,w('בדקו גם את 1 וגם את המספר עצמו.','Count both 1 and the number itself.'),w('המחלקים של 11 הם 1 ו־11. ל־1 מחלק יחיד, ול־9 גם המחלק 3.','The divisors of 11 are 1 and 11. One has only one divisor, and nine also has 3.'))}),
@@ -19,21 +21,28 @@ export const sections = [
       quiz:quiz('איזו רשימה היא הפירוק לראשוניים של 18?','Which list gives the prime factorization of 18?',['2 · 9','2 · 3 · 3','3 · 6'],1,w('כל גורם ברשימה צריך להיות ראשוני.','Every factor must be prime.'),w('18 = 2·3·3. כל פירוק לראשוניים כולל פעם אחת את 2 ופעמיים את 3.','The factorization contains one 2 and two 3s.'))}),
   ]},
   {title:w('חילוק עם שארית','Division with remainder'), pages:[
-    page('division-theorem','טענה · חילוק עם שארית','Claim · Division with remainder',w('יהיו m,n טבעיים חיוביים. יש דרך יחידה לכתוב את m ככפולה של n ועוד שארית בתחום המותר. שני המספרים q,r הם שלמים אי־שליליים. תחילה נוכיח שהזוג קיים ואחר כך שהוא יחיד.','Given positive integers m,n, there is a unique way to write m as a multiple of n plus a remainder in the allowed range. Both q and r are nonnegative integers. We prove existence and then uniqueness.'),{ref:'2.4',formula:'m = qn + r,   q ≥ 0,   0 ≤ r < n'}),
+    page('division-theorem','טענה · חילוק עם שארית','Claim · Division with remainder','claim/IsDivRem',{ref:'2.4',formula:'∀ m,n ∈ ℕ   ∃! (q,r) ∈ ℤ² :   q ≥ 0,   0 ≤ r < n,   m = q·n + r'}),
     page('quotient','הגדרה · מנה ושארית','Definition · Quotient and remainder','def/m / n',{ref:'2.5',
+      formula:['14 = 3·4 + 2', '0 ≤ 2 < 4'],
+      note:w('לדוגמה, בחלוקה של 14 ב-4 הכפולה הגדולה ביותר של 4 שאינה עולה על 14 היא 12. מכיוון ש-12 = 3·4 ונשארו 2, המנה היא 3 והשארית היא 2.','For example, when dividing 14 by 4, the greatest multiple of 4 at most 14 is 12. Since 12 = 3·4 and 2 remains, the quotient is 3 and the remainder is 2.'),
       quiz:quiz('מהן המנה והשארית של 17 בחלוקה ב־5?','What are the quotient and remainder of 17 divided by 5?',['(q,r) = (2,7)','(q,r) = (3,2)','(q,r) = (4,−3)'],1,w('בדקו גם את השוויון וגם את שני החסמים על r.','Check the equation and both bounds on r.'),w('17 = 3·5 + 2, והשארית 2 נמצאת בין 0 ל־4.','17 = 3·5 + 2, with 2 between 0 and 4.'))}),
     page('division-table','ארבע חלוקות עם שארית','Four divisions with remainder','examples/div_rem_examples',{tables:['divisionExamples'],note:catalog['note/isDivRem_of_lt']}),
-    page('division-maximum','הוכחת הקיום · בחירת המנה','Existence · Choosing the quotient',w('נאסוף את כל השלמים האי־שליליים t שהכפולה tn שלהם אינה עוברת את m. נראה שמותר לקחת את הגדול שבהם.','Collect the nonnegative integers t whose multiple tn stays at or below m. We need to know that this set has a largest member.'),{
+    page('division-maximum','הוכחת הקיום · בחירת המנה','Existence · Choosing the quotient',w('צריך להוכיח קיום ויחידות. יהיו m,n ∈ ℕ קבועים. לקיום, עלינו למצוא q,r ∈ ℤ כך שיתקיימו q ≥ 0, ‏0 ≤ r < n ו-m = q·n + r. ליחידות, עלינו להראות שכל שני זוגות המקיימים תנאים אלה שווים רכיב-רכיב. נתחיל בקיום ונגדיר את הקבוצה A שלהלן.','We must prove existence and uniqueness. Fix positive integers m,n. For existence, we must find integers q,r with q ≥ 0, 0 ≤ r < n, and m = q·n + r. For uniqueness, we must prove that any two such pairs agree in both coordinates. For existence, define the set A below.'),{
       formula:'A = {t ∈ ℤ | t ≥ 0, tn ≤ m}',derivation:[
         line('0 ∈ A','כי 0·n = 0 ≤ m, ולכן הקבוצה אינה ריקה.','Since 0·n = 0 ≤ m, the set is nonempty.'),
-        line('t ≥ m+1 ⇒ tn ≥ (m+1)n ≥ m+1 > m','המחלק מקיים n ≥ 1. מכאן ש־A מוכלת בקבוצה הסופית {0,1,…,m}.','The divisor satisfies n ≥ 1. Thus A lies in the finite set {0,1,…,m}.'),
-        line('q = max A,   r = m − qn','לקבוצה סופית ולא ריקה יש מקסימום. הסופיות חשובה, כי לקבוצה אינסופית של שלמים לא בהכרח יש מקסימום.','A finite nonempty set has a maximum. An infinite set of integers need not have one.'),
+        line('t ≥ m+1 ⇒ tn ≥ (m+1)n ≥ m+1 > m','לכל t ∈ ℤ המקיים t ≥ m+1, מכיוון ש-n ≥ 1 מתקבל tn > m ולכן t ∉ A. מכאן A ⊆ {0,1,…,m}, ולכן A סופית.','The divisor satisfies n ≥ 1. Thus A lies in the finite set {0,1,…,m}.'),
+        line('q = max A,   r = m − qn','לקבוצה סופית ולא ריקה של שלמים יש מקסימום. נגדיר q = max A ונציב r = m − qn. מכיוון ש-q ∈ A מתקיים q ∈ ℤ וגם q ≥ 0.','A nonempty finite set of integers has a maximum. Set q = max A and r = m − qn. Since q ∈ A, q is a nonnegative integer.'),
       ]}),
     page('remainder-bound','הוכחת הקיום · החסם על השארית','Existence · Bounding the remainder',w('המספר r שלם כי הוא הפרש של שלמים. מכיוון ש־q שייך ל־A נקבל qn ≤ m, ולכן r ≥ 0. מהגדרתו מתקיים m = qn + r. נשאר להראות שהשארית קטנה מהמחלק.','The difference r is an integer. Since q belongs to A, qn ≤ m, so r ≥ 0. Its definition gives m = qn + r. It remains to prove the strict upper bound.'),{
       quiz:quiz('אם r ≥ n, איזה איבר נוסף היה חייב להשתייך ל־A?','If r ≥ n, which further element must belong to A?',['q−1','q+n','q+1'],2,w('בדקו אם אפשר להכניס עוד כפולה אחת של n.','See whether one more multiple of n fits.'),w('אז m = qn+r ≥ qn+n = (q+1)n. לכן q+1 ∈ A בסתירה למקסימליות של q. מכאן r < n.','Then m ≥ qn+n = (q+1)n, putting q+1 in A despite the maximality of q. Hence r < n.')),
-      solution:[line('r ≥ n ⇒ m ≥ (q+1)n ⇒ q+1 ∈ A','הסתירה לבחירת q מוכיחה את החסם ומשלימה את הוכחת הקיום.','This contradicts the choice of q and completes the existence proof.')] }),
+      derivation:[line('r ≥ n ⇒ (q+1)n = qn+n ≤ qn+r = m','נניח בשלילה ש-r ≥ n. מאחר ש-q+1 שלם אי-שלילי, האי-שוויון מראה כי q+1 ∈ A.','Suppose r ≥ n. The displayed inequality and the fact that q+1 is a nonnegative integer imply q+1 ∈ A.'),
+        line('q+1 ∈ A ⇒ q+1 ≤ max A = q','זו סתירה, כי q+1 > q. לכן r < n. הזוג שבנינו מקיים את כל התנאים, ובכך הוכחנו קיום.','This contradicts q+1 > q. Hence r < n. The constructed pair satisfies all the conditions, proving existence.')] }),
     page('division-number-line','הכפולות שאינן עוברות את m','Multiples that fit','example/divSet_seven_three',{figure:'divisionLine',formula:['m = 7:   2·3 = 6 ≤ 7 < 9,   r = 1','m = 13:   4·3 = 12 ≤ 13 < 15,   r = 1']}),
-    page('division-unique','הוכחת היחידות','Proof of uniqueness',divisionProof.context,{formula:divisionProof.formula,guided:divisionProof.id,activities:['ex2-4a','ex2-4b']}),
+    page('division-unique','הוכחת היחידות','Proof of uniqueness',divisionProof.context,{formula:divisionProof.formula,guided:divisionProof.id,
+      solution:[line('qn+r = q′n+r′ ⇒ (q−q′)n = r′−r','שני הביטויים שווים ל-m. מחסרים q′n+r משני האגפים.','Both expressions equal m. Subtract q′n+r from each side.'),
+        line('q > q′ ⇒ q−q′ ≥ 1 ⇒ (q−q′)n ≥ n','אם q ≠ q′, אפשר להחליף את שמות הזוגות ולהניח q > q′. המנות שלמות ומתקיים n > 0.','If q ≠ q′, interchange the pairs to assume q > q′. The quotients are integers and n > 0.'),
+        line('r′−r ≤ r′ < n','מתקיים r ≥ 0, ולכן הפרש השאריות קטן מ-n. זו סתירה לשוויון הראשון ולחסם שהוכחנו על אגפו השמאלי. לכן q = q′.','Since r ≥ 0, the difference of the remainders is less than n. This contradicts the first equality and the lower bound on its left side. Thus q = q′.'),
+        line('qn+r = qn+r′ ⇒ r = r′ ⇒ (q,r) = (q′,r′)','נציב את שוויון המנות ונחסר qn. קיבלנו שוויון של שני הרכיבים, וזה מוכיח יחידות.','Substitute the equal quotients and subtract qn. Both coordinates agree, which proves uniqueness.')],activities:['ex2-4a','ex2-4b']}),
   ]},
   {title:w('מערכות השאריות ℤₙ','The residue systems ℤₙ'),pages:[
     page('residues','קבוצת השאריות','The set of residues',w('לכל n טבעי חיובי, כל שארית בחלוקה ב־n שייכת ל־{0,1,…,n−1}. כל מספר בקבוצה הזאת יכול לשמש כשארית. נסמן את הקבוצה ב־ℤₙ.','For every positive integer n, division by n gives a remainder in {0,1,…,n−1}. Each number in that set occurs as a remainder. Write ℤₙ for the set.'),{formula:'ℤₙ = {0,1,…,n−1}',quiz:quiz('כמה איברים יש ב־ℤ₅?','How many elements does ℤ₅ have?',['4','5','6'],1,w('ספרו גם את 0.','Include zero.'),w('האיברים הם 0,1,2,3,4.','The elements are 0,1,2,3,4.'))}),
@@ -102,7 +111,7 @@ export const sections = [
       line('= 0ꜰ','הגדרת הנגדי. מצאנו k חיובי, ולכן לקבוצת המספרים החיוביים המאפסים את הסכום יש איבר קטן ביותר.','Additive inverse. We have found a positive k, so the nonempty set of positive counts giving zero has a least element.'),
     ]}),
     page('finite-prime','מסקנה · המציין של שדה סופי ראשוני','Corollary · A finite field has prime characteristic','corollary/fieldChar_prime_of_finite',{ref:'2.18'}),
-    page('size-and-characteristic','מציין השדה ומספר איבריו','Characteristic and field size',w('בשדה בן ארבעת האיברים {0,1,a,b} מהתרגול, מתקיים 1+1 = 0. לכן מציינו 2 אף שיש בו ארבעה איברים. כמו כן, מהמשפט נובע שכל שדה ממציין 0 הוא אינסופי, למשל ℚ, ℝ ו־ℂ.','In the four-element field {0,1,a,b} from the tutorial, 1+1 = 0, so the characteristic is two although its size is four. The finite-field theorem also shows that every field of characteristic zero is infinite, including ℚ, ℝ and ℂ.'),{activities:['char2-double','char2-neg','char-prime-6']}),
+    page('size-and-characteristic','מציין השדה ומספר איבריו','Characteristic and field size',w('בשדה בן ארבעת האיברים {0,1,a,b} מהתרגול, מתקיים 1+1 = 0. לכן מציינו 2 אף שיש בו ארבעה איברים. כמו כן, מהמשפט נובע שכל שדה ממציין 0 הוא אינסופי, למשל ℚ, ℝ ו־ℂ.','In the four-element field {0,1,a,b} from the tutorial, 1+1 = 0, so the characteristic is two although its size is four. The finite-field theorem also shows that every field of characteristic zero is infinite, including ℚ, ℝ and ℂ.'),{activities:characteristicExercises}),
   ]},
   {title:w('לסיכום','Review'),pages:[
     page('division-review','מחילוק ועד חשבון שאריות','From division to residue arithmetic',w('מחלק נותן פירוק m = qn, וראשוני גדול מ־1 אינו מתפרק לשני גורמים גדולים מ־1. בחילוק עם שארית דורשים m = qn+r ו־0 ≤ r < n. התנאים קובעים את q,r ביחידות. ב־ℤₙ מחשבים סכום או מכפלה ולוקחים שארית. הנגדי של נציג שאינו אפס הוא n−a.','Divisibility gives m = qn, and a prime greater than one has no factorization into two factors greater than one. In division with remainder, m = qn+r and 0 ≤ r < n determine q,r uniquely. In ℤₙ reduce the ordinary sum or product. The negative of a nonzero representative is n−a.')),

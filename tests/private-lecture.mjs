@@ -96,7 +96,7 @@ for (const language of ['he','en']) {
     for (const p of section.pages) {
       const block = root.innerHTML.split('data-paragraph="'+p.id+'"')[1].split('</section>')[0];
       assert.deepEqual([...block.matchAll(/href="#\/play\/([^?"]+)\?tutor=([^"]+)"/g)].map(m => [m[1],m[2]]),
-        p.id === end ? ids.map(id => [id,end]) : [], p.id);
+        p.inlineProof ? [[p.inlineProof,p.id]] : p.id === end ? ids.map(id => [id,end]) : [], p.id);
     }
     ids.forEach((id,i) => {
       assert.ok(privateLessonReturn(end,id).includes('&amp;exercise='+id));
@@ -125,7 +125,7 @@ for (let i = 0; i < closingIds.length; i++) {
   const sequence = exerciseSequence(closingIds[i],'exercise-complex');
   assert.equal(sequence.position,'Review exercise '+(i+1)+' of 4');
   assert.equal(sequence.nextUrl,i === 3 ? '#/private-lesson/2' : closingUrl(closingIds[i+1]));
-  assert.ok(sequence.pager.includes('href="#/private-lesson/1?step=exercise-complex&amp;exercise='+closingIds[i]+'"'));
+  assert.equal(sequence.backUrl,'#/private-lesson/1?step=exercise-complex&exercise='+closingIds[i]);
 }
 assert.equal(nextLessonUrl('les1-residue-fields','exercise-fields'),closingUrl('z12-not-field'));
 assert.equal(nextLessonUrl('cancel-add','axiom-table'),'#/play/neg-neg?tutor=axiom-table');

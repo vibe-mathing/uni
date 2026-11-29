@@ -5,7 +5,7 @@ import { installReturnNavigation, showReturnLink, restoreClickedLink } from '../
 import { viewContinueProofs, viewPlay, bindPlay, gameForPart, sheetProofLink } from './game/play.js';
 import { MATRIX_PROOFS, matrixProofsInLesson } from './game/matrix-proofs.js';
 import { matrixProofPage, matrixProofCard, bindMatrixProof, tableLabel } from './game/matrix-proof-view.js';
-import { practiceIndex } from './game/practice-index.js';
+import { practiceIndex, practiceGroups, questionPager } from './game/practice-index.js';
 import { QUESTIONS, practiceForItem } from './game/questions.js';
 import { groupLesson3 } from './lesson-3-sections.js';
 import { earlyContent, earlyLinks } from './early-lessons.js';
@@ -112,6 +112,7 @@ const stageName = (s) => (s === 'later' ? L(T.later) : `${L(T.lesson)} ${s.repla
 
 let data = null;
 let calculations = [];
+let practiceByLesson = [];
 let reasonIds = new Set();
 const ui = { lessonFilter: 'all' };
 
@@ -128,6 +129,7 @@ async function load() {
       : {he:'שיעור ' + q.lesson, en:'Lesson ' + q.lesson};
     return {...q, title:q.title || part.title, source:q.source || source, concept: q.concept || lesson4SheetConcepts[q.id] || productConcepts[q.id]};
   }).sort((a,b) => a.lesson - b.lesson || order(a) - order(b));
+  practiceByLesson = practiceGroups(lessons,sheets,calculations);
   reasonIds = new Set(reasons.map((r) => r.id));
 }
 
@@ -227,7 +229,7 @@ function conceptPractice(n, item, key) {
   if (!proofs.length && !drills.length && !tables.length) return '';
   return `<div class="concept-practice"><span>${esc(L(T.conceptPractice))}</span>
     ${proofs.map((q) => `<a href="#/play/${esc(q.id)}">${esc(L(q.title))}</a>`).join(' ')}
-    ${drills.map(workbookLink).join(' ')}
+    ${drills.map(q => workbookLink(q)).join(' ')}
     ${tables.map(q => sheetProofLink(q, tableLabel())).join(' ')}
   </div>`;
 }
@@ -293,7 +295,7 @@ function viewLesson(n, sectionId) {
     ${sections.length ? `${lessonNavigation(n, sections, selected, l.items.length)}
       <h2 id="lesson-topic" tabindex="-1">${esc(L(selected ? selected.title : T.fullList))}</h2>` : ''}
     ${n === 3 && (!selected || ['row-operations', 'gaussian-elimination', 'solution-set'].includes(selected.id)) ? eliminations.map(eliminationLink).join(' ') : ''}
-    ${drills.length ? `<div class="chips"><span>${esc(L(T.conceptPractice))}</span>${drills.map(workbookLink).join(' ')}</div>` : ''}
+    ${drills.length ? `<div class="chips"><span>${esc(L(T.conceptPractice))}</span>${drills.map(q => workbookLink(q)).join(' ')}</div>` : ''}
     ${selected?.id === 'tutorial' ? '' : `<div class="chips" role="group" aria-label="${esc(L(T.itemType))}">${FILTERS.map((x) => `<button type="button" class="chip" data-filter="${x.id}" aria-pressed="${x.id === f.id}">${esc(L(x.label))}</button>`).join('')}</div>`}
     ${lang() === 'en' && !content ? `<p class="count">${esc(T.wordingNote.en)}</p>` : ''}
     ${items.length || selected?.id === 'tutorial' ? '' : `<p class="count">${esc(L(T.noLessonItems))}</p>`}
@@ -317,7 +319,7 @@ function viewLesson(n, sectionId) {
     ${tutorial && (!selected || selected.id === 'tutorial') ? `<section class="tutorial-practice">
       ${!selected ? `<h2>${esc(L(tutorialTitle))}</h2>` : ''}
       ${tutorial.notes.map(note => `<p>${m(L(note))}</p>`).join('')}
-      <ol>${calculations.filter(q => q.tutorial === n).map(q => `<li>${workbookLink(q)}</li>`).join('')}</ol>
+      <ol>${calculations.filter(q => q.tutorial === n).sort((a,b) => a.part-b.part).map(q => `<li>${q.lesson > n ? workbookLink(q,'#/private-lesson/2?step=characteristic')+' · '+L({he:'לאחר הגדרת המציין בשיעור 2',en:'After field characteristic in Lesson 2'}) : workbookLink(q)}</li>`).join('')}</ol>
     </section>` : ''}
   </div></section>
   <section class="section"><div class="wrap">
@@ -471,6 +473,11 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
     else if (seg[1]) html = viewPlay(seg[1],sequence) || viewNotFound();
     else html = practiceIndex(data.lessons, data.sheets, calculations, params.get('lesson'));
     html += relatedWorksheetPractice(table || calculation || elimination);
+    const question = calculation || elimination || table || QUESTIONS.find(q => q.id === seg[1]);
+    if (question) {
+      const nav = questionPager(question,practiceByLesson,sequence);
+      html = '<div class="wrap">'+nav+'</div>' + html + '<div class="wrap">'+nav+'</div>';
+    }
     if (params.has('tutor')) tutorReturn = privateLessonReturn(params.get('tutor'), seg[1], lectureNumber);
   }
   else html = viewNotFound();

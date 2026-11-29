@@ -24,7 +24,10 @@ export function toggleTheme() {
 }
 
 /** Pick the current language from `{ he, en }` (falls back to the other one). */
-export const L = (o) => (o == null ? '' : typeof o === 'string' ? o : o[lang()] || o.he || o.en || '');
+export const L = o => {
+  const value = o == null ? '' : typeof o === 'string' ? o : o[lang()] || o.he || o.en || '';
+  return typeof value === 'string' ? value.replaceAll('־','-') : value;
+};
 
 export const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -37,7 +40,7 @@ function mathFragments(text) {
     if (/^\d/.test(s)) return '<mn>' + s + '</mn>';
     return '<mo>' + s + '</mo>';
   };
-  return text.replace(/√(?:\(([a-zA-Z\d²+− .·]+)\)|(\d+(?:\.\d+)?|[a-zA-Z□]))|\b(n²?)\/(m²?)(?![\w⁰¹²³⁴⁵⁶⁷⁸⁹^])/gu,
+  return text.replace(/0_F(′?)/g, '0<sub>F</sub>$1').replace(/√(?:\(([a-zA-Z\d²+− .·]+)\)|(\d+(?:\.\d+)?|[a-zA-Z□]))|\b(n²?)\/(m²?)(?![\w⁰¹²³⁴⁵⁶⁷⁸⁹^])/gu,
     (notation, group, single, num, den) => {
       const body = num ? '<mfrac>' + atom(num) + atom(den) + '</mfrac>'
         : '<msqrt>' + ((group || single).match(/\d+(?:\.\d+)?²?|[a-zA-Z]²?|[^\s]/gu) || []).map(atom).join('') + '</msqrt>';

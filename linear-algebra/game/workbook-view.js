@@ -49,16 +49,16 @@ export function workbookProgress(q) {
     state.step || Object.keys(state.values).length || Object.values(state.columnSteps || {}).some(steps => steps.length)
       ? t('בתהליך','In progress') : '';
 }
-export function workbookLink(q) {
+export function workbookLink(q, href = '#/play/'+q.id) {
   const progress = workbookProgress(q);
-  return `<a class="btn-ghost" href="#/play/${esc(q.id)}">${esc(L(q.source))} · ${md(L(q.title))}${progress ? ' · '+progress : ''}</a>`;
+  return `<a class="btn-ghost" href="${esc(href)}">${esc(L(q.source))} · ${md(L(q.title))}${progress ? ' · '+progress : ''}</a>`;
 }
 export function workbookPage(q, sequence) {
   const back = q.sheet ? `#/sheet/${q.sheet}?part=${encodeURIComponent(q.part)}`
-    : `#/lesson/${q.lesson}${q.section ? '?section=' + encodeURIComponent(q.section) : ''}`;
+    : `#/lesson/${q.tutorial || q.lesson}${q.section ? '?section=' + encodeURIComponent(q.section) : ''}`;
   return `<section class="hero"><div class="wrap"><p class="crumbs"><a href="#/play">${t('תרגול','Practice')}</a> · <a href="${back}">${esc(L(q.source))}</a></p>
-    <h1>${sequence ? sequence.position + ' · ' : ''}${md(L(q.title))}</h1>${q.context ? `<p class="lede">${md(L(q.context))}</p>` : ''}${q.formula ? `<p class="proof-equation" dir="ltr">${mathText(q.formula)}</p>` : ''}${definitionNote(q.glossary)}<div class="calc-givens">${matrixGivens(q.matrices)}</div></div></section>
-    <section class="section elim"><div class="wrap"><div id="workbook-root"></div>${sequence?.pager || ''}</div></section>`;
+    <h1>${sequence?.position ? sequence.position + ' · ' : ''}${md(L(q.title))}</h1>${q.context ? `<p class="lede">${md(L(q.context))}</p>` : ''}${q.formula ? `<p class="proof-equation" dir="ltr">${mathText(q.formula)}</p>` : ''}${definitionNote(q.glossary)}<div class="calc-givens">${matrixGivens(q.matrices)}</div></div></section>
+    <section class="section elim"><div class="wrap"><div id="workbook-root"></div></div></section>`;
 }
 function workedLine(worked) {
   return `<p class="proof-equation" dir="ltr">${mathText(worked.formula)}</p><p>${md(L(worked.reason))}</p>`;

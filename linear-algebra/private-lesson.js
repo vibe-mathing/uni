@@ -54,11 +54,15 @@ const exerciseAnchor = (step,id) => 'practice-' + step + '-' + id;
 const exerciseUrl = (id,step,number) => '#/play/' + encodeURIComponent(id) + '?tutor=' + encodeURIComponent(step) + (number === 1 ? '' : '&lecture=' + number);
 
 export function exerciseSequence(activity, sourceStep, number = 1) {
-  if (number !== 1 || !sourceStep) return null;
+  if (!sourceStep || !lessons.has(number)) return null;
+  if (number === 1 && activity === 'unique-additive-neutral' && ['unique-zero','unique-proof'].includes(sourceStep)) {
+    return {nextUrl:lessonUrl(1,'unique-proof'), nextLabel:label('המשך להוכחה בשיעור','Continue to the proof in the lesson'), backUrl:lessonUrl(1,'unique-zero')+'&exercise='+activity};
+  }
+  if (number !== 1 && sourceStep !== 'size-and-characteristic') return null;
   const {paragraphs,chapterExercises,sections} = lessons.get(number);
   const last = paragraphs.at(-1).id;
   // Older links to a closing exercise pointed to its paragraph before the list was grouped.
-  const closing = sourceStep === last || sections.at(-1).pages.some(p => p.id === sourceStep && p.activities?.includes(activity));
+  const closing = number === 1 && (sourceStep === last || sections.at(-1).pages.some(p => p.id === sourceStep && p.activities?.includes(activity)));
   const end = closing ? last : sourceStep;
   const ids = chapterExercises.get(end);
   const index = ids?.indexOf(activity) ?? -1;
@@ -71,8 +75,7 @@ export function exerciseSequence(activity, sourceStep, number = 1) {
   const backUrl = lessonUrl(number,end) + '&exercise=' + encodeURIComponent(activity);
   return {
     position: label((closing ? 'תרגיל סיכום ' : 'תרגיל ')+(index+1)+' מתוך '+ids.length, (closing ? 'Review exercise ' : 'Exercise ')+(index+1)+' of '+ids.length),
-    nextUrl,
-    pager: `<nav class="pager" aria-label="${label('ניווט בין התרגילים','Exercise navigation')}"><a href="${esc(backUrl)}">${label('חזרה לרשימת התרגילים בשיעור','Back to the exercise list in the lesson')}</a><a class="btn" data-lesson-continue href="${esc(nextUrl)}">${nextLabel}</a></nav>`,
+    nextUrl, nextLabel, backUrl, prevUrl:index > 0 ? exerciseUrl(ids[index-1],end,number) : '',
   };
 }
 
@@ -92,10 +95,11 @@ export function nextLessonUrl(activity, sourceStep, number = 1) {
 export function privateLessonReturn(step, activity, number = 1) {
   if (!lessons.has(number)) return '';
   const {paragraphs,chapterExercises} = lessons.get(number);
+  if (activity === 'unique-additive-neutral' && number === 1 && step === 'unique-proof') step = 'unique-zero';
   const atEnd = chapterExercises.get(step)?.includes(activity);
-  const page = paragraphs.find(p => p.id === step && (atEnd || p.activities?.includes(activity)));
+  const page = paragraphs.find(p => p.id === step && (atEnd || p.inlineProof === activity || p.activities?.includes(activity)));
   if (!page) return '';
-  const href = lessonUrl(number,step) + (atEnd ? '&exercise=' + encodeURIComponent(activity) : '');
+  const href = lessonUrl(number,step) + (atEnd || page.inlineProof === activity ? '&exercise=' + encodeURIComponent(activity) : '');
   return `<a data-return-link href="${esc(href)}">${label('חזרה לשיעור הפרטי','Return to the private lesson')} · ${md(L(page.title))}</a>`;
 }
 
@@ -162,6 +166,7 @@ function paragraphSection(p, activities, lesson, state) {
     <h3 class="tutor-topic" id="title-${p.id}" tabindex="-1">${p.ref ? `<bdi dir="ltr">${esc(p.ref)}</bdi> · ` : ''}${md(L(p.title))}</h3>
     <p class="tutor-body">${md(L(p.body))}</p>${board(p)}${definitionNote(p.glossary)}
     ${p.derivation ? proofLines(p.derivation) : ''}
+    ${p.inlineProof ? `<a class="tutor-entry" id="${exerciseAnchor(p.id,p.inlineProof)}" href="${esc(exerciseUrl(p.inlineProof,p.id,lesson.number))}">${label('הוכיחו בעצמכם בטבלת טענה ונימוק','Try the proof in a claim–reason table')}</a>` : ''}
     ${p.guided ? `<div data-reading-proof="${p.guided}"></div>` : ''}
     ${p.tables ? `<div class="tutor-tables">${p.tables.map(id => id === 'operations' ? `<div class="operations-practice">${operationsPractice(state.operations)}</div>` : lectureTable(id)).join('')}</div>` : ''}
     ${p.figure ? lectureFigure(p.figure) : ''}
@@ -228,7 +233,7 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     saveProgress();
   };
   function focusStep() {
-    const target = state.step === stepId && chapterExercises.get(stepId)?.includes(exerciseId)
+    const target = state.step === stepId && (chapterExercises.get(stepId)?.includes(exerciseId) || (exerciseId && paragraphs.find(p => p.id === stepId)?.inlineProof === exerciseId))
       ? root.querySelector('#' + exerciseAnchor(stepId,exerciseId))
       : root.querySelector(state.step === finished ? '#tutor-end' : '#title-' + state.step);
     target?.focus({preventScroll:true});

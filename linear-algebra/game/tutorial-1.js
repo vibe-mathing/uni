@@ -4,7 +4,9 @@ import { expression } from './field-sheets.js';
 
 const field = words('עובדים בשדה F.', 'Work in a field F.');
 const quadratic = words('נסמן K = {a + b√2 | a,b ∈ ℚ}, עם החיבור והכפל הממשיים.', 'Let K = {a + b√2 | a,b ∈ ℚ}, with real addition and multiplication.');
-const ex = (n, he, en, context, steps, matrices) => tutorial(1,n,he,en,context,steps,matrices);
+const ex = (n, he, en, context, steps, matrices) => ({
+  ...tutorial(1,n,he,en,context,steps,matrices), lesson:n === 11 || n === 12 ? 2 : 1,
+});
 const six = [0,1,2,3,4,5];
 const elements = ['0','1','a','b'];
 const table = (symbol,rows) => [[symbol,...elements],...rows.map((row,i)=>[elements[i],...row.split('')])];

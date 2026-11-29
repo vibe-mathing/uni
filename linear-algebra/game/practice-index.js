@@ -5,6 +5,7 @@ import { eliminations, eliminationProgress } from './elimination-view.js';
 import { workbookProgress } from './workbook-view.js';
 import { MATRIX_PROOFS, matrixProofsInLesson } from './matrix-proofs.js';
 import { matrixProofCard } from './matrix-proof-view.js';
+import { characteristicExercises } from '../early-lessons.js';
 
 // Source parts supply the order and lesson for worksheets and quizzes.
 // Standalone lecture exercises follow the worksheet activities of their lesson.
@@ -21,8 +22,32 @@ export function practiceGroups(lessons, sheets, calculations) {
       if (group) group.activities.push({question, type, order:part?.order ?? parts.size});
     }
   }
-  for (const group of groups.values()) group.activities.sort((a,b) => a.order - b.order);
+  for (const group of groups.values()) group.activities.sort((a,b) =>
+    Number(characteristicExercises.includes(a.question.id)) - Number(characteristicExercises.includes(b.question.id)) || a.order - b.order);
   return [...groups.values()];
+}
+
+export function questionPager(question,groups,sequence) {
+  const group = groups.find(g => g.activities.some(({question:q}) => q.id === question.id));
+  if (!group) return '';
+  // Keep the established proof order within each lesson. A topic sequence takes precedence.
+  const order = QUESTIONS.includes(question) ? QUESTIONS.filter(q => q.lesson === group.n)
+    .sort((a,b) => Number(characteristicExercises.includes(a.id)) - Number(characteristicExercises.includes(b.id)))
+    : group.activities.filter(a => a.type !== 'proof').map(a => a.question);
+  const index = order.findIndex(q => q.id === question.id);
+  const lesson2 = '#/private-lesson/2', definition = lesson2 + '?step=characteristic';
+  const destination = q => q ? characteristicExercises.includes(q.id) && !characteristicExercises.includes(question.id)
+    ? definition : '#/play/'+encodeURIComponent(q.id) : '';
+  const prev = sequence ? sequence.prevUrl : destination(order[index-1]);
+  const next = sequence ? sequence.nextUrl : destination(order[index+1]);
+  const lab = (he,en) => esc(L({he,en}));
+  return `<nav class="pager question-pager" aria-label="${lab('ניווט בין שאלות','Question navigation')}">
+    ${prev ? `<a data-page-prev href="${esc(prev)}">${lab('השאלה הקודמת','Previous question')}</a>` : ''}
+    ${next ? `<a data-page-next ${sequence ? 'data-lesson-continue' : ''} href="${esc(next)}">${sequence?.nextLabel || (next === definition ? lab('להגדרת המציין בשיעור 2','Field characteristic in Lesson 2') : lab('השאלה הבאה','Next question'))}</a>` : ''}
+    ${next === lesson2 ? '' : `<a data-page-lesson href="${lesson2}">${lab('שיעור 2','Lesson 2')}</a>`}
+    ${characteristicExercises.includes(question.id) ? `<a href="${definition}">${lab('להגדרת המציין','Definition of characteristic')}</a>` : ''}
+    ${sequence ? `<a href="${esc(sequence.backUrl)}">${lab('חזרה למקום בשיעור','Return to the lesson')}</a>` : `<a href="#/play">${lab('כל השאלות','All questions')}</a>`}
+  </nav>`;
 }
 
 function activityCard({question, type}, sheets) {

@@ -1,8 +1,8 @@
 // Entries follow the course catalog. Each key identifies a specific lecture item.
 const text = (he, en) => ({ he, en });
 export const lesson2Text = {
-  "def/Divides": text("למספרים טבעיים חיוביים n,m נכתוב n ∣ m אם קיים q טבעי כך ש־m = q·n. המספר n נקרא מחלק של m.",
-    "For positive integers n,m, write n ∣ m if m = q·n for some natural q. Then n is a divisor of m."),
+  "def/Divides": text("למספרים טבעיים חיוביים n,m נכתוב n ∣ m אם קיים q טבעי כך ש־m = q·n. המספר n נקרא מחלק של m. נקרא ל־q המנה של m בחלוקה ב־n.",
+    "For positive integers n,m, write n ∣ m if m = q·n for some natural q. Then n is a divisor of m. We call q the quotient of m divided by n."),
   "example/divides_two_six": text("מתקיים 2 ∣ 6, כי q = 3 מקיים 6 = 3·2.",
     "We have 2 ∣ 6 since q = 3 gives 6 = 3·2."),
   "anti-example/not_divides_eight_seven": text("8 אינו מחלק את 7. הכפולה החיובית הקטנה ביותר של 8 כבר גדולה מ־7.",
@@ -21,8 +21,8 @@ export const lesson2Text = {
     "Every integer greater than 1 is a product of primes. The factors, including their multiplicities, are unique up to reordering."),
   "example/twelve_eq": text("בפירוק 12 = 3·2·2 מופיעים פעמיים 2 ופעם אחת 3. שינוי הסדר נותן את אותו פירוק.",
     "In 12 = 3·2·2, the prime 2 occurs twice and 3 occurs once. Reordering gives the same factorization."),
-  "claim/IsDivRem": text("לכל m ≥ 0 ו־n > 0 שלמים יש q,r שלמים יחידים כך ש־m = qn + r, ‏q ≥ 0 ו־0 ≤ r < n. החסם על השארית הוא חלק מן הטענה.",
-    "For integers m ≥ 0 and n > 0 there are unique integers q,r with m = qn + r, q ≥ 0 and 0 ≤ r < n. The bound on the remainder is essential."),
+  "claim/IsDivRem": text("לכל m,n ∈ ℕ קיים זוג סדור יחיד של מספרים שלמים (q,r) המקיים את שלושת התנאים q ≥ 0, ‏0 ≤ r < n ו־m = q·n + r.",
+    "For every pair of positive integers m,n there exists a unique ordered pair of integers (q,r) such that q ≥ 0, 0 ≤ r < n, and m = q·n + r."),
   "def/m / n": text("q נקרא המנה ו־r השארית. כאשר r = 0 מתקבל m = qn, כלומר n מחלק את m.",
     "The integer q is the quotient and r is the remainder. If r = 0 then m = qn, so n divides m."),
   "examples/div_rem_examples": text("בחילוק 7 ב־3 מקבלים 7 = 2·3 + 1. כמו כן 7 = 1·5 + 2, ‏7 = 0·8 + 7 ו־13 = 4·3 + 1. בכל דוגמה השארית קטנה מהמחלק.",
