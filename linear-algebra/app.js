@@ -1,7 +1,7 @@
 // Linear Algebra 1: the course home, the lessons, the question sheets and the reason catalog.
 // Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
-import { installReturnNavigation, showReturnLink, restoreClickedLink } from '../assets/js/return-navigation.js';
+import { installReturnNavigation, showReturnLink, restoreClickedLink } from '../assets/js/return-navigation.js?v=543dac5';
 import { viewContinueProofs, viewPlay, bindPlay, gameForPart, sheetProofLink } from './game/play.js';
 import { MATRIX_PROOFS, matrixProofsInLesson } from './game/matrix-proofs.js';
 import { matrixProofPage, matrixProofCard, bindMatrixProof, tableLabel } from './game/matrix-proof-view.js';
@@ -22,7 +22,7 @@ import { worksheetField, systemConvention, lessonSystemText, solutionCountWordin
 import { eliminations, eliminationLink, viewElimination, bindElimination } from './game/elimination-view.js';
 import { workbook } from './game/workbook.js';
 import { workbookLink, workbookPage, bindWorkbook } from './game/workbook-view.js';
-import { privateLessonLink, privateLessonReturn, nextLessonUrl, exerciseSequence, bindPrivateLesson } from './private-lesson.js';
+import { privateLessonLink, privateLessonReturn, nextLessonUrl, exerciseSequence, bindPrivateLesson } from './private-lesson.js?v=543dac5';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
