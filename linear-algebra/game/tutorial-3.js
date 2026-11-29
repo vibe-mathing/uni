@@ -1,8 +1,7 @@
 import { words, grid, step, choice } from './workbook-items.js';
-import { tutorial, general, scalar, select } from './tutorial-items.js';
+import { tutorial, general, pair, scalar, select } from './tutorial-items.js';
 import { rootTable } from './complex-sheet.js';
 import { echelon, isContradictionRow, number } from './gaussian.js';
-import { tutorial4 } from './tutorial-4.js';
 
 const real = words('עובדים מעל ℝ.','Work over ℝ.');
 const ex = (n,he,en,context,steps,matrices) => tutorial(3,n,he,en,context,steps,matrices);
@@ -10,13 +9,6 @@ const unique = [[2,4,0,1],[0,0,1,1],[1,1,0,1]];
 const line = [[2,4,0,1],[0,3,1,1]];
 const inconsistent = [[1,4,1],[1,0,1],[0,1,1]];
 const verdict = (he,en,expected) => choice(words(he,en),expected);
-
-// These two questions were already published as assigned review in Tutorial 4.
-// Use their original storage keys so students see the same draft and completion.
-function reviewed(part,reviewId,he,en) {
-  const original = tutorial4.find(q => q.id === reviewId);
-  return {...ex(part,he,en,original.context,original.steps,original.matrices), progressId:reviewId};
-}
 
 export const tutorial3 = [
   ex(1,'הצבה לאחור','Back substitution',real,[
@@ -65,8 +57,13 @@ export const tutorial3 = [
     step('ב. כעת העמודה האחרונה היא אגף ימין למערכת בשלושה משתנים. מהי קבוצת הפתרונות?',
       'B. Now the last column is the right-hand side of a three-variable system. Describe the entire solution set.',
       general([[1,0,2,-1],[0,1,0,3]],'(x,y,z)'))],{M:[[1,0,2,-1],[0,1,0,3]]}),
-  reviewed(9,'tut4-R1','מערכת מעל המרוכבים','A complex linear system'),
-  reviewed(10,'tut4-R2','מישור הפתרונות של x + y + z = 2','The solution plane x + y + z = 2'),
+  {...ex(9,'מערכת מעל המרוכבים','A complex linear system',
+    words('פתרו מעל ℂ את המערכת שבמטריצה המורחבת.','Solve the system represented by the augmented matrix over ℂ.'),[
+    step('כתבו את שלושת רכיבי הפתרון לפי החלק הממשי והחלק המדומה.','Enter the real and imaginary parts of the three solution coordinates.',
+      pair('x',-2,-3),pair('y',0,2),pair('z',-1,-2))],{'[A | b]':[['i',2,1,2],[1,2,0,'−2 + i'],[1,'1 − 2i',1,'1 − 3i']]}),progressId:'tut4-R1'},
+  {...ex(10,'מישור הפתרונות של x + y + z = 2','The solution plane x + y + z = 2',
+    words('מצאו את כל השלשות הממשיות המקיימות x + y + z = 2.','Find all real triples satisfying x + y + z = 2.'),[
+    step('כתבו איבר כללי בעזרת שני פרמטרים. אפשר להזין גם סכום של וקטורים.','Use two parameters to describe a general element. An affine sum is also accepted.',general([[1,1,1,2]]))]),progressId:'tut4-R2'},
   ex(11,'שחזור המטריצה מפעולות שורה','Recovering a matrix from row operations',
     words('מ־A התקבלה B לאחר הפעולות לפי הסדר R₁ ↔ R₃, ‏R₂ → 3R₂, ‏R₂ → R₂ − 2R₁. מצאו את A מעל ℝ.',
       'Starting at A, apply R₁ ↔ R₃, then R₂ → 3R₂, then R₂ → R₂ − 2R₁, obtaining B. Recover A over ℝ.'),[

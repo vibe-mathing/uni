@@ -33,11 +33,4 @@ export const tutorial4 = [
     step('דרגו את C.','Reduce C.',reduction('C',C)),
     step('השוו ל־B. כמה צירים יש בכל מטריצה? האם הן שקולות שורה?',
       'Compare with B. How many pivots does each matrix have? Are they row equivalent?',scalar('rank B',2),scalar('rank C',3),choice('B ∼ C',false))],{B,C}),
-  tutorial(4,'R1','חזרה מתרגול 3 · מערכת מעל ℂ','Review from Tutorial 3 · A complex system',
-    words('פתרו מעל ℂ את המערכת שבמטריצה המורחבת.','Solve the system represented by the augmented matrix over ℂ.'),[
-    step('כתבו את שלושת רכיבי הפתרון לפי החלק הממשי והחלק המדומה.','Enter the real and imaginary parts of the three solution coordinates.',
-      pair('x',-2,-3),pair('y',0,2),pair('z',-1,-2))],{'[A | b]':[['i',2,1,2],[1,2,0,'−2 + i'],[1,'1 − 2i',1,'1 − 3i']]}),
-  tutorial(4,'R2','חזרה מתרגול 3 · מישור הפתרונות','Review from Tutorial 3 · A plane of solutions',
-    words('מצאו את כל השלשות הממשיות המקיימות x + y + z = 2.','Find all real triples satisfying x + y + z = 2.'),[
-    step('כתבו איבר כללי בעזרת שני פרמטרים. אפשר להזין גם סכום של וקטורים.','Use two parameters to describe a general element. An affine sum is also accepted.',general([[1,1,1,2]]))]),
 ];

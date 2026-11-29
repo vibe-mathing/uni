@@ -452,6 +452,10 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
     active = 'play';
     elimination = eliminations.find((exercise) => exercise.id === seg[1]);
     calculation = calculations.find(q => q.id === seg[1]);
+    if (seg[1] && !calculation) {
+      const moved = calculations.find(q => q.progressId === seg[1]);
+      if (moved) return setHash('play/' + moved.id, params);
+    }
     table = MATRIX_PROOFS.find(q => q.id === seg[1]);
     if (elimination) html = viewElimination(elimination);
     else if (calculation) html = workbookPage(calculation);

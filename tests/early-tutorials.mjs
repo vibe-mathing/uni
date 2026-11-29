@@ -72,8 +72,9 @@ rejects('tut3-12',0,1,['1','hello','3']);
 rejects('tut1-2',2,0,['a','b','a²-2b²']);
 rejects('tut1-12',0,1,['reverse']);
 for(const [part,review] of [[9,'tut4-R1'],[10,'tut4-R2']]){
-  const q=workbook.find(q=>q.id==='tut3-'+part),old=workbook.find(q=>q.id===review);
-  assert.equal(q.progressId,old.id);assert.deepEqual(q.steps,old.steps);
+  const q=workbook.find(q=>q.id==='tut3-'+part);
+  assert.equal(q.progressId,review);
+  assert.ok(!workbook.some(entry=>entry.id===review));
 }
 const tables=workbook.find(q=>q.id==='tut1-9').matrices;
 const symbols=['0','1','a','b'];
