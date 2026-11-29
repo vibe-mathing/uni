@@ -10,7 +10,7 @@ const guided = (he,en,answer,formula,reasonHe,reasonEn) => ({
 
 // Use a separate polynomial variable for the primed quotient in this answer.
 const difference = expression('r − r′ =','nqt',['n*(t-q)']);
-const remainderDifference = {...difference, example:[['n(q′−q)']], check([input]) {
+const remainderDifference = {...difference, example:[['n·(q′−q)']], check([input]) {
   const s = String(input ?? '').trim().replace(/['’]/g,'′').replace(/^r\s*[−-]\s*r′\s*=\s*/, '');
   if (/t/i.test(s)) return {index:0,code:'formula'};
   return difference.check([s.replace(/q′/g,'t')]);
@@ -20,7 +20,7 @@ export const divisionProof = {
   title:w('הוכיחו את יחידות המנה והשארית','Prove uniqueness of the quotient and remainder'),
   context:w('צריך להוכיח שאם (q,r) ו-(q′,r′) הם שני זוגות המקיימים את תנאי הטענה לאותם m,n, אז q = q′ וגם r = r′. יהיו אפוא q,r,q′,r′ שלמים אי-שליליים המקיימים את השוויון ואת חסמי השאריות שלהלן.',
     'We must show that if (q,r) and (q′,r′) satisfy the conditions for the same m,n, then q = q′ and r = r′. Take nonnegative integers q,r,q′,r′ satisfying the equality and bounds below.'),
-  formula:'(1)   m = qn+r = q′n+r′,   0 ≤ r,r′ < n',
+  formula:'(1)   m = q·n + r = q′·n + r′,   0 ≤ r,r′ < n',
   progressVersion:3,
   migrateProgress(old) {
     // The old second step obtained the same difference with the pairs interchanged.
@@ -33,11 +33,11 @@ export const divisionProof = {
   steps:[
     guided('היעזרו במשוואה (1) וכתבו את r−r′ כביטוי באמצעות q, q′ ו-n.',
       'Use equation (1) to express r−r′ in terms of q, q′ and n.',remainderDifference,
-      'r−r′ = q′n−qn = (q′−q)n','מחסרים qn+r′ משני האגפים של השוויון qn+r = q′n+r′ שבמשוואה (1).','Subtract qn+r′ from both sides of qn+r = q′n+r′ in (1).'),
+      'r−r′ = q′·n−q·n = (q′−q)·n','מחסרים q·n+r′ משני האגפים של השוויון q·n+r = q′·n+r′ שבמשוואה (1).','Subtract q·n+r′ from both sides of q·n+r = q′·n+r′ in (1).'),
     guided('אם q = q′, איזה איבר משותף אפשר לחסר משני האגפים של משוואה (1) כדי לקבל r = r′?',
       'If q = q′, which common term can we subtract from both sides of equation (1) to get r = r′?',
       expression(w('האיבר המשותף','Common term'),'qn',['q*n']),
-      'q = q′ ⇒ qn+r = qn+r′ ⇒ r = r′','אם המנות שוות, גם השאריות שוות. כעת נשלול את האפשרות שהמנות שונות. אם הן שונות נוכל להחליף את שמות הזוגות ולהניח q′ > q.','Equal quotients give equal remainders. It remains to rule out different quotients. If they differ, interchange the pairs if necessary so q′ > q.'),
+      'q = q′ ⇒ q·n+r = q·n+r′ ⇒ r = r′','אם המנות שוות, גם השאריות שוות. כעת נשלול את האפשרות שהמנות שונות. אם הן שונות נוכל להחליף את שמות הזוגות ולהניח q′ > q.','Equal quotients give equal remainders. It remains to rule out different quotients. If they differ, interchange the pairs if necessary so q′ > q.'),
     guided('איזה חסם תחתון מקבלים להפרש השאריות בהנחה q′ > q, כאשר d = q′−q הוא שלם חיובי?',
       'Which lower bound follows for the difference of remainders if q′ > q and d = q′−q is a positive integer?',
       choose('בחרו חסם ונימוק','Choose a bound and its justification','at-least',[
@@ -98,7 +98,7 @@ export const fermatProof = {
     guided('אספו את כל הגורמים a במכפלה. איזה מעריך יש לחזקה המתקבלת? כתבו ביטוי במשתנה p.',
       'Collect the factors a. What is the exponent of the resulting power? Enter an expression in p.',
       expression(w('המעריך','Exponent'),'p',['p-1']),
-      'c ⊙ aᵖ⁻¹ = c','יש 2(p−1) גורמים לפני האיסוף. p−1 גורמים נותנים את c, ו־p−1 העותקים של a נותנים את החזקה.','Before regrouping there are 2(p−1) factors. Half form c and the p−1 copies of a form the power.'),
+      'c ⊙ aᵖ⁻¹ = c','יש 2·(p−1) גורמים לפני האיסוף. p−1 גורמים נותנים את c, ו־p−1 העותקים של a נותנים את החזקה.','Before regrouping there are 2·(p−1) factors. Half form c and the p−1 copies of a form the power.'),
     guided('מדוע יש ל־c הפכי בשדה ℤₚ?', 'Why does c have an inverse in ℤₚ?',
       choose('קיום ההפכי','Existence of the inverse','nonzero',[
         ['factorial','כל עצרת שווה ל־1 בשדה','Every factorial equals one in a field'],

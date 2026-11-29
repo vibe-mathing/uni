@@ -72,18 +72,18 @@ export const sqrtProof = {
           const correct = input?.includes('=') ? isSquaredEquation(input) : denominatorSquare.check([input]) === null;
           return correct ? null : {index:0, detail:squareHint};
         }}),
-    guided(line('n² = 2m²', 'כפלנו במכנה. אגף ימין הוא כפולה של 2, ולכן ריבוע המונה זוגי.', 'Multiply through by the denominator. The right side is a multiple of 2, so the numerator has an even square.'),
+    guided(line('n² = 2·m²', 'כפלנו במכנה. אגף ימין הוא כפולה של 2, ולכן ריבוע המונה זוגי.', 'Multiply through by the denominator. The right side is a multiple of 2, so the numerator has an even square.'),
       'נכפול את שני האגפים ב־m². איזה ביטוי נקבל עבור n²?', 'Multiply both sides by m². What expression do you get for n²?',
-      expression('n² =','m',['2m²'])),
-    guided(line('n = 2k', 'ריבוע של מספר אי־זוגי הוא אי־זוגי, כי הוא מכפלה של שני מספרים אי־זוגיים. לכן n זוגי ואפשר לכתוב אותו כפליים מספר שלם k.', 'An odd integer has an odd square because a product of two odd integers is odd. Thus n is even and equals twice some integer k.'),
+      expression('n² =','m',['2·m²'])),
+    guided(line('n = 2·k', 'ריבוע של מספר אי־זוגי הוא אי־זוגי, כי הוא מכפלה של שני מספרים אי־זוגיים. לכן n זוגי ואפשר לכתוב אותו כפליים מספר שלם k.', 'An odd integer has an odd square because a product of two odd integers is odd. Thus n is even and equals twice some integer k.'),
       'ראינו ש־n² זוגי. מה נובע מכך על המונה, ומדוע?', 'We know n² is even. What follows about the numerator, and why?',
       options(w('הזוגיות של המונה', 'Parity of the numerator'),'even',[
         ['odd','המונה אי־זוגי כי השבר מצומצם','The numerator is odd because the fraction is in lowest terms'],
         ['even','המונה זוגי כי ריבוע של מספר אי־זוגי הוא אי־זוגי','The numerator is even because the square of an odd integer is odd'],
         ['unknown','אי אפשר להסיק מהריבוע אם המונה זוגי','The parity of the square tells us nothing about the numerator']])),
-    guided(line('4k² = 2m²   ⇒   m² = 2k²', 'הצבנו 2k במקום n. לאחר שחילקנו את שני האגפים ב־2 קיבלנו שגם ריבוע המכנה זוגי.', 'Substitute 2k for n. Dividing both sides by 2 shows that the denominator also has an even square.'),
-      'נכתוב n = 2k ונציב בשוויון n² = 2m². אחרי חילוק ב־2, איזה ביטוי מתקבל עבור m²?', 'Write n = 2k and substitute into n² = 2m². After dividing by 2, what expression equals m²?',
-      expression('m² =','k',['2k²'])),
+    guided(line('4·k² = 2·m²   ⇒   m² = 2·k²', 'הצבנו 2·k במקום n. לאחר שחילקנו את שני האגפים ב־2 קיבלנו שגם ריבוע המכנה זוגי.', 'Substitute 2·k for n. Dividing both sides by 2 shows that the denominator also has an even square.'),
+      'נכתוב n = 2·k ונציב בשוויון n² = 2·m². אחרי חילוק ב־2, איזה ביטוי מתקבל עבור m²?', 'Write n = 2·k and substitute into n² = 2·m². After dividing by 2, what expression equals m²?',
+      expression('m² =','k',['2·k²'])),
     guided(line('2 ∣ m', 'גם m חייב להיות זוגי. אילו היה אי־זוגי, ריבועו היה אי־זוגי.', 'The denominator m must also be even. If it were odd, its square would be odd.'),
       'מה מסיקים עכשיו על המכנה m?', 'What can we now deduce about the denominator m?',
       options(w('הזוגיות של המכנה', 'Parity of the denominator'),'even',[

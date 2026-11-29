@@ -61,5 +61,11 @@ for (const [q,values] of [
   });
 }
 const difference = divisionProof.steps[0].answers[0];
+assert.equal(divisionProof.formula,'(1)   m = q·n + r = q′·n + r′,   0 ≤ r,r′ < n');
 for (const input of ["n*(q'-q)",'n(q′−q)',"r-r' = q'n - qn"]) assert.equal(checkAnswer(difference,[input]),null,input);
 for (const input of ["n*(q-q')",'n*(t-q)','0']) assert.ok(checkAnswer(difference,[input]),input);
+assert.equal(checkAnswer(difference,['q′·n − q·n']),null);
+const oldProgress = divisionProof.migrateProgress({step:4,values:{'0-0-0':'q*n'},revealed:{1:true}});
+assert.equal(oldProgress.step,4);
+assert.deepEqual(oldProgress.revealed,{0:true});
+assert.equal(oldProgress.values['1-0-0'],'q*n');
