@@ -2,6 +2,7 @@ import { esc, L, lang, md, mathText, definitionNote } from '../assets/js/shell.j
 import { words } from './game/workbook-items.js';
 import { paragraphs, sections } from './private-lecture.js';
 import { lectureFigure, lectureTable } from './private-lecture-figures.js';
+import { operationsDraft, operationsPractice } from './private-operations.js';
 
 import { bindWorkbook, workbookSolution } from './game/workbook-view.js';
 import { proofModel } from './game/play.js';
@@ -28,15 +29,16 @@ function readProgress() {
   const oldQuestions = { 'mul-assoc':'multiply-laws', 'unique-proof':'unique-zero', 'zero-cancel':'multiply-zero', 'clock-counterexample':'zero-divisors' };
   for (const p of paragraphs) {
     if (!p.quiz) continue;
-    const oldId = saved?.edition === 2 ? p.id : oldQuestions[p.id] || p.id;
+    const key = p.quizKey || p.id;
+    const oldId = saved?.edition === 2 ? key : oldQuestions[p.id] || key;
     const answer = saved?.answers?.[oldId];
-    if (Number.isInteger(answer) && answer >= 0 && answer < p.quiz.choices.length) answers[p.id] = answer;
+    if (Number.isInteger(answer) && answer >= 0 && answer < p.quiz.choices.length) answers[key] = answer;
   }
   const known = (saved?.step === finished && saved?.edition === 2) || paragraphs.some(p => p.id === saved?.step);
   const step = known ? saved.step : paragraphs[0].id;
   const index = step === finished ? paragraphs.length : paragraphs.findIndex(p => p.id === step);
   const through = Math.min(paragraphs.length, Math.max(index, Number.isInteger(saved?.through) ? saved.through : 0));
-  return { edition: 2, step, through, answers, opened: saved?.opened || (saved?.open && known ? {[step]:true} : {}), revealed: saved?.revealed || {} };
+  return { edition: 2, step, through, answers, opened: saved?.opened || (saved?.open && known ? {[step]:true} : {}), revealed: saved?.revealed || {}, operations:operationsDraft(saved?.operations) };
 }
 
 function saveProgress() {
@@ -48,18 +50,26 @@ export function privateLessonLink() {
 }
 
 const lessonUrl = id => '#/private-lesson/1?step=' + encodeURIComponent(id);
+const chapterExercises = new Map(sections.map(section => [section.pages.at(-1).id,
+  [...new Set(section.pages.flatMap(p => p.activities || []))]]));
+const exerciseAnchor = (step,id) => 'practice-' + step + '-' + id;
 
 export function nextLessonUrl(activity, sourceStep) {
   // A guided proof may also be launched from the theorem just before it.
   if (!activity) return '';
   const guided = paragraphs.findIndex(p => p.guided === activity);
-  const index = guided >= 0 ? guided : paragraphs.findIndex(p => p.id === sourceStep && p.activities?.includes(activity));
+  const chapterEnd = chapterExercises.get(sourceStep)?.includes(activity);
+  const index = chapterEnd ? paragraphs.findIndex(p => p.id === sourceStep)
+    : guided >= 0 ? guided : paragraphs.findIndex(p => p.id === sourceStep && p.activities?.includes(activity));
   return index < 0 ? '' : lessonUrl(paragraphs[index + 1]?.id ?? finished);
 }
 
 export function privateLessonReturn(step, activity) {
-  const page = paragraphs.find(p => p.id === step && p.activities?.includes(activity));
-  return page ? `<div class="wrap tutor-return"><a href="${lessonUrl(page.id)}">${esc(L(words('חזרה לשיעור הפרטי', 'Return to the private lesson')))} · ${md(L(page.title))}</a></div>` : '';
+  const atEnd = chapterExercises.get(step)?.includes(activity);
+  const page = paragraphs.find(p => p.id === step && (atEnd || p.activities?.includes(activity)));
+  if (!page) return '';
+  const href = lessonUrl(step) + (atEnd ? '&exercise=' + encodeURIComponent(activity) : '');
+  return `<a data-return-link href="${esc(href)}">${label('חזרה לשיעור הפרטי','Return to the private lesson')} · ${md(L(page.title))}</a>`;
 }
 
 function contents(current) {
@@ -99,39 +109,40 @@ function feedback(quiz, index) {
 const choiceText = value => typeof value === 'string' ? `<bdi dir="ltr">${mathText(value)}</bdi>` : md(L(value));
 const label = (he, en) => esc(L(words(he,en)));
 function question(p) {
-  const q = p.quiz, chosen = state.answers[p.id], visible = state.opened[p.id];
+  const q = p.quiz, key = p.quizKey || p.id, chosen = state.answers[key], visible = state.opened[key];
   return `<h3 id="prompt-${p.id}">${md(L(q.prompt))}</h3>
     <div class="tutor-options" role="group" aria-labelledby="prompt-${p.id}" ${visible ? '' : 'hidden'}>
       ${q.choices.map((opt,i) => `<button type="button" data-answer="${i}" aria-pressed="${chosen === i}">${choiceText(opt)}</button>`).join('')}
     </div>
     <div class="tutor-feedback" role="status">${visible ? feedback(q,chosen) : ''}</div>
     ${!visible ? `<button type="button" class="tutor-practice" data-action="practice">${esc(L(text.practice))}</button>` : ''}
-    ${state.revealed[p.id] ? `<div class="tutor-answer"><strong>${label('התשובה','Answer')} · ${choiceText(q.choices[q.correct])}</strong><p>${md(L(q.explanation))}</p></div>`
+    ${state.revealed[key] ? `<div class="tutor-answer"><strong>${label('התשובה','Answer')} · ${choiceText(q.choices[q.correct])}</strong><p>${md(L(q.explanation))}</p></div>`
       : `<button type="button" class="tutor-skip" data-action="reveal">${label('דלג והצג את התשובה','Skip and show the answer')}</button>`}`;
 }
 
-function assignment(id, paragraph, activities) {
+function assignment(id, paragraph, activities, number) {
   const q = activities.get(id);
-  return `<div><a href="#/play/${esc(id)}?tutor=${paragraph}">${md(L(q.title))}</a>
+  return `<li><a id="${exerciseAnchor(paragraph,id)}" href="#/play/${esc(id)}?tutor=${paragraph}">${label('לתרגיל '+number+' לחץ כאן','Open exercise '+number)} · ${md(L(q.title))}</a>
     <details class="tutor-solution"><summary>${label('דלג על התרגול והצג פתרון','Skip practice and show the solution')}</summary>
-    ${q.model ? proofModel(q) : workbookSolution(q)}</details></div>`;
+    ${q.model ? proofModel(q) : workbookSolution(q)}</details></li>`;
 }
 
 function paragraphSection(p, activities) {
   const section = sections.find(s => s.pages.includes(p));
+  const exercises = chapterExercises.get(p.id);
   return `<section class="tutor-paragraph" data-paragraph="${p.id}" aria-labelledby="title-${p.id}">
     ${p === section.pages[0] ? `<h2 class="tutor-chapter">${md(L(section.title))}</h2>` : ''}
     <h3 class="tutor-topic" id="title-${p.id}" tabindex="-1">${p.ref ? `<bdi dir="ltr">${esc(p.ref)}</bdi> · ` : ''}${md(L(p.title))}</h3>
     <p class="tutor-body">${md(L(p.body))}</p>${board(p)}${definitionNote(p.glossary)}
     ${p.derivation ? proofLines(p.derivation) : ''}
     ${p.guided ? `<div data-reading-proof="${p.guided}"></div>` : ''}
-    ${p.tables ? `<div class="tutor-tables">${p.tables.map(lectureTable).join('')}</div>` : ''}
+    ${p.tables ? `<div class="tutor-tables">${p.tables.map(id => id === 'operations' ? `<div class="operations-practice">${operationsPractice(state.operations)}</div>` : lectureTable(id)).join('')}</div>` : ''}
     ${p.figure ? lectureFigure(p.figure) : ''}
     ${p.note ? `<p class="tutor-note">${md(L(p.note))}</p>` : ''}
-    ${p.activities ? `<div class="tutor-assignment"><strong>${label('תרגול עצמאי','Independent practice')}</strong>
-      ${p.activities.map(id => assignment(id,p.id,activities)).join('')}</div>` : ''}
     ${p.solution ? `<details class="tutor-solution"><summary>${label('הצגת פתרון מלא','Show worked solution')}</summary>${proofLines(p.solution)}</details>` : ''}
     ${p.quiz ? `<div class="tutor-question">${question(p)}</div>` : ''}
+    ${exercises?.length ? `<div class="tutor-assignment"><h3>${label('תרגילים לסיום הנושא','End-of-topic exercises')} · ${md(L(section.title))}</h3>
+      <ol role="list">${exercises.map((id,i) => assignment(id,p.id,activities,i+1)).join('')}</ol></div>` : ''}
   </section>`;
 }
 
@@ -141,7 +152,7 @@ function nextButton() {
     : `<button type="button" class="tutor-next" data-action="next">${esc(L(state.through === paragraphs.length - 1 ? text.finish : text.next))}</button>`;
 }
 
-export function bindPrivateLesson(root, stepId, activities) {
+export function bindPrivateLesson(root, stepId, activities, exerciseId) {
   state ??= readProgress();
   const requested = stepId === finished ? paragraphs.length : paragraphs.findIndex(p => p.id === stepId);
   if (requested >= 0) {
@@ -163,8 +174,22 @@ export function bindPrivateLesson(root, stepId, activities) {
     }
   }
   bindProof(root);
+  root.onchange = ({target}) => {
+    if (!target.matches('[data-op-cell]')) return;
+    const draft = state.operations;
+    draft.marks[Number(target.dataset.opCell)] = target.value;
+    if (draft.checked) {
+      draft.checked = false;
+      const box = target.closest('.operations-practice');
+      box.innerHTML = operationsPractice(draft);
+      box.querySelector(`[data-op-cell="${target.dataset.opCell}"]`).focus({preventScroll:true});
+    }
+    saveProgress();
+  };
   function focusStep() {
-    const target = root.querySelector(state.step === finished ? '#tutor-end' : '#title-' + state.step);
+    const target = state.step === stepId && chapterExercises.get(stepId)?.includes(exerciseId)
+      ? root.querySelector('#' + exerciseAnchor(stepId,exerciseId))
+      : root.querySelector(state.step === finished ? '#tutor-end' : '#title-' + state.step);
     target?.focus({preventScroll:true});
     target?.scrollIntoView({block:'start'});
   }
@@ -177,6 +202,17 @@ export function bindPrivateLesson(root, stepId, activities) {
     }
     const button = event.target.closest('button');
     if (!button || button.closest('[data-reading-proof]')) return;
+    if (button.dataset.opAction) {
+      const action = button.dataset.opAction, draft = state.operations;
+      draft.checked = action === 'check';
+      draft.revealed = action === 'reveal';
+      saveProgress();
+      const box = button.closest('.operations-practice');
+      box.innerHTML = operationsPractice(draft);
+      const focus = box.querySelector('[aria-invalid="true"]') || (action === 'retry' && box.querySelector('select')) || box.querySelector('[role="status"]');
+      focus.focus();
+      return;
+    }
     const action = button.dataset.action;
     if (action === 'next') {
       if (state.through >= paragraphs.length) return;
@@ -184,7 +220,7 @@ export function bindPrivateLesson(root, stepId, activities) {
       const next = paragraphs[state.through];
       state.step = next?.id ?? finished;
       saveProgress();
-      history.replaceState(null, '', lessonUrl(state.step));
+      history.replaceState(history.state, '', lessonUrl(state.step));
       if (next) {
         const body = root.querySelector('[data-paragraphs]');
         body.insertAdjacentHTML('beforeend', paragraphSection(next,activities));
@@ -202,9 +238,10 @@ export function bindPrivateLesson(root, stepId, activities) {
     const block = button.closest('[data-paragraph]');
     const p = paragraphs.find(p => p.id === block?.dataset.paragraph);
     if (!p?.quiz) return;
-    if (action === 'reveal') state.revealed[p.id] = true;
-    else if (action === 'practice') state.opened[p.id] = true;
-    else if (button.hasAttribute('data-answer')) state.answers[p.id] = Number(button.dataset.answer);
+    const key = p.quizKey || p.id;
+    if (action === 'reveal') state.revealed[key] = true;
+    else if (action === 'practice') state.opened[key] = true;
+    else if (button.hasAttribute('data-answer')) state.answers[key] = Number(button.dataset.answer);
     else return;
     saveProgress();
     const box = block.querySelector('.tutor-question');

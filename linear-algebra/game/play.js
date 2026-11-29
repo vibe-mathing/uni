@@ -242,7 +242,8 @@ export function viewPlay(id) {
         : `<div><b>${esc(L(T.prove))}</b> ${insBtn(goal)}</div>`}
       <p class="count" style="margin:6px 0 0">${esc(L(goal.k === 'false' ? T.tapContradiction : T.tapToInsert))}</p>
     </div>
-    <details class="aside"><summary>${esc(L(T.hint))}</summary><p>${md(L(q.hint))}</p><p class="count">${esc(L(T.helpCredit))}</p></details>
+    ${q.note ? `<aside class="note"><strong>${esc(L({he:'הערה', en:'Note'}))}</strong><p>${md(L(q.note))}</p></aside>`
+      : `<details class="aside"><summary>${esc(L(T.hint))}</summary><p>${md(L(q.hint))}</p><p class="count">${esc(L(T.helpCredit))}</p></details>`}
     <details class="aside"><summary>${esc(L(T.typing))}</summary><p>${esc(L(T.typingText))}</p></details>
     <details class="aside"><summary>${esc(L(T.allowed))}</summary>
       ${groups.map((g) => {

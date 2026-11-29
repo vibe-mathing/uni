@@ -1,5 +1,6 @@
 // The university hub: the list of courses.
 import { L, esc, topbar, footer, lang, LEANGAME_URL } from './shell.js';
+import { installReturnNavigation, showReturnLink, restoreClickedLink } from './return-navigation.js';
 import { trigPractice } from '../../linear-algebra/game/trig-practice.js';
 
 const T = {
@@ -66,6 +67,9 @@ function render() {
       <p class="note">${esc(L(T.hs))} <a href="${LEANGAME_URL}">${esc(L(T.hsText))}</a> · <a href="${location.pathname.startsWith('/uni/') && !location.hostname.endsWith('github.io') ? '../website/' : LEANGAME_URL}#/hs/trigonometry">${esc(L({he:'תרגול בטריגונומטריה לתיכון',en:'High-school trigonometry practice'}))}</a></p>
     </div></section>`;
   footer(document.getElementById('footer'));
+  showReturnLink();
 }
 
+installReturnNavigation();
 render();
+restoreClickedLink();

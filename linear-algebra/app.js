@@ -1,6 +1,7 @@
 // Linear Algebra 1: the course home, the lessons, the question sheets and the reason catalog.
 // Data comes from data/*.json, built by tools/build-data.mjs from the Lean project.
 import { L, esc, md, topbar, footer, lang } from '../assets/js/shell.js';
+import { installReturnNavigation, showReturnLink, restoreClickedLink } from '../assets/js/return-navigation.js';
 import { viewContinueProofs, viewPlay, bindPlay, gameForPart, sheetProofLink } from './game/play.js';
 import { MATRIX_PROOFS, matrixProofsInLesson } from './game/matrix-proofs.js';
 import { matrixProofPage, matrixProofCard, bindMatrixProof, tableLabel } from './game/matrix-proof-view.js';
@@ -430,16 +431,18 @@ function viewNotFound() {
 
 function setHash(path, params) {
   const qs = params.toString();
-  history.replaceState(null, '', `#/${path}${qs ? `?${qs}` : ''}`);
+  history.replaceState(history.state, '', `#/${path}${qs ? `?${qs}` : ''}`);
   render({ keepScroll: true });
 }
 
-function render({ keepScroll = false, focusTopic = false } = {}) {
+function render({ keepScroll = false, focusTopic = false, restoreSource = false } = {}) {
   const { seg, params } = route();
+  if (restoreSource) ui.lessonFilter = history.state?.lessonFilter || 'all';
   const app = document.getElementById('app');
   let active = 'home';
   let html;
   let elimination, calculation, table;
+  let tutorReturn = '';
   if (!seg.length) html = viewHome();
   else if (seg.join('/') === 'private-lesson/1') {
     active = 'lesson';
@@ -463,14 +466,15 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
     else if (seg[1]) html = viewPlay(seg[1]) || viewNotFound();
     else html = practiceIndex(data.lessons, data.sheets, calculations, params.get('lesson'));
     html += relatedWorksheetPractice(table || calculation || elimination);
-    if (params.has('tutor')) html = privateLessonReturn(params.get('tutor'), seg[1]) + html;
+    if (params.has('tutor')) tutorReturn = privateLessonReturn(params.get('tutor'), seg[1]);
   }
   else html = viewNotFound();
   nav(active);
+  showReturnLink(tutorReturn);
   document.title = `${L(T.course)} · vibe-mathing`;
   app.innerHTML = html;
   const tutor = document.getElementById('private-lesson');
-  const focusReading = tutor && bindPrivateLesson(tutor, params.get('step'), new Map([...QUESTIONS, ...calculations].map(q => [q.id, q])));
+  const focusReading = tutor && bindPrivateLesson(tutor, params.get('step'), new Map([...QUESTIONS, ...calculations].map(q => [q.id, q])), params.get('exercise'));
   footer(document.getElementById('footer'));
   const playRoot = document.getElementById('play-root');
   if (playRoot) bindPlay(playRoot, seg[1], data.reasons);
@@ -478,13 +482,17 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   if (eliminationRoot) bindElimination(eliminationRoot, elimination);
   const workbookRoot = document.getElementById('workbook-root');
   if (workbookRoot) bindWorkbook(workbookRoot, calculation, {
-    fromLecture: Boolean(app.querySelector('.tutor-return')),
+    fromLecture: Boolean(tutorReturn),
     continueUrl: nextLessonUrl(calculation.id, params.get('tutor')),
   });
   if (table) bindMatrixProof(document.getElementById('matrix-proof'), table, params.get('resume') === '1');
 
   app.querySelectorAll('[data-filter]').forEach((b) => {
-    b.onclick = () => { ui.lessonFilter = b.dataset.filter; render({ keepScroll: true }); };
+    b.onclick = () => {
+      ui.lessonFilter = b.dataset.filter;
+      history.replaceState({...history.state, lessonFilter:ui.lessonFilter}, '');
+      render({ keepScroll: true });
+    };
   });
   app.querySelectorAll('[data-stage]').forEach((b) => {
     b.onclick = () => {
@@ -509,6 +517,7 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   }
   const target = params.get('id') ? document.getElementById(`r-${params.get('id')}`)
     : params.get('part') ? document.getElementById(`p-${params.get('part')}`) : null;
+  if (restoreSource && restoreClickedLink()) return;
   if (playRoot && params.get('resume') === '1') {
     const row = playRoot.querySelector('.g-row:not([data-state="ok"])') || playRoot.querySelector('.g-row:last-child');
     row?.querySelector('[data-f="claim"]').focus();
@@ -518,11 +527,11 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   else if (!keepScroll && !(table && params.get('resume') === '1')) window.scrollTo(0, 0);
 }
 
+installReturnNavigation();
 window.addEventListener('hashchange', () => {
-  ui.lessonFilter = 'all';
-  render({ focusTopic: Boolean(document.activeElement?.closest('.lesson-topics')) });
+  render({ restoreSource:true, focusTopic: Boolean(document.activeElement?.closest('.lesson-topics')) });
 });
 
-load().then(render).catch((e) => {
+load().then(() => render({restoreSource:true})).catch((e) => {
   document.getElementById('app').innerHTML = `<section class="hero"><div class="wrap"><p>Could not load the course data (${esc(e.message)}).</p></div></section>`;
 });

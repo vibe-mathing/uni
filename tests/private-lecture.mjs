@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { sections, paragraphs } from '../linear-algebra/private-lecture.js';
 import { lectureTable, lectureFigure } from '../linear-algebra/private-lecture-figures.js';
+import { operationsDraft, operationsPractice } from '../linear-algebra/private-operations.js';
 import { privateLessonReturn, nextLessonUrl, bindPrivateLesson } from '../linear-algebra/private-lesson.js';
 import { QUESTIONS } from '../linear-algebra/game/questions.js';
 import { workbook, checkAnswer } from '../linear-algebra/game/workbook.js';
@@ -14,7 +15,7 @@ assert.equal(new Set(paragraphs.map(p => p.id)).size, paragraphs.length);
 assert.deepEqual(paragraphs.flatMap(p => p.tables || []), ['operations','switchAdd','switchMul','axioms']);
 assert.deepEqual([...new Set(paragraphs.flatMap(p => p.figure || []))], ['diagonal','clock','sets','plane']);
 const activities = new Map([...QUESTIONS, ...workbook].map(q => [q.id, q]));
-let saved = {step:'multiply-laws',open:true,answers:{'multiply-laws':1,'unique-zero':1}};
+let saved = {step:'multiply-laws',open:true,answers:{'multiply-laws':1,'unique-zero':1,closure:1}};
 Object.defineProperty(globalThis, 'localStorage', {configurable:true, value:{
   getItem: () => JSON.stringify(saved),
   setItem: (_, value) => { saved = JSON.parse(value); },
@@ -49,6 +50,16 @@ for (const input of ['2=n²/m²','n*n = 2m*m','2=(n/m)(n/m)','2*m^2-n^2=0','m²=
 for (const input of ['','n/m','n/(2*n)','m²=n/(2*n)','n/2','2m²','n²/0','n²=2m','2=n/m','2=2','1/0=0','n²/(n-m)=2m²/(n-m)','n²=2x²']) assert.ok(checkAnswer(squared,[input]),input);
 for (const language of ['he','en']) {
   globalThis.document = {documentElement:{lang:language}};
+  const key = 'VVXXVVVXV VVVVVVV'.replaceAll(' ','').split('');
+  const empty = operationsDraft();
+  assert.equal((operationsPractice(empty).match(/<select /g) || []).length,16);
+  const right = operationsDraft({marks:key, checked:true});
+  assert.doesNotMatch(operationsPractice(right), /aria-invalid="true"|data-op-action="reveal"/);
+  right.marks[0] = 'X';
+  assert.equal(operationsPractice(right).match(/aria-invalid="true"/g).length,1);
+  right.revealed = true;
+  assert.doesNotMatch(operationsPractice(right), /<select/);
+  assert.match(operationsPractice(right), /data-op-action="retry"/);
   for (const [table, rows] of [['operations',5], ['switchAdd',3], ['switchMul',3], ['axioms',6]]) {
     assert.equal(lectureTable(table).match(/<tr>/g).length, rows);
     assert.ok(lectureTable(table).includes('<caption>'));
@@ -67,6 +78,7 @@ for (const language of ['he','en']) {
     assert.equal(saved.answers['mul-assoc'], 1);
     assert.equal(saved.answers['unique-proof'], 1);
     assert.equal(saved.edition, 2);
+    assert.equal(saved.answers['closure-singleton'], undefined);
   }
   for (const p of paragraphs) {
     bindPrivateLesson(root, p.id, activities);
@@ -74,11 +86,23 @@ for (const language of ['he','en']) {
     assert.ok(!root.innerHTML.includes('undefined'), p.id);
     assert.ok(root.innerHTML.includes('data-paragraph="naturals"'), 'Earlier notes stay visible');
     for (const id of p.activities || []) {
-      assert.ok(root.innerHTML.includes('#/play/'+id+'?tutor='+p.id), p.id);
       assert.ok(privateLessonReturn(p.id,id).includes('?step='+p.id));
     }
   }
   bindPrivateLesson(root, 'naturals', activities);
+  for (const section of sections) {
+    const end = section.pages.at(-1).id;
+    const ids = [...new Set(section.pages.flatMap(p => p.activities || []))];
+    for (const p of section.pages) {
+      const block = root.innerHTML.split('data-paragraph="'+p.id+'"')[1].split('</section>')[0];
+      assert.deepEqual([...block.matchAll(/href="#\/play\/([^?"]+)\?tutor=([^"]+)"/g)].map(m => [m[1],m[2]]),
+        p.id === end ? ids.map(id => [id,end]) : [], p.id);
+    }
+    ids.forEach((id,i) => {
+      assert.ok(privateLessonReturn(end,id).includes('&amp;exercise='+id));
+      assert.ok(root.innerHTML.includes(language === 'he' ? 'לתרגיל '+(i+1)+' לחץ כאן' : 'Open exercise '+(i+1)));
+    });
+  }
   assert.ok(root.innerHTML.includes('data-paragraph="exercise-complex"'), 'Revisiting an earlier paragraph preserves the rest of the notes');
   assert.equal(privateLessonReturn('naturals','unknown'), '');
 }

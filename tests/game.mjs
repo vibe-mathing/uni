@@ -104,6 +104,17 @@ acceptSteps('the definition of the negative, read up to order (level 2)', 'neg-n
 reject('the goal never reached', 'neg-neg', [['a + (-a) = 0', 'ax4', []]]);
 
 // Other correct routes are accepted too.
+accept('the nine-row cancellation proof described in the exercise note', 'cancel-add', [
+  ['a + b = a + c', 'given', []],
+  ['(a + b) + (-a) = (a + c) + (-a)', 'addBoth', [1]],
+  ['(b + a) + (-a) = (a + c) + (-a)', 'ax1', [2]],
+  ['(b + a) + (-a) = (c + a) + (-a)', 'ax1', [3]],
+  ['b + (a + (-a)) = (c + a) + (-a)', 'ax2', [4]],
+  ['b + (a + (-a)) = c + (a + (-a))', 'ax2', [5]],
+  ['b + 0 = c + 0', 'ax4', [6]],
+  ['b = c + 0', 'ax3', [7]],
+  ['b = c', 'ax3', [8]],
+]);
 accept('cancellation, written with a law inside a row', 'cancel-add', [
   ['a + b = a + c', 'given', []],
   ['(a + b) + (-a) = (a + c) + (-a)', 'addBoth', [1]],

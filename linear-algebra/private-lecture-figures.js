@@ -3,12 +3,17 @@ import { earlyFigure } from './early-figures.js';
 import { earlyContent } from './early-lessons.js';
 import { words as w } from './game/workbook-items.js';
 
-const yes = w('כן', 'Yes'), no = w('לא', 'No');
+export const operationRows = [
+  ['ℕ', 'V', 'V', 'X', 'X'],
+  ['ℤ', 'V', 'V', 'V', 'X'],
+  ['ℚ', 'V', 'V', 'V', 'V'],
+  ['ℝ', 'V', 'V', 'V', 'V'],
+];
 const comparisons = {
   operations: {
     caption: w('פעולות שנשארות במערכת', 'Operations that stay in the system'),
     headings: [w('מערכת', 'System'), w('חיבור', 'Addition'), w('כפל', 'Product'), w('חיסור', 'Subtraction'), w('חילוק במחלק שונה מאפס', 'Division by a nonzero element')],
-    rows: [['ℕ', yes, yes, no, no], ['ℤ', yes, yes, yes, no], ['ℚ', yes, yes, yes, yes], ['ℝ', yes, yes, yes, yes]],
+    rows: operationRows,
   },
   axioms: {
     caption: w('אקסיומות החיבור והכפל', 'Additive and multiplicative axioms'),
@@ -35,11 +40,11 @@ function cell(value) {
   return typeof value === 'object' ? esc(L(value)) : `<bdi dir="ltr">${esc(value)}</bdi>`;
 }
 
-export function lectureTable(id) {
+export function lectureTable(id, renderValue = cell) {
   const { caption, headings, rows, ltr } = comparisons[id];
   return `<div class="tutor-table-scroll"><table${ltr ? ' dir="ltr"' : ''}><caption>${esc(L(caption))}</caption>
     <thead><tr>${headings.map(h => `<th scope="col">${cell(h)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(([label, ...values]) => `<tr><th scope="row">${cell(label)}</th>${values.map(v => `<td>${cell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    <tbody>${rows.map(([label, ...values], r) => `<tr><th scope="row">${cell(label)}</th>${values.map((v,c) => `<td>${renderValue(v, r, c, label, headings[c+1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 const diagonal = {

@@ -111,6 +111,13 @@
 .tutor-tables caption { font-weight: 600; text-align: start; padding-block: .15rem .45rem; }
 .tutor-tables td, .tutor-tables th { text-align: center; padding: .45rem .6rem; border: 1px solid var(--line); }
 .tutor-tables th { background: var(--pen-soft); }
+.operations-practice { width: 100%; min-width: 0; }
+.operations-practice table { width: 100%; table-layout: fixed; }
+.operations-practice th { overflow-wrap: anywhere; }
+.operations-practice td { padding: .22rem; }
+.operations-practice select { width: 100%; max-width: 4.4rem; min-height: 44px; font: inherit; text-align: center; color: var(--ink); background: var(--card); border: 1px solid var(--muted); border-radius: .35rem; }
+.operations-practice select[aria-invalid=true] { border: 2px dashed var(--goal); }
+@media (max-width: 440px) { .operations-practice th { padding: .3rem .15rem; font-size: .88rem; } }
 .tutor-tables bdi, .tutor-proof li > div { font-family: var(--font-math); }
 .tutor-proof { padding-inline-start: 1.65rem; }
 .tutor-proof li { padding-inline-start: .4rem; margin-block: .7rem; }
@@ -127,9 +134,12 @@
 .tutor-figure .guide { stroke: var(--pen); stroke-dasharray: 4 3; }
 .tutor-figure .shade { fill: var(--pen-soft); stroke: var(--pen); }
 .tutor-figure svg text { direction: ltr; unicode-bidi: bidi-override; text-anchor: middle; font: 14px var(--font-math); fill: var(--ink); }
-.tutor-assignment { display: grid; justify-items: start; gap: .5rem; margin-block: 1rem; }
-.tutor-assignment a { text-align: start; }
-.tutor-return a { display: inline-block; padding-block: .65rem; }
+.tutor-assignment { margin-block: 1.5rem .5rem; padding-block-start: .75rem; border-block-start: 1px solid var(--line); }
+.tutor-assignment h3 { margin-block: .35rem; font-size: 1.15rem; }
+.tutor-assignment ol { list-style: none; margin: 0; padding: 0; }
+.tutor-assignment li { margin-block: .65rem; }
+.tutor-assignment a { display: inline-block; padding-block: .4rem; scroll-margin-block-start: 5rem; }
+.tutor-assignment .tutor-solution { margin-block: .1rem; }
 .tutor-solution { margin-block: 1rem; }
 @media (max-width: 440px) {
   .tutor.wrap { padding-inline: .75rem; }

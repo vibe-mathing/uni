@@ -95,6 +95,10 @@ code {
 .ltr { direction: ltr; unicode-bidi: isolate; }
 
 /* ---------- top bar ---------- */
+.link-return { position: sticky; top: 0; z-index: 11; background: var(--paper); border-bottom: 1px solid var(--line); }
+.link-return a { display: block; height: 2.75rem; line-height: 2.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link-return:not([hidden]) + .topbar { top: 2.75rem; }
+html:has(.link-return:not([hidden])) { scroll-padding-block-start: 2.75rem; }
 .topbar {
   position: sticky; top: 0; z-index: 10;
   background: color-mix(in srgb, var(--paper) 88%, transparent);

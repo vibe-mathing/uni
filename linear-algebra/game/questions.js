@@ -66,8 +66,8 @@ const RAW = [
       en: 'Let F be a field and a, b, c ∈ F. Prove: if a + b = a + c, then b = c. Use only the field axioms.' },
     givens: ['a + b = a + c'], goal: 'b = c',
     uses: [],
-    hint: { he: 'הוסיפו לשני האגפים את −a, מצד ימין, והשתמשו בחוק הקיבוץ.',
-      en: 'Add −a to both sides, on the right, and use associativity.' },
+    note: { he: 'שימו לב, בתרגיל הזה צריך להיצמד לאקסיומות בדיוק כפי שנוסחו. גם הוכחה של טענה קצרה יכולה לקחת זמן! אפשר להוכיח את חוק הצמצום בתשע שורות, כולל שורת הנתון.',
+      en: 'Use the axioms exactly as stated. Even a short claim can take time to prove! A proof of cancellation fits in nine rows, including the given.' },
     unlocks: 'cancelAdd',
     model: [
       ['a + b = a + c', 'given', []],

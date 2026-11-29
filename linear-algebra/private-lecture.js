@@ -26,8 +26,8 @@ export const sections = [
       { formula: sqrtProof.formula, glossary: lowestTerms, guided: sqrtProof.id }),
     original.reals,
     page('operations', w('אילו פעולות נשארות בתוך המערכת?', 'Which operations stay inside each system?'),
-      w('בכל תא שואלים אם התוצאה נשארת בקבוצה לכל בחירה של שני איברים. בעמודת החילוק מניחים שהמחלק שונה מאפס. כך, למשל, 2 − 5 = −3 מוציא אותנו מהטבעיים, ו־1/2 מוציא אותנו מהשלמים. ברציונליים ובממשיים מותרות כל ארבע הפעולות בתנאי הזה.',
-        'Each cell asks whether the result stays in the set for every pair of inputs. The division column assumes a nonzero divisor. For example, 2 − 5 = −3 leaves the naturals, and 1/2 leaves the integers. All four operations stay within the rationals and the reals under this condition.'),
+      w('בכל תא בחרו V אם התוצאה שייכת לקבוצה לכל שני איברים שתבחרו ממנה. בחרו X אם יש אפילו זוג אחד שעבורו התוצאה מחוץ לקבוצה. בעמודת החילוק מניחים שהמחלק שונה מאפס.',
+        'In each cell, choose V if the result belongs to the set for every pair of its elements. Choose X if even one pair gives a result outside the set. For division, assume the divisor is nonzero.'),
       { tables: ['operations'] }),
   ] },
   { title: w('מערכות מספרים נוספות', 'Other number systems'), pages: [
