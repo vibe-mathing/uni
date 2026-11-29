@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { parseClaim } from '../linear-algebra/game/expr.js';
 import { checkStep, inferLaws } from '../linear-algebra/game/rules.js';
+import { QUESTIONS, modeOf } from '../linear-algebra/game/questions.js';
 
 const mode = { ctx: 'field', multi: true, perRow: 3, free: true,
   verified: [{ name: 'r1', claim: parseClaim('2 ≠ 0') }] };
@@ -35,3 +36,28 @@ assert.match(verify('(-a)+a=0', 'ax4,ax1', []).lean, /h\.add_comm/);
 // Commuting identical summands cannot justify a swap on the other side.
 assert.equal(verify('a+a=c·b', 'ax1', cited('a+a=b·c')).ok, false);
 assert.equal(verify(swap, Array(32).fill('ax6').join(',')).ok, false);
+
+const first = QUESTIONS.find(q => q.id === 'cancel-add');
+const firstMode = modeOf(first);
+assert.equal(first.model.length, 10);
+const before = 'b+(a+(-a))=c+(a+(-a))';
+const after = 'b+0=c+0';
+const identity = {name:'r1', claim:parseClaim('a+(-a)=0')};
+for (const [target, reason, rows] of [
+  [after, 'ax4', cited(before)],
+  ['c+0=b+0', 'ax4', cited(before)],
+  [before, 'ax4', cited(after)],
+  ['(a+(-a))+(a+(-a))=0+0', 'ax4', []],
+  ['(a+0)+(a+0)=a+a', 'ax3', []],
+  [after, 'subst', [identity,...cited(before)]],
+]) {
+  const result = verify(target, reason, rows, firstMode);
+  assert.equal(result.ok, false);
+  assert.match(result.msg.en, /one occurrence/);
+}
+assert.ok(verify('b+0=c+(a+(-a))', 'subst', [identity,...cited(before)], firstMode).ok);
+assert.ok(verify('(a+(-a))+(a+(-a))=0+(a+(-a))', 'ax4', [], firstMode).ok);
+// A single use of distributivity may change several symbols within its one occurrence.
+assert.ok(verify('a*(b+c)=a*b+a*c', 'ax9', [], firstMode).ok);
+const later = QUESTIONS.find(q => q.id === 'neg-neg');
+assert.ok(verify(after, 'ax4', cited(before), modeOf(later,{several:false,tidy:false})).ok);

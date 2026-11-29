@@ -6,8 +6,8 @@
 // combine rows. Every accepted step also gets an exact Lean proof term, so a finished table
 // becomes a Lean proof (`exportLean`).
 //
-// A law applied once means one instance of it (fixed a, b, c), at one or more of the places
-// where that instance appears, as Lean's `rw` does.
+// A law uses one instance (fixed a, b, c). The first exercise also limits each
+// rewrite to one occurrence, even when the same instance appears on both sides.
 //
 // Two Lean contexts. 'axioms' (levels 1 and 2): `(h : LinAlg.FieldAxioms F) (hneg : ∀ x, x + -x = 0)
 // (hinv : ∀ x, x ≠ 0 → x * x⁻¹ = 1)`, as in Questions/Ex1.lean. 'field' (level 3): a Mathlib
@@ -184,13 +184,20 @@ const motive = (whole, paths) => `fun (ξ : F) => ${lean(abstractAt(whole, paths
 
 // ---------- laws ----------
 
-function checkLaw(reason, claim, rows) {
+const repeatedRewrite = () => ({
+  ...no('הביטוי הוחלף בכמה מקומות. בשורה הזאת החליפו מופע אחד שלו, ואת המופע הבא החליפו בשורה נפרדת.',
+    'The expression was replaced in several places. Replace one occurrence in this row and the next occurrence in a separate row.'),
+  repeatedRewrite: true,
+});
+
+function checkLaw(reason, claim, rows, singleOccurrence = false) {
   const neRows = rows.filter((r) => r.claim.k === '≠');
   const main = rows.filter((r) => r.claim.k !== '≠');
   if (main.length > 1) {
     return citation('חוק מופעל על שורה אחת לכל היותר.', 'A law applies to at most one row.');
   }
   let missingCond = null;
+  let repeated = false;
   // One instance s = t of the law turns `source` into `target`, at one or more places.
   // Returns { paths, e } with e : s = t.
   const attempt = (lw, fwd, source, target) => {
@@ -210,6 +217,7 @@ function checkLaw(reason, claim, rows) {
       tried.add(k);
       const paths = diffPositions(source, target, s0, t0);
       if (!paths || !paths.length) continue;
+      if (singleOccurrence && paths.length > 1) { repeated = true; continue; }
       let hx = null;
       if (lw.cond) {
         const c = σ.get(lw.cond);
@@ -240,6 +248,7 @@ function checkLaw(reason, claim, rows) {
     return needsNonzero(missingCond, `כדי להשתמש ב${reason.he} צריך לציין שורה שבה ${show(missingCond)} ≠ 0.`,
       `To use ${reason.en}, cite a row with ${show(missingCond)} ≠ 0.`);
   }
+  if (repeated) return repeatedRewrite();
   return main.length
     ? no(`הטענה לא מתקבלת מהשורה שצוינה בהפעלה אחת של ${reason.he}.`,
       `The claim does not follow from the cited row by one application of ${reason.en}.`)
@@ -418,20 +427,23 @@ function checkSymm(claim, rows) {
   return no('הטענה אינה השורה שצוינה בהיפוך האגפים.', 'The claim is not the cited row with its sides swapped.');
 }
 
-function checkSubst(claim, rows) {
+function checkSubst(claim, rows, singleOccurrence) {
   if (rows.length !== 2) {
     return citation('בהצבה מציינים שתי שורות: שוויון s = t, ושורה שבה מחליפים את s ב-t.',
       'Substitution cites two rows: an equation s = t, and a row where s is replaced by t.');
   }
+  let repeated = false;
   for (const [E, P] of [[rows[0], rows[1]], [rows[1], rows[0]]]) {
     if (E.claim.k !== '=') continue;
     for (const [s, t, eq] of [[E.claim.a, E.claim.b, E.name], [E.claim.b, E.claim.a, `${E.name}.symm`]]) {
       const paths = diffPositions(P.claim, claim, s, t);
+      if (singleOccurrence && paths?.length > 1) { repeated = true; continue; }
       if (paths && paths.length) {
         return ok(`Eq.mp (congrArg (${motive(P.claim, paths)}) ${eq}) ${P.name}`);
       }
     }
   }
+  if (repeated) return repeatedRewrite();
   return no('הטענה אינה אחת השורות שבה ביטוי הוחלף בביטוי השווה לו לפי השורה האחרת.',
     'The claim is not one of the rows with an expression replaced by its equal from the other row.');
 }
@@ -797,7 +809,7 @@ export function checkStep(claim, reasonId, rows, givens, mode = 'axioms') {
   if (!res.ok && reason && (claim.k === '=' || claim.k === '≠') && reason.kind !== 'symm' && !(multi && !rows.length)) {
     const [r2, u2] = collectHelp(() => withMod(opts.mod, () => checkStepInner({ k: claim.k, a: claim.b, b: claim.a }, ids, rows, givens, opts)));
     if (r2.ok) { res = ok(`(${r2.lean}).symm`); used = u2; }
-    else if (r2.nonzero && !res.nonzero) res = r2;
+    else if (!res.nonzero && (r2.nonzero || r2.repeatedRewrite)) res = r2;
   }
   if (bases.length && claim.k !== 'inField' && (res.ok || (res.nonzero && bases.some(t => same(t, res.nonzero))))) {
     const missing = missingInverseCondition(claim, verified, givens, opts);
@@ -835,9 +847,9 @@ function checkOriented(reason, claim, rows, givens, ctx, loose = false, opts = {
     }
     case 'trans': return checkTrans(claim, rows, loose);
     case 'symm': return checkSymm(claim, rows);
-    case 'subst': return checkSubst(claim, rows);
+    case 'subst': return checkSubst(claim, rows, opts.singleOccurrence);
     case 'both': return checkBoth(reason.op, claim, rows);
-    case 'law': return checkLaw(reason, claim, rows);
+    case 'law': return checkLaw(reason, claim, rows, opts.singleOccurrence);
     case 'thm': return checkThm(reason, claim, rows, loose);
     case 'elim': return checkElim(claim, rows);
     case 'rearrange': return loose ? checkRearrange(claim, rows)

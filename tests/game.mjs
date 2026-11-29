@@ -104,7 +104,7 @@ acceptSteps('the definition of the negative, read up to order (level 2)', 'neg-n
 reject('the goal never reached', 'neg-neg', [['a + (-a) = 0', 'ax4', []]]);
 
 // Other correct routes are accepted too.
-accept('the nine-row cancellation proof described in the exercise note', 'cancel-add', [
+reject('the old nine-row cancellation proof rewrites both inverse pairs in row seven', 'cancel-add', [
   ['a + b = a + c', 'given', []],
   ['(a + b) + (-a) = (a + c) + (-a)', 'addBoth', [1]],
   ['(b + a) + (-a) = (a + c) + (-a)', 'ax1', [2]],
@@ -115,17 +115,19 @@ accept('the nine-row cancellation proof described in the exercise note', 'cancel
   ['b = c + 0', 'ax3', [7]],
   ['b = c', 'ax3', [8]],
 ]);
-accept('cancellation, written with a law inside a row', 'cancel-add', [
+acceptSteps('cancellation by adding the inverse on the left, with one occurrence per row', 'cancel-add', [
   ['a + b = a + c', 'given', []],
-  ['(a + b) + (-a) = (a + c) + (-a)', 'addBoth', [1]],
-  ['(b + a) + (-a) = (a + c) + (-a)', 'ax1', [2]],
-  ['(b + a) + (-a) = (c + a) + (-a)', 'ax1', [3]],
-  ['b + (a + (-a)) = (c + a) + (-a)', 'ax2', [4]],
-  ['b + (a + (-a)) = c + (a + (-a))', 'ax2', [5]],
-  ['b + 0 = c + (a + (-a))', 'ax4', [6]],
-  ['b + 0 = c + 0', 'ax4', [7]],
-  ['b = c + 0', 'ax3', [8]],
-  ['b = c', 'ax3', [9]],
+  ['(-a) + (a + b) = (-a) + (a + c)', 'addBoth', [1]],
+  ['((-a) + a) + b = (-a) + (a + c)', 'ax2', [2]],
+  ['((-a) + a) + b = ((-a) + a) + c', 'ax2', [3]],
+  ['(a + (-a)) + b = ((-a) + a) + c', 'ax1', [4]],
+  ['(a + (-a)) + b = (a + (-a)) + c', 'ax1', [5]],
+  ['0 + b = (a + (-a)) + c', 'ax4', [6]],
+  ['0 + b = 0 + c', 'ax4', [7]],
+  ['b + 0 = 0 + c', 'ax1', [8]],
+  ['b + 0 = c + 0', 'ax1', [9]],
+  ['b = c + 0', 'ax3', [10]],
+  ['b = c', 'ax3', [11]],
 ]);
 accept('−(−a) = a in the order the student wrote it', 'neg-neg', [
   ['a + (-a) = 0', 'ax4', []],
