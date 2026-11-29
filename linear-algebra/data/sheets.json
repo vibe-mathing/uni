@@ -2592,7 +2592,7 @@
       "האם קיים פתרון המקיים x₂ = 3? אם כן, מצאו אותו. אחרת, הוכיחו את טענתכם."
      ],
      "en": [
-      "Is there a solution with x₂ = 3? If so, find it."
+      "Does the system in part (a) have a solution with x₂ = 3? Give such a solution or prove that none exists."
      ]
     },
     "stage": "les3",
@@ -2602,7 +2602,8 @@
      "claim": "`LinAlg.Quiz1.q1_b_1` — `{x | IsSolution A1 b1 x ∧ x 1 = 3} = {![2, 3, 1]}`",
      "reasons": "שאלה 1(א) (`LinAlg.Quiz1.q1_a`), הגדרת פתרון (`solution_def`).",
      "outline": "כן. לפי סעיף א׳ כל פתרון הוא (4 − 2t, 4 − t, t); ‏x₂ = 3 אם ורק אם 4 − t = 3, כלומר t = 1. הפתרון (היחיד) הוא x = (2, 3, 1)."
-    }
+    },
+    "pointsEn": "10 points shared across part (b)"
    },
    {
     "id": "1ב(2)",
@@ -2615,7 +2616,7 @@
       "האם קיים פתרון המקיים x₂ = 3 וגם x₃ = 2? אם כן, מצאו אותו. אחרת, הוכיחו את טענתכם."
      ],
      "en": [
-      "Is there a solution with x₂ = 3 and x₃ = 2?"
+      "Does the system in part (a) have a solution with both x₂ = 3 and x₃ = 2? Give such a solution or prove that none exists."
      ]
     },
     "stage": "les3",
@@ -2625,7 +2626,8 @@
      "claim": "`LinAlg.Quiz1.q1_b_2` — `¬ ∃ x, IsSolution A1 b1 x ∧ x 1 = 3 ∧ x 2 = 2`",
      "reasons": "שאלה 1(ב)(1) (`LinAlg.Quiz1.q1_b_1`).",
      "outline": "לא. לפי (1), בכל פתרון עם x₂ = 3 מתקיים t = 1, ולכן x₃ = t = 1 ≠ 2."
-    }
+    },
+    "pointsEn": "10 points shared across part (b)"
    },
    {
     "id": "2א",
@@ -2638,7 +2640,7 @@
       "נתונה המטריצה A = [−1 1 3; 1 −1 1; 2 2 2] מעל השדה ℝ. קבעו האם היא הפיכה. אם כן, מצאו את ההפכית."
      ],
      "en": [
-      "Decide whether A is invertible; if so, find its inverse."
+      "Let A = [−1 1 3; 1 −1 1; 2 2 2] over ℝ. Determine whether A is invertible. If it is, find its inverse."
      ]
     },
     "stage": "les5",
@@ -2661,7 +2663,7 @@
       "נתונה המטריצה B = [−1 1 2; 1 −1 2; 3 1 2] מעל השדה ℝ. קבעו ללא חישוב האם B הפיכה. אם כן, מצאו את ההפכית. (יש להיעזר בסעיף א׳.)"
      ],
      "en": [
-      "Decide without computation whether B is invertible, and find its inverse, using part (א)."
+      "Let B = [−1 1 2; 1 −1 2; 3 1 2] over ℝ. Use part (a) to determine without further calculation whether B is invertible. If it is, give its inverse."
      ]
     },
     "stage": "les6",
@@ -2707,7 +2709,7 @@
       "נתון כי F = (F, +, ·) שדה, ו-A ∈ M_{2×4}(F) היא מטריצה בעלת 2 שורות ו-4 עמודות. לגבי כל אחת מהטענות (1)–(5) הבאות, קבעו האם היא אפשרית. אם כן, מצאו דוגמה למטריצה A ולשדה F המקיימים את הטענה. אחרת, הוכיחו שלא קיימות דוגמאות כאלו."
      ],
      "en": [
-      "Let F be a field and A ∈ M_{2×4}(F). For each statement (1)–(5) below, decide whether it is possible; give an example or prove there is none. The solution starts with a fact used throughout: Ax = 0 always has at least 4 solutions."
+      "Let F be a field and let A be a 2×4 matrix over F. For each of (1)–(5), decide whether the stated number of solutions of Ax = 0 is possible. If it is, give a field F and a matrix A that realize it. Otherwise prove that no such example exists."
      ]
     },
     "stage": "les4",
@@ -2717,7 +2719,8 @@
      "claim": "`LinAlg.Quiz1.q3_b_lower` — `∀ (F : Type*) [Field F] (A : Mat F 2 4), 4 ≤ (solutions A 0).encard`; הדוגמה של הפתרון `A₀ F = !![1, 0, 0, 0; 0, 1, 0, 0]`: ‏`A₀_isReducedEchelonWith` — `IsReducedEchelonWith (A₀ F) 2`, ‏`A₀_leadingCols` — `leadingCols (A₀ F) = {0, 1}`, ‏`A₀_system` — `IsSolution (A₀ F) 0 x ↔ x 0 = 0 ∧ x 1 = 0`",
      "reasons": "הצורה המדורגת הקנונית של A (`rref_def`), שקולות שורה: אותו מרחב הומוגני (`row_equiv_hom_solutions`), S₀(A) היא קבוצת הפתרונות של Ax = 0 (`hom_solutions_eq_solutions`), הגדרת מדורגת: r ≤ m (`echelon_r_def`), n − r משתנים חופשיים (`reduced_system_count`), הפתרון היסודי (`basic_solution_def`, `basic_solution_mem`), 0 ∈ S₀(A) (`zero_mem_hom_solutions`), תרגיל 4 שאלה 1(ב) (`LinAlg.Ex4.q1_b_add`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`).",
      "outline": "תהי R הצורה המדורגת הקנונית של A; לפי שיעור 4, S₀(A) = S₀(R). ל-R לכל היותר 2 איברים מובילים, ולכן לפחות 4 − 2 = 2 עמודות חופשיות k ≠ l. הווקטורים 0, ‏v⁽ᵏ⁾, ‏v⁽ˡ⁾, ‏v⁽ᵏ⁾ + v⁽ˡ⁾ ב-S₀(R), ובקואורדינטות (x_k, x_l) הם (0,0), (1,0), (0,1), (1,1); כיוון ש-0 ≠ 1 אלה ארבעה פתרונות שונים. ‏A₀ מדורגת קנונית, עם המשתנים החופשיים x₃, x₄."
-    }
+    },
+    "pointsEn": "30 points shared across part (b)"
    },
    {
     "id": "3ב(1)",
@@ -2740,7 +2743,8 @@
      "claim": "`LinAlg.Quiz1.q3_b_1` — `∀ (F : Type*) [Field F] (A : Mat F 2 4), solutions A 0 ≠ ∅` (לא אפשרי)",
      "reasons": "הפתרון הטריוויאלי (`trivial_solution`), הגדרת פתרון (`solution_def`).",
      "outline": "לא אפשרי: A · 0 = 0, ולכן x = 0 תמיד פתרון."
-    }
+    },
+    "pointsEn": "30 points shared across part (b)"
    },
    {
     "id": "3ב(2)",
@@ -2763,7 +2767,8 @@
      "claim": "`LinAlg.Quiz1.q3_b_2` — `∀ (F : Type*) [Field F] (A : Mat F 2 4), ¬ ∃! x, IsSolution A 0 x` (לא אפשרי)",
      "reasons": "העובדה המרכזית (`LinAlg.Quiz1.q3_b_lower`), הגדרת פתרון (`solution_def`).",
      "outline": "לא אפשרי: יש לפחות 2 משתנים חופשיים, ולכל אחד לפחות שתי בחירות, 0 ו-1, ש-0 ≠ 1. לכן יש לפחות 2 פתרונות (ולמעשה לפחות 4)."
-    }
+    },
+    "pointsEn": "30 points shared across part (b)"
    },
    {
     "id": "3ב(3)",
@@ -2786,7 +2791,8 @@
      "claim": "`LinAlg.Quiz1.q3_b_3` — `∃ (F : Type) (_ : Field F) (A : Mat F 2 4), (solutions A 0).Infinite` (אפשרי), עם הדוגמה `LinAlg.Quiz1.q3_b_3_example` — `solutions (A₀ ℝ) 0 = {x | ∃ s t : ℝ, x = ![0, 0, s, t]} ∧ (solutions (A₀ ℝ) 0).Infinite`",
      "reasons": "הגדרת פתרון (`solution_def`), המערכת של A₀ (`LinAlg.Quiz1.A₀_system`).",
      "outline": "אפשרי: F = ℝ ו-A = A₀. אז S₀(A₀) = {(0, 0, s, t) : s, t ∈ ℝ}, וזו קבוצה אינסופית (ערכים שונים של s נותנים פתרונות שונים)."
-    }
+    },
+    "pointsEn": "30 points shared across part (b)"
    },
    {
     "id": "3ב(4)",
@@ -2809,7 +2815,8 @@
      "claim": "`LinAlg.Quiz1.q3_b_4` — `∀ (F : Type*) [Field F] (A : Mat F 2 4), (solutions A 0).encard ≠ 2` (לא אפשרי)",
      "reasons": "העובדה המרכזית (`LinAlg.Quiz1.q3_b_lower`).",
      "outline": "לא אפשרי: יש לפחות 2 משתנים חופשיים x_k, x_l, וכל אחת מארבע הבחירות (x_k, x_l) ∈ {0, 1}² (ושאר החופשיים 0) נותנת פתרון אחר. לכן יש לפחות 4 פתרונות."
-    }
+    },
+    "pointsEn": "30 points shared across part (b)"
    },
    {
     "id": "3ב(5)",
@@ -2832,9 +2839,14 @@
      "claim": "`LinAlg.Quiz1.q3_b_5` — `∃ (F : Type) (_ : Field F) (A : Mat F 2 4), (solutions A 0).encard = 4` (אפשרי), עם הדוגמה `LinAlg.Quiz1.q3_b_5_example` — `solutions (A₀ (ZMod 2)) 0 = {![0, 0, 0, 0], ![0, 0, 1, 0], ![0, 0, 0, 1], ![0, 0, 1, 1]} ∧ (solutions (A₀ (ZMod 2)) 0).encard = 4`",
      "reasons": "הגדרת פתרון (`solution_def`), המערכת של A₀ (`LinAlg.Quiz1.A₀_system`).",
      "outline": "אפשרי: F = ℤ₂ ו-A = A₀. אז S₀(A₀) = {(0,0,0,0), (0,0,1,0), (0,0,0,1), (0,0,1,1)}, בדיוק 4 פתרונות. (הערה: באופן כללי, מעל שדה עם q איברים ועם d משתנים חופשיים יש בדיוק q^d פתרונות, שיעור 3: `ncard_solutions_of_reducedEchelon`; כאן d ≥ 2.)"
-    }
+    },
+    "pointsEn": "30 points shared across part (b)"
    }
-  ]
+  ],
+  "instructions": {
+   "he": "בבוחן שלוש שאלות של 40 נקודות כל אחת. אפשר לצבור 120 נקודות, והציון המרבי הוא 100. חומר העזר המותר הוא מחשבון פשוט. אפשר להשתמש בתוצאות שנלמדו בהרצאות. ציינו את התוצאה שעליה הסתמכתם ונמקו כל טענה. פתרון ללא נימוק מזכה בניקוד חלקי בלבד.",
+   "en": "Each of the three questions is worth 40 points. The paper totals 120 points and the reported grade is capped at 100. The only permitted aid is a simple calculator. You may use results from the lectures. Cite each result you use and justify your claims. An answer without justification earns at most partial credit."
+  }
  },
  {
   "id": "quiz2",
@@ -2858,7 +2870,7 @@
       "פתרו את מערכת המשוואות הבאה מעל שדה הממשיים: x₁ + x₃ + x₅ = 4, ‏x₂ + x₄ = 7, ‏x₁ + 2x₂ − x₅ = 18. שימו לב, תשובה סופית היא תיאור של קבוצת הפתרונות. אין לסיים את השאלה במטריצה."
      ],
      "en": [
-      "Solve the system over ℝ; the final answer must describe the solution set."
+      "Solve x₁ + x₃ + x₅ = 4, x₂ + x₄ = 7, x₁ + 2x₂ − x₅ = 18 over ℝ. Give the full solution set."
      ]
     },
     "stage": "les3",
@@ -2868,7 +2880,8 @@
      "claim": "`LinAlg.Quiz2.q1_a_rowEquiv` — `augmented A1 b1 ∼ !![1, 0, 0, -2, -1, 4; 0, 1, 0, 1, 0, 7; 0, 0, 1, 2, 2, 0] ∧ IsReducedEchelon …`; `LinAlg.Quiz2.q1_a_reduced` — `IsSolution A1 b1 x ↔ x 0 - 2 * x 3 - x 4 = 4 ∧ x 1 + x 3 = 7 ∧ x 2 + 2 * x 3 + 2 * x 4 = 0`; `LinAlg.Quiz2.q1_a` — `solutions A1 b1 = {x | ∃ s t : ℝ, x = ![4 + 2 * s + t, 7 - s, -2 * s - 2 * t, s, t]}`",
      "reasons": "המטריצה המורחבת (`augmented_def`), פעולת שורה אלמנטרית אחת (`elementary_row_op_def`), פעולות שורה נותנות מטריצה שקולה (`row_op_row_equiv`), בדיקת מדורגות לפי העמודות jᵢ (`echelon_by_pivots`), מטריצות מורחבות שקולות: אותם פתרונות (`row_equiv_aug_same_solutions`), הגדרת פתרון (`solution_def`).",
      "outline": "עמודה 1: ‏R₃ → R₃ − R₁. עמודה 2: ‏R₃ → R₃ − 2R₂. עמודה 3: ‏R₃ → −R₃, ‏R₁ → R₁ − R₃. מתקבלת [1 0 0 −2 −1 | 4; 0 1 0 1 0 | 7; 0 0 1 2 2 | 0], מדורגת קנונית עם J = {1, 2, 3}. ‏x₄, x₅ חופשיים; עם x₄ = s, ‏x₅ = t: ‏S = {(4 + 2s + t, 7 − s, −2s − 2t, s, t) : s, t ∈ ℝ}."
-    }
+    },
+    "pointsEn": "40 points shared across question 1"
    },
    {
     "id": "1ב",
@@ -2881,7 +2894,7 @@
       "מצאו פתרון x = (x₁, …, x₅) ∈ ℝ⁵ למערכת המשוואות בסעיף א׳, המקיים x₄ = 0 ו-x₅ = 1."
      ],
      "en": [
-      "Find a solution of the system of part (א) with x₄ = 0 and x₅ = 1."
+      "Find a solution of the system in part (a) with x₄ = 0 and x₅ = 1."
      ]
     },
     "stage": "les3",
@@ -2891,7 +2904,8 @@
      "claim": "`LinAlg.Quiz2.q1_b` — `IsSolution A1 b1 ![5, 7, -2, 0, 1]`; וגם שהוא היחיד: `LinAlg.Quiz2.q1_b_unique` — `{x | IsSolution A1 b1 x ∧ x 3 = 0 ∧ x 4 = 1} = {![5, 7, -2, 0, 1]}`",
      "reasons": "שאלה 1(א) (`LinAlg.Quiz2.q1_a`), הגדרת פתרון (`solution_def`).",
      "outline": "מציבים s = x₄ = 0 ו-t = x₅ = 1 בסעיף א׳: ‏x = (5, 7, −2, 0, 1). בדיקה: 5 − 2 + 1 = 4, ‏7 + 0 = 7, ‏5 + 14 − 1 = 18."
-    }
+    },
+    "pointsEn": "40 points shared across question 1"
    },
    {
     "id": "2",
@@ -2904,7 +2918,7 @@
       "מצאו את המטריצה X, אם ידוע כי [5 3 0; 2 1 0; 0 0 1] · X · [0 0 1; 0 1 0; 1 0 0] = [0 1 1; 1 0 1; 0 0 1]. יש לפרט את כל השלבים שביצעתם כדי להגיע לפתרון."
      ],
      "en": [
-      "Find X with MXP = C, showing all steps."
+      "Let M = [5 3 0; 2 1 0; 0 0 1], P = [0 0 1; 0 1 0; 1 0 0], and C = [0 1 1; 1 0 1; 0 0 1]. Find the matrix X that satisfies MXP = C. Show all steps."
      ]
     },
     "stage": "les5",
@@ -2960,8 +2974,13 @@
      "claim": "`LinAlg.Quiz2.q3_b` — `∀ (A B : Mat ℝ 3 n), B = f₃.apply (f₂.apply (f₁.apply A)) → IsInvertible E3 ∧ B = E3 * A` עם `f₁ = RowOp.swap 0 2 _`, ‏`f₂ = RowOp.scale 1 2 _`, ‏`f₃ = RowOp.add 1 0 _ 1`, ‏`E3 = !![0, 0, 1; 0, 2, 1; 1, 0, 0]`; המטריצות האלמנטריות `q3_b_E₁`, `q3_b_E₂`, `q3_b_E₃`; ‏`LinAlg.Quiz2.q3_b_prod` — `f₃.apply 1 * f₂.apply 1 * f₁.apply 1 = E3`; ‏`LinAlg.Quiz2.q3_b_E` — `f₃.apply (f₂.apply (f₁.apply 1)) = E3`",
      "reasons": "הגדרת מטריצה אלמנטרית (`elementary_matrix_def`), איברי מטריצה אלמנטרית (`elementary_matrix_entries`), f(A) = f(I)A (`row_op_eq_mul`), חוק הקיבוץ (`mat_mul_assoc`), מטריצה אלמנטרית הפיכה (`elementary_invertible`), מכפלה של הפיכות הפיכה (`invertible_mul`), הגדרת המכפלה (`mat_mul_def`).",
      "outline": "‏E₁ = f₁(I₃) = [0 0 1; 0 1 0; 1 0 0], ‏E₂ = f₂(I₃) = [1 0 0; 0 2 0; 0 0 1], ‏E₃ = f₃(I₃) = [1 0 0; 1 1 0; 0 0 1]. לפי f(A) = f(I)A, ‏B = f₃(f₂(f₁(A))) = E₃E₂E₁A. נגדיר E = E₃E₂E₁ = [0 0 1; 0 2 1; 1 0 0]; היא הפיכה כמכפלה של מטריצות אלמנטריות. ‏E = f₃(f₂(f₁(I₃))) לא תלויה ב-A. (בפעולה השלישית \"השורה הראשונה\" היא השורה הראשונה אחרי ההחלפה.)"
-    }
+    },
+    "pointsEn": "30 points (the remaining points for question 3)"
    }
-  ]
+  ],
+  "instructions": {
+   "he": "ענו על כל שלוש השאלות. כל שאלה שווה 40 נקודות. אפשר לצבור 120 נקודות, והציון המרבי הוא 100. חומר העזר המותר הוא מחשבון פשוט. אפשר להשתמש במשפטים שהוכחו בהרצאה או בתרגול. הציגו את דרך הפתרון ונמקו כל שלב. תשובה שגויה ללא דרך או נימוק אינה מזכה בניקוד חלקי.",
+   "en": "Answer all three questions. Each is worth 40 points, for a total of 120 and a reported grade capped at 100. The only permitted aid is a simple calculator. You may use theorems proved in lectures or tutorials. Show your work and justify each step. An incorrect answer without work or justification earns no partial credit."
+  }
  }
 ]

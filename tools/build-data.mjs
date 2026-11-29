@@ -134,7 +134,9 @@ const BULLETS = {
 function parseSheet(sheet) {
   const src = readFileSync(`${QDIR}\\${sheet.file}`, 'utf8').replace(/\r\n/g, '\n');
   const { topic } = sheet;
-  const blocks = src.split(/\n---\n/).slice(1);
+  const [intro, ...blocks] = src.split(/\n---\n/);
+  const instructionsHe = intro.match(/^- \*\*הנחיות הבוחן:\*\* (.+)$/m)?.[1];
+  const instructionsEn = intro.match(/^- \*\*Quiz instructions:\*\* (.+)$/m)?.[1];
   const parts = [];
   for (const block of blocks) {
     const b = block.trim();
@@ -151,6 +153,8 @@ function parseSheet(sheet) {
       if (src2) part.source = src2[1].trim();
       const pts = meta[2].match(/\*\*ניקוד:\*\*\s*([^·]*)/);
       if (pts) part.points = pts[1].trim();
+      const enPts = meta[2].match(/\*\*Points:\*\*\s*([^·]*)/);
+      if (enPts) part.pointsEn = enPts[1].trim();
     }
     // Paragraphs between the meta line and the bullets: the question in Hebrew and English.
     const body = b.split('\n');
@@ -186,7 +190,9 @@ function parseSheet(sheet) {
     }
     parts.push(part);
   }
-  return { id: sheet.id, name: { he: sheet.he, en: sheet.en }, topic, parts };
+  const result = { id: sheet.id, name: { he: sheet.he, en: sheet.en }, topic, parts };
+  if (instructionsHe && instructionsEn) result.instructions = {he:instructionsHe,en:instructionsEn};
+  return result;
 }
 
 // ---------- run ----------

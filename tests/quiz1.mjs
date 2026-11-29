@@ -22,7 +22,17 @@ assert.ok(checkAnswer(workspace,[ops.slice(0,-1)]));
 assert.equal(checkAnswer(inverseQuiz.steps[1].answers[0],['true']),null);
 assert.equal(checkAnswer(inverseQuiz.steps[2].answers[0],'-2/8,.25,1/4,0,-1/2,.25,1/4,.25,0'.split(',')),null);
 
-const quiz = JSON.parse(readFileSync(new URL('../linear-algebra/data/sheets.json', import.meta.url))).find(s => s.id === 'quiz1');
+const sheets = JSON.parse(readFileSync(new URL('../linear-algebra/data/sheets.json', import.meta.url)));
+const quiz = sheets.find(s => s.id === 'quiz1');
+const quiz2 = sheets.find(s => s.id === 'quiz2');
+for (const sheet of [quiz, quiz2]) {
+  for (const language of ['he', 'en']) assert.match(sheet.instructions[language], /120/);
+  for (const part of sheet.parts) {
+    if (!/^\d+ נקודות$/.test(part.points)) assert.ok(part.pointsEn, sheet.id + '/' + part.id);
+  }
+}
+assert.match(quiz.parts.find(p => p.id === '3ב(5)').pointsEn, /30 points shared across part/);
+assert.match(quiz2.parts.find(p => p.id === '1ב').pointsEn, /40 points shared across question 1/);
 const routes = [...QUESTIONS, ...workbook, ...eliminations].filter(q => q.sheet === quiz.id);
 assert.equal(routes.length, quiz.parts.length);
 for (const part of quiz.parts) {

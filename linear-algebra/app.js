@@ -354,14 +354,16 @@ function viewSheet(id) {
   const next = data.sheets[i + 1];
   const pts = (p) => {
     if (!p.points) return '';
-    const n = p.points.match(/\d+/);
-    return `<span class="badge pts">${esc(lang() === 'he' || !n ? p.points : `${n[0]} ${L(T.points)}`)}</span>`;
+    const simple = /^(\d+) נקודות$/.exec(p.points);
+    const english = p.pointsEn || (simple ? `${simple[1]} ${T.points.en}` : p.points);
+    return `<span class="badge pts">${esc(L({he:p.points,en:english}))}</span>`;
   };
   return `
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.sheets))}</p>
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(s.name))}</h1>
     <p class="lede">${md(L(s.topic))}</p>
+    ${s.instructions ? `<p>${esc(L(s.instructions))}</p>` : ''}
     <div class="chips" style="margin-top:16px">${data.sheets.map((x) => `<a class="chip" href="#/sheet/${x.id}"${x.id === s.id ? ' aria-current="page"' : ''}>${esc(L(x.name))}</a>`).join('')}</div>
   </div></section>
   <section class="section" style="padding-top:6px"><div class="wrap"><div class="parts">
