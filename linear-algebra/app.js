@@ -21,7 +21,7 @@ import { worksheetField, systemConvention, lessonSystemText, solutionCountWordin
 import { eliminations, eliminationLink, viewElimination, bindElimination } from './game/elimination-view.js';
 import { workbook } from './game/workbook.js';
 import { workbookLink, workbookPage, bindWorkbook } from './game/workbook-view.js';
-import { privateLessonLink, bindPrivateLesson } from './private-lesson.js';
+import { privateLessonLink, privateLessonReturn, bindPrivateLesson } from './private-lesson.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -459,13 +459,14 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
     else if (seg[1]) html = viewPlay(seg[1]) || viewNotFound();
     else html = practiceIndex(data.lessons, data.sheets, calculations, params.get('lesson'));
     html += relatedWorksheetPractice(table || calculation || elimination);
+    if (params.has('tutor')) html = privateLessonReturn(params.get('tutor'), seg[1]) + html;
   }
   else html = viewNotFound();
   nav(active);
   document.title = `${L(T.course)} · vibe-mathing`;
   app.innerHTML = html;
   const tutor = document.getElementById('private-lesson');
-  if (tutor) bindPrivateLesson(tutor);
+  if (tutor) bindPrivateLesson(tutor, params.get('step'), new Map([...QUESTIONS, ...calculations].map(q => [q.id, q])));
   footer(document.getElementById('footer'));
   const playRoot = document.getElementById('play-root');
   if (playRoot) bindPlay(playRoot, seg[1], data.reasons);

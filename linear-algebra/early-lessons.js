@@ -32,7 +32,7 @@ export const earlyContent = Object.fromEntries(earlyTexts.map((catalog,i) => [i+
 // Lecture exercises can recur in the closing list. Each link opens the same student draft.
 const links = {
   'exercise/zmod2_fieldAxioms':['les1-residue-fields'], 'exercise 1/zmod2_fieldAxioms':['les1-residue-fields'],
-  'case 2 (exercise)/FieldAxioms.mul_zero':['right-zero'], 'exercise 2/FieldAxioms.mul_zero':['right-zero'],
+  'case 2 (exercise)/FieldAxioms.mul_zero':['zero-right-factor','right-zero'], 'exercise 2/FieldAxioms.mul_zero':['zero-right-factor','right-zero'],
   'exercise 3/complex_zero_eq':['les1-complex-identities'], 'proof, case 1/FieldAxioms.zero_mul':['zero-mul'],
   'notation/field_sub_def':['move-term','sub-zero','neg-sum'], 'axiom 9/FieldAxioms.mul_add':['diff-sq'],
   'axiom 0/+':['add-eqs','mul-eqs'], 'axiom 8/FieldAxioms.exists_inv':['move-factor','linear-exists'],

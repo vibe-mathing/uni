@@ -5,6 +5,7 @@ import { earlyPractice } from '../early-practice.js';
 import { tutorial4 } from './tutorial-4.js';
 import { tutorial5 } from './tutorial-5.js';
 import { tutorial6 } from './tutorial-6.js';
+import { lectureProofWorkbooks } from '../private-lecture-practice.js';
 import { lesson5Practice } from '../lesson-5-practice.js';
 import { lesson6Practice } from '../lesson-6-practice.js';
 import { words, grid, step, choice, ex } from './workbook-items.js';
@@ -46,6 +47,7 @@ export const workbook = [
   ...tutorial4, ...tutorial5, ...tutorial6,
   ...trigPractice,
   ...earlyPractice,
+  ...lectureProofWorkbooks,
   ...fieldSheetWorkbook, ...complexSheet, ...residueSheet, ...matrixSheet,
   ...sheet4Homogeneous, ...sheet4Equivalence, ...sheet4Gauss,
   ...quiz1Constraints, quiz1Transpose, ...quiz2Practice,

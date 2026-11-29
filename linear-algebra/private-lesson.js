@@ -1,5 +1,7 @@
 import { esc, L, lang, md } from '../assets/js/shell.js';
-import { paragraphs, words } from './private-lesson-1.js';
+import { words } from './game/workbook-items.js';
+import { paragraphs, sections } from './private-lecture.js';
+import { lectureFigure, lectureTable } from './private-lecture-figures.js';
 
 const text = {
   name: words('שיעור פרטי', 'Private lesson'),
@@ -23,12 +25,15 @@ function readProgress() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Storage is optional. */ }
   const answers = {};
+  const oldQuestions = { 'mul-assoc':'multiply-laws', 'unique-proof':'unique-zero', 'zero-cancel':'multiply-zero', 'clock-counterexample':'zero-divisors' };
   for (const p of paragraphs) {
-    const answer = saved?.answers?.[p.id];
+    if (!p.quiz) continue;
+    const oldId = saved?.edition === 2 ? p.id : oldQuestions[p.id] || p.id;
+    const answer = saved?.answers?.[oldId];
     if (Number.isInteger(answer) && answer >= 0 && answer < p.quiz.choices.length) answers[p.id] = answer;
   }
-  const known = saved?.step === finished || paragraphs.some(p => p.id === saved?.step);
-  return { step: known ? saved.step : paragraphs[0].id, open: known && saved.open === true, answers };
+  const known = (saved?.step === finished && saved?.edition === 2) || paragraphs.some(p => p.id === saved?.step);
+  return { edition: 2, step: known ? saved.step : paragraphs[0].id, open: known && saved.open === true, answers };
 }
 
 function saveProgress() {
@@ -39,6 +44,19 @@ export function privateLessonLink() {
   return `<a class="tutor-entry" href="#/private-lesson/1">${esc(L(text.name))} · ${esc(L(text.lesson))}</a>`;
 }
 
+const lessonUrl = id => '#/private-lesson/1?step=' + encodeURIComponent(id);
+
+export function privateLessonReturn(step, activity) {
+  const page = paragraphs.find(p => p.id === step && p.activities?.includes(activity));
+  return page ? `<div class="wrap tutor-return"><a href="${lessonUrl(page.id)}">${esc(L(words('חזרה לשיעור הפרטי', 'Return to the private lesson')))} · ${esc(L(page.title))}</a></div>` : '';
+}
+
+function contents(current) {
+  return `<details class="tutor-contents"><summary>${esc(L(words('תוכן השיעור', 'Lecture contents')))}</summary>
+    <ol>${sections.map(s => `<li><a href="${lessonUrl(s.pages[0].id)}">${esc(L(s.title))}</a>
+    ${s.pages.some(p => p.id === current) ? `<ul>${s.pages.map(p => `<li><a href="${lessonUrl(p.id)}"${p.id === current ? ' aria-current="step"' : ''}>${esc(L(p.title))}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ol></details>`;
+}
+
 function numberLine(step) {
   if (step !== 'naturals' && step !== 'integers') return '';
   const values = step === 'naturals' ? [0, 1, 2, 3, 4, 5] : [-2, -1, 0, 1, 2, 3];
@@ -47,8 +65,18 @@ function numberLine(step) {
 }
 
 function board(p) {
+  if (!p.formula) return '';
   const lines = Array.isArray(p.formula) ? p.formula : [p.formula];
-  return `<div class="tutor-board" dir="ltr">${lines.map(f => `<div>${esc(f)}</div>`).join('')}${numberLine(p.id)}</div>`;
+  return `<div class="tutor-board" dir="ltr">${lines.map(f => `<div>${notation(f)}</div>`).join('')}${numberLine(p.id)}</div>`;
+}
+
+function notation(s) {
+  return esc(s).replace(/([01])([ℂℝꜰ])/gu, (_, n, field) => n + '<sub>' + (field === 'ꜰ' ? 'F' : field) + '</sub>');
+}
+
+function proofLines(lines) {
+  return `<ol class="tutor-proof">${lines.map(([formula, reason]) => `<li>
+    <div dir="ltr">${notation(formula)}</div><p>${md(L(reason))}</p></li>`).join('')}</ol>`;
 }
 
 function feedback(quiz, index) {
@@ -57,26 +85,35 @@ function feedback(quiz, index) {
   return `<strong>${esc(L(correct ? text.right : text.retry))}</strong> ${md(L(correct ? quiz.explanation : quiz.hint))}`;
 }
 
-function paragraphPage(p, index) {
+function paragraphPage(p, index, activities) {
   const q = p.quiz;
   const answer = state.answers[p.id];
   const counter = lang() === 'he' ? `פסקה ${index + 1} מתוך ${paragraphs.length}` : `Paragraph ${index + 1} of ${paragraphs.length}`;
   return `<div class="tutor-sheet">
     <div class="tutor-progress"><span>${counter}</span><progress value="${index + 1}" max="${paragraphs.length}" aria-label="${counter}"></progress></div>
-    <h1 id="tutor-title" tabindex="-1">${esc(L(p.title))}</h1>
+    <p class="tutor-section-name">${esc(L(sections.find(s => s.pages.includes(p)).title))}${p.ref ? ` · <bdi dir="ltr">${esc(p.ref)}</bdi>` : ''}</p>
+    <h1 id="tutor-title" tabindex="-1">${md(L(p.title))}</h1>
     <p class="tutor-body">${md(L(p.body))}</p>
+    ${p.derivation ? proofLines(p.derivation) : ''}
     ${board(p)}
+    ${p.tables ? `<div class="tutor-tables">${p.tables.map(lectureTable).join('')}</div>` : ''}
+    ${p.figure ? lectureFigure(p.figure) : ''}
+    ${p.note ? `<p class="tutor-note">${md(L(p.note))}</p>` : ''}
+    ${p.activities ? `<div class="tutor-assignment"><strong>${esc(L(words('תרגול עצמאי', 'Independent practice')))}</strong>
+      ${p.activities.map(id => `<a class="tutor-practice" href="#/play/${esc(id)}?tutor=${encodeURIComponent(p.id)}">${md(L(activities.get(id).title))}</a>`).join('')}</div>` : ''}
+    ${p.solution ? `<details class="tutor-solution"><summary>${esc(L(words('הצגת פתרון מלא', 'Show worked solution')))}</summary>${proofLines(p.solution)}</details>` : ''}
+    ${q ? `
     <section class="tutor-question" aria-labelledby="tutor-prompt">
       <h2 id="tutor-prompt">${md(L(q.prompt))}</h2>
       <div class="tutor-options" role="group" aria-labelledby="tutor-prompt" ${state.open ? '' : 'hidden'}>
         ${q.choices.map((option, i) => `<button type="button" data-answer="${i}" aria-pressed="${answer === i}">${typeof option === 'string' ? `<bdi dir="ltr">${esc(option)}</bdi>` : md(L(option))}</button>`).join('')}
       </div>
       <div class="tutor-feedback" role="status" ${state.open && answer !== undefined ? `data-correct="${answer === q.correct}"` : ''}>${state.open ? feedback(q, answer) : ''}</div>
-      <div class="tutor-actions">
-        ${state.open ? '' : `<button type="button" class="tutor-practice" data-action="practice">${esc(L(text.practice))}</button>`}
-        <button type="button" class="tutor-next" data-action="next">${esc(L(index === paragraphs.length - 1 ? text.finish : text.next))}</button>
-      </div>
-    </section>
+    </section>` : ''}
+    <div class="tutor-actions">
+      ${q && !state.open ? `<button type="button" class="tutor-practice" data-action="practice">${esc(L(text.practice))}</button>` : ''}
+      <button type="button" class="tutor-next" data-action="next">${esc(L(index === paragraphs.length - 1 ? text.finish : text.next))}</button>
+    </div>
   </div>
   <div class="tutor-links">
     ${index > 0 ? `<button type="button" data-action="back">${esc(L(text.previous))}</button>` : ''}
@@ -86,7 +123,7 @@ function paragraphPage(p, index) {
 
 function completionPage() {
   const attempts = Object.keys(state.answers).length;
-  const score = paragraphs.filter(p => p.quiz.correct === state.answers[p.id]).length;
+  const score = paragraphs.filter(p => p.quiz && p.quiz.correct === state.answers[p.id]).length;
   const count = lang() === 'he' ? `ענית נכון על ${score} מתוך ${attempts} השאלות שניסית.`
     : `You answered ${score} of the ${attempts} questions you tried correctly.`;
   return `<div class="tutor-sheet">
@@ -102,13 +139,18 @@ function completionPage() {
   <div class="tutor-links"><button type="button" data-action="back">${esc(L(text.previous))}</button><a href="#/lesson/1">${esc(L(text.source))}</a></div>`;
 }
 
-export function bindPrivateLesson(root) {
+export function bindPrivateLesson(root, stepId, activities) {
   state ??= readProgress();
+  if (stepId !== state.step && (stepId === finished || paragraphs.some(p => p.id === stepId))) {
+    state.step = stepId;
+    state.open = false;
+    saveProgress();
+  }
   function draw() {
     const index = paragraphs.findIndex(p => p.id === state.step);
     root.innerHTML = `<div class="tutor-heading">
-      <a href="#/lesson/1">${esc(L(text.lesson))}</a><span aria-hidden="true"> / </span>${esc(L(text.name))}
-    </div>${state.step === finished ? completionPage() : paragraphPage(paragraphs[index], index)}`;
+      <span><a href="#/lesson/1">${esc(L(text.lesson))}</a> / ${esc(L(text.name))}</span>
+      ${contents(state.step)}</div>${state.step === finished ? completionPage() : paragraphPage(paragraphs[index], index, activities)}`;
   }
   draw();
   root.onclick = event => {
@@ -142,6 +184,7 @@ export function bindPrivateLesson(root) {
     }
     state.open = false;
     saveProgress();
+    history.replaceState(null, '', lessonUrl(state.step));
     draw();
     root.querySelector('#tutor-title').focus();
   };
