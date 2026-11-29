@@ -47,7 +47,7 @@ assert.equal(nextLessonUrl(fermatProof.id,undefined,2),'#/private-lesson/2?step=
 assert.equal(nextLessonUrl(fermatProof.id,'integer-fermat-example',2),'#/private-lesson/2?step=copies-of-one');
 assert.equal(privateLessonReturn('division-unique','ex2-4a',1),'');
 for (const [q,values] of [
-  [divisionProof,[['n*q'],['n*(d+1)-n'],['at-least'],['upper']]],
+  [divisionProof,[["q'n-n*q"],['n*q'],['at-least'],['upper']]],
   [fermatProof,[['permutation'],['p+1-2'],['nonzero'],['assoc'],['1']]],
   [primeFactors,[['2','1','1'],['7'],['multiplicity']]],
   [residueTables,[(Array.from({length:25},(_,i)=>String((Math.floor(i/5)+i%5)%5))),
@@ -60,3 +60,6 @@ for (const [q,values] of [
     assert.equal(checkAnswer(answer,values[i]),null,q.id);
   });
 }
+const difference = divisionProof.steps[0].answers[0];
+for (const input of ["n*(q'-q)",'n(q′−q)',"r-r' = q'n - qn"]) assert.equal(checkAnswer(difference,[input]),null,input);
+for (const input of ["n*(q-q')",'n*(t-q)','0']) assert.ok(checkAnswer(difference,[input]),input);

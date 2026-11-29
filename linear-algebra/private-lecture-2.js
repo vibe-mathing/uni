@@ -39,9 +39,9 @@ export const sections = [
         line('q+1 ∈ A ⇒ q+1 ≤ max A = q','זו סתירה, כי q+1 > q. לכן r < n. הזוג שבנינו מקיים את כל התנאים, ובכך הוכחנו קיום.','This contradicts q+1 > q. Hence r < n. The constructed pair satisfies all the conditions, proving existence.')] }),
     page('division-number-line','הכפולות שאינן עוברות את m','Multiples that fit','example/divSet_seven_three',{figure:'divisionLine',formula:['m = 7:   2·3 = 6 ≤ 7 < 9,   r = 1','m = 13:   4·3 = 12 ≤ 13 < 15,   r = 1']}),
     page('division-unique','הוכחת היחידות','Proof of uniqueness',divisionProof.context,{formula:divisionProof.formula,guided:divisionProof.id,
-      solution:[line('qn+r = q′n+r′ ⇒ (q−q′)n = r′−r','שני הביטויים שווים ל-m. מחסרים q′n+r משני האגפים.','Both expressions equal m. Subtract q′n+r from each side.'),
-        line('q > q′ ⇒ q−q′ ≥ 1 ⇒ (q−q′)n ≥ n','אם q ≠ q′, אפשר להחליף את שמות הזוגות ולהניח q > q′. המנות שלמות ומתקיים n > 0.','If q ≠ q′, interchange the pairs to assume q > q′. The quotients are integers and n > 0.'),
-        line('r′−r ≤ r′ < n','מתקיים r ≥ 0, ולכן הפרש השאריות קטן מ-n. זו סתירה לשוויון הראשון ולחסם שהוכחנו על אגפו השמאלי. לכן q = q′.','Since r ≥ 0, the difference of the remainders is less than n. This contradicts the first equality and the lower bound on its left side. Thus q = q′.'),
+      solution:[line('(1) ⇒ r−r′ = q′n−qn = (q′−q)n','שני הביטויים שווים ל-m. מחסרים qn+r′ משני האגפים.','Both expressions equal m. Subtract qn+r′ from each side.'),
+        line('q′ > q ⇒ q′−q ≥ 1 ⇒ (q′−q)n ≥ n','אם q ≠ q′, אפשר להחליף את שמות הזוגות ולהניח q′ > q. המנות שלמות ומתקיים n > 0.','If q ≠ q′, interchange the pairs to assume q′ > q. The quotients are integers and n > 0.'),
+        line('r−r′ ≤ r < n','מתקיים r′ ≥ 0, ולכן הפרש השאריות קטן מ-n. זו סתירה לשוויון הראשון ולחסם שהוכחנו על אגפו הימני. לכן q = q′.','Since r′ ≥ 0, the difference of the remainders is less than n. This contradicts the first equality and the lower bound on its right side. Thus q = q′.'),
         line('qn+r = qn+r′ ⇒ r = r′ ⇒ (q,r) = (q′,r′)','נציב את שוויון המנות ונחסר qn. קיבלנו שוויון של שני הרכיבים, וזה מוכיח יחידות.','Substitute the equal quotients and subtract qn. Both coordinates agree, which proves uniqueness.')],activities:['ex2-4a','ex2-4b']}),
   ]},
   {title:w('מערכות השאריות ℤₙ','The residue systems ℤₙ'),pages:[

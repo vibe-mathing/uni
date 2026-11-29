@@ -5,11 +5,15 @@ import { bindColumnWorkspace, columnHistory, reachedColumnGoal } from './column-
 import { reductionBlock, bindReduction } from './workbook-reduction-view.js';
 
 const t = (he,en) => L({he,en});
-const key = (q, version = q.readingProof ? 2 : 1) => 'uni.la.workbook.' + (q.progressId || q.id) + '.v' + version;
+const key = (q, version = q.progressVersion ?? (q.readingProof ? 2 : 1)) => 'uni.la.workbook.' + (q.progressId || q.id) + '.v' + version;
 function read(q) {
   try {
     const s = JSON.parse(localStorage.getItem(key(q)));
     if (s && Number.isInteger(s.step) && s.step >= 0 && s.step <= q.steps.length && s.values && typeof s.values === 'object') return s;
+    if (q.migrateProgress) {
+      const old = JSON.parse(localStorage.getItem(key(q,q.progressVersion-1)));
+      if (old?.values && Number.isInteger(old.step) && old.step >= 0 && old.step <= q.steps.length) return q.migrateProgress(old);
+    }
     if (q.id === 'les1-sqrt-proof') {
       const old = JSON.parse(localStorage.getItem(key(q,1)));
       if (old?.values) {

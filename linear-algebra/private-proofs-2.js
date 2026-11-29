@@ -8,35 +8,50 @@ const guided = (he,en,answer,formula,reasonHe,reasonEn) => ({
   ...step(he,en,answer), worked:{formula,reason:w(reasonHe,reasonEn)},
 });
 
+// Use a separate polynomial variable for the primed quotient in this answer.
+const difference = expression('r − r′ =','nqt',['n*(t-q)']);
+const remainderDifference = {...difference, example:[['n(q′−q)']], check([input]) {
+  const s = String(input ?? '').trim().replace(/['’]/g,'′').replace(/^r\s*[−-]\s*r′\s*=\s*/, '');
+  if (/t/i.test(s)) return {index:0,code:'formula'};
+  return difference.check([s.replace(/q′/g,'t')]);
+}};
 export const divisionProof = {
   id:'les2-division-uniqueness',lesson:2,concept:'div_rem_unique',readingProof:true,
   title:w('הוכיחו את יחידות המנה והשארית','Prove uniqueness of the quotient and remainder'),
   context:w('צריך להוכיח שאם (q,r) ו-(q′,r′) הם שני זוגות המקיימים את תנאי הטענה לאותם m,n, אז q = q′ וגם r = r′. יהיו אפוא q,r,q′,r′ שלמים אי-שליליים המקיימים את השוויון ואת חסמי השאריות שלהלן.',
     'We must show that if (q,r) and (q′,r′) satisfy the conditions for the same m,n, then q = q′ and r = r′. Take nonnegative integers q,r,q′,r′ satisfying the equality and bounds below.'),
-  formula:'m = qn+r = q′n+r′,   0 ≤ r,r′ < n',
+  formula:'(1)   m = qn+r = q′n+r′,   0 ≤ r,r′ < n',
+  progressVersion:3,
+  migrateProgress(old) {
+    // The old second step obtained the same difference with the pairs interchanged.
+    const values = {...old.values,'1-0-0':old.values['0-0-0'] ?? ''};
+    delete values['0-0-0'];
+    const revealed = {...old.revealed,0:old.revealed?.[1],1:old.revealed?.[0]};
+    for (const k of Object.keys(revealed)) if (!revealed[k]) delete revealed[k];
+    return {...old,values,revealed,step:old.step === 1 ? 0 : old.step};
+  },
   steps:[
-    guided('במקרה q = q′, איזה גודל נחסר משני האגפים כדי לקבל r = r′? כתבו ביטוי במשתנים q,n.',
-      'When q = q′, what common term can you subtract to obtain r = r′? Enter an expression in q,n.',
-      expression(w('הגודל המשותף','Common term'),'qn',['q*n']),
-      'q = q′ ⇒ qn+r = qn+r′ ⇒ r = r′','המנות שוות, ולכן אפשר לחסר qn משני האגפים.','Equal quotients allow subtraction of the common term qn.'),
-    guided('כעת נניח שהמנות שונות. אפשר להחליף את שמות הזוגות כך ש־q > q′. נסמן d = q−q′. פתחו את השוויון וכתבו את r′−r במונחי d,n.',
-      'Suppose the quotients differ. Swap the pairs if necessary so q > q′. Put d = q−q′ and express r′−r in terms of d,n.',
-      expression('r′−r =','dn',['d*n']),
-      'r′−r = qn−q′n = (q−q′)n = dn','חיסרנו q′n+r מכל אגף. המקרה q′ > q מתקבל בהחלפת שמות הזוגות.','Subtract q′n+r from each side. Interchanging the names covers q′ > q.'),
-    guided('איזה חסם תחתון מקבלים להפרש השאריות כאשר d הוא שלם חיובי?',
-      'Which lower bound follows for the difference of remainders when d is a positive integer?',
+    guided('היעזרו במשוואה (1) וכתבו את r−r′ כביטוי באמצעות q, q′ ו-n.',
+      'Use equation (1) to express r−r′ in terms of q, q′ and n.',remainderDifference,
+      'r−r′ = q′n−qn = (q′−q)n','מחסרים qn+r′ משני האגפים של השוויון qn+r = q′n+r′ שבמשוואה (1).','Subtract qn+r′ from both sides of qn+r = q′n+r′ in (1).'),
+    guided('אם q = q′, איזה איבר משותף אפשר לחסר משני האגפים של משוואה (1) כדי לקבל r = r′?',
+      'If q = q′, which common term can we subtract from both sides of equation (1) to get r = r′?',
+      expression(w('האיבר המשותף','Common term'),'qn',['q*n']),
+      'q = q′ ⇒ qn+r = qn+r′ ⇒ r = r′','אם המנות שוות, גם השאריות שוות. כעת נשלול את האפשרות שהמנות שונות. אם הן שונות נוכל להחליף את שמות הזוגות ולהניח q′ > q.','Equal quotients give equal remainders. It remains to rule out different quotients. If they differ, interchange the pairs if necessary so q′ > q.'),
+    guided('איזה חסם תחתון מקבלים להפרש השאריות בהנחה q′ > q, כאשר d = q′−q הוא שלם חיובי?',
+      'Which lower bound follows for the difference of remainders if q′ > q and d = q′−q is a positive integer?',
       choose('בחרו חסם ונימוק','Choose a bound and its justification','at-least',[
-        ['larger','r′−r > n כי d > 1 תמיד','r′−r > n because d always exceeds 1'],
-        ['at-least','r′−r ≥ n כי d ≥ 1','r′−r ≥ n because d ≥ 1'],
-        ['zero','r′−r = 0 כי השאריות קטנות מ־n','r′−r = 0 since both remainders are smaller than n']]),
-      'q−q′ ≥ 1 ⇒ r′−r ≥ n','ההפרש בין שני שלמים שונים הוא לפחות 1 כאשר מחסרים את הקטן מהגדול.','The larger integer exceeds the smaller by at least one.'),
+        ['larger','r−r′ > n כי d > 1 תמיד','r−r′ > n because d always exceeds 1'],
+        ['at-least','r−r′ ≥ n כי d ≥ 1','r−r′ ≥ n because d ≥ 1'],
+        ['zero','r−r′ = 0 כי השאריות קטנות מ־n','r−r′ = 0 since both remainders are smaller than n']]),
+      'q′−q ≥ 1 ⇒ r−r′ ≥ n','ההפרש בין שני שלמים שונים הוא לפחות 1 כאשר מחסרים את הקטן מהגדול.','The larger integer exceeds the smaller by at least one.'),
     guided('איזה אי־שוויון נובע מתחום השאריות, וכיצד הוא מסיים את ההוכחה?',
       'Which inequality follows from the bounds on the remainders, and how does it finish the proof?',
       choose('החסם העליון','Upper bound','upper',[
-        ['weak','r′−r ≤ n, ולכן ייתכן שוויון','r′−r ≤ n, so equality remains possible'],
-        ['upper','r′−r ≤ r′ < n, בסתירה לחסם התחתון','r′−r ≤ r′ < n, contradicting the lower bound'],
-        ['ordered','r′−r < 0 כי תמיד r > r′','r′−r < 0 because r always exceeds r′']]),
-      'r ≥ 0, r′ < n ⇒ r′−r < n ⇒ q = q′ ⇒ r = r′','קיבלנו חסמים סותרים כאשר המנות שונות. לכן המנות שוות, והמקרה הראשון נותן את שוויון השאריות.','The bounds contradict each other if the quotients differ. The quotients are equal and the first case then gives equal remainders.'),
+        ['weak','r−r′ ≤ n, ולכן ייתכן שוויון','r−r′ ≤ n, so equality remains possible'],
+        ['upper','r−r′ ≤ r < n, בסתירה לחסם התחתון','r−r′ ≤ r < n, contradicting the lower bound'],
+        ['ordered','r−r′ < 0 כי תמיד r > r′','r−r′ < 0 because r always exceeds r′']]),
+      'r′ ≥ 0, r < n ⇒ r−r′ < n ⇒ q = q′ ⇒ r = r′','קיבלנו חסמים סותרים כאשר המנות שונות. לכן המנות שוות, והמקרה הראשון נותן את שוויון השאריות.','The bounds contradict each other if the quotients differ. The quotients are equal and the first case then gives equal remainders.'),
   ],
 };
 
