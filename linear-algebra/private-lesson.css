@@ -65,7 +65,7 @@
 .tutor-question { border-block-start: 1px solid var(--line); margin-top: 1.4rem; padding-top: 1.25rem; }
 .tutor h2 { font-size: clamp(1.25rem, 2.8vw, 1.55rem); line-height: 1.45; }
 .tutor-actions, .tutor-options, .tutor-links { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
-.tutor-actions, .tutor-options { margin-top: .85rem; }
+.tutor-options { margin-top: .85rem; }
 .tutor-options[hidden] { display: none; }
 .tutor .tutor-practice { background: var(--card); color: var(--pen); }
 .tutor .tutor-practice:hover, .tutor-options button:hover { background: var(--pen-soft); }
@@ -89,10 +89,8 @@
   background: var(--goal-soft);
 }
 .tutor-feedback[data-correct=true] { background: var(--ok-soft); border-color: var(--ok); }
-.tutor-links { justify-content: space-between; margin-top: .5rem; scroll-margin-block-end: .75rem; }
-.tutor-links a, .tutor-links button { display: inline-flex; align-items: center; padding-block: .6rem; min-height: 44px; }
-.tutor-links button { font: inherit; border: 0; background: none; color: var(--pen); padding-inline: 0; cursor: pointer; }
-.tutor-links button:hover { text-decoration: underline; }
+.tutor-links { justify-content: space-between; margin-top: .85rem; }
+.tutor-links > a { display: inline-flex; align-items: center; padding-block: .6rem; min-height: 44px; }
 .tutor-exercises { padding-inline-start: 1.25rem; }
 .tutor-exercises a { display: inline-block; padding-block: .35rem; }
 .tutor-heading { display: block; }

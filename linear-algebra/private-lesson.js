@@ -225,9 +225,10 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
   root.innerHTML = `<header class="tutor-heading"><a href="#/lesson/${number}">${label('שיעור '+number,'Lesson '+number)}</a>
     <h1 id="tutor-title">${label('סיכום שיעור '+number,'Lesson '+number+' notes')} · ${esc(L(lesson.title))}</h1>
     ${contents(state.step,lesson)}</header><article class="tutor-sheet">
-      <div data-paragraphs>${paragraphs.slice(0,state.through+1).map(p => paragraphSection(p,activities,lesson,state)).join('')}</div>
-      <div class="tutor-actions">${nextButton(lesson,state)}</div></article>
-    <div class="tutor-links"><a href="#/lesson/${number}">${label('לשיעור '+number+' המלא','Full lecture notes')}</a></div>`;
+      <div data-paragraphs>${paragraphs.slice(0,state.through+1).map(p => paragraphSection(p,activities,lesson,state)).join('')}</div></article>
+    <nav class="tutor-links" aria-label="${label('ניווט בשיעור','Lesson navigation')}">
+      <div class="tutor-actions">${nextButton(lesson,state)}</div>
+      <a href="#/lesson/${number}">${label('לשיעור '+number+' המלא','Full lecture notes')}</a></nav>`;
   function bindProof(container) {
     for (const proof of container.querySelectorAll('[data-reading-proof]')) {
       const id = proof.dataset.readingProof;
@@ -259,9 +260,20 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     const section = root.querySelector(`[data-paragraph="${state.step}"]`);
     const heading = section?.querySelector('.tutor-chapter, .tutor-topic') || root.querySelector('#tutor-end');
     heading?.focus({preventScroll:true});
-    // A revisited proof may lead to a paragraph in the middle of the open notes.
-    const target = section?.nextElementSibling ? heading : root.querySelector('.tutor-links');
-    target?.scrollIntoView({block:'nearest'});
+    const previous = section?.previousElementSibling;
+    if (!previous) {
+      heading?.scrollIntoView({block:'nearest'});
+      return;
+    }
+    const bar = document.getElementById('topbar');
+    const headerHeight = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
+    const returnHeight = document.querySelector('.link-return:not([hidden])')?.offsetHeight || 0;
+    const lineHeight = parseFloat(getComputedStyle(previous.lastElementChild).lineHeight);
+    const readingTop = previous.getBoundingClientRect().bottom - 2 * lineHeight - headerHeight - returnHeight;
+    const scrollTop = window.scrollY + readingTop;
+    // Leave enough room below short passages to align them at the same reading position.
+    root.style.minBlockSize = `calc(100dvh + ${Math.ceil(readingTop - root.getBoundingClientRect().top)}px)`;
+    window.scrollTo({top:scrollTop, behavior:'instant'});
   }
   root.onclick = event => {
     if (event.target.closest('a[data-start-review]')) {
