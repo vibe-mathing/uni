@@ -255,11 +255,13 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     target?.focus({preventScroll:true});
     target?.scrollIntoView({block:'start'});
   }
-  function revealOpening() {
+  function scrollAfterContinue() {
     const section = root.querySelector(`[data-paragraph="${state.step}"]`);
     const heading = section?.querySelector('.tutor-chapter, .tutor-topic') || root.querySelector('#tutor-end');
     heading?.focus({preventScroll:true});
-    heading?.scrollIntoView({block:'nearest'});
+    // A revisited proof may lead to a paragraph in the middle of the open notes.
+    const target = section?.nextElementSibling ? heading : root.querySelector('.tutor-links');
+    target?.scrollIntoView({block:'nearest'});
   }
   root.onclick = event => {
     if (event.target.closest('a[data-start-review]')) {
@@ -271,7 +273,7 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       if (link.hash === location.hash) {
         event.preventDefault();
-        revealOpening();
+        scrollAfterContinue();
       } else {
         lesson.continueTo = link.hash;
       }
@@ -309,7 +311,7 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
       const open = toc.open;
       toc.outerHTML = contents(state.step,lesson);
       root.querySelector('.tutor-contents').open = open;
-      revealOpening();
+      scrollAfterContinue();
       return;
     }
     const block = button.closest('[data-paragraph]');
@@ -330,6 +332,6 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
   // The router controls scrolling after it has mounted the full page.
   const continued = lesson.continueTo === lessonUrl(number,state.step);
   delete lesson.continueTo;
-  if (continued) return revealOpening;
+  if (continued) return scrollAfterContinue;
   return state.step === paragraphs[0].id ? null : focusStep;
 }

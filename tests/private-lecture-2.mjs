@@ -9,10 +9,14 @@ import { divisionProof, fermatProof, primeFactors, residueTables } from '../line
 
 const pages = sections.flatMap(s => s.pages);
 const divisor = pages.find(p => p.id === 'divisibility');
-const zeroExample = pages.find(p => p.id === 'divisor-examples').quiz;
+const divisionTable = pages.find(p => p.id === 'division-table');
+const zeroExample = divisionTable.quiz;
 assert.match(divisor.formula, /q ≥ 0/);
-assert.equal(zeroExample.choices[zeroExample.correct], 'q = 0');
-assert.match(zeroExample.explanation.he, /0 = 0·4/);
+assert.match(divisor.body.en, /m and n be positive integers/);
+assert.match(pages.find(p => p.id === 'division-theorem').formula, /m,n ∈ ℕ/);
+assert.match(divisionTable.note.he, /7 = 0·8 \+ 7/);
+assert.equal(zeroExample.choices[zeroExample.correct], '(q,r) = (0,5)');
+assert.match(zeroExample.explanation.he, /5 = 0·9 \+ 5/);
 const reasons = JSON.parse(readFileSync(new URL('../linear-algebra/data/reasons.json',import.meta.url)));
 const definition = reasons.find(r => r.id === 'divides_def');
 assert.equal(definition.heStatement, divisor.body.he);

@@ -2878,9 +2878,9 @@
   ],
   "kind": "definition",
   "id": "divides_def",
-  "heStatement": "יהי n שלם חיובי ויהי m שלם אי-שלילי. נאמר ש-n מחלק את m, ונסמן n ∣ m, אם קיים שלם q ≥ 0 כך ש-m = q·n. נקרא ל-q המנה של m בחלוקה ב-n. המנה יכולה להיות אפס. בפרט, כל n חיובי מחלק את 0 כי 0 = 0·n.",
+  "heStatement": "יהיו m ו-n מספרים טבעיים חיוביים. נאמר ש-n מחלק את m, ונסמן n ∣ m, אם קיים שלם q ≥ 0 כך ש-m = q·n. במקרה זה נקרא ל-q המנה של m בחלוקה ב-n.",
   "he": "מחלק",
-  "enStatement": "Let n be a positive integer and m a nonnegative integer. We say that n divides m, written n ∣ m, if there is an integer q ≥ 0 such that m = q·n. We call q the quotient of m divided by n. The quotient may be zero. In particular, every positive n divides 0 because 0 = 0·n.",
+  "enStatement": "Let m and n be positive integers. We say that n divides m, written n ∣ m, if there is an integer q ≥ 0 such that m = q·n. In this case we call q the quotient of m divided by n.",
   "en": "Divides"
  },
  {
@@ -2979,9 +2979,9 @@
   ],
   "kind": "proved",
   "id": "div_rem_exists_unique",
-  "heStatement": "לכל שלם m ≥ 0 ולכל שלם n > 0 קיים זוג סדור יחיד של שלמים (q,r) המקיים את שלושת התנאים q ≥ 0, ‏0 ≤ r < n ו-m = q·n + r.",
+  "heStatement": "לכל שני מספרים טבעיים חיוביים m ו-n קיים זוג סדור יחיד של שלמים (q,r) המקיים את שלושת התנאים q ≥ 0, ‏0 ≤ r < n ו-m = q·n + r.",
   "he": "קיום ויחידות של חילוק עם שארית",
-  "enStatement": "For every integer m ≥ 0 and every integer n > 0 there is a unique ordered pair of integers (q,r) satisfying q ≥ 0, 0 ≤ r < n, and m = q·n + r.",
+  "enStatement": "For every pair of positive integers m and n there is a unique ordered pair of integers (q,r) satisfying q ≥ 0, 0 ≤ r < n, and m = q·n + r.",
   "en": "Division with remainder exists and is unique"
  },
  {

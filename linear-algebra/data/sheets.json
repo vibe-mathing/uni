@@ -685,7 +685,7 @@
     "source": "תרגיל 2, שאלה 4, סעיף ב׳",
     "points": "",
     "bullets": {
-     "claim": "`LinAlg.Ex2.q4_b` — `(h : IsDivRem m n q r) : Divides n m ↔ r = 0` (גם כאשר m = 0, המנה q = 0 מותרת לפי הגדרת מחלק)",
+     "claim": "`LinAlg.Ex2.q4_b` — `(h : IsDivRem m n q r) : Divides n m ↔ r = 0`",
      "reasons": "מחלק (`divides_def`), חילוק עם שארית (`div_rem_def`), קיום ויחידות (`div_rem_exists_unique`).",
      "outline": "אם r = 0 אז m = q·n, ולכן n ∣ m. אם n ∣ m, אז m = k·n = k·n + 0, כלומר גם ‎(k, 0) מקיים את שתי התכונות, ולפי היחידות r = 0."
     }
