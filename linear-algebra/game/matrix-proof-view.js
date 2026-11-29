@@ -43,7 +43,7 @@ export function matrixProofPage(q, sheet) {
     <div class="game mp-editor"><div class="g-ease"><label><input data-auto type="checkbox">
       ${t('חיפוש נימוק אוטומטי בלחיצה על Enter', 'Find a reason automatically on Enter')}</label></div>
     <table class="mp-table"><thead><tr><th scope="col">#</th>
-      <th scope="col">${claimLabel()}</th><th scope="col">${reasonLabel()}</th><th scope="col"><span class="mp-sr">${t('פעולות שורה', 'Row actions')}</span></th>
+      <th scope="col">${claimLabel()}:</th><th scope="col">${reasonLabel()}:</th><th scope="col"><span class="mp-sr">${t('פעולות שורה', 'Row actions')}</span></th>
     </tr></thead><tbody data-rows></tbody></table>
     ${matrixReasonSearch()}
     <div class="g-actions"><button class="btn-ghost" type="button" data-add>+ ${t('הוספת שורה', 'Add row')}</button>
@@ -65,11 +65,11 @@ function proofRow(q, row, i) {
   const numbered = label => label + ' · ' + number;
   return `<tr data-row="${i}">
     <th scope="row">${number}</th>
-    <td><span class="mp-mobile">${claimLabel()}</span><label class="mp-choice">
+    <td><span class="mp-mobile">${claimLabel()}:</span><label class="mp-choice">
       <select data-field="claim" dir="auto" aria-label="${numbered(claimLabel())}">
       ${options(q.claims, row.claim, t('בחרו טענה…', 'Choose a claim…'))}</select>
       <span aria-hidden="true" data-full-claim></span></label></td>
-    <td><span class="mp-mobile">${reasonLabel()}</span><label class="mp-choice">
+    <td><span class="mp-mobile">${reasonLabel()}:</span><label class="mp-choice">
       <select data-field="reason" dir="auto" aria-label="${numbered(reasonLabel())}">
       ${options(reasonLabels(q), row.reason, t('בחרו נימוק…', 'Choose a reason…'))}</select>
       <span aria-hidden="true" data-full-reason></span></label><div data-refs></div>
@@ -105,8 +105,14 @@ export function bindMatrixProof(root, q, resume) {
     reason:t('הנימוק שבחרתם אינו מוכיח את הטענה הזאת.', 'The selected reason does not establish this claim.'),
     citations:t('בדקו אילו שורות קודמות מוכיחות את ההנחות של הנימוק.', 'Check which earlier, justified rows establish the premises of this reason.'),
   };
-  function refresh(save) {
+  function refresh(save, extend = true) {
     const {states, solved} = checkMatrixRows(q, rows);
+    if (extend && !solved && states.at(-1) === 'ok') {
+      const blank = blankRow();
+      body.insertAdjacentHTML('beforeend',proofRow(q,blank,rows.length));
+      rows.push(blank);
+      states.push('empty');
+    }
     for (const [i, tr] of Array.from(body.rows).entries()) {
       const row = rows[i];
       tr.querySelector('[data-full-claim]').innerHTML = proofText(q.claims[row.claim]) || t('בחרו טענה…', 'Choose a claim…');
@@ -117,7 +123,7 @@ export function bindMatrixProof(root, q, resume) {
         aria-pressed="${refs.includes(String(j + 1))}">${j + 1}</button>` : '').join('');
       const missing = refs.filter(ref => ref.startsWith('×')).map(ref => `<button type="button" class="chip" data-cite="${esc(ref)}" aria-pressed="true">
         ${t('שורה שנמחקה', 'Deleted row')} ${esc(ref)} ×</button>`).join('');
-      tr.querySelector('[data-refs]').innerHTML = citeButtons || missing ? `<div class="mp-refs"><span>${t('הפניות לשורות', 'Cite rows')}</span>${citeButtons}${missing}</div>` : '';
+      tr.querySelector('[data-refs]').innerHTML = citeButtons || missing ? `<div class="mp-refs"><span>${t('על איזה שורות הסתמכת:', 'Which rows did you use:')}</span>${citeButtons}${missing}</div>` : '';
       const helped = states[i] === 'ok' && row.helped ? ' · ' + t('הנימוק הושלם אוטומטית', 'Reason filled in automatically') : '';
       tr.querySelector('[data-status]').textContent = (messages[states[i]] ?? '') + helped;
       tr.dataset.state = states[i];
@@ -139,10 +145,8 @@ export function bindMatrixProof(root, q, resume) {
       insertIntermediateRows(rows, deletions, i, extra);
       const target = i + extra.length;
       rows[target] = {...result.row, helped:assisted || rows[target].helped};
-      const finished = checkMatrixRows(q, rows).solved;
-      if (advance && !finished && target + 1 === rows.length) rows.push(blankRow());
       draw(); refresh(true);
-      focusRow(advance && !finished ? target + 1 : target);
+      focusRow(advance ? Math.min(target + 1,rows.length - 1) : target);
     } else tr.querySelector('[data-status]').textContent = rows[i].claim
       ? t('לא נמצא נימוק מתאים. בדקו את השורות הקודמות ואת הבחירות בשורה זו.', 'No reason found. Check the earlier steps and your selections on this row.')
       : t('בחרו תחילה טענה.', 'Choose a claim first.');
@@ -176,7 +180,7 @@ export function bindMatrixProof(root, q, resume) {
       body.lastElementChild.querySelector('select').focus();
     } else if (button.hasAttribute('data-delete')) {
       deleteRow(rows, deletions, index);
-      draw(); refresh(true);
+      draw(); refresh(true, false);
       focusRow(Math.min(index, rows.length - 1));
     } else if (button.hasAttribute('data-undo') && deletions.length) {
       const restored = undoDeletion(rows, deletions);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { sections, paragraphs } from '../linear-algebra/private-lecture.js';
 import { lectureTable, lectureFigure } from '../linear-algebra/private-lecture-figures.js';
 import { operationsDraft, operationsPractice } from '../linear-algebra/private-operations.js';
-import { privateLessonReturn, nextLessonUrl, bindPrivateLesson } from '../linear-algebra/private-lesson.js';
+import { privateLessonReturn, nextLessonUrl, exerciseSequence, bindPrivateLesson } from '../linear-algebra/private-lesson.js';
 import { QUESTIONS } from '../linear-algebra/game/questions.js';
 import { workbook, checkAnswer } from '../linear-algebra/game/workbook.js';
 import { md, mathText } from '../assets/js/shell.js';
@@ -119,7 +119,18 @@ delete drafts[oldKey];
 const continueUrl = '#/private-lesson/1?step=reals';
 assert.equal(nextLessonUrl(proof.id, 'irrationals'),continueUrl);
 assert.equal(nextLessonUrl(proof.id),continueUrl);
-assert.equal(nextLessonUrl('les1-complex-identities','exercise-complex'),'#/private-lesson/1?step=finished');
+const closingIds = ['les1-residue-fields','z12-not-field','zero-right-factor','les1-complex-identities'];
+const closingUrl = id => '#/play/'+id+'?tutor=exercise-complex';
+for (let i = 0; i < closingIds.length; i++) {
+  const sequence = exerciseSequence(closingIds[i],'exercise-complex');
+  assert.equal(sequence.position,'Review exercise '+(i+1)+' of 4');
+  assert.equal(sequence.nextUrl,i === 3 ? '#/private-lesson/2' : closingUrl(closingIds[i+1]));
+  assert.ok(sequence.pager.includes('href="#/private-lesson/1?step=exercise-complex&amp;exercise='+closingIds[i]+'"'));
+}
+assert.equal(nextLessonUrl('les1-residue-fields','exercise-fields'),closingUrl('z12-not-field'));
+assert.equal(nextLessonUrl('cancel-add','axiom-table'),'#/play/neg-neg?tutor=axiom-table');
+assert.equal(nextLessonUrl('ex1-3a','axiom-table'),'#/private-lesson/1?step=unique-zero');
+assert.equal(exerciseSequence('cancel-add',null),null);
 assert.equal(nextLessonUrl('ex1-4a','naturals'),'');
 const completedView = {};
 bindWorkbook(completedView,proof,{continueUrl});

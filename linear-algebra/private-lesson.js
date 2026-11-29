@@ -51,10 +51,36 @@ export function privateLessonLink(number = 1) {
 
 const lessonUrl = (number,id) => '#/private-lesson/' + number + '?step=' + encodeURIComponent(id);
 const exerciseAnchor = (step,id) => 'practice-' + step + '-' + id;
+const exerciseUrl = (id,step,number) => '#/play/' + encodeURIComponent(id) + '?tutor=' + encodeURIComponent(step) + (number === 1 ? '' : '&lecture=' + number);
+
+export function exerciseSequence(activity, sourceStep, number = 1) {
+  if (number !== 1 || !sourceStep) return null;
+  const {paragraphs,chapterExercises,sections} = lessons.get(number);
+  const last = paragraphs.at(-1).id;
+  // Older links to a closing exercise pointed to its paragraph before the list was grouped.
+  const closing = sourceStep === last || sections.at(-1).pages.some(p => p.id === sourceStep && p.activities?.includes(activity));
+  const end = closing ? last : sourceStep;
+  const ids = chapterExercises.get(end);
+  const index = ids?.indexOf(activity) ?? -1;
+  if (index < 0 || ids.length < 2) return null;
+  const next = ids[index+1];
+  const nextUrl = next ? exerciseUrl(next,end,number) : closing ? '#/private-lesson/2'
+    : lessonUrl(number,paragraphs[paragraphs.findIndex(p => p.id === end)+1].id);
+  const nextLabel = next ? label('המשך לתרגיל '+(index+2),'Continue to exercise '+(index+2))
+    : closing ? label('המשך לשיעור פרטי 2','Continue to private lesson 2') : label('המשך בשיעור','Continue the lesson');
+  const backUrl = lessonUrl(number,end) + '&exercise=' + encodeURIComponent(activity);
+  return {
+    position: label((closing ? 'תרגיל סיכום ' : 'תרגיל ')+(index+1)+' מתוך '+ids.length, (closing ? 'Review exercise ' : 'Exercise ')+(index+1)+' of '+ids.length),
+    nextUrl,
+    pager: `<nav class="pager" aria-label="${label('ניווט בין התרגילים','Exercise navigation')}"><a href="${esc(backUrl)}">${label('חזרה לרשימת התרגילים בשיעור','Back to the exercise list in the lesson')}</a><a class="btn" data-lesson-continue href="${esc(nextUrl)}">${nextLabel}</a></nav>`,
+  };
+}
 
 export function nextLessonUrl(activity, sourceStep, number = 1) {
   // A guided proof may also be launched from the theorem just before it.
   if (!activity || !lessons.has(number)) return '';
+  const sequence = exerciseSequence(activity,sourceStep,number);
+  if (sequence) return sequence.nextUrl;
   const {paragraphs,chapterExercises} = lessons.get(number);
   const guided = paragraphs.findIndex(p => p.guided === activity);
   const chapterEnd = chapterExercises.get(sourceStep)?.includes(activity);
@@ -123,7 +149,7 @@ function question(p,state) {
 
 function assignment(id, paragraph, activities, number, lessonNumber) {
   const q = activities.get(id);
-  return `<li><a id="${exerciseAnchor(paragraph,id)}" href="#/play/${esc(id)}?tutor=${paragraph}${lessonNumber === 1 ? '' : '&amp;lecture='+lessonNumber}">${label('לתרגיל '+number+' לחץ כאן','Open exercise '+number)} · ${md(L(q.title))}</a>
+  return `<li><a id="${exerciseAnchor(paragraph,id)}" href="${esc(exerciseUrl(id,paragraph,lessonNumber))}">${label('לתרגיל '+number+' לחץ כאן','Open exercise '+number)} · ${md(L(q.title))}</a>
     <details class="tutor-solution"><summary>${label('דלג על התרגול והצג פתרון','Skip practice and show the solution')}</summary>
     ${q.model ? proofModel(q) : workbookSolution(q)}</details></li>`;
 }
@@ -142,12 +168,20 @@ function paragraphSection(p, activities, lesson, state) {
     ${p.note ? `<p class="tutor-note">${md(L(p.note))}</p>` : ''}
     ${p.solution ? `<details class="tutor-solution"><summary>${label('הצגת פתרון מלא','Show worked solution')}</summary>${proofLines(p.solution)}</details>` : ''}
     ${p.quiz ? `<div class="tutor-question">${question(p,state)}</div>` : ''}
-    ${exercises?.length ? `<div class="tutor-assignment"><h3>${label('תרגילים לסיום הנושא','End-of-topic exercises')} · ${md(L(section.title))}</h3>
+    ${exercises?.length ? `<div class="tutor-assignment"><h3>${lesson.number === 1 && p === lesson.paragraphs.at(-1) ? label('תרגילי סיכום לשיעור 1','Lesson 1 review exercises') : label('תרגילים לסיום הנושא','End-of-topic exercises')+' · '+md(L(section.title))}</h3>
       <ol role="list">${exercises.map((id,i) => assignment(id,p.id,activities,i+1,lesson.number)).join('')}</ol></div>` : ''}
   </section>`;
 }
 
-function nextButton({paragraphs,number},state) {
+function nextButton({paragraphs,number,chapterExercises},state) {
+  if (number === 1 && state.through >= paragraphs.length - 1) {
+    const end = paragraphs.at(-1).id;
+    const first = chapterExercises.get(end)[0];
+    return `<p id="tutor-end" tabindex="-1">${label('סוף סיכום שיעור 1','End of the Lesson 1 notes')} ∎</p>
+      <a class="tutor-next" data-start-review href="${esc(exerciseUrl(first,end,number))}">${label('התחילו בתרגיל סיכום 1','Start review exercise 1')}</a>
+      <a href="#/private-lesson/2">${label('דלג על התרגילים והמשך לשיעור פרטי 2','Skip the exercises and continue to private lesson 2')}</a>
+      <a href="${lessonUrl(number,paragraphs[0].id)}">${label('לתחילת הסיכום','Back to the start')}</a>`;
+  }
   return state.through === paragraphs.length
     ? `<p id="tutor-end" tabindex="-1">${label('סוף סיכום שיעור '+number,'End of the Lesson '+number+' notes')} ∎</p>
       ${lessons.has(number+1) ? `<a class="tutor-next" href="#/private-lesson/${number+1}">${label('המשך לשיעור פרטי '+(number+1),'Continue to private lesson '+(number+1))}</a>` : ''}
@@ -201,6 +235,11 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     target?.scrollIntoView({block:'start'});
   }
   root.onclick = event => {
+    if (event.target.closest('a[data-start-review]')) {
+      state.step = finished;
+      state.through = paragraphs.length;
+      saveProgress();
+    }
     const link = event.target.closest('a[data-lesson-continue]');
     if (link && link.hash === location.hash) {
       event.preventDefault();

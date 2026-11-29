@@ -71,6 +71,7 @@ const T = {
   claim: { he: 'טענה', en: 'Claim' },
   reason: { he: 'נימוק', en: 'Reason' },
   rows: { he: 'שורות', en: 'Rows' },
+  citedRows: { he: 'על איזה שורות הסתמכת', en: 'Which rows did you use' },
   pick: { he: 'בחרו נימוק…', en: 'Choose a reason…' },
   addRow: { he: '+ שורה', en: '+ Row' },
   reset: { he: 'התחלה מחדש', en: 'Start over' },
@@ -226,7 +227,7 @@ const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈�
 
 // ---------- one question ----------
 
-export function viewPlay(id) {
+export function viewPlay(id, sequence) {
   const q = QUESTIONS.find((x) => x.id === id);
   if (!q) return null;
   const i = QUESTIONS.indexOf(q);
@@ -236,7 +237,7 @@ export function viewPlay(id) {
   return `<div id="play-root">
   <section class="hero" style="padding-bottom:6px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · <a href="#/play">${esc(L(T.play))}</a> · ${esc(L(q.source))}</p>
-    <h1 style="font-size:clamp(1.7rem,4vw,2.4rem)">${i + 1}. ${esc(L(q.title))}</h1>
+    <h1 style="font-size:clamp(1.7rem,4vw,2.4rem)">${sequence ? sequence.position + ' · ' : (i + 1) + '. '}${esc(L(q.title))}</h1>
     <p class="count" style="margin:8px 0 0"><b>${esc(L(LEVELS[q.level]))}</b> · ${esc(L(T.levelText[q.level]))}</p>
     <p class="lede">${md(L(q.text))}</p>
     ${q.unlocks && REASON[q.unlocks] ? `<p class="count" style="margin:6px 0 0">${esc(L(T.unlocksNote)(lang() === 'he' ? REASON[q.unlocks].he : REASON[q.unlocks].en))}</p>` : ''}
@@ -250,7 +251,9 @@ export function viewPlay(id) {
         : `<div><b>${esc(L(T.prove))}</b> ${insBtn(goal)}</div>`}
       <p class="count" style="margin:6px 0 0">${esc(L(goal.k === 'false' ? T.tapContradiction : T.tapToInsert))}</p>
     </div>
-    ${q.note ? `<aside class="note"><strong>${esc(L({he:'הערה', en:'Note'}))}</strong><p>${md(L(q.note))}</p></aside>`
+    ${q.note ? `<aside class="note"><strong>${esc(L({he:'הערה', en:'Note'}))}</strong>
+      ${q.proofGuide ? `<p><strong>${esc(L(q.proofGuide.instruction))}</strong></p><p>${md(L(q.proofGuide.example))}</p>` : ''}
+      <p>${md(L(q.note))}</p></aside>`
       : `<details class="aside"><summary>${esc(L(T.hint))}</summary><p>${md(L(q.hint))}</p><p class="count">${esc(L(T.helpCredit))}</p></details>`}
     <details class="aside"><summary>${esc(L(T.typing))}</summary><p>${esc(L(T.typingText))}</p></details>
     <details class="aside"><summary>${esc(L(T.allowed))}</summary>
@@ -272,7 +275,6 @@ export function viewPlay(id) {
         <label><input type="checkbox" data-ease="autoAxiom"> ${esc(L(T.autoAxiom))}</label>
         <p class="count">${esc(L(T.easeNote))}</p>
       </div>` : `<div class="g-ease"><b>${esc(L(T.ease))}</b> <span class="count">${esc(L(T.easeNone))}</span></div>`}
-      <div class="g-head" aria-hidden="true"><span>#</span><span>${esc(L(T.claim))}</span><span>${esc(L(T.reason))}</span><span>${esc(L(T.rows))}</span><span></span></div>
       <div id="g-rows"></div>
       ${reasonDialog()}
       <div class="g-keys" role="toolbar" aria-label="${esc(L(T.keys))}" dir="ltr">
@@ -290,10 +292,10 @@ export function viewPlay(id) {
       ${proofModel(q)}
       <button type="button" class="btn-ghost" data-act="model">${esc(L(T.loadModel))}</button>
     </details>
-    <div class="pager">
+    ${sequence?.pager || `<div class="pager">
       <a href="#/play">${esc(L(T.back))}</a>
       ${QUESTIONS[i + 1] ? `<a href="#/play/${QUESTIONS[i + 1].id}">${esc(L(T.next))} ←</a>` : '<span></span>'}
-    </div>
+    </div>`}
   </div></section></div>`;
 }
 
@@ -358,36 +360,42 @@ export function bindPlay(root, id, catalog = []) {
   const reasonCell = (r, i) => {
     const slots = slotsOf(r);
     const canAdd = mode.multi && slots.length < mode.perRow && slots.every((x) => isLaw(x));
-    return `<div class="g-reasons">${slots.map((_, k) =>
-      `<div class="g-reason-slot"><select aria-label="${esc(L(T.reason))} ${i + 1}${k ? `.${k + 1}` : ''}" data-f="reason" data-k="${k}">${options(k > 0)}</select>
+    return `<div class="g-reasons"><label class="g-field-label" for="g-reason-${i}-0">${esc(L(T.reason))}:</label>${slots.map((_, k) =>
+      `<div class="g-reason-slot"><select id="g-reason-${i}-${k}" aria-label="${esc(L(T.reason))} ${i + 1}${k ? `.${k + 1}` : ''}" data-f="reason" data-k="${k}">${options(k > 0)}</select>
         ${reasonSearchButton(i, k)}</div>`).join('')}
       ${canAdd ? `<button type="button" class="g-addlaw" data-act="addLaw" title="${esc(L(T.addLawTitle))}">${esc(L(T.addLaw))}</button>` : ''}</div>`;
   };
 
-  function drawRows(focusIndex, focusReason) {
-    cancelSearch();
-    const lastDeletion = deletions.at(-1);
-    undoButton.hidden = !lastDeletion;
-    undoButton.textContent = lastDeletion ? L(T.undoDelete)(lastDeletion.index + 1) : '';
-    box.innerHTML = rows.map((r, i) => `
+  function rowMarkup(r, i) {
+    return `
       <div class="g-row" data-i="${i}" data-selection="${esc(r.reason || '')}">
         <span class="g-n">${i + 1}</span>
         <div class="g-claim">
-          <input type="text" dir="ltr" spellcheck="false" autocomplete="off" aria-label="${esc(L(T.claim))} ${i + 1}" aria-describedby="g-msg-${i}" value="${esc(r.claim)}" data-f="claim">
+          <label class="g-field-label" for="g-claim-${i}">${esc(L(T.claim))}:</label>
+          <input id="g-claim-${i}" type="text" dir="ltr" spellcheck="false" autocomplete="off" aria-label="${esc(L(T.claim))} ${i + 1}" aria-describedby="g-msg-${i}" value="${esc(r.claim)}" data-f="claim">
           <div class="g-preview" dir="ltr"></div>
         </div>
         ${reasonCell(r, i)}
-        <input type="text" dir="ltr" class="g-cite" inputmode="numeric" aria-label="${esc(L(T.rows))} ${i + 1}" aria-describedby="g-msg-${i}" value="${esc(r.cited)}" data-f="cited" placeholder="—">
+        <div class="g-cite"><label class="g-field-label" for="g-cited-${i}">${esc(L(T.citedRows))}:</label>
+          <input id="g-cited-${i}" type="text" dir="ltr" inputmode="numeric" aria-label="${esc(L(T.citedRows))} · ${i + 1}" aria-describedby="g-msg-${i}" value="${esc(r.cited)}" data-f="cited"></div>
         <div class="g-status-wrap"><span class="g-status" aria-live="polite"></span>
           <button type="button" class="g-del" data-act="del" aria-label="${esc(L(T.del))} ${i + 1}" title="${esc(L(T.del))}">×</button></div>
         <div class="g-msg" id="g-msg-${i}"></div>
         <div class="g-help" aria-live="polite"></div>
-      </div>`).join('');
+      </div>`;
+  }
+
+  function drawRows(focusIndex, focusReason, extend = true) {
+    cancelSearch();
+    const lastDeletion = deletions.at(-1);
+    undoButton.hidden = !lastDeletion;
+    undoButton.textContent = lastDeletion ? L(T.undoDelete)(lastDeletion.index + 1) : '';
+    box.innerHTML = rows.map(rowMarkup).join('');
     box.querySelectorAll('.g-row').forEach((el, i) => {
       const slots = slotsOf(rows[i]);
       el.querySelectorAll('select[data-f="reason"]').forEach((s, k) => { s.value = slots[k] || ''; });
     });
-    evaluate();
+    evaluate(extend);
     if (focusReason != null) {
       const sels = box.querySelectorAll('.g-row')[focusReason]?.querySelectorAll('select[data-f="reason"]');
       sels?.[sels.length - 1]?.focus();
@@ -397,7 +405,7 @@ export function bindPlay(root, id, catalog = []) {
     }
   }
 
-  function evaluate() {
+  function evaluate(extend = true) {
     const results = [];
     let finish = null;
     let finishRow = -1;
@@ -515,6 +523,13 @@ export function bindPlay(root, id, catalog = []) {
     }
     done.hidden = true;
     done.innerHTML = '';
+    if (extend && studentDraft === null && results.at(-1)?.state === 'ok') {
+      const blank = blankRow();
+      box.insertAdjacentHTML('beforeend',rowMarkup(blank,rows.length));
+      rows.push(blank);
+      checkedRows.push({state:'empty'});
+      save();
+    }
   }
 
   const save = () => {
@@ -524,7 +539,16 @@ export function bindPlay(root, id, catalog = []) {
   function advance(i) {
     if (!done.hidden && i === rows.length - 1) return;
     if (i === rows.length - 1) addRow();
-    else box.children[i + 1].querySelector('[data-f="claim"]').focus();
+    else {
+      const next = rows[i+1];
+      const input = box.children[i+1].querySelector('[data-f="claim"]');
+      if (q.level === 1 && !next.claim && !next.reason && !next.cited) {
+        // Enter still lets the student copy the claim into the new row.
+        input.value = next.claim = rows[i].claim;
+        save(); evaluate();
+      }
+      input.focus();
+    }
   }
 
   function lookUp(i, enter = false) {
@@ -689,7 +713,7 @@ export function bindPlay(root, id, catalog = []) {
     if (act === 'del') {
       const i = +e.target.closest('.g-row').dataset.i;
       deleteRow(rows, deletions, i);
-      save(); drawRows(Math.min(i, rows.length - 1));
+      save(); drawRows(Math.min(i, rows.length - 1), null, false);
     }
     if (act === 'undo-delete' && deletions.length) {
       const index = undoDeletion(rows, deletions);

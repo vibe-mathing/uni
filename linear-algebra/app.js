@@ -22,7 +22,7 @@ import { worksheetField, systemConvention, lessonSystemText, solutionCountWordin
 import { eliminations, eliminationLink, viewElimination, bindElimination } from './game/elimination-view.js';
 import { workbook } from './game/workbook.js';
 import { workbookLink, workbookPage, bindWorkbook } from './game/workbook-view.js';
-import { privateLessonLink, privateLessonReturn, nextLessonUrl, bindPrivateLesson } from './private-lesson.js';
+import { privateLessonLink, privateLessonReturn, nextLessonUrl, exerciseSequence, bindPrivateLesson } from './private-lesson.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -445,7 +445,7 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
   const app = document.getElementById('app');
   let active = 'home';
   let html;
-  let elimination, calculation, table;
+  let elimination, calculation, table, sequence;
   let tutorReturn = '';
   if (!seg.length) html = viewHome();
   else if (seg[0] === 'private-lesson' && seg.length === 2 && ['1','2'].includes(seg[1])) {
@@ -457,6 +457,7 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
   else if (seg[0] === 'reasons') { active = 'reasons'; html = viewReasons(params); }
   else if (seg[0] === 'play') {
     active = 'play';
+    sequence = exerciseSequence(seg[1],params.get('tutor'),lectureNumber);
     elimination = eliminations.find((exercise) => exercise.id === seg[1]);
     calculation = calculations.find(q => q.id === seg[1]);
     if (seg[1] && !calculation) {
@@ -465,9 +466,9 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
     }
     table = MATRIX_PROOFS.find(q => q.id === seg[1]);
     if (elimination) html = viewElimination(elimination);
-    else if (calculation) html = workbookPage(calculation);
+    else if (calculation) html = workbookPage(calculation,sequence);
     else if (table) html = matrixProofPage(table, data.sheets.find(s => s.id === table.sheet));
-    else if (seg[1]) html = viewPlay(seg[1]) || viewNotFound();
+    else if (seg[1]) html = viewPlay(seg[1],sequence) || viewNotFound();
     else html = practiceIndex(data.lessons, data.sheets, calculations, params.get('lesson'));
     html += relatedWorksheetPractice(table || calculation || elimination);
     if (params.has('tutor')) tutorReturn = privateLessonReturn(params.get('tutor'), seg[1], lectureNumber);
@@ -487,7 +488,8 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
   const workbookRoot = document.getElementById('workbook-root');
   if (workbookRoot) bindWorkbook(workbookRoot, calculation, {
     fromLecture: Boolean(tutorReturn),
-    continueUrl: nextLessonUrl(calculation.id, params.get('tutor'), params.has('tutor') ? lectureNumber : calculation.lesson),
+    sequence,
+    continueUrl: sequence ? '' : nextLessonUrl(calculation.id, params.get('tutor'), params.has('tutor') ? lectureNumber : calculation.lesson),
   });
   if (table) bindMatrixProof(document.getElementById('matrix-proof'), table, params.get('resume') === '1');
 

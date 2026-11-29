@@ -53,12 +53,12 @@ export function workbookLink(q) {
   const progress = workbookProgress(q);
   return `<a class="btn-ghost" href="#/play/${esc(q.id)}">${esc(L(q.source))} · ${md(L(q.title))}${progress ? ' · '+progress : ''}</a>`;
 }
-export function workbookPage(q) {
+export function workbookPage(q, sequence) {
   const back = q.sheet ? `#/sheet/${q.sheet}?part=${encodeURIComponent(q.part)}`
     : `#/lesson/${q.lesson}${q.section ? '?section=' + encodeURIComponent(q.section) : ''}`;
   return `<section class="hero"><div class="wrap"><p class="crumbs"><a href="#/play">${t('תרגול','Practice')}</a> · <a href="${back}">${esc(L(q.source))}</a></p>
-    <h1>${md(L(q.title))}</h1>${q.context ? `<p class="lede">${md(L(q.context))}</p>` : ''}${q.formula ? `<p class="proof-equation" dir="ltr">${mathText(q.formula)}</p>` : ''}${definitionNote(q.glossary)}<div class="calc-givens">${matrixGivens(q.matrices)}</div></div></section>
-    <section class="section elim"><div class="wrap" id="workbook-root"></div></section>`;
+    <h1>${sequence ? sequence.position + ' · ' : ''}${md(L(q.title))}</h1>${q.context ? `<p class="lede">${md(L(q.context))}</p>` : ''}${q.formula ? `<p class="proof-equation" dir="ltr">${mathText(q.formula)}</p>` : ''}${definitionNote(q.glossary)}<div class="calc-givens">${matrixGivens(q.matrices)}</div></div></section>
+    <section class="section elim"><div class="wrap"><div id="workbook-root"></div>${sequence?.pager || ''}</div></section>`;
 }
 function workedLine(worked) {
   return `<p class="proof-equation" dir="ltr">${mathText(worked.formula)}</p><p>${md(L(worked.reason))}</p>`;
@@ -80,7 +80,7 @@ export function workbookSolution(q) {
   }).join('');
 }
 
-export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '' } = {}) {
+export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '', sequence } = {}) {
   const state = read(q);
   const continueLink = continueUrl ? `<a class="btn tutor-next" data-lesson-continue href="${esc(continueUrl)}">${t('המשך לשיעור','Continue the lesson')}</a>` : '';
   const save = () => { try { localStorage.setItem(key(q),JSON.stringify(state)); } catch { /* Still playable. */ } };
@@ -156,7 +156,7 @@ export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '' } 
       return;
     }
     root.innerHTML = s === q.steps.length
-      ? `<h2 tabindex="-1">✓ ${t('התרגיל הושלם','Exercise completed')}</h2>${history}${continueLink}<a class="btn-ghost" href="#/play">${t('חזרה לתרגול','Back to practice')}</a>`
+      ? `<h2 tabindex="-1">✓ ${t('התרגיל הושלם','Exercise completed')}</h2>${history}${continueLink}${sequence ? '' : `<a class="btn-ghost" href="#/play">${t('חזרה לתרגול','Back to practice')}</a>`}`
       : `<form novalidate><h2 tabindex="-1">${t('שלב','Step')} ${s+1}/${q.steps.length}</h2>${stage(s,false)}
         <button class="btn">${t('בדיקת התשובה','Check answer')}</button><p role="status" data-workbook-status class="elim-feedback"></p></form>${history}`;
     if (fromLecture) root.insertAdjacentHTML('beforeend', `<details class="outline"><summary>${t('דלג על התרגול והצג פתרון','Skip practice and show the solution')}</summary>${workbookSolution(q)}${continueLink}</details>`);

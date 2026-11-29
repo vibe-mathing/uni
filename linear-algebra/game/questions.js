@@ -68,6 +68,13 @@ const RAW = [
       en: 'Let F be a field and a, b, c ∈ F. Prove: if a + b = a + c, then b = c. Use only the field axioms.' },
     givens: ['a + b = a + c'], goal: 'b = c',
     uses: [],
+    proofGuide: {
+      instruction:{he:'התחילו מהנתונים וסיימו בטענה שצריך להוכיח.', en:'Start from the givens and finish with the claim you need to prove.'},
+      example:{
+        he:'דוגמה להוכחה שגויה במספרים הממשיים. מתחילים בטענה שרוצים להוכיח, 4 = 6. מחסרים 5 משני האגפים ומקבלים −1 = 1. מעלים את שני האגפים בריבוע ומקבלים 1 = 1. השוויון האחרון נכון, אבל אי אפשר להסיק ממנו ש־−1 = 1. לשני מספרים שונים יכולים להיות ריבועים שווים. לכן לא הוכחנו ש־4 = 6.',
+        en:'An invalid proof over the real numbers starts with the claim we want to prove, 4 = 6. Subtract 5 from both sides to get −1 = 1. Square both sides to get 1 = 1. This last equality is true, but it cannot tell us that −1 = 1. Two different numbers can have equal squares. So we have not proved that 4 = 6.',
+      },
+    },
     note: { he: 'שימו לב, בתרגיל הזה צריך להיצמד לאקסיומות בדיוק כפי שנוסחו. בכל שורה מחליפים מופע אחד בלבד של ביטוי, גם כשהוא מופיע בשני האגפים. גם הוכחה של טענה קצרה יכולה לקחת זמן! בפתרון לדוגמה יש עשר שורות, כולל שורת הנתון.',
       en: 'Use the axioms exactly as stated. Replace one occurrence of an expression per row, even when it appears on both sides. Even a short claim can take time to prove! The worked proof takes ten rows, including the given.' },
     unlocks: 'cancelAdd',
