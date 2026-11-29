@@ -2,11 +2,12 @@
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 const lesson = process.argv[3] || '3';
-if (!['3','4','5'].includes(lesson)) throw new Error('Expected private lesson 3, 4 or 5');
+if (!['3','4','5','6'].includes(lesson)) throw new Error('Expected private lesson 3, 4, 5 or 6');
 const { chapters } = await import('../linear-algebra/private-lecture-'+lesson+'-text.js');
 
 const {default:temml} = await import(process.argv[2] ? pathToFileURL(process.argv[2]).href : 'temml');
 const macros = {
+  '\\C':'\\mathbb{C}', '\\Tr':'\\operatorname{tr}',
   '\\F':'\\mathbb{F}', '\\N':'\\mathbb{N}', '\\R':'\\mathbb{R}', '\\Zn':'\\mathbb{Z}_{#1}',
   '\\oF':'1_{\\F}', '\\zF':'0_{\\F}', '\\Mat':'M_{#1\\times #2}(\\F)',
   '\\cv':'\\begin{bmatrix}#1\\end{bmatrix}', '\\op':'\\xrightarrow{#1}',
@@ -18,6 +19,9 @@ const formulas = new Set();
 const displays = new Set();
 for (const chapter of chapters) for (const page of chapter.pages) for (const block of page.blocks) {
   if (block.inverseOperations) for (const tex of block.inverseOperations.flat()) formulas.add(tex);
+  if (block.rows) for (const cell of block.rows.flat()) {
+    for (const value of [cell.he,cell.en]) for (const match of value.matchAll(/\$([^$]+)\$/g)) formulas.add(match[1]);
+  }
   if (!Array.isArray(block)) continue;
   if (block.length === 1) {
     formulas.add(block[0]);
@@ -33,10 +37,15 @@ for (const tex of formulas) {
     .replace(/(?<![A-Za-z\\])([abc]) (?=[asxbcdR](?:_|\b))/g,'$1 \\cdot ')
     .replace(/(a\^\{-1\}|c\^\{-1\}|\\alpha|\\lambda|\\mu|\(-1\)|\\frac\{1\}\{2\}) *(?=[abxyRs](?:_|\b))/g,'$1 \\cdot ')
     .replace(/ \\, /g,' \\cdot ');
-  if (lesson === '5') {
+  if (lesson === '5' || lesson === '6') {
     product = product.replace(/ad - bc/g,'a\\cdot d - b\\cdot c')
       .replace(/([abc]_\{[^}]+\})\s*(?=[bc]_\{|\()/g,'$1\\cdot ')
       .replace(/(\\alpha) +(?=[(AB])/g,'$1\\cdot ');
+  }
+  if (lesson === '6') {
+    product = product.replace(/(\d) *(?=[abcdCM](?:_|\b))/g,'$1\\cdot ')
+      .replace(/(?<!\\)([crxy]_(?:\{[^}]+\}|[a-z\d]+)|c) +(?=[eavCR](?:_|\b))/g,'$1\\cdot ')
+      .replace(/(2\^\{-1\}) *(?=\()/g,'$1\\cdot ');
   }
   let markup;
   try { markup = temml.renderToString(product, {macros,throwOnError:true,xml:true,displayMode:displays.has(tex),

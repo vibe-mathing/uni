@@ -2,6 +2,7 @@ import { sqrtProof } from './sqrt-proof.js';
 import { pivotProof, equivalenceProof } from './private-proofs-3.js';
 import { readPivots, gaussianProof, uniquenessProof } from './private-proofs-4.js';
 import { rowActionProof, criteriaProof, oneSidedProof, lecture5Exercises } from './private-proofs-5.js';
+import { decompositionProof, normalProof, traceProof } from './private-proofs-6.js';
 import { divisionProof, fermatProof, primeFactors, residueTables } from './private-proofs-2.js';
 import { words as w, step, selection } from './game/workbook-items.js';
 import { expression } from './game/field-sheets.js';
@@ -14,6 +15,7 @@ export const lectureProofWorkbooks = [
   pivotProof, equivalenceProof,
   readPivots, gaussianProof, uniquenessProof,
   rowActionProof, criteriaProof, oneSidedProof, ...lecture5Exercises,
+  decompositionProof, normalProof, traceProof,
   {
     id: 'les1-conjugate-proof', lesson: 1, concept: 'mul_cconj',
     title: w('הוכיחו שמכפלה בצמוד שווה לריבוע הערך המוחלט', 'Prove the conjugate-product identity'),

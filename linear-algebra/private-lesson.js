@@ -7,6 +7,8 @@ import { sections as fourthSections } from './private-lecture-4.js';
 import { mathML as fourthFormulas } from './data/private-4-math.js';
 import { sections as fifthSections } from './private-lecture-5.js';
 import { mathML as fifthFormulas } from './data/private-5-math.js';
+import { sections as sixthSections } from './private-lecture-6.js';
+import { mathML as sixthFormulas } from './data/private-6-math.js';
 import { lectureBlocks } from './private-3-blocks.js';
 import { lectureFigure, lectureTable } from './private-lecture-figures.js';
 import { operationsDraft, operationsPractice } from './private-operations.js';
@@ -31,6 +33,7 @@ const lessons = new Map([
   [3, thirdSections, words('מערכות משוואות לינאריות ואלגוריתם הדירוג של גאוס','Linear systems and Gaussian elimination')],
   [4, fourthSections, words('קיום ויחידות של הצורה המדורגת הקנונית','Existence and uniqueness of reduced row echelon form'), fourthFormulas],
   [5, fifthSections, words('כפל מטריצות, מטריצות אלמנטריות ומטריצות הפיכות','Matrix multiplication, elementary matrices and inverses'), fifthFormulas],
+  [6, sixthSections, words('שחלוף, פעולות עמודה אלמנטריות ועקבה','Transpose, elementary column operations and trace'), sixthFormulas],
 ].map(([number,sections,title,formulas]) => [number, {
   number, sections, title, formulas, paragraphs:sections.flatMap(s => s.pages), storageKey:'uni.la.private-lesson.' + number,
   chapterExercises:new Map(sections.map(s => [s.pages.at(-1).id,[...new Set(s.pages.flatMap(p => p.activities || []))]])),

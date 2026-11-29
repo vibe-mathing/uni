@@ -44,6 +44,7 @@ for (const lang of ['he','en']) {
       assert.ok(privateLessonReturn(end,id,5).includes('&amp;exercise='+id));
       const next = exerciseSequence(id,end,5);
       if (i+1 < ids.length) assert.equal(next.nextUrl,'#/play/'+ids[i+1]+'?tutor='+end+'&lecture=5');
+      else if (section === sections.at(-1)) assert.equal(next.nextUrl,'#/private-lesson/6');
       else assert.match(next.nextUrl,/^#\/private-lesson\/5\?step=/);
     }
   }

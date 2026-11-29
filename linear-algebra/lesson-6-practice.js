@@ -34,7 +34,7 @@ export const lesson6Practice = [
     matrices: { M }, steps: [
       step('בחרו מקדמים שאינם כולם אפס כך ש־c₁C₁ + c₂C₂ + c₃C₃ = 0. הזינו אותם כעמודה.',
         'Find coefficients, at least one nonzero, such that c₁C₁ + c₂C₂ + c₃C₃ = 0. Enter them as a column.',
-        { label: 'c', nonzeroKernel: M, rows: ['c₁','c₂','c₃'] }),
+        { label: 'c', nonzeroKernel: M, example:[[1],[-2],[1]], rows: ['c₁','c₂','c₃'] }),
       step('השתמשו בקשר שמצאתם כדי לקבוע אם המטריצה הפיכה.',
         'Use your relation to decide whether the matrix is invertible.',
         choice(words('M הפיכה', 'M is invertible'), false)),
@@ -55,7 +55,8 @@ export const lesson6Practice = [
     matrices: { A: inverse.A }, steps: [
       { ...step('הפכו את החלק העליון ל־I₂ בפעולות עמודה לבחירתכם, וקראו את A⁻¹ מהחלק התחתון.',
         'Turn the top block into I₂ with your choice of column operations, then read A⁻¹ from the bottom block.',
-        grid('A⁻¹', inverse['A⁻¹'])), columnWorkspace: { matrix: [...inverse.A,[1,0],[0,1]], split: 2, goal: [[1,0],[0,1]] } },
+        grid('A⁻¹', inverse['A⁻¹'])), columnWorkspace: { matrix: [...inverse.A,[1,0],[0,1]], split: 2, goal: [[1,0],[0,1]],
+          exampleOperations:[{kind:'add',target:1,source:0,factor:'-2'},{kind:'scale',target:1,factor:'-1'},{kind:'add',target:0,source:1,factor:'-3'}] } },
     ],
   },
   {
@@ -65,7 +66,9 @@ export const lesson6Practice = [
       step('קבעו כמה עמודות מובילות יש ב־R.', 'How many pivot columns does R have?', grid('r', [[2]])),
       { ...step('אפסו את העמודות החופשיות באמצעות עמודות הציר, סדרו את עמודות היחידה משמאל והזינו את הצורה הנורמלית.',
         'Use the pivot columns to clear the free columns, move the unit columns to the left, and enter the normal form.',
-        grid('RP', RP)), columnWorkspace: { matrix: R, goal: RP } },
+        grid('RP', RP)), columnWorkspace: { matrix: R, goal: RP, exampleOperations:[
+          {kind:'add',target:1,source:0,factor:'-2'},{kind:'add',target:3,source:0,factor:'-3'},
+          {kind:'add',target:3,source:2,factor:'-4'},{kind:'swap',target:1,source:2}] } },
     ],
   },
   {

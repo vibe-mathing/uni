@@ -84,11 +84,14 @@ export const sheet6 = [
     step('בחרו את סדר הגורמים שנותן את שלוש הפעולות בכפל מימין, והסבירו מדוע המכפלה הפיכה. מצאו P הפיכה המקיימת AP = B.',
       'Choose the order of the three right factors and justify invertibility of their product. Give an invertible P satisfying AP = B.',
       select('P₀','forward',[['back','F₃F₂F₁'],['forward','F₁F₂F₃'],['sum','F₁ + F₂ + F₃']]),whyInvertible('P₀'),
-      invertibleFactor('P',3,C,[[0,6,1],[2,-3,7]],false))],{A:C}),
+      {...invertibleFactor('P',3,C,[[0,6,1],[2,-3,7]],false),example:multiply(multiply(F1,F2),F3)})],{A:C}),
   exercise('2c','2ג',[
     {...step('בצעו פעולות עמודה לבחירתכם על H שמעל I₃ עד שתתקבל I₃ בחלק העליון. קראו מהחלק התחתון את ההופכית.',
       'Apply column operations of your choice to H stacked above I₃ until the top becomes I₃. Read the inverse from the bottom.',
-      grid('H⁻¹',[[-1,2,-2],[-1,0,1],[1,-1,1]])),columnWorkspace:{matrix:[...H,...I3],split:3,goal:I3}}],{H}),
+      grid('H⁻¹',[[-1,2,-2],[-1,0,1],[1,-1,1]])),columnWorkspace:{matrix:[...H,...I3],split:3,goal:I3,exampleOperations:[
+        {kind:'add',target:2,source:0,factor:'-2'},{kind:'add',target:2,source:1,factor:'1'},
+        {kind:'add',target:1,source:2,factor:'-1'},{kind:'add',target:0,source:2,factor:'-1'},
+        {kind:'add',target:0,source:1,factor:'-2'}]}}],{H}),
   exercise('3a','3א',[
     step('הביאו את A לצורה המדורגת הקנונית בפעולות שורה.','Use row operations to bring A to reduced echelon form.',
       {label:'A',reduction:{matrix:X,acceptMatrix:reduced}}),

@@ -81,7 +81,8 @@ export function workbookSolution(q) {
       else result = (a.example || a.entries).map(row => `<bdi dir="ltr">${row.map(mathText).join(', ')}</bdi>`).join('<br>');
       return `<li>${md(L(a.label))} · ${result}</li>`;
     }).join('');
-    return `<p>${md(L(item.prompt))}</p><ul>${answers}</ul>`;
+    const operations = item.columnWorkspace?.exampleOperations;
+    return `<p>${md(L(item.prompt))}</p>${operations ? columnHistory(operations,true) : ''}<ul>${answers}</ul>`;
   }).join('');
 }
 

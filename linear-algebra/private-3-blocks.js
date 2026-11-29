@@ -75,6 +75,11 @@ export function lectureBlocks(blocks,formulas = mathML,title = '') {
     list = item;
     if (block.diagram) html.push(pivotDiagram(block.diagram,title));
     else if (block.figure) html.push(figure(block.figure));
+    else if (block.columns) {
+      const header = block.columns.map(c => '<th scope="col">'+inline(L(c),formulas)+'</th>').join('');
+      const rows = block.rows.map(row => '<tr>'+row.map(c => '<td>'+inline(L(c),formulas)+'</td>').join('')+'</tr>').join('');
+      html.push('<div class="lecture-comparison"><table><thead><tr>'+header+'</tr></thead><tbody>'+rows+'</tbody></table></div>');
+    }
     else if (block.inverseOperations) {
       const cells = block.inverseOperations.map(pair => '<tr>'+pair.map(tex =>
         '<td><bdi dir="ltr">'+formulas[tex]+'</bdi></td>').join('')+'</tr>').join('');

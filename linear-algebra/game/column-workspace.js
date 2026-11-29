@@ -19,14 +19,16 @@ function formula({ kind, target, source, factor }) {
   const sourceName = source == null ? '□' : column(source);
   const scalar = factor ? '(' + factor + ')' : 'c';
   if (kind === 'swap') return targetName + ' ↔ ' + sourceName;
-  if (kind === 'scale') return targetName + ' → ' + scalar + targetName;
-  return targetName + ' → ' + targetName + ' + ' + scalar + sourceName;
+  if (kind === 'scale') return targetName + ' → ' + scalar + '·' + targetName;
+  return targetName + ' → ' + targetName + ' + ' + scalar + '·' + sourceName;
 }
 const fresh = kind => ({ kind, target: null, source: null, factor: '' });
 
-export function columnHistory(steps) {
+export function columnHistory(steps, worked = false) {
   if (!steps.length) return '';
-  return `<details><summary>${t('הפעולות שבוצעו', 'Operations applied')} (${steps.length})</summary><ol>${steps.map(s => `<li><bdi dir="ltr">${esc(formula(s))}</bdi></li>`).join('')}</ol></details>`;
+  const list = '<ol>'+steps.map(s => '<li><bdi dir="ltr">'+esc(formula(s))+'</bdi></li>').join('')+'</ol>';
+  if (worked) return '<p>'+t('דרך אפשרית בפעולות עמודה','One sequence of column operations')+'</p>'+list;
+  return `<details><summary>${t('הפעולות שבוצעו', 'Operations applied')} (${steps.length})</summary>${list}</details>`;
 }
 
 export function bindColumnWorkspace(root, workspace, savedSteps, onChange) {
