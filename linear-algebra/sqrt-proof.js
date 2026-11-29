@@ -53,8 +53,9 @@ function isSquaredEquation(source) {
 const options = (label, correct, entries) => selection(label, correct, entries.map(([value,he,en]) => ({value,label:w(he,en)})));
 const line = (formula, he, en) => ({formula, reason:w(he,en)});
 const guided = (worked, he, en, answer) => ({...step(he,en,answer), worked});
-const squareHint = w('כתבו שוויון עם הסימן =. כשמעלים שבר בריבוע, מעלים בריבוע גם את המונה וגם את המכנה.',
-  'Enter an equation with an equals sign. Squaring a fraction squares both its numerator and its denominator.');
+const squareHint = w('כשמעלים שבר בריבוע, מעלים בריבוע גם את המונה וגם את המכנה. אפשר לכתוב את השוויון שהתקבל או לבודד את m² ולכתוב רק את הביטוי השווה לו.',
+  'Squaring a fraction squares both its numerator and its denominator. Enter the resulting equation, or isolate m² and enter just the expression it equals.');
+const denominatorSquare = expression('m² =', 'n', ['n²/2']);
 
 export const sqrtProof = {
   id:'les1-sqrt-proof', lesson:1, concept:'sqrt_two_irrational', readingProof:true,
@@ -65,7 +66,11 @@ export const sqrtProof = {
   steps:[
     guided(line('2 = n²/m²', 'העלינו כל אגף בריבוע. הריבוע של √2 הוא 2, וריבוע השבר הוא מנת הריבועים.', 'We squared both sides. The square of √2 is 2, and the square of the fraction is the quotient of the squares.'),
       'נעלה את שני האגפים בריבוע. איזה שוויון מתקבל?', 'Square both sides. What equation do you get?',
-      {equationInput:true, label:w('השוויון שמתקבל', 'Resulting equation'), check:([input]) => isSquaredEquation(input) ? null : {index:0, detail:squareHint}}),
+      {equationInput:true, label:w('שוויון מלא, או ביטוי עבור m² במונחי n', 'Full equation, or an expression for m² in terms of n'),
+        check([input]) {
+          const correct = input?.includes('=') ? isSquaredEquation(input) : denominatorSquare.check([input]) === null;
+          return correct ? null : {index:0, detail:squareHint};
+        }}),
     guided(line('n² = 2m²', 'כפלנו במכנה. אגף ימין הוא כפולה של 2, ולכן ריבוע המונה זוגי.', 'Multiply through by the denominator. The right side is a multiple of 2, so the numerator has an even square.'),
       'נכפול את שני האגפים ב־m². איזה ביטוי נקבל עבור n²?', 'Multiply both sides by m². What expression do you get for n²?',
       expression('n² =','m',['2m²'])),

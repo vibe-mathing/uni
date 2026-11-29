@@ -49,6 +49,14 @@ export function privateLessonLink() {
 
 const lessonUrl = id => '#/private-lesson/1?step=' + encodeURIComponent(id);
 
+export function nextLessonUrl(activity, sourceStep) {
+  // A guided proof may also be launched from the theorem just before it.
+  if (!activity) return '';
+  const guided = paragraphs.findIndex(p => p.guided === activity);
+  const index = guided >= 0 ? guided : paragraphs.findIndex(p => p.id === sourceStep && p.activities?.includes(activity));
+  return index < 0 ? '' : lessonUrl(paragraphs[index + 1]?.id ?? finished);
+}
+
 export function privateLessonReturn(step, activity) {
   const page = paragraphs.find(p => p.id === step && p.activities?.includes(activity));
   return page ? `<div class="wrap tutor-return"><a href="${lessonUrl(page.id)}">${esc(L(words('חזרה לשיעור הפרטי', 'Return to the private lesson')))} · ${md(L(page.title))}</a></div>` : '';
@@ -149,7 +157,10 @@ export function bindPrivateLesson(root, stepId, activities) {
     <div class="tutor-links"><a href="#/lesson/1">${esc(L(text.source))}</a></div>`;
   function bindProof(container) {
     const proof = container.querySelector('[data-reading-proof]');
-    if (proof) bindWorkbook(proof,activities.get(proof.dataset.readingProof));
+    if (proof) {
+      const id = proof.dataset.readingProof;
+      bindWorkbook(proof, activities.get(id), {continueUrl:nextLessonUrl(id)});
+    }
   }
   bindProof(root);
   function focusStep() {
@@ -158,6 +169,12 @@ export function bindPrivateLesson(root, stepId, activities) {
     target?.scrollIntoView({block:'start'});
   }
   root.onclick = event => {
+    const link = event.target.closest('a[data-lesson-continue]');
+    if (link && link.hash === location.hash) {
+      event.preventDefault();
+      focusStep();
+      return;
+    }
     const button = event.target.closest('button');
     if (!button || button.closest('[data-reading-proof]')) return;
     const action = button.dataset.action;

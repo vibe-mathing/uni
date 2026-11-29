@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { sections, paragraphs } from '../linear-algebra/private-lecture.js';
 import { lectureTable, lectureFigure } from '../linear-algebra/private-lecture-figures.js';
-import { privateLessonReturn, bindPrivateLesson } from '../linear-algebra/private-lesson.js';
+import { privateLessonReturn, nextLessonUrl, bindPrivateLesson } from '../linear-algebra/private-lesson.js';
 import { QUESTIONS } from '../linear-algebra/game/questions.js';
 import { workbook, checkAnswer } from '../linear-algebra/game/workbook.js';
 import { md, mathText } from '../assets/js/shell.js';
-import { workbookProgress, workbookSolution } from '../linear-algebra/game/workbook-view.js';
+import { bindWorkbook, workbookProgress, workbookSolution } from '../linear-algebra/game/workbook-view.js';
 
 // The eight TeX sections, all numbered items, all tabular environments and all four drawings.
 assert.deepEqual(sections.map(s => s.pages[0].id), ['naturals','switch','field','unique-zero','zero-divisors','complex','plane','complex-field']);
@@ -45,8 +45,8 @@ for (const [id, inputs] of [
 const proof = activities.get('les1-sqrt-proof');
 assert.equal(paragraphs.find(p => p.id === 'sqrt-proof').guided,proof.id);
 const squared = proof.steps[0].answers[0];
-for (const input of ['2=n²/m²','n*n = 2m*m','2=(n/m)(n/m)','2*m^2-n^2=0','m²=n²/2']) assert.equal(checkAnswer(squared,[input]),null,input);
-for (const input of ['','n/m','n²=2m','2=n/m','2=2','1/0=0','n²/(n-m)=2m²/(n-m)','n²=2x²']) assert.ok(checkAnswer(squared,[input]),input);
+for (const input of ['2=n²/m²','n*n = 2m*m','2=(n/m)(n/m)','2*m^2-n^2=0','m²=n²/2','m^2=n/2*n','n/2*n','(n/2)*n','n*n/2','n^2/2','0.5*n²']) assert.equal(checkAnswer(squared,[input]),null,input);
+for (const input of ['','n/m','n/(2*n)','m²=n/(2*n)','n/2','2m²','n²/0','n²=2m','2=n/m','2=2','1/0=0','n²/(n-m)=2m²/(n-m)','n²=2x²']) assert.ok(checkAnswer(squared,[input]),input);
 for (const language of ['he','en']) {
   globalThis.document = {documentElement:{lang:language}};
   for (const [table, rows] of [['operations',5], ['switchAdd',3], ['switchMul',3], ['axioms',6]]) {
@@ -92,5 +92,17 @@ assert.equal(workbookProgress(proof),'Solution read');
 drafts[oldKey].step = 3;
 assert.equal(workbookProgress(proof),'Completed');
 delete drafts[oldKey];
+const continueUrl = '#/private-lesson/1?step=reals';
+assert.equal(nextLessonUrl(proof.id, 'irrationals'),continueUrl);
+assert.equal(nextLessonUrl(proof.id),continueUrl);
+assert.equal(nextLessonUrl('les1-complex-identities','exercise-complex'),'#/private-lesson/1?step=finished');
+assert.equal(nextLessonUrl('ex1-4a','naturals'),'');
+const completedView = {};
+bindWorkbook(completedView,proof,{continueUrl});
+assert.ok(completedView.innerHTML.includes('href="' + continueUrl + '"'));
+assert.ok(completedView.innerHTML.includes('data-proof-retry'));
 drafts[newKey].revealed = {};
 assert.equal(workbookProgress(proof),'Completed');
+bindWorkbook(completedView,proof,{continueUrl});
+assert.ok(completedView.innerHTML.includes('href="' + continueUrl + '"'));
+assert.ok(!completedView.innerHTML.includes('data-proof-retry'));

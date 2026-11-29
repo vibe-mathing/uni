@@ -21,7 +21,7 @@ import { worksheetField, systemConvention, lessonSystemText, solutionCountWordin
 import { eliminations, eliminationLink, viewElimination, bindElimination } from './game/elimination-view.js';
 import { workbook } from './game/workbook.js';
 import { workbookLink, workbookPage, bindWorkbook } from './game/workbook-view.js';
-import { privateLessonLink, privateLessonReturn, bindPrivateLesson } from './private-lesson.js';
+import { privateLessonLink, privateLessonReturn, nextLessonUrl, bindPrivateLesson } from './private-lesson.js';
 
 const T = {
   course: { he: 'אלגברה לינארית 1', en: 'Linear Algebra 1' },
@@ -477,7 +477,10 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   const eliminationRoot = document.getElementById('elim-root');
   if (eliminationRoot) bindElimination(eliminationRoot, elimination);
   const workbookRoot = document.getElementById('workbook-root');
-  if (workbookRoot) bindWorkbook(workbookRoot, calculation, {fromLecture: Boolean(app.querySelector('.tutor-return'))});
+  if (workbookRoot) bindWorkbook(workbookRoot, calculation, {
+    fromLecture: Boolean(app.querySelector('.tutor-return')),
+    continueUrl: nextLessonUrl(calculation.id, params.get('tutor')),
+  });
   if (table) bindMatrixProof(document.getElementById('matrix-proof'), table, params.get('resume') === '1');
 
   app.querySelectorAll('[data-filter]').forEach((b) => {
