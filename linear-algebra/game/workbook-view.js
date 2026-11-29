@@ -10,7 +10,7 @@ function read(q) {
   try {
     const s = JSON.parse(localStorage.getItem(key(q)));
     if (s && Number.isInteger(s.step) && s.step >= 0 && s.step <= q.steps.length && s.values && typeof s.values === 'object') return s;
-    if (q.readingProof) {
+    if (q.id === 'les1-sqrt-proof') {
       const old = JSON.parse(localStorage.getItem(key(q,1)));
       if (old?.values) {
         const values = {};
@@ -41,7 +41,7 @@ export function workbookProgress(q) {
   const state = read(q);
   if (q.readingProof) {
     // Keep credit earned in the original three-step exercise. Its cells had different meanings.
-    try { if (JSON.parse(localStorage.getItem(key(q, 1)))?.step === 3) return t('הושלם','Completed'); } catch { /* Optional storage. */ }
+    try { if (q.id === 'les1-sqrt-proof' && JSON.parse(localStorage.getItem(key(q, 1)))?.step === 3) return t('הושלם','Completed'); } catch { /* Optional storage. */ }
     if (state.step === q.steps.length && Object.keys(state.revealed || {}).length)
       return t('הפתרון נקרא','Solution read');
   }
@@ -144,7 +144,7 @@ export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '' } 
            <div class="proof-actions">${continueLink}
            ${Object.keys(state.revealed || {}).length ? `<button type="button" data-proof-retry class="btn-ghost">${t('לנסות את השלבים שדילגתי עליהם','Try the steps I skipped')}</button>` : ''}</div>`
         : `<form novalidate class="proof-current"><p class="proof-position" tabindex="-1">${t('שלב','Step')} ${s+1} / ${q.steps.length}</p>
-           ${stage(s,false)}${s === 0 ? `<p class="proof-input-hint">${md(t('כדי להקליד ריבוע, כתבו למשל n^2.', 'To type a square, enter n^2.'))}</p>` : ''}<div class="proof-actions"><button class="btn">${t('בדיקת התשובה','Check answer')}</button>
+           ${stage(s,false)}${s === 0 && q.inputHint ? `<p class="proof-input-hint">${md(L(q.inputHint))}</p>` : ''}<div class="proof-actions"><button class="btn">${t('בדיקת התשובה','Check answer')}</button>
            <button type="button" class="btn-ghost" data-proof-skip>${t('דלג והצג את התשובה','Skip and show the answer')}</button></div>
            <p role="status" data-workbook-status class="elim-feedback"></p></form>
            <button type="button" class="proof-skip-all" data-proof-all>${t('דלג על התרגול והצג את כל ההוכחה','Skip practice and read the whole proof')}</button>`);

@@ -66,7 +66,7 @@ for (const language of ['he','en']) {
   }
   for (const figure of ['diagonal','clock','plane','sets']) assert.ok(lectureFigure(figure).includes('<'));
   // Follow each deep link, including the old locally saved question state.
-  const root = {querySelector:() => null};
+  const root = {querySelector:() => null,querySelectorAll:() => []};
   assert.match(md('הוכיחו ש־√2 אינו רציונלי'), /<math dir="ltr" aria-label="√2"><msqrt><mn>2<\/mn><\/msqrt>/);
   assert.match(mathText('√(a² + b²)'), /<msqrt><msup><mi>a<\/mi>.*<mo>\+<\/mo>.*<mi>b<\/mi>/);
   assert.match(md('√2 = n/m'), /<mfrac><mi>n<\/mi><mi>m<\/mi><\/mfrac>/);

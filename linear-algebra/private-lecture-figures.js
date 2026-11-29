@@ -10,6 +10,11 @@ export const operationRows = [
   ['ℝ', 'V', 'V', 'V', 'V'],
 ];
 const comparisons = {
+  divisionExamples: {
+    caption:w('דוגמאות לחילוק עם שארית','Examples of division with remainder'), ltr:true,
+    headings:['m','n',w('חילוק עם שארית','Division with remainder'),w('מנה q','Quotient q'),w('שארית r','Remainder r')],
+    rows:[[7,3,'7 = 2·3+1',2,1],[7,5,'7 = 1·5+2',1,2],[7,8,'7 = 0·8+7',0,7],[13,3,'13 = 4·3+1',4,1]],
+  },
   operations: {
     caption: w('פעולות שנשארות במערכת', 'Operations that stay in the system'),
     headings: [w('מערכת', 'System'), w('חיבור', 'Addition'), w('כפל', 'Product'), w('חיסור', 'Subtraction'), w('חילוק במחלק שונה מאפס', 'Division by a nonzero element')],
@@ -28,12 +33,15 @@ const comparisons = {
   },
 };
 const switchTables = earlyContent[1].matrices['ℤ₂/zmod2_one_add_one'];
-for (const [id, name, caption] of [
-  ['switchAdd', 'a + b', w('חיבור במערכת המתג', 'Addition in the switch system')],
-  ['switchMul', 'a·b', w('כפל במערכת המתג', 'Multiplication in the switch system')],
+const fiveTables = earlyContent[2].matrices['tables of ℤ₅/zn5_inverses'];
+for (const [id, table, caption, sign] of [
+  ['switchAdd', switchTables['a + b'], w('חיבור במערכת המתג', 'Addition in the switch system')],
+  ['switchMul', switchTables['a·b'], w('כפל במערכת המתג', 'Multiplication in the switch system')],
+  ['fiveAdd', fiveTables['a + b'], w('חיבור ב־ℤ₅','Addition in ℤ₅'),'⊕'],
+  ['fiveMul', fiveTables['a·b'], w('כפל ב־ℤ₅','Multiplication in ℤ₅'),'⊙'],
 ]) {
-  const [headings, ...rows] = switchTables[name];
-  comparisons[id] = { caption, headings, rows, ltr: true };
+  const [headings, ...rows] = table;
+  comparisons[id] = { caption, headings:[sign ?? headings[0],...headings.slice(1)], rows, ltr: true };
 }
 
 function cell(value) {
@@ -42,9 +50,10 @@ function cell(value) {
 
 export function lectureTable(id, renderValue = cell) {
   const { caption, headings, rows, ltr } = comparisons[id];
+  const highlight = (r,c,value) => (id === 'fiveAdd' && r === 3 && c === 4) || (id === 'fiveMul' && value === 1);
   return `<div class="tutor-table-scroll"><table${ltr ? ' dir="ltr"' : ''}><caption>${esc(L(caption))}</caption>
     <thead><tr>${headings.map(h => `<th scope="col">${cell(h)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(([label, ...values], r) => `<tr><th scope="row">${cell(label)}</th>${values.map((v,c) => `<td>${renderValue(v, r, c, label, headings[c+1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    <tbody>${rows.map(([label, ...values], r) => `<tr><th scope="row">${cell(label)}</th>${values.map((v,c) => `<td>${highlight(r,c,v) ? '<strong>'+cell(v)+'</strong>' : renderValue(v, r, c, label, headings[c+1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 const diagonal = {
@@ -81,7 +90,22 @@ const plane = {
 
 export function lectureFigure(id) {
   if (id === 'sets') return earlyFigure('figure/natSet_subset_intSet');
-  const { drawing, caption, box } = { diagonal, clock, plane }[id];
+  if (id === 'primes') return earlyFigure('figure/primes_le_twelve');
+  const { drawing, caption, box } = { diagonal, clock, plane, divisionLine, clockFive }[id];
   return `<figure class="tutor-figure"><svg dir="ltr" viewBox="${box}" aria-hidden="true" focusable="false">${drawing}</svg>
     <figcaption>${md(L(caption))}</figcaption></figure>`;
 }
+
+const divisionLine = {
+  box:'0 0 310 102', caption:w('שתי קפיצות של 3 מגיעות ל־6. נשארת יחידה אחת עד 7. קפיצה שלישית תגיע ל־9 ותעבור את 7.','Two jumps of 3 reach 6. One unit remains to reach 7. A third jump would reach 9 and overshoot.'),
+  drawing:`<path d="M15 52H300l-6 -4m6 4-6 4"/><path class="accent" d="M23 47Q63 8 104 47m-7 -2 7 2-2 -7M106 47Q146 8 187 47m-7 -2 7 2-2 -7M188 52h28"/>
+    ${Array.from({length:11},(_,i) => `<path d="M${20+28*i} 48v8"/>`).join('')}
+    ${[0,1,2,3].map(i => `<text x="${20+84*i}" y="76">${i}·3</text>`).join('')}
+    <circle cx="216" cy="52" r="3"/><text x="64" y="22">+3</text><text x="148" y="22">+3</text><text x="224" y="36">m = 7</text><text x="205" y="95">r = 1</text>`,
+};
+const clockFive = {
+  box:'0 0 200 185',caption:w('ב־ℤ₅ מתחילים ב־3 ומוסיפים ארבע פעמים 1. עוברים דרך 4, 0 ו־1 ומגיעים ל־2.','In ℤ₅ start at 3 and add one four times. Pass through 4, 0 and 1 to reach 2.'),
+  drawing:`<circle class="rim" cx="100" cy="85" r="59"/><path class="guide" d="M100 85L76 119"/><path class="accent" d="M100 85L124 119M58 142A71 71 0 1 1 142 142m2 -9-2 9 9 -1"/>
+    ${[0,1,2,3,4].map(i => { const a = 2*Math.PI*i/5; return `<text x="${100+46*Math.sin(a)}" y="${90-46*Math.cos(a)}">${i}</text>`; }).join('')}
+    <circle cx="100" cy="85" r="2.5"/><text x="100" y="170">+4</text>`,
+};

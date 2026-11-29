@@ -166,7 +166,7 @@ function viewHome() {
     <p class="eyebrow"><a href="../">${esc(L(T.uni))}</a> · vibe-mathing</p>
     <h1>${esc(L(T.course))}</h1>
     <p class="lede">${esc(L(T.lede))}</p>
-    ${privateLessonLink()}
+    ${privateLessonLink(1)} ${privateLessonLink(2)}
     <div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(L(l))}</span></div>`).join('')}</div>
     <a class="card play-card" href="#/play">
       <span class="badge stage">${esc(L(T.play))}</span>
@@ -286,7 +286,7 @@ function viewLesson(n, sectionId) {
   <section class="hero" style="padding-bottom:10px"><div class="wrap">
     <p class="crumbs"><a href="#/">${esc(L(T.course))}</a> · ${esc(L(T.lesson))} ${n}</p>
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">${esc(L(T.lesson))} ${n}: ${esc(L(l.title))}</h1>
-    ${n === 1 ? privateLessonLink() : ''}
+    ${privateLessonLink(n)}
     ${n === 3 || n === 4 ? `<p class="lede">${md(L(systemConvention))}</p>` : ''}
   </div></section>
   <section class="section" style="padding-top:6px"><div class="wrap">
@@ -440,6 +440,7 @@ function setHash(path, params) {
 
 function render({ keepScroll = false, focusTopic = false, restoreSource = false } = {}) {
   const { seg, params } = route();
+  const lectureNumber = Number(params.get('lecture') ?? 1);
   if (restoreSource) ui.lessonFilter = history.state?.lessonFilter || 'all';
   const app = document.getElementById('app');
   let active = 'home';
@@ -447,7 +448,7 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
   let elimination, calculation, table;
   let tutorReturn = '';
   if (!seg.length) html = viewHome();
-  else if (seg.join('/') === 'private-lesson/1') {
+  else if (seg[0] === 'private-lesson' && seg.length === 2 && ['1','2'].includes(seg[1])) {
     active = 'lesson';
     html = '<section id="private-lesson" class="tutor wrap"></section>';
   }
@@ -469,7 +470,7 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
     else if (seg[1]) html = viewPlay(seg[1]) || viewNotFound();
     else html = practiceIndex(data.lessons, data.sheets, calculations, params.get('lesson'));
     html += relatedWorksheetPractice(table || calculation || elimination);
-    if (params.has('tutor')) tutorReturn = privateLessonReturn(params.get('tutor'), seg[1]);
+    if (params.has('tutor')) tutorReturn = privateLessonReturn(params.get('tutor'), seg[1], lectureNumber);
   }
   else html = viewNotFound();
   nav(active);
@@ -477,7 +478,7 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
   document.title = `${L(T.course)} · vibe-mathing`;
   app.innerHTML = html;
   const tutor = document.getElementById('private-lesson');
-  const focusReading = tutor && bindPrivateLesson(tutor, params.get('step'), new Map([...QUESTIONS, ...calculations].map(q => [q.id, q])), params.get('exercise'));
+  const focusReading = tutor && bindPrivateLesson(tutor, params.get('step'), new Map([...QUESTIONS, ...calculations].map(q => [q.id, q])), params.get('exercise'), Number(seg[1]));
   footer(document.getElementById('footer'));
   const playRoot = document.getElementById('play-root');
   if (playRoot) bindPlay(playRoot, seg[1], data.reasons);
@@ -486,7 +487,7 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
   const workbookRoot = document.getElementById('workbook-root');
   if (workbookRoot) bindWorkbook(workbookRoot, calculation, {
     fromLecture: Boolean(tutorReturn),
-    continueUrl: nextLessonUrl(calculation.id, params.get('tutor')),
+    continueUrl: nextLessonUrl(calculation.id, params.get('tutor'), params.has('tutor') ? lectureNumber : calculation.lesson),
   });
   if (table) bindMatrixProof(document.getElementById('matrix-proof'), table, params.get('resume') === '1');
 

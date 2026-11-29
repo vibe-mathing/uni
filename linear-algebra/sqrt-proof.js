@@ -59,6 +59,7 @@ const denominatorSquare = expression('m² =', 'n', ['n²/2']);
 
 export const sqrtProof = {
   id:'les1-sqrt-proof', lesson:1, concept:'sqrt_two_irrational', readingProof:true,
+  inputHint:w('כדי להקליד ריבוע, כתבו למשל n^2.', 'To type a square, enter n^2.'),
   title:w('הוכיחו ש־√2 אינו רציונלי', 'Prove that √2 is irrational'),
   context:w('נניח בשלילה ש־√2 רציונלי. נבחר שבר מצומצם ששווה לו. נסמן את המונה ב־n ואת המכנה ב־m. שניהם שלמים חיוביים, כי השורש חיובי ובחרנו מכנה חיובי.',
     'Suppose for contradiction that √2 is rational. Choose a fraction in lowest terms equal to it. Write n for its numerator and m for its denominator. Both are positive integers because the root is positive and we choose a positive denominator.'),

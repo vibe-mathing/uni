@@ -136,7 +136,15 @@ const mathSpan = (claim) => claim.k === 'false' ? esc(L(T.contradiction))
   : `<span class="mathx" dir="ltr">${esc(show(claim))}</span>`;
 // The names of a row's reasons: 'ax9,ax3,ax3' → "Distributivity (9) + Additive identity (3) + …".
 const reasonText = (rid) => rid.split(',').filter(Boolean).map((x) => (lang() === 'he' ? REASON[x].he : REASON[x].en)).join(' + ');
-export const proofModel = q => `<ol class="model">${q.model.map(([c, r, cited]) => `<li>${mathSpan(parseClaim(c))} — ${esc(reasonText(r))}${cited.length ? ` (${cited.join(', ')})` : ''}</li>`).join('')}</ol>`;
+export function proofModel(q) {
+  const main = `<ol class="model">${q.model.map(([c, r, cited]) => `<li>${mathSpan(parseClaim(c))} — ${esc(reasonText(r))}${cited.length ? ` (${cited.join(', ')})` : ''}</li>`).join('')}</ol>`;
+  if (!q.alternative) return main;
+  const {title,note,rows} = q.alternative;
+  return main + `<details class="outline"><summary>${md(L(title))}</summary><p>${md(L(note))}</p>
+    <div class="tutor-table-scroll"><table><thead><tr><th scope="col">#</th><th scope="col">${esc(L(T.claim))}</th>
+    <th scope="col">${esc(L(T.reason))}</th><th scope="col">${esc(L(T.rows))}</th></tr></thead>
+    <tbody>${rows.map(([c,r,cited],i) => `<tr><th scope="row">${i+1}</th><td>${mathSpan(parseClaim(c))}</td><td>${esc(reasonText(r))}</td><td>${cited.join(', ')}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
 // A given or the goal, as a button that types it into the row being edited.
 const insBtn = (claim) => `<button type="button" class="g-ins" data-ins="${esc(claim.k === 'false' ? L(T.contradiction) : show(claim))}">${mathSpan(claim)}</button>`;
 

@@ -1,4 +1,5 @@
 import { sqrtProof } from './sqrt-proof.js';
+import { divisionProof, fermatProof, primeFactors, residueTables } from './private-proofs-2.js';
 import { words as w, step, selection } from './game/workbook-items.js';
 import { expression } from './game/field-sheets.js';
 
@@ -6,6 +7,7 @@ const option = (value, he, en) => ({value, label: w(he, en)});
 
 export const lectureProofWorkbooks = [
   sqrtProof,
+  divisionProof, fermatProof, primeFactors, residueTables,
   {
     id: 'les1-conjugate-proof', lesson: 1, concept: 'mul_cconj',
     title: w('הוכיחו שמכפלה בצמוד שווה לריבוע הערך המוחלט', 'Prove the conjugate-product identity'),

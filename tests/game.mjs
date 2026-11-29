@@ -115,20 +115,7 @@ reject('the old nine-row cancellation proof rewrites both inverse pairs in row s
   ['b = c + 0', 'ax3', [7]],
   ['b = c', 'ax3', [8]],
 ]);
-acceptSteps('cancellation by adding the inverse on the left, with one occurrence per row', 'cancel-add', [
-  ['a + b = a + c', 'given', []],
-  ['(-a) + (a + b) = (-a) + (a + c)', 'addBoth', [1]],
-  ['((-a) + a) + b = (-a) + (a + c)', 'ax2', [2]],
-  ['((-a) + a) + b = ((-a) + a) + c', 'ax2', [3]],
-  ['(a + (-a)) + b = ((-a) + a) + c', 'ax1', [4]],
-  ['(a + (-a)) + b = (a + (-a)) + c', 'ax1', [5]],
-  ['0 + b = (a + (-a)) + c', 'ax4', [6]],
-  ['0 + b = 0 + c', 'ax4', [7]],
-  ['b + 0 = 0 + c', 'ax1', [8]],
-  ['b + 0 = c + 0', 'ax1', [9]],
-  ['b = c + 0', 'ax3', [10]],
-  ['b = c', 'ax3', [11]],
-]);
+acceptSteps('cancellation by adding the inverse on the left, with one occurrence per row', 'cancel-add', Q['cancel-add'].alternative.rows);
 accept('−(−a) = a in the order the student wrote it', 'neg-neg', [
   ['a + (-a) = 0', 'ax4', []],
   ['(-a) + a = a + (-a)', 'ax1', []],
