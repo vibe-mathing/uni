@@ -11,6 +11,8 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { earlyKey } from '../linear-algebra/early-lessons.js';
+import { lesson2Text } from '../linear-algebra/lesson-2-text.js';
 
 const LEAN = String.raw`\\wsl.localhost\ubuntu\home\os\LeanGame`;
 const COURSE = `${LEAN}\\LeanGame\\University\\LinearAlgebra\\Course`;
@@ -200,6 +202,12 @@ function parseSheet(sheet) {
 mkdirSync(OUT, { recursive: true });
 
 const lessons = [1, 2, 3, 4, 5, 6].map(parseLesson);
+// Use the lecture's explicit domains wherever these two statements appear on the site.
+const divisionStatements = { divides_def: 'def/Divides', div_rem_exists_unique: 'claim/IsDivRem' };
+for (const item of lessons.find(l => l.n === 2).items) {
+  const key = earlyKey(item);
+  if (Object.values(divisionStatements).includes(key)) item.wording = lesson2Text[key].he;
+}
 const kinds = {};
 for (const l of lessons) for (const it of l.items) kinds[it.kind] = (kinds[it.kind] || 0) + 1;
 writeFileSync(`${OUT}lessons.json`, JSON.stringify(lessons, null, 1));
@@ -208,6 +216,10 @@ const sheets = SHEETS.map(parseSheet);
 writeFileSync(`${OUT}sheets.json`, JSON.stringify(sheets, null, 1));
 
 const reasons = JSON.parse(readFileSync(CATALOG, 'utf8'));
+for (const reason of reasons) {
+  const statement = lesson2Text[divisionStatements[reason.id]];
+  if (statement) Object.assign(reason, { heStatement: statement.he, enStatement: statement.en });
+}
 writeFileSync(`${OUT}reasons.json`, JSON.stringify(reasons, null, 1));
 
 console.log('lessons:', lessons.map((l) => `${l.n}:${l.items.length}`).join(' '), kinds);

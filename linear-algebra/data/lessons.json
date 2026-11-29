@@ -408,7 +408,7 @@
    {
     "kind": "def",
     "label": "def",
-    "wording": "n ∣ m אם קיים q ∈ ℕ עם m = q · n",
+    "wording": "יהי n שלם חיובי ויהי m שלם אי-שלילי. נאמר ש-n מחלק את m, ונסמן n ∣ m, אם קיים שלם q ≥ 0 כך ש-m = q·n. נקרא ל-q המנה של m בחלוקה ב-n. המנה יכולה להיות אפס. בפרט, כל n חיובי מחלק את 0 כי 0 = 0·n.",
     "lean": "`Divides`, `divides_def`, `divides_iff`"
    },
    {
@@ -468,7 +468,7 @@
    {
     "kind": "claim",
     "label": "claim",
-    "wording": "חילוק עם שארית: קיימים q, r ≥ 0; עם m = q · n + r, r < n, והם יחידים",
+    "wording": "לכל שלם m ≥ 0 ולכל שלם n > 0 קיים זוג סדור יחיד של שלמים (q,r) המקיים את שלושת התנאים q ≥ 0, ‏0 ≤ r < n ו-m = q·n + r.",
     "lean": "`IsDivRem`, `isDivRem_def`, `div_rem_exists`, `div_rem_unique`, `div_rem_existsUnique`"
    },
    {

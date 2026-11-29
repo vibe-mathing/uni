@@ -1,12 +1,12 @@
 // Entries follow the course catalog. Each key identifies a specific lecture item.
 const text = (he, en) => ({ he, en });
 export const lesson2Text = {
-  "def/Divides": text("למספרים טבעיים חיוביים n,m נכתוב n ∣ m אם קיים q טבעי כך ש־m = q·n. המספר n נקרא מחלק של m. נקרא ל־q המנה של m בחלוקה ב־n.",
-    "For positive integers n,m, write n ∣ m if m = q·n for some natural q. Then n is a divisor of m. We call q the quotient of m divided by n."),
+  "def/Divides": text("יהי n שלם חיובי ויהי m שלם אי-שלילי. נאמר ש-n מחלק את m, ונסמן n ∣ m, אם קיים שלם q ≥ 0 כך ש-m = q·n. נקרא ל-q המנה של m בחלוקה ב-n. המנה יכולה להיות אפס. בפרט, כל n חיובי מחלק את 0 כי 0 = 0·n.",
+    "Let n be a positive integer and m a nonnegative integer. We say that n divides m, written n ∣ m, if there is an integer q ≥ 0 such that m = q·n. We call q the quotient of m divided by n. The quotient may be zero. In particular, every positive n divides 0 because 0 = 0·n."),
   "example/divides_two_six": text("מתקיים 2 ∣ 6, כי q = 3 מקיים 6 = 3·2.",
     "We have 2 ∣ 6 since q = 3 gives 6 = 3·2."),
-  "anti-example/not_divides_eight_seven": text("8 אינו מחלק את 7. הכפולה החיובית הקטנה ביותר של 8 כבר גדולה מ־7.",
-    "Eight does not divide seven, since even the smallest positive multiple of eight exceeds seven."),
+  "anti-example/not_divides_eight_seven": text("8 אינו מחלק את 7. עבור q = 0 מתקבל 0·8 = 0, ועבור q ≥ 1 מתקבל q·8 ≥ 8. בשני המקרים המכפלה שונה מ-7.",
+    "Eight does not divide seven. For q = 0 the product is 0·8 = 0. For q ≥ 1 the product satisfies q·8 ≥ 8. Neither case gives 7."),
   "def/IsPrime": text("מספר טבעי נקרא ראשוני אם יש לו בדיוק שני מחלקים חיוביים שונים, 1 והוא עצמו.",
     "A natural number is prime if it has exactly two distinct positive divisors, 1 and itself."),
   "def (מפורש)/isPrime_iff_explicit": text("באופן שקול, p ראשוני אם p > 1 ואין פירוק p = a·b שבו a ו־b שלמים גדולים מ־1.",
@@ -21,8 +21,8 @@ export const lesson2Text = {
     "Every integer greater than 1 is a product of primes. The factors, including their multiplicities, are unique up to reordering."),
   "example/twelve_eq": text("בפירוק 12 = 3·2·2 מופיעים פעמיים 2 ופעם אחת 3. שינוי הסדר נותן את אותו פירוק.",
     "In 12 = 3·2·2, the prime 2 occurs twice and 3 occurs once. Reordering gives the same factorization."),
-  "claim/IsDivRem": text("לכל m,n ∈ ℕ קיים זוג סדור יחיד של מספרים שלמים (q,r) המקיים את שלושת התנאים q ≥ 0, ‏0 ≤ r < n ו־m = q·n + r.",
-    "For every pair of positive integers m,n there exists a unique ordered pair of integers (q,r) such that q ≥ 0, 0 ≤ r < n, and m = q·n + r."),
+  "claim/IsDivRem": text("לכל שלם m ≥ 0 ולכל שלם n > 0 קיים זוג סדור יחיד של שלמים (q,r) המקיים את שלושת התנאים q ≥ 0, ‏0 ≤ r < n ו-m = q·n + r.",
+    "For every integer m ≥ 0 and every integer n > 0 there is a unique ordered pair of integers (q,r) satisfying q ≥ 0, 0 ≤ r < n, and m = q·n + r."),
   "def/m / n": text("q נקרא המנה ו־r השארית. כאשר r = 0 מתקבל m = q·n, כלומר n מחלק את m.",
     "The integer q is the quotient and r is the remainder. If r = 0 then m = q·n, so n divides m."),
   "examples/div_rem_examples": text("בחילוק 7 ב־3 מקבלים 7 = 2·3 + 1. כמו כן 7 = 1·5 + 2, ‏7 = 0·8 + 7 ו־13 = 4·3 + 1. בכל דוגמה השארית קטנה מהמחלק.",

@@ -10,15 +10,16 @@ export const residueSheet = [
     'יהיו m ו־n שלמים חיוביים. בחילוק של m ב־n מתקבל m = q·n + r, כאשר q שלם אי־שלילי וכן 0 ≤ r < n. הוכיחו בשני הכיוונים כי n מחלק את m אם ורק אם r = 0.',
     'Let m and n be positive integers. Write m = q·n + r with q a nonnegative integer and 0 ≤ r < n. Prove both directions of the equivalence between n dividing m and r = 0.'
   ), [
-    step('נניח ש־r = 0. כדי להראות ש־n מחלק את m, מצאו שלם חיובי k המקיים m = k·n ונמקו מדוע הוא חיובי.',
-      'Assume r = 0. To show that n divides m, identify a positive integer k such that m = k·n and justify its positivity.',
+    step('נניח ש-r = 0. מצאו שלם k ≥ 0 המקיים m = k·n. איזה תנאי ממשפט החילוק עם שארית מאפשר להשתמש בו בהגדרת מחלק?',
+      'Assume r = 0. Find an integer k ≥ 0 such that m = k·n. Which condition of division with remainder makes it an admissible quotient in the definition of divisibility?',
       pick('k', 'q', option('r','r'), option('q','q'), option('n','n')),
-      pick(words('מדוע k חיובי?', 'Why is k positive?'), 'positive',
+      // Keep option IDs stable for previously checked steps.
+      pick(words('התנאי על המנה', 'Condition on the quotient'), 'positive',
         option('quotient','כל מנה בחילוק עם שארית חיובית','Every division has a positive quotient'),
-        option('positive','אילו k היה אפס, גם m היה אפס','If k were zero, m would be zero'),
+        option('positive','המנה q היא שלם אי-שלילי','The quotient q is a nonnegative integer'),
         option('bounded','כל שלם קטן מ־n הוא חיובי','Every integer less than n is positive'))),
-    step('בכיוון ההפוך, נניח ש־m = k·n עבור שלם חיובי k. איזו שארית מתאימה למנה k? איזה משפט קובע שהיא שווה ל־r?',
-      'Conversely, suppose m = k·n for a positive integer k. Enter the remainder that goes with quotient k. Which theorem makes it equal to r?',
+    step('בכיוון ההפוך, נניח ש-m = k·n עבור שלם k ≥ 0. איזו שארית מתאימה למנה k? איזה משפט קובע שהיא שווה ל-r?',
+      'Conversely, suppose m = k·n for an integer k ≥ 0. Enter the remainder that goes with quotient k. Which theorem makes it equal to r?',
       entry('m = k·n + □', 0),
       pick(words('המשפט', 'The theorem'), 'unique',
         option('exists','קיום מנה ושארית','Existence of a quotient and remainder'),

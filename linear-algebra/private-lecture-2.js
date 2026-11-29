@@ -11,9 +11,10 @@ const quiz = (he,en,choices,correct,hint,explanation) => ({prompt:w(he,en), choi
 
 export const sections = [
   {title:w('מחלקים ומספרים ראשוניים','Divisors and primes'), pages:[
-    page('divisibility','הגדרה · מחלק','Definition · Divisor','def/Divides',{ref:'2.1',formula:'n ∣ m ⇔ m = q · n,   q ∈ ℕ',
+    page('divisibility','הגדרה · מחלק','Definition · Divisor','def/Divides',{ref:'2.1',formula:'n ∣ m ⇔ ∃ q ∈ ℤ : q ≥ 0 ∧ m = q·n',
       quiz:quiz('מהי המנה q של 12 בחלוקה ב־4?','What is the quotient q when 12 is divided by 4?',['q = 4','q = 3','q = 12'],1,w('השלימו את השוויון 12 = q·4.','Complete 12 = q·4.'),w('12 = 3·4, ולכן המנה היא 3.','Since 12 = 3·4, the quotient is 3.'))}),
-    page('divisor-examples','דוגמה ודוגמה נגדית','An example and a counterexample',w('2 מחלק את 6 כי 6 = 3·2. לעומת זאת, לכל q טבעי מתקיים 8·q ≥ 8 > 7. שום כפולה חיובית של 8 אינה 7.','Two divides six since 6 = 3·2. Every positive multiple of eight is at least eight, so none equals seven.'),{formula:['2 ∣ 6','8 ∤ 7']}),
+    page('divisor-examples','דוגמאות ודוגמה נגדית','Examples and a counterexample','example/divides_two_six',{note:catalog['anti-example/not_divides_eight_seven'],formula:['2 ∣ 6','4 ∣ 0','8 ∤ 7'],
+      quiz:quiz('איזו מנה q מראה ש-4 מחלק את 0?','Which quotient q shows that 4 divides 0?',['q = 0','q = 1','q = 4'],0,w('השלימו 0 = q·4.','Complete 0 = q·4.'),w('0 = 0·4, ולכן 4 מחלק את 0 והמנה היא 0.','Since 0 = 0·4, four divides zero with quotient zero.'))}),
     page('primes','הגדרה · מספר ראשוני','Definition · Prime number','def/IsPrime',{ref:'2.2',
       note:catalog['def (מפורש)/isPrime_iff_explicit'],quiz:quiz('לאיזה מספר יש בדיוק שני מחלקים חיוביים שונים?','Which number has exactly two distinct positive divisors?',['1','9','11'],2,w('בדקו גם את 1 וגם את המספר עצמו.','Count both 1 and the number itself.'),w('המחלקים של 11 הם 1 ו־11. ל־1 מחלק יחיד, ול־9 גם המחלק 3.','The divisors of 11 are 1 and 11. One has only one divisor, and nine also has 3.'))}),
     page('first-primes','הראשוניים עד 12','Primes through 12','example/isPrime_two',{note:catalog['examples/not_isPrime_one'],figure:'primes'}),
@@ -21,13 +22,13 @@ export const sections = [
       quiz:quiz('איזו רשימה היא הפירוק לראשוניים של 18?','Which list gives the prime factorization of 18?',['2 · 9','2 · 3 · 3','3 · 6'],1,w('כל גורם ברשימה צריך להיות ראשוני.','Every factor must be prime.'),w('18 = 2·3·3. כל פירוק לראשוניים כולל פעם אחת את 2 ופעמיים את 3.','The factorization contains one 2 and two 3s.'))}),
   ]},
   {title:w('חילוק עם שארית','Division with remainder'), pages:[
-    page('division-theorem','טענה · חילוק עם שארית','Claim · Division with remainder','claim/IsDivRem',{ref:'2.4',formula:'∀ m,n ∈ ℕ   ∃! (q,r) ∈ ℤ² :   q ≥ 0,   0 ≤ r < n,   m = q·n + r'}),
+    page('division-theorem','טענה · חילוק עם שארית','Claim · Division with remainder','claim/IsDivRem',{ref:'2.4',formula:'∀ m,n ∈ ℤ,   (m ≥ 0 ∧ n > 0) ⇒ ∃! (q,r) ∈ ℤ² :   q ≥ 0 ∧ 0 ≤ r < n ∧ m = q·n + r'}),
     page('quotient','הגדרה · מנה ושארית','Definition · Quotient and remainder','def/m / n',{ref:'2.5',
       formula:['14 = 3·4 + 2', '0 ≤ 2 < 4'],
       note:w('לדוגמה, בחלוקה של 14 ב-4 הכפולה הגדולה ביותר של 4 שאינה עולה על 14 היא 12. מכיוון ש-12 = 3·4 ונשארו 2, המנה היא 3 והשארית היא 2.','For example, when dividing 14 by 4, the greatest multiple of 4 at most 14 is 12. Since 12 = 3·4 and 2 remains, the quotient is 3 and the remainder is 2.'),
       quiz:quiz('מהן המנה והשארית של 17 בחלוקה ב־5?','What are the quotient and remainder of 17 divided by 5?',['(q,r) = (2,7)','(q,r) = (3,2)','(q,r) = (4,−3)'],1,w('בדקו גם את השוויון וגם את שני החסמים על r.','Check the equation and both bounds on r.'),w('17 = 3·5 + 2, והשארית 2 נמצאת בין 0 ל־4.','17 = 3·5 + 2, with 2 between 0 and 4.'))}),
     page('division-table','ארבע חלוקות עם שארית','Four divisions with remainder','examples/div_rem_examples',{tables:['divisionExamples'],note:catalog['note/isDivRem_of_lt']}),
-    page('division-maximum','הוכחת הקיום · בחירת המנה','Existence · Choosing the quotient',w('צריך להוכיח קיום ויחידות. יהיו m,n ∈ ℕ קבועים. לקיום, עלינו למצוא q,r ∈ ℤ כך שיתקיימו q ≥ 0, ‏0 ≤ r < n ו-m = q·n + r. ליחידות, עלינו להראות שכל שני זוגות המקיימים תנאים אלה שווים רכיב-רכיב. נתחיל בקיום ונגדיר את הקבוצה A שלהלן.','We must prove existence and uniqueness. Fix positive integers m,n. For existence, we must find integers q,r with q ≥ 0, 0 ≤ r < n, and m = q·n + r. For uniqueness, we must prove that any two such pairs agree in both coordinates. For existence, define the set A below.'),{
+    page('division-maximum','הוכחת הקיום · בחירת המנה','Existence · Choosing the quotient',w('צריך להוכיח קיום ויחידות. יהיו m ו-n שלמים קבועים המקיימים m ≥ 0 ו-n > 0. לקיום, עלינו למצוא q,r ∈ ℤ כך שיתקיימו q ≥ 0, ‏0 ≤ r < n ו-m = q·n + r. ליחידות, עלינו להראות שכל שני זוגות המקיימים תנאים אלה שווים רכיב-רכיב. נתחיל בקיום ונגדיר את הקבוצה A שלהלן.','We must prove existence and uniqueness. Fix integers m ≥ 0 and n > 0. For existence, we must find integers q,r with q ≥ 0, 0 ≤ r < n, and m = q·n + r. For uniqueness, we must prove that any two such pairs agree in both coordinates. For existence, define the set A below.'),{
       formula:'A = {t ∈ ℤ | t ≥ 0, t·n ≤ m}',derivation:[
         line('0 ∈ A','כי 0·n = 0 ≤ m, ולכן הקבוצה אינה ריקה.','Since 0·n = 0 ≤ m, the set is nonempty.'),
         line('t ≥ m+1 ⇒ t·n ≥ (m+1)·n ≥ m+1 > m','לכל t ∈ ℤ המקיים t ≥ m+1, מכיוון ש-n ≥ 1 מתקבל t·n > m ולכן t ∉ A. מכאן A ⊆ {0,1,…,m}, ולכן A סופית.','The divisor satisfies n ≥ 1. Thus A lies in the finite set {0,1,…,m}.'),

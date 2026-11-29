@@ -175,7 +175,7 @@ function paragraphSection(p, activities, lesson, state) {
   const section = lesson.sections.find(s => s.pages.includes(p));
   const exercises = lesson.chapterExercises.get(p.id);
   return `<section class="tutor-paragraph" data-paragraph="${p.id}" aria-labelledby="title-${p.id}">
-    ${p === section.pages[0] ? `<h2 class="tutor-chapter">${md(L(section.title))}</h2>` : ''}
+    ${p === section.pages[0] ? `<h2 class="tutor-chapter" tabindex="-1">${md(L(section.title))}</h2>` : ''}
     <h3 class="tutor-topic" id="title-${p.id}" tabindex="-1">${p.ref ? `<bdi dir="ltr">${esc(p.ref)}</bdi> · ` : ''}${md(L(p.title))}</h3>
     ${p.goal ? '<p class="tutor-body">'+md(L(p.goal))+'</p>' : ''}
     ${p.blocks ? lectureBlocks(p.blocks,lesson.formulas,L(p.title)) : '<p class="tutor-body">'+md(L(p.body))+'</p>'}
@@ -255,6 +255,12 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     target?.focus({preventScroll:true});
     target?.scrollIntoView({block:'start'});
   }
+  function revealOpening() {
+    const section = root.querySelector(`[data-paragraph="${state.step}"]`);
+    const heading = section?.querySelector('.tutor-chapter, .tutor-topic') || root.querySelector('#tutor-end');
+    heading?.focus({preventScroll:true});
+    heading?.scrollIntoView({block:'nearest'});
+  }
   root.onclick = event => {
     if (event.target.closest('a[data-start-review]')) {
       state.step = finished;
@@ -262,9 +268,13 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
       saveProgress();
     }
     const link = event.target.closest('a[data-lesson-continue]');
-    if (link && link.hash === location.hash) {
-      event.preventDefault();
-      focusStep();
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      if (link.hash === location.hash) {
+        event.preventDefault();
+        revealOpening();
+      } else {
+        lesson.continueTo = link.hash;
+      }
       return;
     }
     const button = event.target.closest('button');
@@ -299,7 +309,7 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
       const open = toc.open;
       toc.outerHTML = contents(state.step,lesson);
       root.querySelector('.tutor-contents').open = open;
-      focusStep();
+      revealOpening();
       return;
     }
     const block = button.closest('[data-paragraph]');
@@ -318,5 +328,8 @@ export function bindPrivateLesson(root, stepId, activities, exerciseId, number =
     if (focus) { if (action === 'reveal') focus.tabIndex = -1; focus.focus({preventScroll:true}); }
   };
   // The router controls scrolling after it has mounted the full page.
+  const continued = lesson.continueTo === lessonUrl(number,state.step);
+  delete lesson.continueTo;
+  if (continued) return revealOpening;
   return state.step === paragraphs[0].id ? null : focusStep;
 }

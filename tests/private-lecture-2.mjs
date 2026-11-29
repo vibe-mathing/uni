@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { sections } from '../linear-algebra/private-lecture-2.js';
 import { bindPrivateLesson, privateLessonReturn, nextLessonUrl } from '../linear-algebra/private-lesson.js';
 import { lectureFigure, lectureTable } from '../linear-algebra/private-lecture-figures.js';
@@ -7,6 +8,15 @@ import { QUESTIONS } from '../linear-algebra/game/questions.js';
 import { divisionProof, fermatProof, primeFactors, residueTables } from '../linear-algebra/private-proofs-2.js';
 
 const pages = sections.flatMap(s => s.pages);
+const divisor = pages.find(p => p.id === 'divisibility');
+const zeroExample = pages.find(p => p.id === 'divisor-examples').quiz;
+assert.match(divisor.formula, /q ≥ 0/);
+assert.equal(zeroExample.choices[zeroExample.correct], 'q = 0');
+assert.match(zeroExample.explanation.he, /0 = 0·4/);
+const reasons = JSON.parse(readFileSync(new URL('../linear-algebra/data/reasons.json',import.meta.url)));
+const definition = reasons.find(r => r.id === 'divides_def');
+assert.equal(definition.heStatement, divisor.body.he);
+assert.equal(definition.enStatement, divisor.body.en);
 assert.equal(sections.length,6);
 assert.deepEqual(pages.flatMap(p => p.ref || []), Array.from({length:18},(_,i) => '2.'+(i+1)));
 assert.equal(new Set(pages.map(p => p.id)).size,pages.length);

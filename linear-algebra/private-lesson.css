@@ -34,6 +34,7 @@
 .tutor h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.23; margin-block: .5rem; }
 .tutor-chapter { margin-block: 0 .75rem; color: var(--pen); }
 .tutor-topic { font-size: clamp(1.15rem, 3vw, 1.5rem); margin-block: 0 .55rem; scroll-margin-block-start: 5rem; }
+.tutor-chapter, .tutor-topic, #tutor-end { scroll-margin-block-end: clamp(5rem, 22vh, 10rem); }
 .tutor-paragraph + .tutor-paragraph { margin-block-start: 1.65rem; padding-block-start: 1.5rem; border-block-start: 1px solid var(--line); }
 .tutor-question h3 { font-size: 1.1rem; }
 .tutor-skip { font: inherit; color: var(--pen); cursor: pointer; text-decoration: underline; background: none; border: 0; padding: .7rem; }
