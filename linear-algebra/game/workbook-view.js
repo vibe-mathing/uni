@@ -1,15 +1,24 @@
-import { L, esc, md } from '../../assets/js/shell.js';
+import { L, esc, md, mathText, definitionNote } from '../../assets/js/shell.js';
 import { checkAnswer, answerShape } from './workbook.js';
 import { matrixGivens } from '../matrix-givens.js';
 import { bindColumnWorkspace, columnHistory, reachedColumnGoal } from './column-workspace.js';
 import { reductionBlock, bindReduction } from './workbook-reduction-view.js';
 
 const t = (he,en) => L({he,en});
-const key = q => 'uni.la.workbook.' + (q.progressId || q.id) + '.v1';
+const key = (q, version = q.readingProof ? 2 : 1) => 'uni.la.workbook.' + (q.progressId || q.id) + '.v' + version;
 function read(q) {
   try {
     const s = JSON.parse(localStorage.getItem(key(q)));
     if (s && Number.isInteger(s.step) && s.step >= 0 && s.step <= q.steps.length && s.values && typeof s.values === 'object') return s;
+    if (q.readingProof) {
+      const old = JSON.parse(localStorage.getItem(key(q,1)));
+      if (old?.values) {
+        const values = {};
+        for (const [previous, current] of [['0-0-0','1-0-0'],['1-0-0','3-0-0'],['1-1-0','4-0-0'],['2-0-0','5-0-0']])
+          if (typeof old.values[previous] === 'string') values[current] = old.values[previous];
+        return {step:0, values};
+      }
+    }
   } catch { /* Storage can be disabled. */ }
   return {step:0, values:{}};
 }
@@ -30,22 +39,48 @@ function complexPlane(answer, cellId, values, readonly) {
 }
 export function workbookProgress(q) {
   const state = read(q);
+  if (q.readingProof) {
+    // Keep credit earned in the original three-step exercise. Its cells had different meanings.
+    try { if (JSON.parse(localStorage.getItem(key(q, 1)))?.step === 3) return t('הושלם','Completed'); } catch { /* Optional storage. */ }
+    if (state.step === q.steps.length && Object.keys(state.revealed || {}).length)
+      return t('הפתרון נקרא','Solution read');
+  }
   return state.step === q.steps.length ? t('הושלם','Completed') :
     state.step || Object.keys(state.values).length || Object.values(state.columnSteps || {}).some(steps => steps.length)
       ? t('בתהליך','In progress') : '';
 }
 export function workbookLink(q) {
   const progress = workbookProgress(q);
-  return `<a class="btn-ghost" href="#/play/${esc(q.id)}">${esc(L(q.source))} · ${esc(L(q.title))}${progress ? ' · '+progress : ''}</a>`;
+  return `<a class="btn-ghost" href="#/play/${esc(q.id)}">${esc(L(q.source))} · ${md(L(q.title))}${progress ? ' · '+progress : ''}</a>`;
 }
 export function workbookPage(q) {
   const back = q.sheet ? `#/sheet/${q.sheet}?part=${encodeURIComponent(q.part)}`
     : `#/lesson/${q.lesson}${q.section ? '?section=' + encodeURIComponent(q.section) : ''}`;
   return `<section class="hero"><div class="wrap"><p class="crumbs"><a href="#/play">${t('תרגול','Practice')}</a> · <a href="${back}">${esc(L(q.source))}</a></p>
-    <h1>${esc(L(q.title))}</h1>${q.context ? `<p class="lede">${md(L(q.context))}</p>` : ''}<div class="calc-givens">${matrixGivens(q.matrices)}</div></div></section>
+    <h1>${md(L(q.title))}</h1>${q.context ? `<p class="lede">${md(L(q.context))}</p>` : ''}${q.formula ? `<p class="proof-equation" dir="ltr">${mathText(q.formula)}</p>` : ''}${definitionNote(q.glossary)}<div class="calc-givens">${matrixGivens(q.matrices)}</div></div></section>
     <section class="section elim"><div class="wrap" id="workbook-root"></div></section>`;
 }
-export function bindWorkbook(root, q) {
+function workedLine(worked) {
+  return `<p class="proof-equation" dir="ltr">${mathText(worked.formula)}</p><p>${md(L(worked.reason))}</p>`;
+}
+
+// The private lecture links to numeric workbooks, formula grids and multiple-choice exercises.
+export function workbookSolution(q) {
+  const given = q.readingProof ? `<p>${md(L(q.context))}</p><p class="proof-equation" dir="ltr">${mathText(q.formula)}</p>` : '';
+  return given + q.steps.map(item => {
+    if (item.worked) return workedLine(item.worked);
+    const answers = item.answers.map(a => {
+      let result;
+      if (a.options) result = md(L(a.options.find(o => o.value === a.correct).label));
+      else if ('choice' in a) result = a.choice ? t('כן','Yes') : t('לא','No');
+      else result = (a.example || a.entries).map(row => `<bdi dir="ltr">${row.map(mathText).join(', ')}</bdi>`).join('<br>');
+      return `<li>${md(L(a.label))} · ${result}</li>`;
+    }).join('');
+    return `<p>${md(L(item.prompt))}</p><ul>${answers}</ul>`;
+  }).join('');
+}
+
+export function bindWorkbook(root, q, { fromLecture = false } = {}) {
   const state = read(q);
   const save = () => { try { localStorage.setItem(key(q),JSON.stringify(state)); } catch { /* Still playable. */ } };
   const cellId = (s, a, k) => `${s}-${a}-${k}`;
@@ -64,7 +99,7 @@ export function bindWorkbook(root, q) {
       return `<fieldset class="calc-options"><legend>${md(label)}</legend>${answer.options.map(o =>
         `<label><input type="radio" name="option-${id}" data-cell="${id}" value="${esc(o.value)}"${o.value === value ? ' checked' : ''}><span>${md(L(o.label))}</span></label>`).join('')}</fieldset>`;
     }
-    if (answer.equationRow) {
+    if (answer.equationRow || answer.equationInput || (q.readingProof && answer.entries)) {
       if (readonly) return `<p>${md(label)} · <bdi dir="ltr">${esc(value)}</bdi></p>`;
       return `<label class="calc-equation">${md(label)} <input data-cell="${id}" dir="ltr" maxlength="120" autocomplete="off" spellcheck="false" value="${esc(value)}"></label>`;
     }
@@ -96,13 +131,33 @@ export function bindWorkbook(root, q) {
       ${readonly ? columnHistory(state.columnSteps?.[s] || []) : ''}
       ${item.answers.map((_,a)=> block(s,a,readonly)).join('')}`;
   }
-  function draw(focus) {
+  function draw(focus, firstNewLine) {
     const s = state.step;
     const history = s ? `<details class="outline"><summary>${t('התשובות שנבדקו','Checked answers')} (${s})</summary>${q.steps.slice(0,s).map((_,i)=>stage(i,true)).join('')}</details>` : '';
+    if (q.readingProof) {
+      const lines = q.steps.slice(0, s).map((item,i) => `<div class="proof-line" data-proof-line="${i}" tabindex="-1">
+        ${workedLine(item.worked)}${state.revealed?.[i] ? `<small>${t('השלב הוצג לפי בקשתך','Solution step revealed')}</small>` : ''}</div>`).join('');
+      const end = s === q.steps.length;
+      root.innerHTML = `<div class="proof-notes">${lines}</div>` + (end
+        ? `<p class="proof-end" tabindex="-1">${t('בכך הושלמה ההוכחה.','This completes the proof.')} ∎</p>
+           ${Object.keys(state.revealed || {}).length ? `<button type="button" data-proof-retry class="btn-ghost">${t('לנסות את השלבים שדילגתי עליהם','Try the steps I skipped')}</button>` : ''}`
+        : `<form novalidate class="proof-current"><p class="proof-position" tabindex="-1">${t('שלב','Step')} ${s+1} / ${q.steps.length}</p>
+           ${stage(s,false)}${s === 0 ? `<p class="proof-input-hint">${md(t('אפשר לכתוב חזקה בעזרת ^2.', 'You can type a square using ^2.'))}</p>` : ''}<div class="proof-actions"><button class="btn">${t('בדיקת התשובה','Check answer')}</button>
+           <button type="button" class="btn-ghost" data-proof-skip>${t('דלג והצג את התשובה','Skip and show the answer')}</button></div>
+           <p role="status" data-workbook-status class="elim-feedback"></p></form>
+           <button type="button" class="proof-skip-all" data-proof-all>${t('דלג על התרגול והצג את כל ההוכחה','Skip practice and read the whole proof')}</button>`);
+      if (focus) {
+        const target = root.querySelector(`[data-proof-line="${firstNewLine}"]`) || root.querySelector('.proof-position') || root.querySelector('.proof-end');
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'nearest'});
+      }
+      return;
+    }
     root.innerHTML = s === q.steps.length
       ? `<h2 tabindex="-1">✓ ${t('התרגיל הושלם','Exercise completed')}</h2>${history}<a class="btn-ghost" href="#/play">${t('חזרה לתרגול','Back to practice')}</a>`
       : `<form novalidate><h2 tabindex="-1">${t('שלב','Step')} ${s+1}/${q.steps.length}</h2>${stage(s,false)}
         <button class="btn">${t('בדיקת התשובה','Check answer')}</button><p role="status" data-workbook-status class="elim-feedback"></p></form>${history}`;
+    if (fromLecture) root.insertAdjacentHTML('beforeend', `<details class="outline"><summary>${t('דלג על התרגול והצג פתרון','Skip practice and show the solution')}</summary>${workbookSolution(q)}</details>`);
     const columnRoot = root.querySelector('[data-column-workspace]');
     if (columnRoot) bindColumnWorkspace(columnRoot, q.steps[s].columnWorkspace, state.columnSteps?.[s] || [], steps => {
       state.columnSteps ??= {};
@@ -133,6 +188,20 @@ export function bindWorkbook(root, q) {
   }
   root.oninput = record;
   root.onchange = record;
+  if (q.readingProof) root.onclick = ({target}) => {
+    const button = target.closest('button');
+    if (!button) return;
+    const firstNewLine = state.step;
+    if (button.hasAttribute('data-proof-retry')) {
+      state.step = Math.min(...Object.keys(state.revealed).map(Number));
+    } else if (button.hasAttribute('data-proof-skip') || button.hasAttribute('data-proof-all')) {
+      state.revealed ??= {};
+      const end = button.hasAttribute('data-proof-all') ? q.steps.length : state.step + 1;
+      for (let i = state.step; i < end; i++) if (!state.checked?.[i]) state.revealed[i] = true;
+      state.step = end;
+    } else return;
+    save(); draw(true, firstNewLine);
+  };
   root.onsubmit = e => {
     e.preventDefault();
     const s = state.step;
@@ -170,7 +239,14 @@ export function bindWorkbook(root, q) {
         field.focus(); return;
       }
     }
-    state.step++; save(); draw(true);
+    if (q.readingProof) {
+      state.checked ??= {};
+      state.checked[s] = true;
+      if (state.revealed) delete state.revealed[s];
+    }
+    state.step++;
+    while (q.readingProof && state.checked?.[state.step]) state.step++;
+    save(); draw(true,s);
   };
   draw(false);
 }

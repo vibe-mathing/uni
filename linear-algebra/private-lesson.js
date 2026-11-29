@@ -1,7 +1,10 @@
-import { esc, L, lang, md } from '../assets/js/shell.js';
+import { esc, L, lang, md, mathText, definitionNote } from '../assets/js/shell.js';
 import { words } from './game/workbook-items.js';
 import { paragraphs, sections } from './private-lecture.js';
 import { lectureFigure, lectureTable } from './private-lecture-figures.js';
+
+import { bindWorkbook, workbookSolution } from './game/workbook-view.js';
+import { proofModel } from './game/play.js';
 
 const text = {
   name: words('שיעור פרטי', 'Private lesson'),
@@ -9,12 +12,9 @@ const text = {
   source: words('לשיעור 1 המלא', 'Full lecture notes'),
   practice: words('תרגל', 'Practice'),
   next: words('המשך', 'Continue'),
-  previous: words('הפסקה הקודמת', 'Previous paragraph'),
   finish: words('סיום השיעור', 'Finish lesson'),
-  finished: words('סיימת את שיעור 1', 'You finished Lesson 1'),
   right: words('נכון.', 'Correct.'),
   retry: words('אפשר לנסות שוב.', 'Try again.'),
-  review: words('קריאה חוזרת מההתחלה', 'Read again from the beginning'),
 };
 
 const storageKey = 'uni.la.private-lesson.1';
@@ -33,7 +33,10 @@ function readProgress() {
     if (Number.isInteger(answer) && answer >= 0 && answer < p.quiz.choices.length) answers[p.id] = answer;
   }
   const known = (saved?.step === finished && saved?.edition === 2) || paragraphs.some(p => p.id === saved?.step);
-  return { edition: 2, step: known ? saved.step : paragraphs[0].id, open: known && saved.open === true, answers };
+  const step = known ? saved.step : paragraphs[0].id;
+  const index = step === finished ? paragraphs.length : paragraphs.findIndex(p => p.id === step);
+  const through = Math.min(paragraphs.length, Math.max(index, Number.isInteger(saved?.through) ? saved.through : 0));
+  return { edition: 2, step, through, answers, opened: saved?.opened || (saved?.open && known ? {[step]:true} : {}), revealed: saved?.revealed || {} };
 }
 
 function saveProgress() {
@@ -48,13 +51,13 @@ const lessonUrl = id => '#/private-lesson/1?step=' + encodeURIComponent(id);
 
 export function privateLessonReturn(step, activity) {
   const page = paragraphs.find(p => p.id === step && p.activities?.includes(activity));
-  return page ? `<div class="wrap tutor-return"><a href="${lessonUrl(page.id)}">${esc(L(words('חזרה לשיעור הפרטי', 'Return to the private lesson')))} · ${esc(L(page.title))}</a></div>` : '';
+  return page ? `<div class="wrap tutor-return"><a href="${lessonUrl(page.id)}">${esc(L(words('חזרה לשיעור הפרטי', 'Return to the private lesson')))} · ${md(L(page.title))}</a></div>` : '';
 }
 
 function contents(current) {
   return `<details class="tutor-contents"><summary>${esc(L(words('תוכן השיעור', 'Lecture contents')))}</summary>
     <ol>${sections.map(s => `<li><a href="${lessonUrl(s.pages[0].id)}">${esc(L(s.title))}</a>
-    ${s.pages.some(p => p.id === current) ? `<ul>${s.pages.map(p => `<li><a href="${lessonUrl(p.id)}"${p.id === current ? ' aria-current="step"' : ''}>${esc(L(p.title))}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ol></details>`;
+    ${s.pages.some(p => p.id === current) ? `<ul>${s.pages.map(p => `<li><a href="${lessonUrl(p.id)}"${p.id === current ? ' aria-current="step"' : ''}>${md(L(p.title))}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ol></details>`;
 }
 
 function numberLine(step) {
@@ -71,7 +74,7 @@ function board(p) {
 }
 
 function notation(s) {
-  return esc(s).replace(/([01])([ℂℝꜰ])/gu, (_, n, field) => n + '<sub>' + (field === 'ꜰ' ? 'F' : field) + '</sub>');
+  return mathText(s).replace(/([01])([ℂℝꜰ])/gu, (_, n, field) => n + '<sub>' + (field === 'ꜰ' ? 'F' : field) + '</sub>');
 }
 
 function proofLines(lines) {
@@ -85,107 +88,114 @@ function feedback(quiz, index) {
   return `<strong>${esc(L(correct ? text.right : text.retry))}</strong> ${md(L(correct ? quiz.explanation : quiz.hint))}`;
 }
 
-function paragraphPage(p, index, activities) {
-  const q = p.quiz;
-  const answer = state.answers[p.id];
-  const counter = lang() === 'he' ? `פסקה ${index + 1} מתוך ${paragraphs.length}` : `Paragraph ${index + 1} of ${paragraphs.length}`;
-  return `<div class="tutor-sheet">
-    <div class="tutor-progress"><span>${counter}</span><progress value="${index + 1}" max="${paragraphs.length}" aria-label="${counter}"></progress></div>
-    <p class="tutor-section-name">${esc(L(sections.find(s => s.pages.includes(p)).title))}${p.ref ? ` · <bdi dir="ltr">${esc(p.ref)}</bdi>` : ''}</p>
-    <h1 id="tutor-title" tabindex="-1">${md(L(p.title))}</h1>
-    <p class="tutor-body">${md(L(p.body))}</p>
+const choiceText = value => typeof value === 'string' ? `<bdi dir="ltr">${mathText(value)}</bdi>` : md(L(value));
+const label = (he, en) => esc(L(words(he,en)));
+function question(p) {
+  const q = p.quiz, chosen = state.answers[p.id], visible = state.opened[p.id];
+  return `<h3 id="prompt-${p.id}">${md(L(q.prompt))}</h3>
+    <div class="tutor-options" role="group" aria-labelledby="prompt-${p.id}" ${visible ? '' : 'hidden'}>
+      ${q.choices.map((opt,i) => `<button type="button" data-answer="${i}" aria-pressed="${chosen === i}">${choiceText(opt)}</button>`).join('')}
+    </div>
+    <div class="tutor-feedback" role="status">${visible ? feedback(q,chosen) : ''}</div>
+    ${!visible ? `<button type="button" class="tutor-practice" data-action="practice">${esc(L(text.practice))}</button>` : ''}
+    ${state.revealed[p.id] ? `<div class="tutor-answer"><strong>${label('התשובה','Answer')} · ${choiceText(q.choices[q.correct])}</strong><p>${md(L(q.explanation))}</p></div>`
+      : `<button type="button" class="tutor-skip" data-action="reveal">${label('דלג והצג את התשובה','Skip and show the answer')}</button>`}`;
+}
+
+function assignment(id, paragraph, activities) {
+  const q = activities.get(id);
+  return `<div><a href="#/play/${esc(id)}?tutor=${paragraph}">${md(L(q.title))}</a>
+    <details class="tutor-solution"><summary>${label('דלג על התרגול והצג פתרון','Skip practice and show the solution')}</summary>
+    ${q.model ? proofModel(q) : workbookSolution(q)}</details></div>`;
+}
+
+function paragraphSection(p, activities) {
+  const section = sections.find(s => s.pages.includes(p));
+  return `<section class="tutor-paragraph" data-paragraph="${p.id}" aria-labelledby="title-${p.id}">
+    ${p === section.pages[0] ? `<h2 class="tutor-chapter">${md(L(section.title))}</h2>` : ''}
+    <h3 class="tutor-topic" id="title-${p.id}" tabindex="-1">${p.ref ? `<bdi dir="ltr">${esc(p.ref)}</bdi> · ` : ''}${md(L(p.title))}</h3>
+    <p class="tutor-body">${md(L(p.body))}</p>${board(p)}${definitionNote(p.glossary)}
     ${p.derivation ? proofLines(p.derivation) : ''}
-    ${board(p)}
+    ${p.guided ? `<div data-reading-proof="${p.guided}"></div>` : ''}
     ${p.tables ? `<div class="tutor-tables">${p.tables.map(lectureTable).join('')}</div>` : ''}
     ${p.figure ? lectureFigure(p.figure) : ''}
     ${p.note ? `<p class="tutor-note">${md(L(p.note))}</p>` : ''}
-    ${p.activities ? `<div class="tutor-assignment"><strong>${esc(L(words('תרגול עצמאי', 'Independent practice')))}</strong>
-      ${p.activities.map(id => `<a class="tutor-practice" href="#/play/${esc(id)}?tutor=${encodeURIComponent(p.id)}">${md(L(activities.get(id).title))}</a>`).join('')}</div>` : ''}
-    ${p.solution ? `<details class="tutor-solution"><summary>${esc(L(words('הצגת פתרון מלא', 'Show worked solution')))}</summary>${proofLines(p.solution)}</details>` : ''}
-    ${q ? `
-    <section class="tutor-question" aria-labelledby="tutor-prompt">
-      <h2 id="tutor-prompt">${md(L(q.prompt))}</h2>
-      <div class="tutor-options" role="group" aria-labelledby="tutor-prompt" ${state.open ? '' : 'hidden'}>
-        ${q.choices.map((option, i) => `<button type="button" data-answer="${i}" aria-pressed="${answer === i}">${typeof option === 'string' ? `<bdi dir="ltr">${esc(option)}</bdi>` : md(L(option))}</button>`).join('')}
-      </div>
-      <div class="tutor-feedback" role="status" ${state.open && answer !== undefined ? `data-correct="${answer === q.correct}"` : ''}>${state.open ? feedback(q, answer) : ''}</div>
-    </section>` : ''}
-    <div class="tutor-actions">
-      ${q && !state.open ? `<button type="button" class="tutor-practice" data-action="practice">${esc(L(text.practice))}</button>` : ''}
-      <button type="button" class="tutor-next" data-action="next">${esc(L(index === paragraphs.length - 1 ? text.finish : text.next))}</button>
-    </div>
-  </div>
-  <div class="tutor-links">
-    ${index > 0 ? `<button type="button" data-action="back">${esc(L(text.previous))}</button>` : ''}
-    <a href="#/lesson/1">${esc(L(text.source))}</a>
-  </div>`;
+    ${p.activities ? `<div class="tutor-assignment"><strong>${label('תרגול עצמאי','Independent practice')}</strong>
+      ${p.activities.map(id => assignment(id,p.id,activities)).join('')}</div>` : ''}
+    ${p.solution ? `<details class="tutor-solution"><summary>${label('הצגת פתרון מלא','Show worked solution')}</summary>${proofLines(p.solution)}</details>` : ''}
+    ${p.quiz ? `<div class="tutor-question">${question(p)}</div>` : ''}
+  </section>`;
 }
 
-function completionPage() {
-  const attempts = Object.keys(state.answers).length;
-  const score = paragraphs.filter(p => p.quiz && p.quiz.correct === state.answers[p.id]).length;
-  const count = lang() === 'he' ? `ענית נכון על ${score} מתוך ${attempts} השאלות שניסית.`
-    : `You answered ${score} of the ${attempts} questions you tried correctly.`;
-  return `<div class="tutor-sheet">
-    <h1 id="tutor-title" tabindex="-1">${esc(L(text.finished))}</h1>
-    ${attempts ? `<p class="tutor-body">${esc(count)}</p>` : ''}
-    <h2>${esc(L(words('תרגול מתוך הקורס', 'Practice from the course')))}</h2>
-    <ul class="tutor-exercises">
-      <li><a href="#/play/zero-mul">${esc(L(words('הוכחה מהשיעור · כפל באפס', 'Lecture proof · Multiplying by zero')))}</a></li>
-      <li><a href="#/play/ex1-4a">${esc(L(words('תרגיל 1, שאלה 4א · חשבון במרוכבים', 'Sheet 1, question 4a · Complex arithmetic')))}</a></li>
-    </ul>
-    <button type="button" class="tutor-next" data-action="review">${esc(L(text.review))}</button>
-  </div>
-  <div class="tutor-links"><button type="button" data-action="back">${esc(L(text.previous))}</button><a href="#/lesson/1">${esc(L(text.source))}</a></div>`;
+function nextButton() {
+  return state.through === paragraphs.length
+    ? `<p id="tutor-end" tabindex="-1">${label('סוף סיכום שיעור 1','End of the Lesson 1 notes')} ∎</p><a href="${lessonUrl(paragraphs[0].id)}">${label('לתחילת הסיכום','Back to the start')}</a>`
+    : `<button type="button" class="tutor-next" data-action="next">${esc(L(state.through === paragraphs.length - 1 ? text.finish : text.next))}</button>`;
 }
 
 export function bindPrivateLesson(root, stepId, activities) {
   state ??= readProgress();
-  if (stepId !== state.step && (stepId === finished || paragraphs.some(p => p.id === stepId))) {
+  const requested = stepId === finished ? paragraphs.length : paragraphs.findIndex(p => p.id === stepId);
+  if (requested >= 0) {
     state.step = stepId;
-    state.open = false;
+    state.through = Math.max(state.through, requested);
     saveProgress();
   }
-  function draw() {
-    const index = paragraphs.findIndex(p => p.id === state.step);
-    root.innerHTML = `<div class="tutor-heading">
-      <span><a href="#/lesson/1">${esc(L(text.lesson))}</a> / ${esc(L(text.name))}</span>
-      ${contents(state.step)}</div>${state.step === finished ? completionPage() : paragraphPage(paragraphs[index], index, activities)}`;
+  root.innerHTML = `<header class="tutor-heading"><a href="#/lesson/1">${esc(L(text.lesson))}</a>
+    <h1 id="tutor-title">${label('סיכום שיעור 1 · ממערכות מספרים לשדות','Lesson 1 notes · From number systems to fields')}</h1>
+    ${contents(state.step)}</header><article class="tutor-sheet">
+      <div data-paragraphs>${paragraphs.slice(0,state.through+1).map(p => paragraphSection(p,activities)).join('')}</div>
+      <div class="tutor-actions">${nextButton()}</div></article>
+    <div class="tutor-links"><a href="#/lesson/1">${esc(L(text.source))}</a></div>`;
+  function bindProof(container) {
+    const proof = container.querySelector('[data-reading-proof]');
+    if (proof) bindWorkbook(proof,activities.get(proof.dataset.readingProof));
   }
-  draw();
+  bindProof(root);
+  function focusStep() {
+    const target = root.querySelector(state.step === finished ? '#tutor-end' : '#title-' + state.step);
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'start'});
+  }
   root.onclick = event => {
     const button = event.target.closest('button');
-    if (!button) return;
-    const index = state.step === finished ? paragraphs.length : paragraphs.findIndex(p => p.id === state.step);
-    if (button.hasAttribute('data-answer')) {
-      const chosen = Number(button.dataset.answer);
-      const p = paragraphs[index];
-      state.answers[p.id] = chosen;
+    if (!button || button.closest('[data-reading-proof]')) return;
+    const action = button.dataset.action;
+    if (action === 'next') {
+      if (state.through >= paragraphs.length) return;
+      state.through++;
+      const next = paragraphs[state.through];
+      state.step = next?.id ?? finished;
       saveProgress();
-      root.querySelectorAll('[data-answer]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-      const status = root.querySelector('.tutor-feedback');
-      status.dataset.correct = String(chosen === p.quiz.correct);
-      status.innerHTML = feedback(p.quiz, chosen);
+      history.replaceState(null, '', lessonUrl(state.step));
+      if (next) {
+        const body = root.querySelector('[data-paragraphs]');
+        body.insertAdjacentHTML('beforeend', paragraphSection(next,activities));
+        if (next.guided) bindProof(body.lastElementChild);
+      }
+      root.querySelector('.tutor-actions').innerHTML = nextButton();
+      // Keep the contents current without closing it while the student reads.
+      const toc = root.querySelector('.tutor-contents');
+      const open = toc.open;
+      toc.outerHTML = contents(state.step);
+      root.querySelector('.tutor-contents').open = open;
+      focusStep();
       return;
     }
-    if (button.dataset.action === 'practice') {
-      state.open = true;
-      saveProgress();
-      draw();
-      const selected = root.querySelector('[data-answer][aria-pressed="true"]');
-      (selected || root.querySelector('[data-answer]')).focus();
-      return;
-    }
-    switch (button.dataset.action) {
-      case 'next': state.step = paragraphs[index + 1]?.id ?? finished; break;
-      case 'back': state.step = paragraphs[index - 1].id; break;
-      case 'review': state.step = paragraphs[0].id; break;
-      default: return;
-    }
-    state.open = false;
+    const block = button.closest('[data-paragraph]');
+    const p = paragraphs.find(p => p.id === block?.dataset.paragraph);
+    if (!p?.quiz) return;
+    if (action === 'reveal') state.revealed[p.id] = true;
+    else if (action === 'practice') state.opened[p.id] = true;
+    else if (button.hasAttribute('data-answer')) state.answers[p.id] = Number(button.dataset.answer);
+    else return;
     saveProgress();
-    history.replaceState(null, '', lessonUrl(state.step));
-    draw();
-    root.querySelector('#tutor-title').focus();
+    const box = block.querySelector('.tutor-question');
+    box.innerHTML = question(p);
+    const focus = action === 'reveal' ? box.querySelector('.tutor-answer') :
+      box.querySelector('[aria-pressed="true"]') || box.querySelector('[data-answer]');
+    if (focus) { if (action === 'reveal') focus.tabIndex = -1; focus.focus({preventScroll:true}); }
   };
+  // The router controls scrolling after it has mounted the full page.
+  return state.step === paragraphs[0].id ? null : focusStep;
 }

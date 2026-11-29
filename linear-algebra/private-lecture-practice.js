@@ -1,32 +1,11 @@
+import { sqrtProof } from './sqrt-proof.js';
 import { words as w, step, selection } from './game/workbook-items.js';
 import { expression } from './game/field-sheets.js';
 
 const option = (value, he, en) => ({value, label: w(he, en)});
 
 export const lectureProofWorkbooks = [
-  {
-    id: 'les1-sqrt-proof', lesson: 1, concept: 'sqrt_two_irrational',
-    title: w('הוכיחו ש־√2 אינו רציונלי', 'Prove that √2 is irrational'),
-    context: w('הניחו בשלילה ש־√2 = n/m, כאשר n שלם, m טבעי והשבר מצומצם. מלאו את החישובים ואת ההצדקות שמובילים לסתירה.',
-      'Assume √2 = n/m with integer n and positive integer m in lowest terms. Supply the calculations and reasons that lead to a contradiction.'),
-    steps: [
-      step('בטאו את n² באמצעות m. כדי להסביר מדוע ריבוע זוגי מחייב בסיס זוגי, כתבו את ריבועו של מספר אי־זוגי בצורה 2u + 1. תנו את u כביטוי ב־k.',
-        'Express n² using m. To show that an even square has an even base, write the square of an odd integer as 2u + 1. Give u in terms of k.',
-        expression('n² =', 'm', ['2m^2']), expression('(2k + 1)² = 2u + 1,   u =', 'k', ['2k^2+2k'])),
-      step('הוכחתם ש־n זוגי. כתבו n = 2k והציבו בשוויון שהתקבל. בטאו את m² באמצעות k וקבעו מה נובע מכך על m.',
-        'You have proved that n is even. Write n = 2k and substitute into the equality. Express m² using k and deduce a property of m.',
-        expression('m² =', 'k', ['2k^2']),
-        selection(w('מסקנה לגבי m', 'Deduction about m'), 'even', [
-          option('odd', 'm אי־זוגי כי m הוא מכנה', 'm is odd because it is a denominator'),
-          option('even', 'm זוגי כי ריבוע של אי־זוגי הוא אי־זוגי', 'm is even because the square of an odd integer is odd'),
-          option('positive', 'חיוביות m מספיקה כדי להסיק שהוא זוגי', 'Positivity of m alone implies it is even')])),
-      step('שני המספרים זוגיים. בחרו את הסתירה שמוכיחה את המשפט.', 'Both integers are even. Identify the contradiction that proves the theorem.',
-        selection(w('סתירה להנחת המוצא', 'Contradiction with the assumption'), 'reduced', [
-          option('natural', 'מספר טבעי אינו יכול להיות זוגי', 'A positive integer cannot be even'),
-          option('square', 'ריבוע אינו יכול להיות זוגי', 'A square cannot be even'),
-          option('reduced', '2 מחלק גם את n וגם את m, אף שבחרנו שבר מצומצם', '2 divides n and m, although the fraction was chosen in lowest terms')])),
-    ],
-  },
+  sqrtProof,
   {
     id: 'les1-conjugate-proof', lesson: 1, concept: 'mul_cconj',
     title: w('הוכיחו שמכפלה בצמוד שווה לריבוע הערך המוחלט', 'Prove the conjugate-product identity'),

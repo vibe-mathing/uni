@@ -2,6 +2,8 @@
 import { paragraphs as firstEdition, words as w } from './private-lesson-1.js';
 import { lesson1Text as catalog } from './lesson-1-text.js';
 
+import { lowestTerms, sqrtProof } from './sqrt-proof.js';
+
 const original = Object.fromEntries(firstEdition.map(p => [p.id, p]));
 const page = (id, title, body, extra = {}) => ({ id, title, body, ...extra });
 const law = (formula, he, en) => [formula, w(he, en)];
@@ -18,15 +20,10 @@ export const sections = [
     { ...original.irrationals, ref: '1.1', title: w('משפט · √2 אינו רציונלי', 'Theorem · √2 is irrational'),
       body: w('מספר ממשי שאי אפשר לכתוב כמנה של שני שלמים נקרא אי־רציונלי. המשפט קובע שאין n שלם ו־m טבעי המקיימים √2 = n/m. נסו להוכיח זאת בשלילה. אם שבר כזה קיים, אפשר לבחור אותו מצומצם.',
         'A real number that cannot be written as a ratio of two integers is irrational. The theorem says that no integer n and positive integer m satisfy √2 = n/m. Try a contradiction. If such a fraction exists, we may choose it in lowest terms.'),
-      formula: '√2 ∉ ℚ', activities: ['les1-sqrt-proof'] },
+      formula: '√2 ∉ ℚ', glossary: lowestTerms, activities: ['les1-sqrt-proof'] },
     page('sqrt-proof', w('הוכחה בשלילה · הזוגיות של המונה והמכנה', 'Proof by contradiction · The parity of numerator and denominator'),
-      w('זו השלמת ההוכחה המופיעה בסיכום הקורס. נניח ש־√2 = n/m בשבר מצומצם. אילו n היה אי־זוגי, גם ריבועו היה אי־זוגי. נשתמש באותה תצפית פעמיים, פעם למונה ופעם למכנה.',
-        'This proof is supplied as a supplement in the course summary. Suppose √2 = n/m in lowest terms. An odd integer has an odd square. We use this observation twice, first for the numerator and then for the denominator.'),
-      { derivation: [
-        law('n² = 2m²', 'נכפול ב־m ונעלה בריבוע. אגף ימין זוגי, ולכן גם n זוגי.', 'Multiply by m and square. The right side is even, so n must be even.'),
-        law('n = 2k   ⇒   4k² = 2m²   ⇒   m² = 2k²', 'נציב ונחלק ב־2. גם m² זוגי, ולכן m זוגי.', 'Substitute and divide by 2. Now m² is even, so m is even.'),
-        law('2 ∣ n,   2 ∣ m', 'למונה ולמכנה מחלק משותף 2, בסתירה לכך שהשבר מצומצם. לכן √2 אי־רציונלי.', 'The common factor 2 contradicts lowest terms. Hence √2 is irrational.'),
-      ] }),
+      sqrtProof.context,
+      { formula: sqrtProof.formula, glossary: lowestTerms, guided: sqrtProof.id }),
     original.reals,
     page('operations', w('אילו פעולות נשארות בתוך המערכת?', 'Which operations stay inside each system?'),
       w('בכל תא שואלים אם התוצאה נשארת בקבוצה לכל בחירה של שני איברים. בעמודת החילוק מניחים שהמחלק שונה מאפס. כך, למשל, 2 − 5 = −3 מוציא אותנו מהטבעיים, ו־1/2 מוציא אותנו מהשלמים. ברציונליים ובממשיים מותרות כל ארבע הפעולות בתנאי הזה.',

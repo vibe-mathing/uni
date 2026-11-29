@@ -28,7 +28,7 @@ export const earlyPractice = [
         {value:'size',label:words('כי בקבוצה יש שני איברים','Because there are two elements')},
         {value:'residue',label:words('החוקים מתקיימים בשלמים ולקיחת שארית משמרת סכום ומכפלה','The laws hold for integers and reduction modulo 2 preserves sums and products')},
         {value:'unit',label:words('כי 1 הוא איבר יחידה','Because 1 is a multiplicative identity')}]),
-      {...grid('ab = 0',[[0,0]],['a','b']),check:zeroDivisors})]},
+      {...grid('ab = 0',[[0,0]],['a','b']),example:[[3,4]],check:zeroDivisors})]},
   {id:'les1-complex-identities',lesson:1,title:words('האפס, היחידה והנגדי במרוכבים','Zero, one and negatives in ℂ'),
     context:words('יהי z = a + bi עבור a,b ממשיים.', 'Let z = a + bi for real a,b.'),
     steps:[step('כתבו את החלק הממשי והחלק המדומה של הניטרלי לחיבור, של היחידה לכפל ושל הנגדי של z.',

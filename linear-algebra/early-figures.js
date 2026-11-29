@@ -1,17 +1,17 @@
-import { L, esc } from '../assets/js/shell.js';
+import { L, esc, mathText } from '../assets/js/shell.js';
 
 const figures = {
   'figure/one_lt_sqrt_two': {
     he:'ישר המספרים. שורש שתיים נמצא כ־41% מהדרך בין 1 ל־2.',
     en:'Number line. The square root of two is about 41% of the way from 1 to 2.',
     html:'<div class="number-line">'+[[0,'1'],[100*(Math.SQRT2-1),'√2'],[100,'2']].map(([x,s]) =>
-      '<span style="left:'+x+'%"><b>'+s+'</b></span>').join('')+'</div>',
+      '<span style="left:'+x+'%"><b>'+mathText(s)+'</b></span>').join('')+'</div>',
   },
   'figure/natSet_subset_intSet': {
     he:'כל מסגרת מכילה את הקבוצה הקודמת. הדוגמאות בכל שכבה הן 1, מינוס 3, חצי, שורש שתיים ו־i.',
     en:'Each box contains the preceding set. Successive layers contain 1, minus 3, a half, the square root of two and i.',
     html:[['ℕ','1'],['ℤ','−3'],['ℚ','½'],['ℝ','√2'],['ℂ','i']].reduce((nested,[set,value]) =>
-      '<span class="number-set"><b>'+set+'</b> <span>'+value+'</span>'+nested+'</span>',''),
+      '<span class="number-set"><b>'+set+'</b> <span>'+mathText(value)+'</span>'+nested+'</span>',''),
   },
   'picture/complex_plane': {
     he:'המישור המרוכב. הנקודה 1 + 2i נמצאת יחידה ימינה ושתי יחידות מעל הראשית.',

@@ -1,4 +1,4 @@
-import { L, esc } from '../../assets/js/shell.js';
+import { L, esc, md } from '../../assets/js/shell.js';
 import { QUESTIONS } from './questions.js';
 import { proofCard, viewPlayList } from './play.js';
 import { eliminations, eliminationProgress } from './elimination-view.js';
@@ -30,7 +30,7 @@ function activityCard({question, type}, sheets) {
   if (type === 'matrix-proof') return matrixProofCard(question, sheets.find(s => s.id === question.sheet));
   const status = type === 'elimination' ? eliminationProgress(question) : workbookProgress(question);
   return `<a class="card" href="#/play/${esc(question.id)}">
-    <span class="num">${esc(L(question.source))}</span><h3>${esc(L(question.title))}</h3>
+    <span class="num">${esc(L(question.source))}</span><h3>${md(L(question.title))}</h3>
     ${status ? `<div class="meta"><span class="badge">${esc(status)}</span></div>` : ''}
   </a>`;
 }

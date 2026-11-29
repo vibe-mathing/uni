@@ -470,14 +470,14 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
   document.title = `${L(T.course)} · vibe-mathing`;
   app.innerHTML = html;
   const tutor = document.getElementById('private-lesson');
-  if (tutor) bindPrivateLesson(tutor, params.get('step'), new Map([...QUESTIONS, ...calculations].map(q => [q.id, q])));
+  const focusReading = tutor && bindPrivateLesson(tutor, params.get('step'), new Map([...QUESTIONS, ...calculations].map(q => [q.id, q])));
   footer(document.getElementById('footer'));
   const playRoot = document.getElementById('play-root');
   if (playRoot) bindPlay(playRoot, seg[1], data.reasons);
   const eliminationRoot = document.getElementById('elim-root');
   if (eliminationRoot) bindElimination(eliminationRoot, elimination);
   const workbookRoot = document.getElementById('workbook-root');
-  if (workbookRoot) bindWorkbook(workbookRoot, calculation);
+  if (workbookRoot) bindWorkbook(workbookRoot, calculation, {fromLecture: Boolean(app.querySelector('.tutor-return'))});
   if (table) bindMatrixProof(document.getElementById('matrix-proof'), table, params.get('resume') === '1');
 
   app.querySelectorAll('[data-filter]').forEach((b) => {
@@ -511,6 +511,7 @@ function render({ keepScroll = false, focusTopic = false } = {}) {
     row?.querySelector('[data-f="claim"]').focus();
   } else if (focusTopic && document.getElementById('lesson-topic')) document.getElementById('lesson-topic').focus();
   else if (target) target.scrollIntoView({ block: 'center' });
+  else if (!keepScroll && focusReading) focusReading();
   else if (!keepScroll && !(table && params.get('resume') === '1')) window.scrollTo(0, 0);
 }
 

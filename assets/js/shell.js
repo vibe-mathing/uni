@@ -29,6 +29,28 @@ export const L = (o) => (o == null ? '' : typeof o === 'string' ? o : o[lang()] 
 export const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// Build native math from the course's plain notation, after text has been escaped.
+function mathFragments(text) {
+  const atom = s => {
+    if (s.endsWith('²')) return '<msup>' + atom(s.slice(0, -1)) + '<mn>2</mn></msup>';
+    if (/^[a-z]$/i.test(s)) return '<mi>' + s + '</mi>';
+    if (/^\d/.test(s)) return '<mn>' + s + '</mn>';
+    return '<mo>' + s + '</mo>';
+  };
+  return text.replace(/√(?:\(([a-zA-Z\d²+− .·]+)\)|(\d+(?:\.\d+)?|[a-zA-Z□]))|\b(n²?)\/(m²?)(?![\w⁰¹²³⁴⁵⁶⁷⁸⁹^])/gu,
+    (notation, group, single, num, den) => {
+      const body = num ? '<mfrac>' + atom(num) + atom(den) + '</mfrac>'
+        : '<msqrt>' + ((group || single).match(/\d+(?:\.\d+)?²?|[a-zA-Z]²?|[^\s]/gu) || []).map(atom).join('') + '</msqrt>';
+      return '<math dir="ltr" aria-label="' + notation + '">' + body + '</math>';
+    });
+}
+
+export const mathText = s => mathFragments(esc(s));
+
+export function definitionNote(note) {
+  return note ? `<details class="outline"><summary>${md(L(note.title))}</summary><p>${md(L(note.body))}</p></details>` : '';
+}
+
 // Right-to-left text with math inside: the bidi algorithm reorders a run like "(a + b) + c" in a
 // Hebrew paragraph. Each math run between Hebrew words is wrapped in <bdi dir="ltr">, without the
 // punctuation and spaces around it.
@@ -69,7 +91,8 @@ export function md(s, codeLink) {
   t = esc(t)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
-  if (lang() === 'he') t = t.replace(/(^|>)([^<]+)/g, (_, a, txt) => a + bidiText(txt));
+  const hebrew = lang() === 'he';
+  t = t.replace(/(^|>)([^<]+)/g, (_, a, txt) => a + mathFragments(hebrew ? bidiText(txt) : txt));
   return t.replace(/\u0000(\d+)\u0000/g, (_, i) => {
     const c = codes[+i];
     const href = codeLink && codeLink(c);

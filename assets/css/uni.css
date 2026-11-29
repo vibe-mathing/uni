@@ -225,6 +225,19 @@ code {
 .calc-options input[type="radio"] { width: 1.1rem; min-height: 0; flex: none; }
 .calc-equation { flex-wrap: wrap; }
 .calc-equation input { width: min(100%, 22rem); }
+.proof-equation { direction: ltr; unicode-bidi: isolate; text-align: center; font: 1.35rem/1.65 var(--font-math); margin: .65rem 0; }
+.proof-notes { border-inline-start: 2px solid var(--line); padding-inline-start: 1rem; }
+.proof-line { margin-block: 1.1rem; }
+.proof-line p { margin-block: .35rem; }
+.proof-line small, .proof-position { color: var(--muted); }
+.proof-current { margin-block: 1rem; }
+.proof-current .calc-equation input { font: 1.12rem var(--font-math); min-height: 44px; }
+.proof-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.proof-position, .proof-end { scroll-margin-block: 6rem; }
+.proof-input-hint { color: var(--muted); font-size: .9rem; }
+.proof-line { scroll-margin-block: 5rem; }
+.proof-skip-all { font: inherit; color: var(--pen); cursor: pointer; border: 0; background: none; text-decoration: underline; padding: .5rem 0; }
+math[dir=ltr] { direction: ltr; unicode-bidi: isolate; }
 .calc-expression input { width: min(19vw, 8rem); }
 .root-plot { min-width: 0; }
 .complex-plane { position: relative; width: min(100%, 21rem); aspect-ratio: 1; margin: .75rem auto; }

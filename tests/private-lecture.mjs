@@ -4,6 +4,8 @@ import { lectureTable, lectureFigure } from '../linear-algebra/private-lecture-f
 import { privateLessonReturn, bindPrivateLesson } from '../linear-algebra/private-lesson.js';
 import { QUESTIONS } from '../linear-algebra/game/questions.js';
 import { workbook, checkAnswer } from '../linear-algebra/game/workbook.js';
+import { md, mathText } from '../assets/js/shell.js';
+import { workbookProgress, workbookSolution } from '../linear-algebra/game/workbook-view.js';
 
 // The eight TeX sections, all numbered items, all tabular environments and all four drawings.
 assert.deepEqual(sections.map(s => s.pages[0].id), ['naturals','switch','field','unique-zero','zero-divisors','complex','plane','complex-field']);
@@ -21,11 +23,11 @@ for (const p of paragraphs) {
   assert.ok(p.body.he && p.body.en && p.title.he && p.title.en, p.id);
   for (const id of p.activities || []) assert.ok(activities.has(id), id);
 }
-for (const [id, rows] of Object.entries({'sqrt-proof':3, 'unique-proof':3, 'zero-cancel':4, 'inverse-proof':4, 'conjugate-proof':3, 'complex-inverse-proof':3})) {
+for (const [id, rows] of Object.entries({'unique-proof':3, 'zero-cancel':4, 'inverse-proof':4, 'conjugate-proof':3, 'complex-inverse-proof':3})) {
   assert.equal(paragraphs.find(p => p.id === id).derivation.length, rows, id);
 }
 for (const [id, inputs] of [
-  ['les1-sqrt-proof', [['m*m+m*m','2k(k+1)'],['k*k*2','even'],['reduced']]],
+  ['les1-sqrt-proof', [['(n/m)^2=2'],['m*m+m*m'],['even'],['k*k*2'],['even'],['reduced']]],
   ['les1-conjugate-proof', [['a','0-b'],['b*b+a*a','ab-ba'],['(a*a)+(b*b)','arbitrary']]],
   ['les1-inverse-proof', [['a','-b','b*b+a*a','sum'],['b^2+a^2','ab-ba','1','0']]],
 ]) {
@@ -33,13 +35,18 @@ for (const [id, inputs] of [
   for (const [i, stage] of q.steps.entries()) {
     const values = [...inputs[i]];
     for (const answer of stage.answers) {
-      const expected = values.splice(0, answer.correct ? 1 : answer.entries.flat().length);
+      const expected = values.splice(0, answer.entries ? answer.entries.flat().length : 1);
       assert.equal(checkAnswer(answer, expected), null, id);
       assert.ok(checkAnswer(answer, ['42', ...expected.slice(1)]), id + ' rejects an incorrect step');
     }
     assert.deepEqual(values, []);
   }
 }
+const proof = activities.get('les1-sqrt-proof');
+assert.equal(paragraphs.find(p => p.id === 'sqrt-proof').guided,proof.id);
+const squared = proof.steps[0].answers[0];
+for (const input of ['2=n²/m²','n*n = 2m*m','2=(n/m)(n/m)','2*m^2-n^2=0','m²=n²/2']) assert.equal(checkAnswer(squared,[input]),null,input);
+for (const input of ['','n/m','n²=2m','2=n/m','2=2','1/0=0','n²/(n-m)=2m²/(n-m)','n²=2x²']) assert.ok(checkAnswer(squared,[input]),input);
 for (const language of ['he','en']) {
   globalThis.document = {documentElement:{lang:language}};
   for (const [table, rows] of [['operations',5], ['switchAdd',3], ['switchMul',3], ['axioms',6]]) {
@@ -48,10 +55,14 @@ for (const language of ['he','en']) {
   }
   for (const figure of ['diagonal','clock','plane','sets']) assert.ok(lectureFigure(figure).includes('<'));
   // Follow each deep link, including the old locally saved question state.
-  const root = {};
+  const root = {querySelector:() => null};
+  assert.match(md('הוכיחו ש־√2 אינו רציונלי'), /<math dir="ltr" aria-label="√2"><msqrt><mn>2<\/mn><\/msqrt>/);
+  assert.match(mathText('√(a² + b²)'), /<msqrt><msup><mi>a<\/mi>.*<mo>\+<\/mo>.*<mi>b<\/mi>/);
+  assert.match(md('√2 = n/m'), /<mfrac><mi>n<\/mi><mi>m<\/mi><\/mfrac>/);
+  assert.match(workbookSolution(proof), /<msqrt>/);
   if (language === 'he') {
     bindPrivateLesson(root, undefined, activities);
-    assert.ok(root.innerHTML.includes('אקסיומה 5'));
+    assert.ok(root.innerHTML.includes('id="title-multiply-laws"'));
     bindPrivateLesson(root, 'mul-assoc', activities);
     assert.equal(saved.answers['mul-assoc'], 1);
     assert.equal(saved.answers['unique-proof'], 1);
@@ -61,10 +72,25 @@ for (const language of ['he','en']) {
     bindPrivateLesson(root, p.id, activities);
     assert.ok(root.innerHTML.includes('id="tutor-title"'), p.id);
     assert.ok(!root.innerHTML.includes('undefined'), p.id);
+    assert.ok(root.innerHTML.includes('data-paragraph="naturals"'), 'Earlier notes stay visible');
     for (const id of p.activities || []) {
       assert.ok(root.innerHTML.includes('#/play/'+id+'?tutor='+p.id), p.id);
       assert.ok(privateLessonReturn(p.id,id).includes('?step='+p.id));
     }
   }
+  bindPrivateLesson(root, 'naturals', activities);
+  assert.ok(root.innerHTML.includes('data-paragraph="exercise-complex"'), 'Revisiting an earlier paragraph preserves the rest of the notes');
   assert.equal(privateLessonReturn('naturals','unknown'), '');
 }
+const oldKey = 'uni.la.workbook.les1-sqrt-proof.v1';
+const newKey = 'uni.la.workbook.les1-sqrt-proof.v2';
+let drafts = {[oldKey]: {step:1,values:{'0-0-0':'2m²'}}};
+Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key => JSON.stringify(drafts[key] ?? null)}});
+assert.equal(workbookProgress(proof),'In progress');
+drafts[newKey] = {step:6,values:{},revealed:{2:true}};
+assert.equal(workbookProgress(proof),'Solution read');
+drafts[oldKey].step = 3;
+assert.equal(workbookProgress(proof),'Completed');
+delete drafts[oldKey];
+drafts[newKey].revealed = {};
+assert.equal(workbookProgress(proof),'Completed');

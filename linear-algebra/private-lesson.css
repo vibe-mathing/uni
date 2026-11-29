@@ -31,29 +31,15 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
-.tutor-progress {
-  display: flex;
-  gap: .85rem;
-  align-items: center;
-  margin-bottom: 1rem;
-  color: var(--muted);
-  font-size: .92rem;
-}
-.tutor-progress progress {
-  width: 7rem;
-  max-width: 35%;
-  height: .42rem;
-  appearance: none;
-  border: 0;
-  border-radius: 1rem;
-  overflow: hidden;
-  background: var(--pen-soft);
-  color: var(--pen);
-}
-.tutor-progress progress::-webkit-progress-bar { background: var(--pen-soft); }
-.tutor-progress progress::-webkit-progress-value { background: var(--pen); }
-.tutor-progress progress::-moz-progress-bar { background: var(--pen); }
-.tutor h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); scroll-margin-block-start: 5rem; }
+.tutor h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.23; margin-block: .5rem; }
+.tutor-chapter { margin-block: 0 .75rem; color: var(--pen); }
+.tutor-topic { font-size: clamp(1.15rem, 3vw, 1.5rem); margin-block: 0 .55rem; scroll-margin-block-start: 5rem; }
+.tutor-paragraph + .tutor-paragraph { margin-block-start: 1.65rem; padding-block-start: 1.5rem; border-block-start: 1px solid var(--line); }
+.tutor-question h3 { font-size: 1.1rem; }
+.tutor-skip { font: inherit; color: var(--pen); cursor: pointer; text-decoration: underline; background: none; border: 0; padding: .7rem; }
+.tutor-answer { padding-inline-start: .8rem; margin-block: .65rem; border-inline-start: 2px solid var(--pen); }
+.tutor-answer p { margin-block: .3rem; }
+.tutor .figure-root { font-size: 14px; text-align: center; color: var(--ink); }
 .tutor-body { font-size: clamp(1.08rem, 2.3vw, 1.2rem); line-height: 1.75; margin: .65rem 0 1rem; }
 .tutor-board {
   display: grid;
@@ -109,7 +95,7 @@
 .tutor-links button:hover { text-decoration: underline; }
 .tutor-exercises { padding-inline-start: 1.25rem; }
 .tutor-exercises a { display: inline-block; padding-block: .35rem; }
-.tutor-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; align-items: baseline; }
+.tutor-heading { display: block; }
 .tutor-heading > span { padding: 0; }
 .tutor-contents summary, .tutor-solution summary { cursor: pointer; color: var(--pen); padding-block: .4rem; }
 .tutor-contents[open] { flex-basis: 100%; }

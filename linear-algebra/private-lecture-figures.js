@@ -1,4 +1,4 @@
-import { L, esc } from '../assets/js/shell.js';
+import { L, esc, md, mathText } from '../assets/js/shell.js';
 import { earlyFigure } from './early-figures.js';
 import { earlyContent } from './early-lessons.js';
 import { words as w } from './game/workbook-items.js';
@@ -48,7 +48,7 @@ const diagonal = {
     <path class="accent" d="M30 103 111 22"/><path class="guide" d="M111 22A114.55 114.55 0 0 1 144.55 103"/>
     <path d="M30 99v8m81-8v8m81-8v8"/><circle cx="144.55" cy="103" r="3"/>
     <text x="30" y="123">0</text><text x="111" y="123">1</text><text x="192" y="123">2</text>
-    <text x="145" y="123">√2</text><text x="66" y="55">√2</text><text x="122" y="69">1</text><text x="75" y="96">1</text>`,
+    ${[[134,107],[55,39]].map(([x,y]) => `<foreignObject x="${x}" y="${y}" width="30" height="25"><div class="figure-root" dir="ltr">${mathText('√2')}</div></foreignObject>`).join('')}<text x="122" y="69">1</text><text x="75" y="96">1</text>`,
   box: '0 0 260 135',
 };
 
@@ -78,5 +78,5 @@ export function lectureFigure(id) {
   if (id === 'sets') return earlyFigure('figure/natSet_subset_intSet');
   const { drawing, caption, box } = { diagonal, clock, plane }[id];
   return `<figure class="tutor-figure"><svg dir="ltr" viewBox="${box}" aria-hidden="true" focusable="false">${drawing}</svg>
-    <figcaption>${esc(L(caption))}</figcaption></figure>`;
+    <figcaption>${md(L(caption))}</figcaption></figure>`;
 }
