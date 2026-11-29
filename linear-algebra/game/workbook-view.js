@@ -88,7 +88,8 @@ export function workbookSolution(q) {
 export function bindWorkbook(root, q, { fromLecture = false, continueUrl = '', sequence } = {}) {
   root.onkeydown = navigateTable;
   const state = read(q);
-  const continueLink = continueUrl ? `<a class="btn tutor-next" data-lesson-continue href="${esc(continueUrl)}">${t('המשך לשיעור','Continue the lesson')}</a>` : '';
+  const destination = sequence?.nextUrl || continueUrl;
+  const continueLink = destination ? `<a class="btn tutor-next" data-lesson-continue href="${esc(destination)}">${sequence?.nextLabel || t('המשך לשיעור','Continue the lesson')}</a>` : '';
   const save = () => { try { localStorage.setItem(key(q),JSON.stringify(state)); } catch { /* Still playable. */ } };
   const cellId = (s, a, k) => `${s}-${a}-${k}`;
   function block(s, a, readonly) {

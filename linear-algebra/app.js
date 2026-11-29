@@ -168,7 +168,7 @@ function viewHome() {
     <p class="eyebrow"><a href="../">${esc(L(T.uni))}</a> · vibe-mathing</p>
     <h1>${esc(L(T.course))}</h1>
     <p class="lede">${esc(L(T.lede))}</p>
-    ${privateLessonLink(1)} ${privateLessonLink(2)}
+    ${privateLessonLink(1)} ${privateLessonLink(2)} ${privateLessonLink(3)}
     <div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(L(l))}</span></div>`).join('')}</div>
     <a class="card play-card" href="#/play">
       <span class="badge stage">${esc(L(T.play))}</span>
@@ -450,7 +450,7 @@ function render({ keepScroll = false, focusTopic = false, restoreSource = false 
   let elimination, calculation, table, sequence;
   let tutorReturn = '';
   if (!seg.length) html = viewHome();
-  else if (seg[0] === 'private-lesson' && seg.length === 2 && ['1','2'].includes(seg[1])) {
+  else if (seg[0] === 'private-lesson' && seg.length === 2 && ['1','2','3'].includes(seg[1])) {
     active = 'lesson';
     html = '<section id="private-lesson" class="tutor wrap"></section>';
   }

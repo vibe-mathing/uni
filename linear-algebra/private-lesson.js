@@ -2,6 +2,8 @@ import { esc, L, md, mathText, definitionNote } from '../assets/js/shell.js';
 import { words } from './game/workbook-items.js';
 import { sections as firstSections } from './private-lecture.js';
 import { sections as secondSections } from './private-lecture-2.js';
+import { sections as thirdSections } from './private-lecture-3.js';
+import { lectureBlocks } from './private-3-blocks.js';
 import { lectureFigure, lectureTable } from './private-lecture-figures.js';
 import { operationsDraft, operationsPractice } from './private-operations.js';
 
@@ -22,6 +24,7 @@ const finished = 'finished';
 const lessons = new Map([
   [1, firstSections, words('ממערכות מספרים לשדות','From number systems to fields')],
   [2, secondSections, words('חילוק עם שארית, מערכות השאריות ומציין של שדה','Division with remainder, residue systems and field characteristic')],
+  [3, thirdSections, words('מערכות משוואות לינאריות ואלגוריתם הדירוג של גאוס','Linear systems and Gaussian elimination')],
 ].map(([number,sections,title]) => [number, {
   number, sections, title, paragraphs:sections.flatMap(s => s.pages), storageKey:'uni.la.private-lesson.' + number,
   chapterExercises:new Map(sections.map(s => [s.pages.at(-1).id,[...new Set(s.pages.flatMap(p => p.activities || []))]])),
@@ -59,20 +62,20 @@ export function exerciseSequence(activity, sourceStep, number = 1) {
   if (number === 1 && activity === 'unique-additive-neutral' && ['unique-zero','unique-proof'].includes(sourceStep)) {
     return {nextUrl:lessonUrl(1,'unique-proof'), nextLabel:label('המשך להוכחה בשיעור','Continue to the proof in the lesson'), backUrl:lessonUrl(1,'unique-zero')+'&exercise='+activity};
   }
-  if (number !== 1 && sourceStep !== 'size-and-characteristic') return null;
   const {paragraphs,chapterExercises,sections} = lessons.get(number);
   const last = paragraphs.at(-1).id;
   // Older links to a closing exercise pointed to its paragraph before the list was grouped.
-  const closing = number === 1 && (sourceStep === last || sections.at(-1).pages.some(p => p.id === sourceStep && p.activities?.includes(activity)));
+  const closing = sourceStep === last || (number === 1 && sections.at(-1).pages.some(p => p.id === sourceStep && p.activities?.includes(activity)));
   const end = closing ? last : sourceStep;
   const ids = chapterExercises.get(end);
   const index = ids?.indexOf(activity) ?? -1;
-  if (index < 0 || ids.length < 2) return null;
+  if (index < 0) return null;
   const next = ids[index+1];
-  const nextUrl = next ? exerciseUrl(next,end,number) : closing ? '#/private-lesson/2'
-    : lessonUrl(number,paragraphs[paragraphs.findIndex(p => p.id === end)+1].id);
+  const nextLecture = closing && lessons.has(number+1);
+  const nextUrl = next ? exerciseUrl(next,end,number) : nextLecture ? '#/private-lesson/'+(number+1)
+    : lessonUrl(number,paragraphs[paragraphs.findIndex(p => p.id === end)+1]?.id ?? finished);
   const nextLabel = next ? label('המשך לתרגיל '+(index+2),'Continue to exercise '+(index+2))
-    : closing ? label('המשך לשיעור פרטי 2','Continue to private lesson 2') : label('המשך בשיעור','Continue the lesson');
+    : nextLecture ? label('המשך לשיעור פרטי '+(number+1),'Continue to private lesson '+(number+1)) : label('המשך בשיעור','Continue the lesson');
   const backUrl = lessonUrl(number,end) + '&exercise=' + encodeURIComponent(activity);
   return {
     position: label((closing ? 'תרגיל סיכום ' : 'תרגיל ')+(index+1)+' מתוך '+ids.length, (closing ? 'Review exercise ' : 'Exercise ')+(index+1)+' of '+ids.length),
@@ -165,7 +168,8 @@ function paragraphSection(p, activities, lesson, state) {
   return `<section class="tutor-paragraph" data-paragraph="${p.id}" aria-labelledby="title-${p.id}">
     ${p === section.pages[0] ? `<h2 class="tutor-chapter">${md(L(section.title))}</h2>` : ''}
     <h3 class="tutor-topic" id="title-${p.id}" tabindex="-1">${p.ref ? `<bdi dir="ltr">${esc(p.ref)}</bdi> · ` : ''}${md(L(p.title))}</h3>
-    <p class="tutor-body">${md(L(p.body))}</p>${board(p)}${definitionNote(p.glossary)}
+    ${p.goal ? '<p class="tutor-body">'+md(L(p.goal))+'</p>' : ''}
+    ${p.blocks ? lectureBlocks(p.blocks) : '<p class="tutor-body">'+md(L(p.body))+'</p>'}${board(p)}${definitionNote(p.glossary)}
     ${p.derivation ? proofLines(p.derivation) : ''}
     ${p.inlineProof ? `<a class="tutor-entry" id="${exerciseAnchor(p.id,p.inlineProof)}" href="${esc(exerciseUrl(p.inlineProof,p.id,lesson.number))}">${label('הוכיחו בעצמכם בטבלת טענה ונימוק','Try the proof in a claim–reason table')}</a>` : ''}
     ${p.guided ? `<div data-reading-proof="${p.guided}"></div>` : ''}
@@ -174,18 +178,18 @@ function paragraphSection(p, activities, lesson, state) {
     ${p.note ? `<p class="tutor-note">${md(L(p.note))}</p>` : ''}
     ${p.solution ? `<details class="tutor-solution"><summary>${label('הצגת פתרון מלא','Show worked solution')}</summary>${proofLines(p.solution)}</details>` : ''}
     ${p.quiz ? `<div class="tutor-question">${question(p,state)}</div>` : ''}
-    ${exercises?.length ? `<div class="tutor-assignment"><h3>${lesson.number === 1 && p === lesson.paragraphs.at(-1) ? label('תרגילי סיכום לשיעור 1','Lesson 1 review exercises') : label('תרגילים לסיום הנושא','End-of-topic exercises')+' · '+md(L(section.title))}</h3>
+    ${exercises?.length ? `<div class="tutor-assignment"><h3>${p === lesson.paragraphs.at(-1) ? label('תרגילי סיכום לשיעור '+lesson.number,'Lesson '+lesson.number+' review exercises') : label('תרגילים לסיום הנושא','End-of-topic exercises')+' · '+md(L(section.title))}</h3>
       <ol role="list">${exercises.map((id,i) => assignment(id,p.id,activities,i+1,lesson.number)).join('')}</ol></div>` : ''}
   </section>`;
 }
 
 function nextButton({paragraphs,number,chapterExercises},state) {
-  if (number === 1 && state.through >= paragraphs.length - 1) {
+  if (state.through >= paragraphs.length - 1 && (lessons.has(number+1) || state.through < paragraphs.length)) {
     const end = paragraphs.at(-1).id;
     const first = chapterExercises.get(end)[0];
-    return `<p id="tutor-end" tabindex="-1">${label('סוף סיכום שיעור 1','End of the Lesson 1 notes')} ∎</p>
+    return `<p id="tutor-end" tabindex="-1">${label('סוף סיכום שיעור '+number,'End of the Lesson '+number+' notes')} ∎</p>
       <a class="tutor-next" data-start-review href="${esc(exerciseUrl(first,end,number))}">${label('התחילו בתרגיל סיכום 1','Start review exercise 1')}</a>
-      <a href="#/private-lesson/2">${label('דלג על התרגילים והמשך לשיעור פרטי 2','Skip the exercises and continue to private lesson 2')}</a>
+      ${lessons.has(number+1) ? '<a href="#/private-lesson/'+(number+1)+'">'+label('דלג על התרגילים והמשך לשיעור פרטי '+(number+1),'Skip the exercises and continue to private lesson '+(number+1))+'</a>' : '<a href="'+lessonUrl(number,finished)+'">'+label('סיום ללא תרגול','Finish without practice')+'</a>'}
       <a href="${lessonUrl(number,paragraphs[0].id)}">${label('לתחילת הסיכום','Back to the start')}</a>`;
   }
   return state.through === paragraphs.length

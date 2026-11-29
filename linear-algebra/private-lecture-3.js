@@ -1,0 +1,55 @@
+import { words as w } from './game/workbook-items.js';
+import { chapters } from './private-lecture-3-text.js';
+
+function quiz(he,en,choices,correct,whyHe,whyEn,hintHe,hintEn) {
+  return {prompt:w(he,en), choices, correct, explanation:w(whyHe,whyEn), hint:w(hintHe,hintEn)};
+}
+const quizzes = {
+  'rhs-table':quiz('במערכת של שתי משוואות בשלושה נעלמים נתונה עמודה באורך 2. באיזה תפקיד היא יכולה לשמש?','A system of two equations in three unknowns comes with a column of length 2. What role can this column play?',[w('וקטור התוצאות','The right-hand side'),w('עמודת פתרון','A solution column'),w('שני התפקידים','Either role')],0,'יש תוצאה לכל משוואה. עמודת פתרון למערכת הזאת צריכה להכיל שלושה ערכים, אחד לכל נעלם.','There is one right-hand-side entry per equation. A solution to this system needs three values, one per unknown.','בדקו את שורת מספר הרכיבים בטבלה.','Read the row giving the number of entries.'),
+  'linear-system':quiz('במערכת של שלוש משוואות בשני נעלמים, מהו המקדם של הנעלם השני במשוואה השלישית?','In three equations with two unknowns, which coefficient multiplies the second unknown in the third equation?',['a₂₃','a₃₂','b₃'],1,'האינדקס הראשון מציין את המשוואה והשני את הנעלם.','The first index is the equation and the second is the unknown.','קראו קודם את מספר המשוואה.','Read the equation index first.'),
+  sums:quiz('מה מתקבל כשפותחים את הסכום עבור i = 2 ו-n = 2?','Expand the sum for i = 2 and n = 2.',['a₁₂·x₁ + a₂₂·x₂','a₂₁·x₁ + a₂₂·x₂','a₂₁ + a₂₂'],1,'מספר השורה נשאר 2. אינדקס העמודה עובר מ-1 ל-2.','The row stays 2 while the column runs from 1 to 2.','איזה אינדקס רץ בסכום?','Which index varies in the sum?'),
+  solution:quiz('איזה תנאי מספיק כדי שעמודה תהיה פתרון של המערכת?','Which condition makes a column a solution?',[w('היא מקיימת משוואה אחת','It satisfies one equation'),w('אורכה כמספר המשוואות','Its length equals the number of equations'),w('יש בה ערך לכל נעלם וההצבה מקיימת את כל המשוואות','It assigns every unknown a value and satisfies every equation')],2,'פתרון הוא הצבה משותפת לכל המשוואות.','A solution is a simultaneous assignment for all equations.','בדקו גם את אורך העמודה וגם את ההצבה.','Check both the length and the equations.'),
+  tuples:quiz('מתי שתי עמודות באותו אורך שוות?','When do two columns of the same length agree?',[w('כאשר הסכומים שלהן שווים','Their entries have equal sums'),w('כאשר כל זוג רכיבים באותו מקום שווה','Every pair of corresponding coordinates agrees'),w('כאשר יש בהן אותם ערכים בסדר כלשהו','They have the same entries in any order')],1,'סדר הרכיבים הוא חלק מהגדרת העמודה.','The order of the coordinates is part of the definition.','השוו רכיבים בעלי אותו אינדקס.','Compare entries with the same index.'),
+  'vector-operations':quiz('מחברים מעל ℤ₂ שתי עמודות שהרכיב הראשון של כל אחת מהן 1. מה הרכיב הראשון של הסכום?','Over ℤ₂ both first coordinates are 1. What is the first coordinate of their sum?',['0','1','2'],0,'בשדה ℤ₂ מתקיים 1 + 1 = 0.','In ℤ₂, 1 + 1 = 0.','חשבו בשדה הנתון.','Compute in the specified field.'),
+  matrices:quiz('כמה רכיבים יש בעמודה אחת של מטריצה מסדר 3 × 5?','How many entries are in one column of a 3 × 5 matrix?',['3','5','15'],0,'בכל עמודה יש רכיב אחד מכל אחת משלוש השורות.','Each column has one entry from each of three rows.','המספר הראשון הוא מספר השורות.','The first number counts rows.'),
+  'matrix-operations':quiz('אם a₂₁ = 3 ו-b₂₁ = −5 מעל ℝ, מהו האיבר המתאים בסכום?','Over ℝ, if a₂₁ = 3 and b₂₁ = −5, what is the corresponding entry of the sum?',['8','−15','−2'],2,'מחברים איברים באותו מקום, ולכן 3 + (−5) = −2.','Add the entries at the same position, giving −2.','הפעולה מוגדרת איבר-איבר.','The operation is entrywise.'),
+  'coefficient-matrix':quiz('אם הנעלם השני חסר במשוואה השלישית, מהו a₃₂?','If the second unknown is absent from the third equation, what is a₃₂?',['0','1','3'],0,'מקדם אפס מבטל את תרומת הנעלם למשוואה.','A zero coefficient removes that variable from the equation.','איזה מקדם מאפס כל ערך של הנעלם?','Which coefficient gives zero for every value of the variable?'),
+  'matrix-vector':quiz('מכפילים מטריצה מסדר 2 × 3 בעמודה באורך 3. כמה רכיבים יש בתוצאה?','A 2 × 3 matrix multiplies a column of length 3. How many coordinates does the product have?',['3','2','6'],1,'כל שורה תורמת רכיב אחד, ויש שתי שורות.','Each of the two rows contributes one coordinate.','ספרו את השורות.','Count the rows.'),
+  leading:quiz('מהו האיבר הפותח בשורה [0, 0, −4, 1]?','What is the leading entry of the row [0, 0, −4, 1]?',['0','1','−4'],2,'משמאל לימין האיבר הראשון ששונה מאפס הוא −4.','The first nonzero entry from the left is −4.','איבר פותח יכול להיות שלילי.','A leading entry can be negative.'),
+  echelon:quiz('האיבר הפותח של השורה הראשונה נמצא בעמודה 3. באיזו עמודה יכול להיות האיבר הפותח של השורה השנייה במטריצה מדורגת?','The first row leads in column 3. Which column could lead the second nonzero row in echelon form?',['2','3','4'],2,'עמודת האיבר הפותח בשורה הבאה חייבת להיות מימין לעמודה 3.','The next pivot must be strictly to the right of column 3.','עקבו אחרי כיוון המדרגות.','Follow the direction of the staircase.'),
+  reduced:quiz('במטריצה מדורגת קנונית עמודה מכילה איבר פותח בשורה 2. מה חייב להופיע בשורה 1 של אותה עמודה?','In reduced form a column has its pivot in row 2. Which entry must appear above it in row 1?',['1','0',w('כל סקלר','Any scalar')],1,'האיבר הפותח הוא האיבר היחיד השונה מאפס בעמודתו.','The pivot is the only nonzero entry in its column.','בדקו את התנאי על עמודת ציר שלמה.','Apply the condition to the whole pivot column.'),
+  'free-variables':quiz('במטריצת מקדמים מדורגת קנונית עם שלוש עמודות, האיברים הפותחים בעמודות 1 ו-3. איזה משתנה חופשי?','A reduced three-column coefficient matrix has pivots in columns 1 and 3. Which variable is free?',['x₁','x₂','x₃'],1,'עמודה 2 היא עמודת המקדמים היחידה שאין בה איבר פותח.','Column 2 is the only coefficient column without a pivot.','חפשו את העמודה שמחוץ לקבוצת עמודות הציר.','Find the column outside the pivot set.'),
+  operations:quiz('איזו פעולה היא פעולת שורה אלמנטרית מעל ℝ?','Which is an elementary row operation over ℝ?',['R₂ → 0·R₂','R₂ → R₂ − 3·R₁','R₂ → R₂ − R₂'],1,'מוסיפים לשורה השנייה כפולה של שורה אחרת, ולכן אפשר לבטל את הפעולה.','A multiple of a different row is added, so the operation can be undone.','בדקו אם הפעולה מוחקת את השורה.','Check whether the operation erases a row.'),
+  equivalence:quiz('מ-a ∼ b ומ-b ∼ c הסקנו a ∼ c. באיזו תכונה השתמשנו?','From a ∼ b and b ∼ c we infer a ∼ c. Which property is this?',[w('סימטריה','Symmetry'),w('רפלקסיביות','Reflexivity'),w('טרנזיטיביות','Transitivity')],2,'טרנזיטיביות מחברת את שני היחסים דרך האיבר המשותף.','Transitivity joins the two relations through their shared element.','עקבו אחרי האיבר האמצעי b.','Track the middle element b.'),
+  'row-equivalence':quiz('כמה פעולות מספיקות כדי להראות שמטריצה שקולת שורה לעצמה?','How many operations suffice to show that a matrix is row equivalent to itself?',['0','1','2'],0,'ההגדרה מתירה סדרה באורך אפס.','The definition allows an empty sequence.','האם מותר לבחור k = 0?','Is k = 0 allowed?'),
+  augmented:quiz('מהו סדר המטריצה המורחבת של מערכת עם שתי משוואות ושלושה נעלמים?','What is the size of the augmented matrix for two equations in three unknowns?',['3 × 3','2 × 3','2 × 4'],2,'שלוש עמודות מקדמים ועמודת תוצאות אחת נותנות ארבע עמודות.','Three coefficient columns and one right-hand-side column give four columns.','חברו עמודה אחת למטריצת המקדמים.','Append one column to the coefficient matrix.'),
+  satisfies:quiz('מעל ℝ, איזו הצבה מקיימת את השורה [2, −1 | 3]?','Over ℝ, which assignment satisfies [2, −1 | 3]?',['(1, 0)','(2, 1)','(0, 3)'],1,'בהצבה השנייה מתקיים 2·2 − 1 = 3.','The second choice gives 2·2 − 1 = 3.','הציבו במשוואה 2·x₁ − x₂ = 3.','Substitute in 2·x₁ − x₂ = 3.'),
+  'worked-pivot-two':quiz('אחרי הטיפול בעמודה השנייה, האם עמודה 3 יכולה לתת ציר נוסף בדוגמה?','After clearing column two, can column three provide the next pivot in this example?',[w('כן, כי יש בה איברים מעל השורה השלישית','Yes, because it has entries above row three'),w('לא, כי בשורה השלישית הרכיב בעמודה זו אפס','No, because its entry in the third row is zero')],1,'החיפוש הבא מתבצע מתחת לשתי שורות הציר שכבר נקבעו.','The next search is restricted to the rows below the first two pivots.','אילו שורות זמינות לציר הבא?','Which rows remain available for a pivot?'),
+};
+
+const activities = {
+  'scalar-examples':['tut3-7'],
+  'matrix-equation-proof':['trig-quarter-turn'],
+  count:['tut3-1'],
+  'rhs-counterexample':['tut3-11'],
+  'solve-method':['tut3-3'],
+  'inconsistent-system':['tut3-5'],
+  'review-reduction':['tut3-4','tut3-9','tut3-10'],
+};
+const proofs = {'reduced-theorem':'les3-pivot-proof','same-solutions':'les3-equivalence-proof'};
+const goals = {
+  'scalar-existence':w('נוכיח תחילה שהמועמד הוא פתרון, ואחר כך שכל פתרון שווה לו.','First verify the proposed solution, then show that every solution equals it.'),
+  'matrix-equation-proof':w('נוכיח ששני התנאים שקולים באמצעות השוואת הרכיב המתאים לכל משוואה.','To prove the equivalence, compare the coordinate corresponding to each equation.'),
+  'pivot-lemma-proof':w('צריך לחשב את הרכיב בכל שורת ציר ולהראות שהוא אפס בכל שורת אפסים.','Compute the coordinate in a pivot row and show that it vanishes in every zero row.'),
+  'reduced-existence':w('נוכיח תחילה ששורת אפסים עם אגף ימין שונה מאפס מונעת פתרון. במקרה העקבי נבנה פתרון לכל בחירה של ערכים חופשיים ונוכיח את יחידותו.','First show that a zero row with a nonzero right-hand side prevents a solution. In the consistent case construct a solution for each assignment and prove its uniqueness.'),
+  'inverse-scaling':w('נוכיח שלכל אחד משלושת סוגי הפעולות קיימת פעולה אלמנטרית שמחזירה את המטריצה המקורית.','For each of the three types of operation, exhibit an elementary operation that recovers the original matrix.'),
+  'equivalence-proof':w('כדי להוכיח שזהו יחס שקילות, נוכיח רפלקסיביות, סימטריה וטרנזיטיביות.','We must establish reflexivity, symmetry and transitivity.'),
+  'row-lemma-proof':w('נוכיח שהצבה המקיימת שורה מקיימת גם כפולה שלה, ושהצבה המקיימת שתי שורות מקיימת את סכומן.','Show that an assignment satisfying a row also satisfies its scalar multiples, and an assignment satisfying two rows satisfies their sum.'),
+  'preservation-proof':w('צריך להוכיח את שתי ההכלות בין קבוצות הפתרונות. נתחיל בפעולה אחת, ואז נעבור לשרשרת סופית.','Prove both inclusions between the solution sets, first for one operation and then for a finite chain.'),
+  'initial-matrix':w('נוכיח שהאלגוריתם מסתיים במטריצה המקיימת את כל תנאי הצורה המדורגת הקנונית ושקולת שורה למטריצה ההתחלתית.','Show that the algorithm ends in a row-equivalent matrix satisfying every condition of reduced row echelon form.'),
+  'solve-proof':w('נוכיח שציר בעמודה האחרונה יוצר סתירה, ובהיעדר ציר כזה אפשר לקרוא את כל הפתרונות בעזרת המשתנים החופשיים.','Show that a last-column pivot creates a contradiction and that, without one, the free variables describe all solutions.'),
+};
+
+export const sections = chapters.map(chapter => ({...chapter,pages:chapter.pages.map(page => ({
+  ...page, goal:goals[page.id], quiz:quizzes[page.id], guided:proofs[page.id], activities:activities[page.id],
+}))}));

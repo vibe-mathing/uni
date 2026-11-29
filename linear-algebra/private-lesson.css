@@ -140,6 +140,34 @@
 .tutor-assignment li { margin-block: .65rem; }
 .tutor-assignment a { display: inline-block; padding-block: .4rem; scroll-margin-block-start: 5rem; }
 .tutor-assignment .tutor-solution { margin-block: .1rem; }
+.lecture-passage { line-height: 1.75; min-width: 0; }
+.lecture-passage p, .lecture-passage ul { margin-block: .65rem; }
+.lecture-passage li { margin-block: .35rem; }
+.lecture-passage math { direction: ltr; font-family: "Cambria Math", math; font-size: 1.06em; }
+.lecture-inline-math { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
+.lecture-display { margin: 1rem 0; max-width: 100%; overflow-x: auto; padding: .85rem; border-radius: .4rem; background: var(--pen-soft); text-align: center; }
+.lecture-display math { math-style: normal; font-size: 1.16em; width: max-content; margin-inline: auto; }
+.lecture-inline-math math { display: inline math !important; }
+.lecture-passage .tml-left { text-align: left; }
+.lecture-passage .tml-right { text-align: right; }
+.lecture-passage mtable.tml-jot mtd { padding-block: .2em; }
+.lecture-passage .tml-sml-pad { padding-inline: .12em; }
+.lecture-passage .tml-med-pad { padding-inline: .17em; }
+.lecture-passage .tml-lrg-pad { padding-inline: .23em; }
+.lecture-comparison { overflow-x: auto; }
+.lecture-comparison table { width: 100%; border-collapse: collapse; }
+.lecture-comparison td, .lecture-comparison th { padding: .45em .65em; border-bottom: 1px solid var(--line); text-align: start; }
+.lecture-figure { margin: 1rem auto; width: min(100%, 30rem); }
+.lecture-figure svg { display: block; width: 100%; color: var(--ink); }
+.lecture-figure text { font: 13px var(--font-math); fill: currentColor; }
+.lecture-axis, .lecture-trace { stroke: currentColor; fill: none; }
+.lecture-trace { stroke-dasharray: 3 2; }
+.lecture-before, .lecture-after { stroke-width: 1.8; }
+.lecture-before { fill: #4084ca20; stroke: #387bbd; }
+.lecture-after { fill: #ba46382a; stroke: #bd5042; }
+.lecture-blue-vector, .lecture-red-vector { fill: none; stroke-width: 3; }
+.lecture-blue-vector { stroke: #387bbd; }
+.lecture-red-vector { stroke: #bd5042; }
 .tutor-solution { margin-block: 1rem; }
 @media (max-width: 440px) {
   .tutor.wrap { padding-inline: .75rem; }

@@ -23,16 +23,16 @@ export const tutorial3 = [
   ex(3,'דירוג מערכת עם פתרון יחיד','Reducing a system with a unique solution',real,[
     step('בחרו פעולות שורה עד לצורה מדורגת. אפשר להמשיך גם לצורה הקנונית.',
       'Choose row operations until you reach echelon form. You may continue to reduced echelon form.',
-      {label:'[A | b]',reduction:{matrix:unique,acceptMatrix:echelon,goalHint:words('המשיכו עד שהמטריצה מדורגת.', 'Continue until the matrix is in echelon form.')}}),
+      {label:'[A | b]',example:[[1,0,0,'3/2'],[0,1,0,'−1/2'],[0,0,1,1]],reduction:{matrix:unique,acceptMatrix:echelon,goalHint:words('המשיכו עד שהמטריצה מדורגת.', 'Continue until the matrix is in echelon form.')}}),
     step('הציבו לאחור והזינו את שלוש הקואורדינטות.','Back-substitute and enter all three coordinates.',grid('x',[['3/2'],['-1/2'],[1]]))],{'[A | b]':unique}),
   ex(4,'פרמטר חופשי במערכת מדורגת','A free parameter in an echelon system',real,[
     step('מצאו את מספר העמודה החופשית (החל מ־1), ואז כתבו את כל הפתרונות כווקטור מתואם או כסכום אפיני.',
       'Give the index of the free column (starting at 1), then describe all solutions in coordinates or as an affine sum.',
-      scalar(words('עמודה חופשית','Free column'),3),general(line,'(x,y,z)'))],{'[A | b]':line}),
+      scalar(words('עמודה חופשית','Free column'),3),{...general(line,'(x,y,z)'),example:[['((4t−1)/6, (1−t)/3, t)']]})],{'[A | b]':line}),
   ex(5,'שורת סתירה','Finding a contradiction row',real,[
     step('בצעו פעולות שורה עד שמופיעה משוואה מהצורה 0 = c עם c ≠ 0. די בשורה אחת.',
       'Choose row operations until a row reads 0 = c with c ≠ 0. One such row suffices.',
-      {label:'[A | b]',reduction:{matrix:inconsistent,acceptMatrix:m=>m.some(isContradictionRow),goalHint:words('חפשו שורה שאגף שמאל שלה אפס ואגף ימין שלה שונה מאפס.', 'Look for a zero left-hand side with a nonzero right-hand side.')}}),
+      {label:'[A | b]',example:[[1,4,1],[0,-4,0],[0,0,1]],reduction:{matrix:inconsistent,acceptMatrix:m=>m.some(isContradictionRow),goalHint:words('חפשו שורה שאגף שמאל שלה אפס ואגף ימין שלה שונה מאפס.', 'Look for a zero left-hand side with a nonzero right-hand side.')}}),
     step('כמה פתרונות יש למערכת?','How many solutions are there?',scalar('|S|',0))],{'[A | b]':inconsistent}),
   ex(6,'מספר הפתרונות כתלות ב־a','Classifying a system by a parameter',
     words('לכל a ∈ ℝ סווגו את המערכת הנתונה. מצאו את הפתרון כשהוא יחיד ואת הישר במקרה האינסופי.',
@@ -63,7 +63,7 @@ export const tutorial3 = [
       pair('x',-2,-3),pair('y',0,2),pair('z',-1,-2))],{'[A | b]':[['i',2,1,2],[1,2,0,'−2 + i'],[1,'1 − 2i',1,'1 − 3i']]}),progressId:'tut4-R1'},
   {...ex(10,'מישור הפתרונות של x + y + z = 2','The solution plane x + y + z = 2',
     words('מצאו את כל השלשות הממשיות המקיימות x + y + z = 2.','Find all real triples satisfying x + y + z = 2.'),[
-    step('כתבו איבר כללי בעזרת שני פרמטרים. אפשר להזין גם סכום של וקטורים.','Use two parameters to describe a general element. An affine sum is also accepted.',general([[1,1,1,2]]))]),progressId:'tut4-R2'},
+    step('כתבו איבר כללי בעזרת שני פרמטרים. אפשר להזין גם סכום של וקטורים.','Use two parameters to describe a general element. An affine sum is also accepted.',{...general([[1,1,1,2]]),example:[['(2−t−s, t, s)']]})]),progressId:'tut4-R2'},
   ex(11,'שחזור המטריצה מפעולות שורה','Recovering a matrix from row operations',
     words('מ־A התקבלה B לאחר הפעולות לפי הסדר R₁ ↔ R₃, ‏R₂ → 3R₂, ‏R₂ → R₂ − 2R₁. מצאו את A מעל ℝ.',
       'Starting at A, apply R₁ ↔ R₃, then R₂ → 3R₂, then R₂ → R₂ − 2R₁, obtaining B. Recover A over ℝ.'),[
